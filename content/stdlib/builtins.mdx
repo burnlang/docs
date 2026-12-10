@@ -67,6 +67,8 @@ failing on overflow.
 - `gc()` runs the [cycle collector](../internals/memory.mdx#cycles) at once. Programs never need it, since cycles are
   collected automatically; it is there for measurements.
 - `annotationsOf(value)` returns the annotations declared on the value's type ([annotations](../language/annotations.mdx)).
+- `fieldNames(value)`, `getField(value, name)`, `setField(value, name, newValue)` and `fieldAnnotations(value, name)`
+  read and change fields by name ([reading fields by name](../language/annotations.mdx#reading-fields-by-name)).
 
 ## In the standard library
 

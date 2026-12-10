@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Results and `?`: `std/result` has `Result<T, E>` with `Ok` and `Err`, and `?` after a `Result` takes its value or returns its error from the function, so code that can fail in several steps reads in a straight line. On a nullable value `?` returns `null` instead ([errors](./language/errors.mdx#results-and-)).
+- Generic enums: `def enum Maybe<T> { Some(value: T), Nothing }`, with type arguments taken from where a variant is used or from its arguments ([enums](./language/enums.mdx#generic-enums)).
+- Reflection for fields: `fieldNames`, `getField`, `setField` and `fieldAnnotations` read and change the public fields of a value by name and list the annotations on a field, on every backend ([annotations](./language/annotations.mdx#reading-fields-by-name)).
 - Small objects (up to 256 bytes: most strings, structs, short arrays and new maps) come from slabs instead of `malloc` one by one, and freed ones are reused for the next object of the same size. String keys are hashed eight bytes at a time, and the cycle collector no longer allocates while it walks. Checking the compiler takes 28% fewer instructions and less memory, and a string-heavy benchmark runs 1.6× faster.
 - `const` values that are numbers or bools are put straight into the code instead of being read from memory, small helper functions take their argument without a temporary, memory access in `unsafe` code uses the offset in the instruction, and x86-64 code no longer reloads a value it has just stored.
 - Floats stay in floating-point registers in native code: arithmetic, `sqrt` and comparisons on float locals and fields no longer pass every intermediate value through the stack, and `sqrt` is a single instruction instead of a runtime call. An n-body simulation runs 2.4× faster on x86-64 and arm64.

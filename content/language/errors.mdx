@@ -140,6 +140,59 @@ fun main() {
 Smart casts, `?.`, `??` and `as?` make nullable results short to handle; see
 [type and null safety](./smart-casts.mdx).
 
+## Results and `?`
+
+`std/result` has the general version of the enum above: `Result<T, E>`, either `Result.Ok(value)` or
+`Result.Err(error)`. Writing `?` after a `Result` takes its value, or returns its error from the function right
+away, so a chain of steps that can each fail reads like the steps themselves:
+
+```burn
+import "std/result"
+
+fun parsePort(text: string): Result<int, string> {
+    if (!isInt(text)) {
+        return Result.Err("`${text}` is not a number")
+    }
+    var n = toInt(text)
+    if (n < 1 || n > 65535) {
+        return Result.Err("${n} is not a port")
+    }
+    return Result.Ok(n)
+}
+
+fun address(host: string, port: string): Result<string, string> {
+    return Result.Ok("${host}:${parsePort(port)?}")
+}
+
+fun main() {
+    for port in ["8080", "http"] {
+        match address("localhost", port) {
+            Result.Ok(a) => print("listening on", a)
+            Result.Err(e) => print("error:", e)
+        }
+    }
+}
+```
+
+The function that uses `?` must return a `Result` whose error type accepts the error. `?` works the same on any
+generic enum with one-field `Ok` and `Err` variants, so a `Result` of your own works too.
+
+On a nullable value, `?` gives the value, or returns `null` from a function that returns a nullable type:
+
+```burn
+fun cityOf(users: {string: string}, cities: {string: string}, name: string): string? {
+    var address = users[name]?
+    return cities[address]
+}
+```
+
+| Helper (`std/result`) | Result |
+| --- | --- |
+| `isOk(r)`, `isErr(r)` | which variant `r` is |
+| `unwrapOr(r, fallback)` | the value, or `fallback` for an error |
+| `okValue(r)`, `errValue(r)` | the value or the error, or `null` |
+| `okOr(value, error)` | `Result.Ok(value)`, or `Result.Err(error)` when `value` is `null` |
+
 ## Exit codes
 
 | Code | Meaning |

@@ -105,6 +105,38 @@ fun sum(t: Tree): int {
 print(sum(Tree.Node(Tree.Leaf(1), Tree.Node(Tree.Leaf(2), Tree.Leaf(3)))))
 ```
 
+## Generic enums
+
+An enum with data can take type parameters, like a [generic struct](./generics.mdx). Each use with other type
+arguments is a separate enum:
+
+```burn
+def enum Maybe<T> {
+    Some(value: T),
+    Nothing
+}
+
+fun first(xs: [string]): Maybe<string> {
+    if (len(xs) == 0) {
+        return Maybe.Nothing
+    }
+    return Maybe.Some(xs[0])
+}
+
+match first(["a", "b"]) {
+    Maybe.Some(v) => print("first:", v)
+    Maybe.Nothing => print("empty")
+}
+```
+
+`Maybe.Some(...)` takes its type arguments from where it is used: the declared type of a variable, the return type
+of the function or the type of a parameter. Without one, they come from the arguments, so `Maybe.Some(3)` is a
+`Maybe<int>`. When something is still unknown, such as the error type of `Result.Ok(1)` on its own, the compiler
+asks for a declared type. `match` arms, `is` checks and the smart casts after them name the variants without type
+arguments.
+
+The standard library's [`Result`](./errors.mdx#results-and-) is a generic enum.
+
 ## Adding functions to an enum
 
 An enum body only lists variants. Functions that work on the enum are written outside it, and work as methods
@@ -127,6 +159,5 @@ print(Light.Red.next(), Light.Red.next().next())
 ## Limits
 
 - Variants cannot be given their own numbers (`Red = 2` is an error); they are numbered in order.
-- Enums cannot take type parameters. Use a [nullable type](./smart-casts.mdx#nullable-types) instead of an
-  `Option`, and a generic [`def type`](./generics.mdx) or a struct for the rest.
+- Only enums with data can use their type parameters; a plain enum has nothing to put them in.
 - An enum cannot implement an interface; write the functions outside it as shown above.
