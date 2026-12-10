@@ -153,6 +153,11 @@ print(showAll(new Echo<float>("f"), [0.5]))     // ["f:0.5"]
 `showAll` gets `T` from the interface instance it is given. Writing `:: Shows` without type arguments is an error
 that suggests one.
 
+## Generic enums
+
+Enums with data take type parameters too, as in `def enum Result<T, E> { Ok(value: T), Err(error: E) }`. A variant
+takes its type arguments from where it is used, or from its arguments; see [generic enums](./enums.mdx#generic-enums).
+
 ## What a type parameter can do
 
 There are no constraints to declare. A type parameter can be used in any way that every type it is actually used
@@ -201,6 +206,6 @@ types. This is what C++ and Rust do, and it means:
 ## Limits
 
 - Generic structs cannot have static members, and cannot be abstract or static.
-- Enums and type aliases (`def type Name = ...`) cannot take type parameters.
+- Type aliases (`def type Name = ...`) cannot take type parameters.
 - Type arguments cannot be written on a function or method call (`first<int>(xs)`); give the argument or the result a
   type instead.

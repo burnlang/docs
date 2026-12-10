@@ -98,6 +98,53 @@ When the static type is a struct or a type, the list is built at compile time. F
 the runtime type is checked. The result lists your own annotations (declared with `def annotation`), not the
 built-in ones. `annotationsOf` works on every backend.
 
+## Reading fields by name
+
+Four built-in functions look at the public fields of a struct or type value by name. Together with field
+annotations they are enough to write a serializer, a form or a command line parser once for every type:
+
+```burn
+import "std/json"
+
+def annotation Json {
+    string name
+}
+
+def struct User(@Json("user_name") name: string, age: int) {}
+
+fun keyOf(value: any, field: string): string {
+    for a in fieldAnnotations(value, field) {
+        if (a is Json) {
+            return a.name
+        }
+    }
+    return field
+}
+
+fun encode(value: any): string {
+    [string] parts = []
+    for f in fieldNames(value) {
+        parts.push("\"${keyOf(value, f)}\": ${toJSON(getField(value, f))}")
+    }
+    return "{" + join(parts, ", ") + "}"
+}
+
+var u = new User("Ada", 36)
+setField(u, "age", 37)
+print(encode(u))  // {"user_name": "Ada", "age": 37}
+```
+
+| Function | Result |
+| --- | --- |
+| `fieldNames(value)` | the names of the public fields, inherited ones first; `[]` for values that are not structs or types |
+| `getField(value, name)` | the field's value as `any`, or `null` when there is no public field of that name |
+| `setField(value, name, newValue)` | `true` after storing a value of the field's type (an `int` is accepted for a `float` field, `null` for an optional one), otherwise `false` |
+| `fieldAnnotations(value, name)` | the annotations on that field, constructor parameters included |
+
+Private fields are invisible to them. They work on the type at runtime, so a struct seen through its parent type,
+an interface or `any` shows all of its own fields, and they also work as methods: `u.getField("age")`. Like
+`annotationsOf`, the compiler turns them into ordinary code, so they work the same on every backend.
+
 ## Annotations in bytecode
 
 When a program is compiled for bvm, every annotation, built-in or not, is written into the module (see
