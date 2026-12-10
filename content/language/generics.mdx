@@ -82,6 +82,10 @@ print(s.pop(), s.pop(), s.pop())
   Burn what they are: `new Stack<int>()` for an empty stack, or a declared type like `Pair<string, bool> q`.
 - Values print with their type arguments: `Pair<string, int> { first: "one", second: 1 }`.
 - A generic struct can implement interfaces, and then works wherever the interface is expected.
+- A generic struct can extend another struct, generic or not, and an ordinary struct can extend an instance:
+  `def struct Pet<T>(name: string, toy: T) : Animal(name)`, `def struct Derived<T>(value: T) : Base<T>(value)`,
+  `def struct IntBase(v: int) : Base<int>(v)`. Overrides are called through the parent type as usual, and a generic
+  function that takes `Base<T>` finds `T` from any struct that extends an instance of `Base`.
 
 ## Generic methods
 
@@ -196,7 +200,7 @@ types. This is what C++ and Rust do, and it means:
 
 ## Limits
 
-- Generic structs cannot extend another struct, and cannot have static members.
+- Generic structs cannot have static members, and cannot be abstract or static.
 - Enums and type aliases (`def type Name = ...`) cannot take type parameters.
 - Type arguments cannot be written on a function or method call (`first<int>(xs)`); give the argument or the result a
   type instead.
