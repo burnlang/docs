@@ -11,6 +11,8 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Floats stay in floating-point registers in native code: arithmetic, `sqrt` and comparisons on float locals and fields no longer pass every intermediate value through the stack, and `sqrt` is a single instruction instead of a runtime call. An n-body simulation runs 2.4× faster on x86-64 and arm64.
+- Reassigning a variable from an expression that uses its old value once, such as `head = new Node(i, head)`, moves the old value instead of counting a reference and releasing it right after ([memory](./language/memory.mdx#what-the-compiler-does)). Freeing a struct reads which fields hold objects from a per-type mask, and up to 16 MB of small freed objects are kept for reuse. Building and dropping a 200,000-node list is 2.8× faster, and the compiler builds itself in 6.2 s.
 - Faster strings, maps and allocation: `str()` of an int writes its digits in place, `m[k] ?? 0` reads the map without boxing, string-keyed maps compare keys directly, small objects are reused from free lists, and `len()` of an ASCII string is a single load in native code. A word count over a map of strings runs almost 3× faster, ahead of Python.
 - The JIT compiles float arithmetic, comparisons and conversions to machine code on x86-64 and arm64 instead of calling back into the interpreter: a Mandelbrot loop under `burn run` is 9× faster, as fast as the native build.
 - Converting NaN or a float out of range to an int gives the smallest int on every backend (arm64 gave 0 or the largest int), and JavaScript prints `-0.0` like the others.

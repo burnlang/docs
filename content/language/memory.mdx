@@ -38,6 +38,8 @@ The compiler keeps the bookkeeping cheap:
   the same way, as long as nothing can free that value while the variable is used. `for p in points`, walking a
   linked list with `cur = cur.next` and `var first = items[0]` count nothing.
 - Returning a local variable hands it to the caller instead of copying.
+- Reassigning a variable from an expression that uses its old value once, as in `head = new Node(i, head)`, moves
+  the old value into the new one instead of counting it and letting it go.
 - Numbers, bools and enums are not objects and are never counted.
 - String literals are part of the program and are never freed.
 - `s += piece` grows the string in place when `s` is its only owner, so building text in a loop takes linear time.
