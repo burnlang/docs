@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Faster strings, maps and allocation: `str()` of an int writes its digits in place, `m[k] ?? 0` reads the map without boxing, string-keyed maps compare keys directly, small objects are reused from free lists, and `len()` of an ASCII string is a single load in native code. A word count over a map of strings runs almost 3× faster, ahead of Python.
+- The JIT compiles float arithmetic, comparisons and conversions to machine code on x86-64 and arm64 instead of calling back into the interpreter: a Mandelbrot loop under `burn run` is 9× faster, as fast as the native build.
+- Converting NaN or a float out of range to an int gives the smallest int on every backend (arm64 gave 0 or the largest int), and JavaScript prints `-0.0` like the others.
 - Generic structs can extend other structs, generic or not, and ordinary structs can extend an instance such as `Base<int>` ([generics](./language/generics.mdx#generic-records-and-structs)).
 - Generic methods and generic interfaces: `fun map<U>(f: fun(T): U): Box<U>` in a struct, static or not, and `def interface Shows<T>` implemented with `:: Shows<int>` or, in a generic struct, `:: Shows<T>` ([generics](./language/generics.mdx#generic-methods)).
 - Windows: `burn build` makes native Windows x86-64 executables, and the whole toolchain runs on Windows: `burn.exe`, `burni.exe`, `burnc.exe`, `burn-lsp.exe`, `bvm.exe` and `burnfmt.cmd`, with the JIT, async tasks, processes (`cmd /c` for `Process.shell`), HTTP and stack overflow reports. Releases include `burn-windows-x86_64.zip`, built from Linux with mingw-w64 and tested on Windows in CI ([installation](./tooling/installation.mdx#windows), [cross-compiling](./tooling/cross-compiling.mdx)).
