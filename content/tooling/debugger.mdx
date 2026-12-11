@@ -1,0 +1,100 @@
+---
+title: The debugger
+description: Stopping a program at a line with burn debug, stepping through it, and looking at its variables and calls.
+order: 39.5
+---
+
+# The debugger
+
+`burn debug` runs a program on bvm and stops it so you can look inside: at a line you choose (a **breakpoint**), or
+one line at a time. Where it stops, you can print variables and see which calls led there.
+
+```text
+$ burn debug app.bn
+app.bn:7 in main: var total = add(2, 3)
+(debug) step
+app.bn:2 in add: var sum = a + b
+(debug) vars
+a = 2
+b = 3
+(debug) bt
+#0 add at app.bn:2
+#1 main at app.bn:7
+(debug) finish
+app.bn:8 in main: for i in 0..3 {
+(debug) print total
+total = 5
+(debug) continue
+total 8
+```
+
+The program behaves as it does under `burn run`: it gets the same arguments (`burn debug app.bn input.txt`), prints
+to the same terminal and exits with the same code.
+
+## Starting
+
+| Command | Effect |
+| --- | --- |
+| `burn debug app.bn [args...]` | stop at the first line the program runs |
+| `burn debug -b 12 app.bn` | run until line 12 of `app.bn` |
+| `burn debug -b util.bn:30 -b 12 app.bn` | several breakpoints; `file:line` for another file of the program |
+| `burn debug`, `burn debug --bin <name>` | the project's main program, or another of its programs, like `burn run` |
+
+Without `-b`, the debugger stops before the first line: the first statement at the top level of the file, or the
+first line of `main` when there is none.
+
+## Commands
+
+At the `(debug)` prompt:
+
+| Command | Effect |
+| --- | --- |
+| `c`, `continue` | run until the next breakpoint |
+| `s`, `step` | run to the next line, going into the functions it calls |
+| `n`, `next` | run to the next line of this function, running the calls on this line without stopping in them |
+| `f`, `finish` | run until the current function returns, and stop in the function that called it |
+| `b 12`, `break 12` | add a breakpoint at line 12 of the current file; `break util.bn:30` for another file |
+| `b`, `break` | list the breakpoints with their numbers |
+| `d 2`, `delete 2` | delete breakpoint 2; `delete` deletes all of them |
+| `p total`, `print total` | show one variable |
+| `v`, `vars` | show every variable visible here |
+| `bt`, `where` | show the calls that led here, the current function first |
+| `l`, `list` | show the code around the current line, marked with `>` |
+| `h`, `help` | list the commands |
+| `q`, `quit` | stop the program |
+
+An empty line repeats the last command, so pressing Enter keeps stepping. At the end of the input (Ctrl-D, or the
+end of a file the commands are piped from) the program stops.
+
+## What you see
+
+- **Lines** are the lines where a statement starts. A breakpoint on an empty line, a comment or a closing `}` is
+  never reached; put it on the first statement you want to stop before.
+- **Variables** are the local variables visible at that line, including parameters, `self` in methods and loop
+  variables, with their values as `print` would show them. At the top level of a file, `vars` also shows the
+  file's global variables declared above the line. A value longer than 200 characters is shortened in `vars`;
+  `print` shows it whole.
+- **Calls** are named like the functions: `main`, `add`, `Point.length`, `<lambda:23>` for a function literal on line
+  23, and `<top level of app.bn>` for the code at the top level of a file.
+- **Only your own code** is stepped through. The standard library runs without stopping, so `step` on a line that
+  calls `split` or `print` goes on to your next line.
+
+## Scripting
+
+The debugger reads its commands from standard input, so a session can be replayed from a file, which is useful for a
+bug that needs many steps to reach:
+
+```sh
+printf 'break 40\ncontinue\nvars\nquit\n' | burn debug app.bn
+```
+
+## Limits
+
+- The debugger runs programs on bvm. Debug the program there even when you ship a native executable; the two behave
+  the same. `burn debug --native` is an error.
+- A program that reads standard input shares it with the debugger, so the two take turns reading lines.
+- `print` shows variables, not expressions: `print p` works, `print p.x + 1` does not. `vars` and `print` show
+  the whole value of a struct, array or map.
+- With `async fun`, the list of calls (`bt`) follows the order the tasks run in, which can mix the calls of different
+  tasks.
+- Code runs slower under the debugger, because every line asks it whether to stop.
