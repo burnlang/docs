@@ -1,0 +1,124 @@
+---
+title: Publishing packages
+description: Make a version of a package others can install with ash, and list it in the ash index so ash search finds it.
+order: 37.6
+---
+
+# Publishing packages
+
+Publishing a Burn package takes two steps, and only the first one is needed:
+
+1. **Push and tag it.** Any public git repository with a `burn.toml` at the top can be installed with
+   `ash install <name>`. `ash publish --tag` checks that and tags the version.
+2. **List it in the ash index**, so that `ash search` and `ash info` find it. This is one issue on GitHub.
+
+## Before the first version
+
+The [Burn standards](../standards.mdx#before-you-publish) list everything a package should have. The short version:
+
+- `name` in `burn.toml` is where the repository lives, such as `github.com/you/colors`
+  ([package names](../standards.mdx#package-names)).
+- `burn.toml` has a one-line `description` and a `version` like `0.1.0`, and the repository has a `LICENSE` file.
+- Every `pub` declaration has a [Burndoc](./burndoc.mdx) comment, and `README.md` shows how to use the package.
+- `burn fmt --check`, `burn check` and `burn test` pass.
+
+```toml
+[package]
+name = "github.com/you/colors"
+version = "0.1.0"
+description = "Colored terminal output"
+kind = "lib"
+```
+
+## `ash publish`
+
+Run it in the project, with everything committed and pushed:
+
+```sh
+git push -u origin main
+ash publish --tag
+```
+
+```text
+    Checking github.com/you/colors 0.1.0
+      Tagged v0.1.0
+      Pushed v0.1.0
+
+       Ready anyone can now run `ash install github.com/you/colors`
+
+To list it in `ash search`, open an issue with its git URL, https://github.com/you/colors, at
+https://github.com/burnlang/ash-index/issues/new?template=add-package.yml
+The index checks the repository and adds it automatically.
+```
+
+It checks, in this order:
+
+| Check | When it fails |
+| --- | --- |
+| `burn check` passes | the type errors are shown and nothing is tagged |
+| git's `origin` is the address in `name` | people would install from somewhere else than where you push |
+| nothing is uncommitted | the tag would not contain what you tested |
+| the tag `v<version>` exists | `--tag` creates it; without `--tag` ash says how |
+| the tag is pushed | `--tag` pushes it; without `--tag` ash says how |
+
+Every problem is listed at once, and nothing changes until all of them are fixed. Without `--tag`, `ash publish`
+only checks, which makes it useful in CI.
+
+## Later versions
+
+1. Change `version` in `burn.toml` (`0.1.0` → `0.2.0`; [which number to raise](../standards.mdx#versions)).
+2. Commit and push.
+3. `ash publish --tag`.
+
+Projects that use `"^0.1"` keep `0.1.x` until they change the range; projects that use `"^1.2"` get every `1.x`
+version from `ash update`. A tag is never moved or deleted once pushed: people's `burn.lock` files point to its
+commit.
+
+## The ash index
+
+[burnlang/ash-index](https://github.com/burnlang/ash-index) is the list `ash search` reads. To add a package:
+
+1. Open an
+   ["Add a package" issue](https://github.com/burnlang/ash-index/issues/new?template=add-package.yml).
+2. Paste the git URL, such as `https://github.com/you/colors`, and optionally a description and keywords.
+
+A check runs right away. It clones the repository and confirms that:
+
+- the repository is public and has a `burn.toml` at the top;
+- `name` in `burn.toml` is where it is hosted, so `ash install github.com/you/colors` works;
+- `kind` is `"app"` or `"lib"` and the `main` file exists;
+- there is a description, from the issue or from `burn.toml`.
+
+When it passes, the burnt bot adds the entry, merges it and closes the issue, usually within a minute. When something
+is missing, the bot says what in the issue; fix it and edit the issue to check again.
+
+Each listed package is one file, `packages/<domain>/<owner>/<project>.toml`:
+
+```toml
+name = "github.com/you/colors"
+description = "Colored terminal output"
+kind = "lib"
+keywords = ["terminal", "color"]
+```
+
+The index lists names, not versions: once a package is in it, every new tag shows up in `ash info` without another
+issue. To change the description or keywords, open a pull request that edits the file; only the package's owner or
+a maintainer of the index can change an entry.
+
+## Apps
+
+An app (`kind = "app"`) is published the same way. People install it as a command with:
+
+```sh
+ash install -g github.com/you/tool
+```
+
+which builds it and puts it in `~/.burn/bin`. For people without Burn, attach executables to a GitHub release;
+[cross-compiling](./cross-compiling.mdx) builds them for every system from one machine, and the
+[CI page](./ci.mdx#releases) shows a workflow that does it on each tag.
+
+## Private packages
+
+A private repository can be installed by everyone whose `git clone` can reach it; ash uses git, so an SSH key or a
+credential helper is all it takes. Private packages cannot be in the public index. A company can run its own index:
+a git repository with the same layout, used with `ASH_INDEX=<git url>`.

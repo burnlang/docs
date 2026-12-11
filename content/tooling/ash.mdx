@@ -1,0 +1,188 @@
+---
+title: ash
+description: Every command of ash, the Burn package manager - projects, packages, versions, scripts, installed commands, searching and publishing.
+order: 37.5
+---
+
+# ash, the package manager
+
+`ash` creates projects, installs the packages they need, runs their scripts, installs programs as commands and
+publishes packages. It works on top of `burn`: `ash build` and `ash test` run the same compiler that `burn build` and
+`burn test` do, so a project works the same with either.
+
+```sh
+ash init github.com/you/app      # a new project
+ash install github.com/you/lib   # add a package
+ash test                         # run the tests
+ash publish --tag                # make a version others can install
+```
+
+[Installing](./installation.mdx) Burn with burnup also installs ash. To get or update it on its own:
+
+```sh
+ash install -g github.com/burnlang/ash
+```
+
+## How packages work
+
+- **A package is a git repository with a `burn.toml` at the top.** There is no upload and no account: anything that
+  is pushed can be installed. The [ash index](./publishing.mdx#the-ash-index) only makes packages easy to find.
+- **A package is named after where it lives**, such as `github.com/you/colors`. The name is the address ash clones
+  and the path you import: `import "github.com/you/colors"`. A package in a folder of a repository adds the folder:
+  `github.com/you/tools/colors`.
+- **Versions are git tags** like `v1.2.0`. A package without tags can still be used through a branch or a commit.
+- **`burn.toml` says what a project needs, `burn.lock` says exactly what it got.** ash writes both; commit both.
+- Downloads are kept in `~/.burn/packages` and shared by every project, so a version is cloned once.
+
+## Projects
+
+| Command | What it does |
+| --- | --- |
+| `ash init` | create a project step by step: name, app or library, target |
+| `ash init <name> [--lib] [--target native\|js\|bvm\|bar]` | create a project at once; an app unless `--lib` |
+| `ash new ...` | the same as `ash init` |
+
+`ash init github.com/you/app` makes the folder `app` with `burn.toml`, `README.md`, `.gitignore` and `src/main.bn`.
+`--lib` makes a library instead: `src/lib.bn` and `tests/main.bn`. [Project layout](./packages.mdx#project-layout)
+says what goes where.
+
+## Packages
+
+| Command | What it does |
+| --- | --- |
+| `ash install` | install everything `burn.toml` lists, at the versions in `burn.lock` |
+| `ash install <name>[@version]` | add a package to `burn.toml` and install it; several names work too |
+| `ash install <name> --git <url>` | add a package but clone it from another URL, such as a mirror or a private host |
+| `ash install <folder>` | use a project on this machine, such as `../mylib`; it is linked, not copied |
+| `ash remove <name>` | remove a package from `burn.toml`, `burn.lock` and the project |
+| `ash update [names...]` | move packages to the newest versions `burn.toml` allows and rewrite `burn.lock` |
+| `ash sync` | refresh the package index, then install everything in `burn.toml` |
+| `ash list` | show the packages of the project and the version of each |
+| `ash info <name>` | show a package's description and the versions it has |
+| `ash search [words]` | find packages in the index by name, description and keywords |
+
+`ash i`, `ash add`, `ash rm`, `ash uninstall`, `ash up`, `ash upgrade`, `ash ls`, `ash find`, `ash show` and
+`ash reload` are other names for the same commands.
+
+### Versions
+
+`ash install github.com/you/lib` takes the newest tagged version and writes it as a compatible range, like `"^1.4"`.
+`@` chooses something else:
+
+| In `burn.toml` or after `@` | Means |
+| --- | --- |
+| `"^1.2"` | 1.2 or newer, but below 2.0: compatible updates (the default) |
+| `"~1.2"` | 1.2.x only: bug fixes |
+| `"=1.2.3"` | exactly 1.2.3 |
+| `">=1.2"` | 1.2 or anything newer |
+| `"*"` | any version, the newest first |
+| `"main"` | the newest commit of a branch |
+| `"#3f2a91c"` | one commit |
+
+```sh
+ash install github.com/you/lib@~1.2
+ash install github.com/you/lib@main
+```
+
+`burn.lock` records the exact commit of every package, including the packages of packages, so a later
+`ash install` on another machine gets the same code. Only `ash update` moves to newer versions. Yearly versions such as
+`26.1.0` work the same way; see [versions](../standards.mdx#versions).
+
+## Running
+
+| Command | What it does |
+| --- | --- |
+| `ash build` | build the project, like `burn build` |
+| `ash start` | run the project, like `burn run` (`ash dev` too) |
+| `ash test [filter...]` | run every test in `tests/`, like `burn test` |
+| `ash check` | type-check the project |
+| `ash fmt [--check]` | format every source file of the project, or only check them |
+| `ash run` | list the scripts of `burn.toml` |
+| `ash run <script> [args...]` | run a script; `ash <script>` works too when no command has that name |
+
+When `burn.toml` has a script called `build`, `start`, `test` or `check`, the command of that name runs the script
+instead, so a project can change what `ash test` does:
+
+```toml
+[scripts]
+test = "burn test && sh tests/integration.sh"
+bench = "burn run --native bench/main.bn"
+```
+
+```sh
+ash test      # runs the script
+ash bench     # runs `bench`
+```
+
+## Programs as commands
+
+An app can be installed as a command, like `cargo install` or `npm install -g`:
+
+| Command | What it does |
+| --- | --- |
+| `ash install -g <name>` | build an app and put it in `~/.burn/bin` |
+| `ash install -g .` | install the project in the current folder |
+| `ash remove -g <name>` | uninstall a command |
+| `ash list -g` | show the installed commands |
+
+ash says so when `~/.burn/bin` is not on `PATH` yet.
+
+## Workspaces
+
+A workspace is a folder with several projects that share one `burn.lock`. `-p <member>` (or `--package`) runs a
+command for one of them:
+
+```sh
+ash install -p cli github.com/you/args
+ash test -p core
+```
+
+[Workspaces](./packages.mdx#workspaces) shows the `burn.toml` of a workspace.
+
+## Sharing
+
+| Command | What it does |
+| --- | --- |
+| `ash publish` | check that others can install this project |
+| `ash publish --tag` | check it, then tag the version from `burn.toml` and push the tag |
+
+[Publishing](./publishing.mdx) explains each check and how to get listed in the index.
+
+## Files and settings
+
+| Where | What |
+| --- | --- |
+| `burn.toml` | the project and what it needs ([reference](./packages.mdx#burntoml)) |
+| `burn.lock` | the exact commit of every package; commit it |
+| `~/.burn/packages` | downloaded packages; `ash cache` prints the folder and `ash cache clean` empties it |
+| `~/.burn/index` | the copy of the package index, refreshed at most once an hour, or by `ash sync` |
+| `~/.burn/bin` | commands installed with `ash install -g` |
+
+| Environment variable | Effect |
+| --- | --- |
+| `BURN_HOME` | use another folder than `~/.burn` |
+| `BURN` | the `burn` program ash runs, when it is not the one on `PATH` |
+| `ASH_INDEX` | the git URL of another package index |
+| `NO_COLOR` | turn off colored output |
+
+ash needs `git` on `PATH` for everything that downloads.
+
+## When something goes wrong
+
+Each error says what happened and what to do next:
+
+```text
+error: `colors` is not a package name
+  = help: packages are named after where they live, for example `github.com/<owner>/colors`; search with `ash search colors`
+```
+
+- **"cannot reach ..."**: the repository does not exist, is private, or the name is misspelled. For a private
+  repository, set up git so that `git clone` works on its own (an SSH key or a credential helper), or point the
+  dependency at another URL with `git = "..."` in `burn.toml`.
+- **"no version of ... matches"**: no tag fits every range that asks for the package; the error lists each range,
+  who asked for it, and the versions there are. Change a range in `burn.toml`, or run `ash update`.
+- **"... is not a Burn package"**: the repository has no `burn.toml` at the top. A package in a folder of a
+  repository is named after that folder, such as `github.com/you/tools/colors`.
+- **"... depends on ... by path"**: a published package points to a folder on its author's machine; its author has
+  to publish that package too.
+- **A download looks wrong**: `ash cache clean`, then `ash install`.

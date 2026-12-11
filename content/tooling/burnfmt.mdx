@@ -20,6 +20,9 @@ burnfmt --check src/*.bn     # list files that are not formatted, exit code 1 if
 cat file.bn | burnfmt        # format standard input to standard output
 ```
 
+`burn fmt` takes the same options and also folders: `burn fmt -w src` formats every `.bn` file in `src`, and
+`burn fmt -w` or `burn fmt --check` with no paths formats or checks the whole project.
+
 | Option | Description |
 | --- | --- |
 | `-w`, `--write` | write the result back to the files |

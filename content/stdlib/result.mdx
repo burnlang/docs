@@ -1,0 +1,110 @@
+---
+title: std/result
+description: Result<T, E> for failures a program expects, the ? operator, and the helpers that read results.
+order: 33.5
+---
+
+# `std/result`
+
+A `Result` holds either the value of something that worked or an error that says what went wrong. Functions that can
+fail in an expected way (a missing file, a wrong number typed by a user, a server that does not answer) return one,
+and the caller decides what to do.
+
+```burn
+import "std/result"
+
+fun parsePort(text: string): Result<int, string> {
+    if (!isInt(text)) {
+        return Result.Err("`${text}` is not a port")
+    }
+    return Result.Ok(toInt(text))
+}
+
+fun address(host: string, port: string): Result<string, string> {
+    var p = parsePort(port)?
+    return Result.Ok("${host}:${p}")
+}
+
+fun main() {
+    match address("localhost", "8080") {
+        Result.Ok(a) => print("listening on ${a}")
+        Result.Err(e) => print("error: ${e}")
+    }
+}
+```
+
+## The type
+
+```burn
+pub def enum Result<T, E> {
+    Ok(value: T),
+    Err(error: E)
+}
+```
+
+`T` is the type of the value and `E` the type of the error. A `string` error is enough for most programs; a
+[struct or enum](../language/enums.mdx) lets callers tell errors apart.
+
+## `?`
+
+`?` after a `Result` takes the value of an `Ok`, or returns the `Err` from the function at once. The function must
+return a `Result` with the same error type:
+
+```burn
+fun load(path: string): Result<Config, string> {
+    var text = read(path)?
+    var config = parse(text)?
+    return Result.Ok(config)
+}
+```
+
+reads like the steps it takes, and is the same as matching each result and returning its error. `?` on a nullable
+value works the same way with `null`. [Errors](../language/errors.mdx#results-and-) explains when to return a
+`Result` and when to stop the program instead.
+
+## Reading a result
+
+| Way | Use it when |
+| --- | --- |
+| `match r { Result.Ok(v) => ..., Result.Err(e) => ... }` | both cases need their own code |
+| `if (r is Result.Ok) { r.value }` | one case matters; after `is`, `r.value` or `r.error` can be used ([smart casts](../language/smart-casts.mdx)) |
+| `r?` | the error should go to the caller |
+| `unwrapOr(r, fallback)` | a default value is fine |
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `isOk(r)` | `true` for `Result.Ok` |
+| `isErr(r)` | `true` for `Result.Err` |
+| `unwrapOr(r, fallback)` | the value, or `fallback` for an error |
+| `okValue(r)` | the value, or `null` for an error |
+| `errValue(r)` | the error, or `null` for a value |
+| `okOr(value, error)` | `Result.Ok(value)`, or `Result.Err(error)` when `value` is `null` |
+
+```burn
+print(unwrapOr(parsePort("http"), 80))        // 80
+print(okValue(parsePort("x")) ?? -1)          // -1
+{string: int} ports = {"web": 80}
+var db = okOr(ports["db"], "no port for db")  // Result.Err("no port for db")
+```
+
+## In `main`
+
+`main` is where a failure turns into a message and an [exit code](../language/errors.mdx#exit-codes):
+
+```burn
+import "std/process"
+
+fun main() {
+    match run(args()) {
+        Result.Ok(_) => {}
+        Result.Err(e) => {
+            eprint("app: ${e}")
+            exit(1)
+        }
+    }
+}
+```
+
+The [tutorial](../tutorial.mdx) builds a whole program this way.
