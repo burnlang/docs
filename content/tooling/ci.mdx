@@ -1,0 +1,162 @@
+---
+title: CI and GitHub Actions
+description: Install Burn in GitHub Actions with burnlang/action-runner, check and test every push, and build release executables for every system.
+order: 38.5
+---
+
+# CI and GitHub Actions
+
+[burnlang/action-runner](https://github.com/burnlang/action-runner) installs the Burn toolchain in a GitHub Actions
+job and puts `burn`, `burni`, `burnc`, `burnfmt`, `burn-lsp` and `bvm` on `PATH`:
+
+```yaml
+- uses: burnlang/action-runner@v1
+- run: burn test
+```
+
+It downloads the newest release, checks it against the release's `SHA256SUMS` and keeps it in the Actions cache, so
+later runs start in a second or two.
+
+## Check every push
+
+`.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: burnlang/action-runner@v1
+      - run: burn fmt --check src/*.bn tests/*.bn
+      - run: burn check
+      - run: burn test
+      - run: burn build
+```
+
+- `burn fmt --check` fails when a file is not formatted. With Burn newer than 26.1.0-experimental-9 it also takes
+  folders, or no paths at all for the whole project.
+- `burn check` type-checks every source, test and example without running anything.
+- `burn test` runs every program in `tests/`; a failing test fails the job ([testing](./testing.mdx)).
+- `burn build` makes sure the project still builds for its target.
+
+A library can also run `ash publish` (without `--tag`): it only checks, and fails when the project could not be
+installed by others ([publishing](./publishing.mdx)).
+
+## Choosing the Burn version
+
+| `version:` | Installs |
+| --- | --- |
+| `latest` (the default) | the newest release |
+| `26.1.0-experimental-9` | that release |
+| `master` | the newest commit of burnlang/burn, built from source and cached by commit |
+| a tag or commit | that commit, built from source |
+
+```yaml
+- uses: burnlang/action-runner@v1
+  with:
+    version: master
+```
+
+Building from source takes about a minute the first time and needs only the C compiler every Linux and macOS runner
+has. Windows runners need a release with `burn-windows-x86_64.zip`.
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `version` | `latest` | which Burn to install, as above |
+| `cache` | `true` | keep the toolchain in the Actions cache |
+| `token` | `${{ github.token }}` | the token used to look up releases |
+
+| Output | What it is |
+| --- | --- |
+| `version` | what `burn --version` says |
+| `path` | the folder the toolchain is in |
+| `source` | `release` or `source` |
+| `cache-hit` | whether the toolchain came from the cache |
+
+```yaml
+- uses: burnlang/action-runner@v1
+  id: burn
+- run: echo "Burn ${{ steps.burn.outputs.version }}"
+```
+
+## Packages
+
+Projects with dependencies need ash and git in the job. The runners have git; ash builds in under a second:
+
+```yaml
+- uses: burnlang/action-runner@v1
+- run: |
+    git clone --depth 1 https://github.com/burnlang/ash "$RUNNER_TEMP/ash"
+    burn build "$RUNNER_TEMP/ash/src/main.bn" -o "$RUNNER_TEMP/ash/ash"
+    echo "$RUNNER_TEMP/ash" >> "$GITHUB_PATH"
+- run: ash install
+- run: ash test
+```
+
+`ash install` reads `burn.lock`, so CI builds with exactly the versions you tested with.
+
+## Releases
+
+Build an executable on each system when a version tag is pushed, and attach them all to a GitHub release:
+
+```yaml
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }
+          - { os: macos-latest, name: macos-arm64 }
+          - { os: windows-latest, name: windows-x86_64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: burnlang/action-runner@v1
+      - run: burn build -o dist/app-${{ matrix.name }}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+On Windows `burn build` adds `.exe` by itself. Burn can also build for other systems from one Linux machine; see
+[cross-compiling](./cross-compiling.mdx).
+
+## Other CI services
+
+Anything that runs shell commands works. Install a release with burnup, or download it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/burnlang/burnup/master/install.sh | sh
+export PATH="$HOME/.burn/bin:$PATH"
+burn test
+```

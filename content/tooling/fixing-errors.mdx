@@ -52,12 +52,14 @@ Some typical suggestions:
 `burn fix` applies the suggestions for you and then shows what is left:
 
 ```sh
-burn fix main.bn              # rewrite main.bn and the local files it imports
+burn fix                      # every file of the project
+burn fix src                  # every file in a folder
+burn fix main.bn              # main.bn and the local files it imports
 burn fix --dry-run main.bn    # only report how many problems can be fixed
 ```
 
-It only applies fixes that are certain, such as a misspelled name, a missing `new` or `:` written instead of
-`::`. Fixes that change what a program does are shown but never applied automatically. Examples are `x!!`,
+It only applies fixes that are certain, such as a misspelled name, a missing `new`, `:` written instead of
+`::`, or a missing standard-library import, which is added in sorted order among the other imports. Fixes that change what a program does are shown but never applied automatically. Examples are `x!!`,
 which fails at runtime when `x` is null, `as int`, which drops the fraction, and turning a `const` into a `var`.
 The standard library and files outside your project are never changed.
 

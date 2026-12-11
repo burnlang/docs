@@ -1,0 +1,365 @@
+---
+title: Tutorial
+description: Build a command line program from scratch - modules, structs, errors with Result and ?, tests, a package, a native build, CI and publishing.
+order: 1.5
+---
+
+# Tutorial: a program from start to finish
+
+This tutorial builds `wordcount`, a small command line program that prints the most frequent words of a file. On the
+way it touches everything a real project needs: a project folder, several modules, a struct, errors that the program
+expects, tests, the formatter and the compiler's fixes, a package, a native executable, CI and publishing. Every
+command and every file below was run exactly as shown.
+
+You need the Burn toolchain ([installation](./tooling/installation.mdx)); `burn --version` should print a version.
+
+## 1. Create the project
+
+```sh
+ash init github.com/you/wordcount
+cd wordcount
+```
+
+`ash init` without a name asks for everything step by step. With a name it creates a native app at once:
+
+```text
+wordcount/
+├── burn.toml        what the project is and what it needs
+├── README.md
+├── .gitignore       ignores build/
+└── src/
+    └── main.bn      the program
+```
+
+The name is where the code will live on the web (`github.com/you/wordcount`). It does not have to exist yet, but
+using the real address from the start means `ash install github.com/you/wordcount` works for everyone later
+([package names](./standards.mdx#package-names)). `burn run` runs it:
+
+```sh
+burn run              # Hello from wordcount!
+```
+
+## 2. A module of its own
+
+Code that does one job goes into its own file. `src/count.bn` splits a text into words and counts them:
+
+```burn
+import "std/strings"
+
+/** Counting the words of a text. */
+
+/** How often a word appears. */
+pub def type WordCount {
+    string word
+    int count
+}
+
+/**
+ * The words of a text, in lower case, with everything but letters and digits removed.
+ *
+ * @param text the text to split
+ * @return the words, in order
+ */
+pub fun words(text: string): [string] {
+    [string] out = []
+    var current = ""
+    for c in chars(lower(text)) {
+        if (isAlphanumeric(c)) {
+            current += c
+        } else if (current != "") {
+            out.push(current)
+            current = ""
+        }
+    }
+    if (current != "") {
+        out.push(current)
+    }
+    return out
+}
+
+/**
+ * Counts how often each word of a text appears.
+ *
+ * @param text the text to count
+ * @return one entry per word, the most frequent first; words that appear equally often keep the order in which
+ *     they first appear
+ */
+pub fun countWords(text: string): [WordCount] {
+    {string: int} counts = {}
+    for w in words(text) {
+        counts[w] = (counts[w] ?? 0) + 1
+    }
+    [WordCount] out = []
+    for w in keys(counts) {
+        out.push(WordCount { word: w, count: counts[w] ?? 0 })
+    }
+    return sortedByCount(out)
+}
+
+priv fun sortedByCount(items: [WordCount]): [WordCount] {
+    var out = copy(items)
+    for i in 1..len(out) {
+        var j = i
+        while (j > 0 && out[j - 1].count < out[j].count) {
+            var t = out[j - 1]
+            out[j - 1] = out[j]
+            out[j] = t
+            j -= 1
+        }
+    }
+    return out
+}
+```
+
+- `pub` makes a declaration visible to the files that import this one; everything else stays inside the file
+  ([modules and visibility](./language/modules.mdx)). `sortedByCount` is `priv`: a detail of this file.
+- `def type` declares a record with named fields ([types](./language/types.mdx)).
+- `/** ... */` comments are [Burndoc](./tooling/burndoc.mdx): every `pub` declaration gets one, and `burn doc`
+  turns them into documentation.
+- `counts[w] ?? 0` reads the map, or gives `0` when the word is not in it yet ([null safety](./language/smart-casts.mdx)).
+
+## 3. The program, and errors it expects
+
+`src/main.bn` reads the command line, loads the file and prints the result. A missing file or a wrong number are not
+bugs, so the functions that can fail return a [`Result`](./language/errors.mdx#results-and-), and `?` passes a failure
+up to the caller:
+
+```burn
+import "std/fs"
+import "std/math"
+import "std/process"
+import "std/result"
+import "count.bn"
+import "github.com/you/textkit"
+
+/** What the command line asks for. */
+def type Options {
+    string path
+    int top
+}
+
+fun parseOptions(given: [string]): Result<Options, string> {
+    if (len(given) == 0) {
+        return Result.Err("usage: wordcount <file> [how many]")
+    }
+    var top = 10
+    if (len(given) > 1) {
+        if (!isInt(given[1])) {
+            return Result.Err("`${given[1]}` is not a number")
+        }
+        top = toInt(given[1])
+    }
+    return Result.Ok(Options { path: given[0], top: top })
+}
+
+fun load(path: string): Result<string, string> {
+    if (!fileExists(path)) {
+        return Result.Err("cannot read ${path}")
+    }
+    return Result.Ok(readFile(path))
+}
+
+fun run(given: [string]): Result<int, string> {
+    var options = parseOptions(given)?
+    var text = load(options.path)?
+    var counts = countWords(text)
+    for i in 0..min(options.top, len(counts)) {
+        print(padRight(counts[i].word, 8) + toString(counts[i].count))
+    }
+    return Result.Ok(len(counts))
+}
+
+fun main() {
+    match run(args()) {
+        Result.Ok(n) => print("${n} different words")
+        Result.Err(message) => {
+            eprint("wordcount: " + message)
+            exit(1)
+        }
+    }
+}
+```
+
+- `parseOptions(given)?` gives the `Options` inside a `Result.Ok`, or returns the `Result.Err` from `run` right
+  away, so `run` reads like the steps it takes.
+- `main` is the only place that decides what a failure means: it prints the message and exits with `1`.
+- `import "count.bn"` loads the module next to this file. The standard library comes in by name: `std/fs` has
+  `fileExists` and `readFile`, `std/process` has `exit`, `std/result` has `Result`.
+
+## 4. Let the compiler help
+
+Leave out `import "std/math"` and `burn check` says what is missing and how to fix it:
+
+```text
+error: `min` is in the standard library module `std/math`
+  --> src/main.bn:38:17
+   |
+38 |     for i in 0..min(options.top, len(counts)) {
+   |                 ^^^
+help: import it with `import "std/math"`
+```
+
+Errors that come with an exact fix, like this one, are fixed by `burn fix`, which adds the import in its sorted place:
+
+```sh
+burn check            # type-check the whole project
+burn fix src/*.bn     # apply every fix the compiler suggests
+burn fmt -w           # format every file of the project
+burn fmt --check      # or only check; exits with 1 when a file is not formatted
+```
+
+Editors do the same while you type: the language server shows each error, offers its fix as a quick fix and formats
+on save ([editors](./tooling/editors.mdx), [errors and burn fix](./tooling/fixing-errors.mdx)).
+
+## 5. Run it
+
+```sh
+printf 'The cat sat on the mat. The dog sat too!\n' > sample.txt
+burn run -- sample.txt 3
+```
+
+```text
+3	the
+2	sat
+1	cat
+7 different words
+```
+
+```sh
+burn run -- missing.txt     # wordcount: cannot read missing.txt   (exit code 1)
+burn run -- sample.txt x    # wordcount: `x` is not a number
+```
+
+`burn run` compiles to bytecode and starts at once, which makes it the command to use while you work. Everything after
+`--` goes to the program.
+
+## 6. Tests
+
+A test is a program in `tests/` that fails by stopping with an error. `tests/count.bn`:
+
+```burn
+import "std/testing"
+import "github.com/you/wordcount/count"
+
+assert(words("Hello, world! Hello.") == ["hello", "world", "hello"], "words are split and lowered")
+assert(len(words("  ...  ")) == 0, "punctuation alone has no words")
+
+var counts = countWords("b a b c b a")
+assert(counts[0].word == "b" && counts[0].count == 3, "the most frequent word comes first")
+assert(counts[1].word == "a" && counts[2].word == "c", "ties keep their first order")
+print("count: all tests passed")
+```
+
+The test imports the module through the project's own name, like any other user of it would.
+
+```sh
+burn test
+```
+
+```text
+test tests/count.bn ... ok
+
+1 passed, 0 failed
+```
+
+More on tests, and on running only some of them, in [testing](./tooling/testing.mdx).
+
+## 7. Use a package
+
+Packages are other Burn projects. Here is a tiny library, made with `ash init github.com/you/textkit --lib` next to
+`wordcount`, with this `src/lib.bn`:
+
+```burn
+/**
+ * Pads a text on the right with spaces.
+ *
+ * @param text the text to pad
+ * @param width the width to reach
+ * @return `text`, followed by spaces up to `width` characters
+ * @since 0.1.0
+ * @example
+ *     padRight("ab", 4)  // "ab  "
+ */
+pub fun padRight(text: string, width: int): string {
+    var out = text
+    while (len(out) < width) {
+        out += " "
+    }
+    return out
+}
+```
+
+```sh
+ash install ../textkit                       # a folder on this machine
+ash install github.com/someone/package       # or any published package
+```
+
+`ash install` adds the package to `burn.toml` and pins it in `burn.lock`:
+
+```toml
+[dependencies]
+"github.com/you/textkit" = { path = "../textkit" }
+```
+
+The program imports it by its name:
+
+```burn
+import "github.com/you/textkit"
+
+print(padRight(counts[i].word, 8) + toString(counts[i].count))
+```
+
+Commit `burn.lock`, so that everyone builds with the same versions. [Packages](./tooling/packages.mdx) has
+everything about versions, workspaces and the lock file, and [ash](./tooling/ash.mdx) every command.
+
+## 8. Build an executable
+
+```sh
+burn build                    # build/wordcount, a native executable
+./build/wordcount sample.txt 2
+```
+
+The executable needs nothing installed to run. `target` in `burn.toml` chooses what `burn build` makes: `"native"`,
+`"js"` (Node.js), `"bvm"` (bytecode) or `"bar"` (a runnable archive). Building for other systems is in
+[cross-compiling](./tooling/cross-compiling.mdx).
+
+## 9. Check every push
+
+On GitHub, [burnlang/action-runner](./tooling/ci.mdx) installs Burn in a workflow. `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: burnlang/action-runner@v1
+      - run: burn fmt --check
+      - run: burn check
+      - run: burn test
+      - run: burn build
+```
+
+## 10. Publish it
+
+When the code is on GitHub at the address of its name, one command checks the project and tags the version:
+
+```sh
+git remote add origin https://github.com/you/wordcount
+git push -u origin main
+ash publish --tag
+```
+
+From then on `ash install github.com/you/wordcount` works for everyone, and `ash install -g github.com/you/wordcount`
+installs the program as a command. To be found with `ash search`, add it to the official index: see
+[publishing](./tooling/publishing.mdx).
+
+## Where to go next
+
+- [Burn standards](./standards.mdx): how to name, lay out, document, test and version code so it fits with everyone
+  else's.
+- [The language](./language/syntax.mdx), from the syntax tour to generics, interfaces and async.
+- [The standard library](./stdlib/builtins.mdx).

@@ -30,9 +30,9 @@ This page lists every subcommand of `burn`. The shorter toolchain commands map o
 | `burn build <file.bn> --no-std` | build [without the standard library](./no-std.mdx), like `std = false` in burn.toml |
 | `burn test [filter...]` | run the tests in the project's `tests/` folder |
 | `burn check <files...>` | report errors and warnings without running |
-| `burn fix [--dry-run] <files...>` | apply the compiler's certain fixes, then report what is left ([details](./fixing-errors.mdx)) |
+| `burn fix [--dry-run] [paths...]` | apply the compiler's certain fixes to files, folders or the whole project, then report what is left ([details](./fixing-errors.mdx)) |
 | `burn doc [files...] [-o dir]` | generate an HTML reference from Burndoc comments ([details](./burndoc.mdx)) |
-| `burn fmt <files...>` | print formatted code; `-w` rewrites files, `--check` fails when files are not formatted |
+| `burn fmt [paths...]` | print formatted code; `-w` rewrites files, `--check` fails when files are not formatted; folders mean every `.bn` file in them, and no paths with `-w` or `--check` means the whole project |
 | `burn repl` | interactive session |
 | `burn eval '<code>'` | run a snippet |
 | `burn lsp` | language server over stdio ([details](./editors.mdx)) |

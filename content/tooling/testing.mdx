@@ -136,10 +136,11 @@ burnc tests/convert.bn --target js -o t.js && node t.js
 ## In CI
 
 ```yaml
+- uses: burnlang/action-runner@v1
 - run: burn fmt --check src/*.bn tests/*.bn
 - run: burn check
 - run: burn test
 ```
 
 `burn check` type-checks every source, test and example without running them, and `burn fmt --check` fails when a file
-is not formatted. See [Burn standards](../standards.mdx#tests) for how to name and organize tests.
+is not formatted. [CI and GitHub Actions](./ci.mdx) has whole workflows. See [Burn standards](../standards.mdx#tests) for how to name and organize tests.
