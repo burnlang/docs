@@ -11,6 +11,7 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Freeing structs runs as hand-written assembly on x86-64: dropping a tree releases every node in one tight loop, and building and dropping binary trees is now faster than in Rust and Go. String keys are looked up in maps by hand-written assembly too (the word count is 7% faster), and native code indexes arrays straight from registers (`sum` runs 13% fewer instructions).
 - Counting into a map, `m[k] = (m[k] ?? d) + e` with `int` values, looks the key up once and adds in place, and string keys are compared without calling C. The word-count benchmark is about 1.5× faster.
 - In native code, an `if` or `while` that compares two floats with `<`, `<=`, `>` or `>=` jumps straight on the result of the comparison (the particles benchmark runs 6% fewer instructions).
 - Values: `def value` records of numbers and bools are copied instead of shared, and arrays keep them inline, one block of memory without a pointer per element. `a[i].x = ...` and `for &p in values` change elements in place. The push and particles benchmarks use them and run about 1.8× and 1.3× faster ([values](./language/types.mdx#def-value)).
