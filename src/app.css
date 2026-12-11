@@ -340,3 +340,79 @@ kbd {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+:root {
+  --d-yellow: #b8891a;
+  --d-green: #2f8a4a;
+  --d-red: #c62323;
+  --d-purple: #7b4bb3;
+  --d-blue: #2f6db5;
+}
+
+:root[data-theme='dark'] {
+  --d-yellow: #e0b84a;
+  --d-green: #62c483;
+  --d-red: #ff6b6b;
+  --d-purple: #b58cf2;
+  --d-blue: #74a9f0;
+}
+
+.diagram {
+  margin: 1.75rem 0;
+  padding: 0.75rem;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  font-family: var(--font);
+}
+
+.diagram text {
+  font-family: var(--font);
+}
+
+.diagram text[font-weight='bold'] {
+  font-weight: 600;
+}
+
+.diagram .mono {
+  font-family: var(--mono);
+}
+
+.diagram .display {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.diagram .t { fill: var(--ink); }
+.diagram .tm { fill: var(--muted); }
+.diagram .f-none { fill: none; }
+.diagram .f-bg { fill: var(--bg); }
+.diagram .f-surface { fill: var(--surface); }
+.diagram .f-line { fill: var(--muted); }
+.diagram .f-rule { fill: var(--faint); }
+.diagram .f-accent { fill: var(--accent); }
+.diagram .f-accent-tint { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+.diagram .f-yellow { fill: var(--d-yellow); }
+.diagram .f-yellow-tint { fill: color-mix(in srgb, var(--d-yellow) 18%, var(--bg)); }
+.diagram .f-green { fill: var(--d-green); }
+.diagram .f-green-tint { fill: color-mix(in srgb, var(--d-green) 16%, var(--bg)); }
+.diagram .f-purple-tint { fill: color-mix(in srgb, var(--d-purple) 16%, var(--bg)); }
+.diagram .f-blue-tint { fill: color-mix(in srgb, var(--d-blue) 16%, var(--bg)); }
+.diagram .s-line { stroke: var(--muted); }
+.diagram .s-rule { stroke: var(--faint); }
+.diagram .s-frame { stroke: var(--rule); }
+.diagram .s-accent { stroke: var(--accent); }
+.diagram .s-yellow { stroke: var(--d-yellow); }
+.diagram .s-green { stroke: var(--d-green); }
+.diagram .s-red { stroke: var(--d-red); }
+.diagram .s-purple { stroke: var(--d-purple); }
+.diagram .s-blue { stroke: var(--d-blue); }
