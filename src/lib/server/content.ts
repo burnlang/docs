@@ -37,6 +37,24 @@ const imageSources = import.meta.glob('/content/images/*.svg', {
   eager: true
 }) as Record<string, string>;
 
+const svgByName: Record<string, string> = Object.fromEntries(
+  Object.entries(imageSources).map(([path, svg]) => [path.slice(path.lastIndexOf('/') + 1), svg])
+);
+
+function inlineDiagram(name: string, alt: string): string | null {
+  const svg = svgByName[name];
+  if (!svg || name === 'logo.svg') {
+    return null;
+  }
+  const prefix = `d-${name.replace(/\.svg$/, '')}-`;
+  const body = svg
+    .replace(/\sid="([^"]+)"/g, (_m, id) => ` id="${prefix}${id}"`)
+    .replace(/url\(#([^)]+)\)/g, (_m, id) => `url(#${prefix}${id})`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(alt)}</title>`)
+    .replace(/\saria-label="[^"]*"/, ` aria-label="${escapeHtml(alt)}"`);
+  return `<figure class="diagram">${body}</figure>`;
+}
+
 const LANGS: Record<string, string> = {
   burn: 'burn',
   bn: 'burn',
@@ -162,6 +180,11 @@ function render(file: string, body: string): { html: string; headings: Heading[]
       },
       code(token: Tokens.Code) {
         return highlight(token.text, (token.lang ?? '').trim().split(/\s+/)[0]);
+      },
+      image(token: Tokens.Image) {
+        const m = /\/images\/([^/?#]+\.svg)$/.exec(token.href);
+        const inline = m ? inlineDiagram(m[1], token.text) : null;
+        return inline ?? false;
       }
     },
     walkTokens(token) {
@@ -247,9 +270,7 @@ export function searchIndex(): SearchEntry[] {
   }));
 }
 
-export const images: Record<string, string> = Object.fromEntries(
-  Object.entries(imageSources).map(([path, svg]) => [path.slice(path.lastIndexOf('/') + 1), svg])
-);
+export const images: Record<string, string> = svgByName;
 
 export function sectionSummaries(): { id: string; title: string; blurb: string; href: string; pages: PageLink[] }[] {
   return navigation()
