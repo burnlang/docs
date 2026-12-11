@@ -11,6 +11,7 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- More of the runtime is hand-written x86-64 assembly: `split` finds pieces eight bytes at a time and allocates them the way compiled `new` does, and `join` allocates its result once and copies straight into it (the word count runs 29% fewer instructions, splitting 2M words 13%). Native code keeps the data of an array in a register across statements, keeps float32 constants of a loop in xmm registers, and no longer releases locals that a move already emptied (`particles` runs 22% fewer instructions, and the compiler builds itself 11% faster).
 - Freeing structs runs as hand-written assembly on x86-64: dropping a tree releases every node in one tight loop, and building and dropping binary trees is now faster than in Rust and Go. String keys are looked up in maps by hand-written assembly too (the word count is 7% faster), and native code indexes arrays straight from registers (`sum` runs 13% fewer instructions).
 - Counting into a map, `m[k] = (m[k] ?? d) + e` with `int` values, looks the key up once and adds in place, and string keys are compared without calling C. The word-count benchmark is about 1.5× faster.
 - In native code, an `if` or `while` that compares two floats with `<`, `<=`, `>` or `>=` jumps straight on the result of the comparison (the particles benchmark runs 6% fewer instructions).
