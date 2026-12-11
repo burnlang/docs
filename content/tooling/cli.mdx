@@ -27,6 +27,7 @@ This page lists every subcommand of `burn`. The shorter toolchain commands map o
 | `burn build <file.bar\|file.bvmc>` | build a native executable that runs the bytecode |
 | `burn build <file.bn> --emit-asm out.s` | also keep the generated assembly (bvm assembly with `--target bvm`) |
 | `burn build <file.bn> --no-strip` | keep symbols in the executable |
+| `burn build <file.bn> --link <file or option>` | also link an object file, a static library or a linker option such as `-lsqlite3`; can be given several times ([calling C](../language/calling-c.mdx#linking-object-files-and-libraries)) |
 | `burn build <file.bn> --no-std` | build [without the standard library](./no-std.mdx), like `std = false` in burn.toml |
 | `burn test [filter...]` | run the tests in the project's `tests/` folder |
 | `burn check <files...>` | report errors and warnings without running |

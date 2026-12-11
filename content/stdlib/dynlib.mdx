@@ -1,0 +1,109 @@
+---
+title: std/dynlib
+description: Load shared libraries (.so, .dylib, .dll) while a program runs, look up their functions and call them.
+order: 33.6
+---
+
+# `std/dynlib`
+
+> Native executables only. On bvm and JavaScript, opening a library is a runtime error.
+
+`std/dynlib` loads a shared library chosen while the program runs (a `.so` file on Linux, `.dylib` on macOS,
+`.dll` on Windows) and finds its functions by name. Plugins, optional features and libraries whose name comes from
+a setting use it.
+
+```burn
+import "std/dynlib"
+import "std/result"
+
+@Extern(pointer: true)
+fun callGreet(f: int, times: int): int
+
+fun loadPlugin(path: string): Result<int, string> {
+    unsafe {
+        var plugin = Library.open(path)?
+        var greet = plugin.symbol("greet")?
+        return Result.Ok(callGreet(greet, 3))
+    }
+}
+
+fun main() {
+    match loadPlugin("./plugins/libhello.so") {
+        Result.Ok(n) => print("the plugin greeted ${n} times")
+        Result.Err(e) => print("no plugin: ${e}")
+    }
+}
+```
+
+When the library and its functions are known when the program is written, `@Extern(lib: "name")` on each function
+is shorter: it loads the library on the first call ([loading shared libraries](../language/calling-c.mdx#loading-shared-libraries)).
+
+## `Library`
+
+| Member | Result |
+| --- | --- |
+| `Library.open(name)` | the library, or why it could not be loaded; `unsafe`, since loading runs the library's own start-up code |
+| `lib.symbol(name)` | the address of a function or variable, or an error when the library has none by that name |
+| `lib.has(name)` | whether `symbol(name)` would give an address |
+| `lib.isOpen()` | `false` after `close` |
+| `lib.close()` | closes the library; `true` if it was open; `unsafe`, since addresses from it must not be used afterwards |
+| `lib.name` | the name it was opened with |
+
+`open` and `symbol` give a [`Result`](./result.mdx), so `?` passes their errors on.
+
+## Library names
+
+`Library.open` takes a path, or a short name that it turns into the file name of the system, the same way
+`@Extern(lib: ...)` does:
+
+| Name | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| `"sqlite3"` | `libsqlite3.so`, then `libsqlite3.so.0` to `.so.9` | `libsqlite3.dylib`, also in `/opt/homebrew/lib` and `/usr/local/lib` | `sqlite3.dll`, then `libsqlite3.dll` |
+| `"./plugins/libhello.so"` | that file | that file | that file |
+
+A relative path is relative to the folder the program runs in. Errors say which files were tried and why the most
+useful one failed:
+
+```text
+cannot load the library `hello` (tried libhello.so, libhello.so.0, ..., libhello.so.9): libhello.so: cannot open shared object file: No such file or directory
+```
+
+## Calling what `symbol` finds
+
+An address is called through an `@Extern(pointer: true)` function, whose first parameter is the address and whose
+other parameters and result follow the usual [rules for C functions](../language/calling-c.mdx#calling-a-c-function):
+
+```burn
+@Extern(pointer: true)
+fun callAdd(f: int, a: int, b: int): int
+
+@Extern(pointer: true)
+fun callScale(f: int, x: float, k: int): float
+```
+
+A variable of the library is read through its address with [`std/memory`](./memory.mdx):
+`Memory.load64(lib.symbol("counter")?)`.
+
+## Writing a library in C
+
+Any C compiler makes a library Burn can load:
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+
+int64_t greet(int64_t times) {
+    for (int64_t i = 0; i < times; i++) puts("hello from the plugin");
+    return times;
+}
+```
+
+```sh
+cc -shared -fPIC hello.c -o plugins/libhello.so        # Linux
+cc -dynamiclib hello.c -o plugins/libhello.dylib       # macOS
+gcc -shared hello.c -o plugins/hello.dll               # Windows (mingw-w64)
+```
+
+Use fixed-size C types (`int64_t`, `int32_t`, `double`) so the parameters match Burn's `int`, `Int32` and `float`.
+On Windows, functions need `__declspec(dllexport)` unless the compiler exports every function, as mingw-w64 does
+by default.
