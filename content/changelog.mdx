@@ -11,6 +11,8 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Shared libraries: `@Extern(lib: "sqlite3")` loads a C function from a `.so`, `.dylib` or `.dll` the first time it is called, with nothing to link; [`std/dynlib`](./stdlib/dynlib.mdx) opens libraries chosen while the program runs and finds their functions, and `@Extern(pointer: true)` calls a C function through its address. `burn build --link` and `link` in burn.toml link object files, static libraries and linker options, and a linker error about a missing C function says how to fix it ([calling C](./language/calling-c.mdx#loading-shared-libraries)).
+- `unsafe static fun` is accepted like `static unsafe fun`.
 - `burn fmt -w`, `burn fmt --check` and `burn fix` work on folders, and on the whole project when no paths are given. The fix that adds a missing standard-library import puts it in sorted order ([command line](./tooling/cli.mdx)).
 - New documentation: a [tutorial](./tutorial.mdx) that builds a program from start to finish, every [ash](./tooling/ash.mdx) command, [publishing packages](./tooling/publishing.mdx) and the ash index, [CI and GitHub Actions](./tooling/ci.mdx) with burnlang/action-runner, and [`std/result`](./stdlib/result.mdx).
 - Results and `?`: `std/result` has `Result<T, E>` with `Ok` and `Err`, and `?` after a `Result` takes its value or returns its error from the function, so code that can fail in several steps reads in a straight line. On a nullable value `?` returns `null` instead ([errors](./language/errors.mdx#results-and-)).

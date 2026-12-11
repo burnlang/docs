@@ -49,8 +49,108 @@ unsafe {
 - **Unsafe.** Nothing checks what a C function does with memory, so calling one, or using it as a value, needs
   [unsafe code](./unsafe.mdx).
 
-The C function has to be linked into the executable. libc and the math library always are, since native Burn
-programs link against them.
+The C function has to be in the program. libc and the math library always are, since native Burn programs link
+against them. For anything else, either [link it](#linking-object-files-and-libraries) when the program is built, or
+[load its library](#loading-shared-libraries) while the program runs.
+
+## Linking object files and libraries
+
+`burn build --link` adds an object file, a static library or a linker option to a native build. It can be given
+several times:
+
+```sh
+cc -c fast.c -o fast.o
+burn build app.bn --link fast.o                  # an object file
+burn build app.bn --link vendor/libfast.a        # a static library
+burn build app.bn --link -lsqlite3               # a shared library the system linker finds
+burn build app.bn --link -L/opt/sqlite/lib --link -lsqlite3
+```
+
+A project writes the same list in `burn.toml`, and `burn build` uses it for every program of the project. Files are
+relative to the project:
+
+```toml
+[package]
+name = "github.com/you/app"
+link = ["vendor/fast.o", "-lsqlite3"]
+```
+
+When a C function is missing, the linker error says how to fix it:
+
+```text
+error: linking failed:
+undefined reference to `fast_sum'
+help: an @Extern function names a C function that is not in the program. Link the object file or library that
+has it with `--link` (`--link vendor/fast.o`, `--link -lsqlite3`) or `link` in burn.toml, or load its library while
+the program runs with `@Extern(lib: "...")`
+```
+
+A program linked against a shared library (`-lsqlite3`) needs that library on every computer it runs on, and
+does not start without it.
+
+## Loading shared libraries
+
+`lib:` loads the C function from a shared library (a `.so` file on Linux, `.dylib` on macOS, `.dll` on Windows)
+the first time it is called, instead of linking it:
+
+```burn
+@Extern("sqlite3_libversion_number", lib: "sqlite3")
+fun sqliteVersion(): Int32
+
+@Extern("cos", lib: "m")
+fun libmCos(x: float): float
+
+unsafe {
+    print(sqliteVersion(), libmCos(0.0))  // 3045001 1.0
+}
+```
+
+- **Nothing to link.** The program builds without the library and starts without it; only calling the function
+  needs it. So a program can use a library when it is there and do without it otherwise.
+- **Library names.** A short name becomes the file name of the system:
+
+  | `lib:` | Linux | macOS | Windows |
+  | --- | --- | --- | --- |
+  | `"sqlite3"` | `libsqlite3.so`, then `libsqlite3.so.0` to `libsqlite3.so.9` | `libsqlite3.dylib`, also in `/opt/homebrew/lib` and `/usr/local/lib`, then `sqlite3.framework` | `sqlite3.dll`, then `libsqlite3.dll` |
+  | `"./plugins/libfast.so"` | that file | that file | that file |
+
+  Anything with a `/` or an extension like `.so`, `.dylib` or `.dll` is a path, used as it is. A relative path is
+  relative to the folder the program runs in. The system also searches its usual places (`LD_LIBRARY_PATH` on
+  Linux, `DYLD_LIBRARY_PATH` on macOS, the program's folder and `PATH` on Windows).
+- **Per system.** `macosLib:` and `windowsLib:` name the library on macOS and Windows, like `macos:` and `windows:`
+  name the symbol:
+  `@Extern(lib: "libfast.so.2", macosLib: "libfast.2.dylib", windowsLib: "fast2.dll")`.
+- **Speed.** The first call looks the function up; every later call goes straight to it through the address it
+  found, which costs about as much as calling a linked function.
+- **Errors.** A missing library or function stops the program with a runtime error that says what was tried:
+
+  ```text
+  runtime error: cannot load the library `fastmath` for `fast_sum` (tried libfastmath.so, libfastmath.so.0, ..., libfastmath.so.9): libfastmath.so: cannot open shared object file: No such file or directory
+  ```
+
+  To handle a missing library in the program instead, open it with [`std/dynlib`](../stdlib/dynlib.mdx), which
+  gives a `Result`.
+
+## Calling a function by its address
+
+`pointer: true` declares a call to the C function whose address is the **first parameter**. The other parameters
+are the C function's arguments, with the same types as any `@Extern` function:
+
+```burn
+import "std/dynlib"
+
+@Extern(pointer: true)
+fun callCos(f: int, x: float): float
+
+unsafe {
+    var m = Library.open("m")?
+    print(callCos(m.symbol("cos")?, 0.0))  // 1.0
+}
+```
+
+Use it for functions found by name while the program runs (plugins, optional features), and for function
+pointers C code hands to Burn, such as callbacks in a struct. One declaration serves every function with the same
+parameters and result.
 
 ## Letting C call Burn
 
@@ -115,7 +215,7 @@ cannot tell Linux from macOS, a program that has to build on both can let a line
 
 | Target | `@Extern` without a body | `@Extern` with a body |
 | --- | --- | --- |
-| native executables | calls the C function | also visible to C under its symbol |
+| native executables | calls the C function (linked, or loaded with `lib:`) | also visible to C under its symbol |
 | bvm (`burn app.bn`, `burni`, `.bvmc`) | calling it is a runtime error that names the C function | an ordinary function |
 | JavaScript | calling it is a runtime error | an ordinary function |
 
