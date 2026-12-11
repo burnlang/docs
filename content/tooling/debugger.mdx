@@ -31,6 +31,35 @@ total 8
 The program behaves as it does under `burn run`: it gets the same arguments (`burn debug app.bn input.txt`), prints
 to the same terminal and exits with the same code.
 
+## In an editor
+
+`burn debug --dap` speaks the [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/) on stdin
+and stdout, which the editor extensions use: breakpoints set in the editor, stepping with the editor's buttons, the call
+stack, variables, values on hover and the program's output in the debug console.
+
+- **VS Code** ([vscode-burn](https://github.com/burnlang/vscode-burn)): press F5 in a `.bn` file, click **Debug**
+  above `fun main` or run **Burn: Debug Current File**. In `launch.json`:
+
+  ```json
+  {
+    "type": "burn",
+    "request": "launch",
+    "name": "Debug app",
+    "program": "${workspaceFolder}/src/main.bn",
+    "args": [],
+    "stopOnEntry": false
+  }
+  ```
+
+- **Zed** ([zed-burn](https://github.com/burnlang/zed-burn)): start a session with the **Burn** adapter from the
+  debug panel, or add it to `.zed/debug.json` with `"adapter": "Burn"`, `"request": "launch"` and a `program`.
+- **JetBrains IDEs** ([intellij-burn](https://github.com/burnlang/intellij-burn)): right-click a `.bn` file and choose
+  **Debug**, or create a **Debug Adapter Protocol** run configuration with the **Burn** server.
+- **Other editors** with a DAP client (Neovim's nvim-dap, Emacs' dape, Helix) start `burn debug --dap` as a stdio
+  adapter and send a `launch` request with `program`, `args` and `stopOnEntry`.
+
+In an editor the program's standard input is empty, and only the current function's variables are shown.
+
 ## Starting
 
 | Command | Effect |
@@ -39,6 +68,7 @@ to the same terminal and exits with the same code.
 | `burn debug -b 12 app.bn` | run until line 12 of `app.bn` |
 | `burn debug -b util.bn:30 -b 12 app.bn` | several breakpoints; `file:line` for another file of the program |
 | `burn debug`, `burn debug --bin <name>` | the project's main program, or another of its programs, like `burn run` |
+| `burn debug --dap` | serve an editor over the Debug Adapter Protocol ([in an editor](#in-an-editor)) |
 
 Without `-b`, the debugger stops before the first line: the first statement at the top level of the file, or the
 first line of `main` when there is none.

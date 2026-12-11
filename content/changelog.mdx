@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- The debugger in editors: `burn debug --dap` speaks the Debug Adapter Protocol, and the VS Code, Zed and JetBrains extensions use it for breakpoints, stepping, the call stack, variables and hovers ([the debugger](./tooling/debugger.mdx#in-an-editor)).
+- Faster maps with string keys: a lookup reads the key from the hash table instead of the list of keys, and a map remembers the last key it found, so `counts[w] = (counts[w] ?? 0) + 1` hashes `w` once (the word-count benchmark is about 15% faster).
+- bvm inlines small functions and methods (getters, setters, one-line helpers) when it loads a program, after mixins are applied; method-heavy loops run about 30% faster with the JIT.
 - A debugger: `burn debug app.bn` runs a program on bvm and stops at breakpoints (`-b 12`, `break app.bn:12`), steps line by line (`step`, `next`, `finish`), and shows variables (`print`, `vars`) and the calls that led to a line (`bt`) ([the debugger](./tooling/debugger.mdx)).
 - Windows installer: `irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1 | iex` installs burnup, Burn and ash on Windows, and burnup itself runs on Windows (needs a Burn release with a Windows build and a burnup release with `burnup-windows-x86_64.exe`) ([installation](./tooling/installation.mdx#windows)).
 - Annotations on function and method parameters, and `paramNames(f)`, `paramAnnotations(f, name)` and `annotationsOf(f)` to read them ([annotations](./language/annotations.mdx#reading-functions)).
