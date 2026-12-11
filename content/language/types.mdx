@@ -139,6 +139,42 @@ var point = { x: 1.5, y: 2 }
 print(point.x + point.y)
 ```
 
+### `def value`
+
+A value is a record of numbers and bools that is copied instead of shared. Assigning it or passing it to a function
+gives an independent copy, and an array of values keeps them inline, one after another, so a million values are one
+block of memory without a pointer per element. Use values for small pieces of data that a program has many of: points,
+particles, pixels, records of a table.
+
+```burn
+def value Vec {
+    float32 x
+    float32 y
+}
+
+var a = Vec { x: 1.0, y: 2.0 }
+var b = a
+b.x = 5.0
+print(a.x, b.x)         // 1.0 5.0: b is a copy
+
+[Vec] points = [a, b]
+points[0].x = 9.0       // changes the element in the array
+var first = points[0]   // a copy of the element
+for &p in points {
+    p.y = p.y * 2.0     // changes each element in place
+}
+```
+
+- Fields are numbers (`int`, `float` and the sized numbers) and `bool`. A record with strings, arrays or other
+  objects is a `def type`.
+- Changing a field of a variable, a field of a record or an element of a map stores a new value with that field
+  changed. Changing a field of an array element, `points[i].x = ...`, writes into the array.
+- `for p in points` gives each element as a copy; [`for &p in points`](./control-flow.mdx#changing-elements-in-place)
+  makes `p` the element itself, so `p.x = ...` changes the array.
+- Values compare by their fields with `==` and print like records.
+- In native executables a value takes the size of its fields (`float32` 4 bytes, `uint8` 1 byte), so `Vec` above is
+  8 bytes in an array.
+
 ### `def enum`
 
 ```burn
@@ -203,7 +239,7 @@ Functions, records and structs can take type parameters: `fun first<T>(items: [T
 
 ## Values and references
 
-Numbers, `bool`, plain enums and strings behave as values: assigning one to another variable or passing it to a
+Numbers, `bool`, plain enums, strings and [`def value`](#def-value) records behave as values: assigning one to another variable or passing it to a
 function gives an independent copy, and nothing done through one name changes the other. (Strings are never changed
 in place where another name could see it, so sharing them is safe.)
 
