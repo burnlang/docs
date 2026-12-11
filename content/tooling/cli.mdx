@@ -19,6 +19,7 @@ This page lists every subcommand of `burn`. The shorter toolchain commands map o
 | `burn run`, `burn build`, `burn check` | without a file, work on the project in the current folder |
 | `burn run --native <file.bn> [args...]` | compile to machine code and run it |
 | `burn run --bin <name>`, `burn run --example <name>` | run a program of the project's `src/bin/` or `examples/` |
+| `burn debug [-b <line>]... <file.bn> [args...]` | run on bvm under the [debugger](./debugger.mdx), stopping at the first line or at the breakpoints |
 | `burn build <file.bn>` | build a native executable next to the source file |
 | `burn build <file.bn> -o <path>` | choose the output path |
 | `burn build <file.bn> --target bar` | write a runnable `.bar` archive with the program and its bytecode libraries |
