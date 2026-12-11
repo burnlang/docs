@@ -11,6 +11,7 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Values: `def value` records of numbers and bools are copied instead of shared, and arrays keep them inline, one block of memory without a pointer per element. `a[i].x = ...` and `for &p in values` change elements in place. The push and particles benchmarks use them and run about 1.8× and 1.3× faster ([values](./language/types.mdx#def-value)).
 - Native executables store the `int8` to `uint32` and `float32` fields of `def type` records in their own size instead of 8 bytes, so records of small numbers take less memory (the particles benchmark, six `float32` fields per record, is about 20% faster). Reading a `float32` from a field or an array no longer slows down the code around it.
 - The debugger in editors: `burn debug --dap` speaks the Debug Adapter Protocol, and the VS Code, Zed and JetBrains extensions use it for breakpoints, stepping, the call stack, variables and hovers ([the debugger](./tooling/debugger.mdx#in-an-editor)).
 - Faster maps with string keys: a lookup reads the key from the hash table instead of the list of keys, and a map remembers the last key it found, so `counts[w] = (counts[w] ?? 0) + 1` hashes `w` once (the word-count benchmark is about 15% faster).

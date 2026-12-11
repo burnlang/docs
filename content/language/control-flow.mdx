@@ -121,6 +121,25 @@ for k in keys(seen) {
 }
 ```
 
+### Changing elements in place
+
+`for &p in values` goes over an array of [values](./types.mdx#def-value) and makes `p` the element itself instead of
+a copy: reading `p.x` reads the element, `p.x = ...` changes it, and `p = ...` replaces it. It is also the fastest way
+over an array of values, since no element is copied:
+
+```burn
+def value Particle {
+    float32 x
+    float32 vx
+}
+
+for &p in particles {
+    p.x = p.x + p.vx
+}
+```
+
+`&` only works on arrays of values; elements of other arrays are shared already or cannot be changed.
+
 ## `break` and `continue`
 
 `break` leaves the innermost loop, and `continue` skips to its next round. There are no labels; to leave several
