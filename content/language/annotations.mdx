@@ -42,6 +42,7 @@ Every field without a default needs a value. Values must be literals: numbers, s
 | type, struct, interface, enum and annotation definitions | `@Route("/x") def struct Handler { ... }` |
 | functions and methods | `@Deprecated fun old() { ... }` |
 | fields of types and structs, including constructor parameters | `@Getter string name`, `def struct Gadget(@Getter model: string)` |
+| parameters of functions and methods | `fun getUser(@Query("id") id: int) { ... }` |
 
 An annotation must be on the line before, or on the same line as, the thing it annotates.
 `burn fmt` keeps them attached, with no space after the `@`.
@@ -144,6 +145,51 @@ print(encode(u))  // {"user_name": "Ada", "age": 37}
 Private fields are invisible to them. They work on the type at runtime, so a struct seen through its parent type,
 an interface or `any` shows all of its own fields, and they also work as methods: `u.getField("age")`. Like
 `annotationsOf`, the compiler turns them into ordinary code, so they work the same on every backend.
+
+## Reading functions
+
+A function's own annotations and the names and annotations of its parameters can be read too, for example to route
+requests to handlers or to build a command line from the functions of a program:
+
+```burn
+def annotation Route {
+    string path
+    string method = "GET"
+}
+
+def annotation Query {
+    string name
+}
+
+@Route("/users/{id}")
+fun getUser(@Query("id") id: int, verbose: bool): string {
+    return "user ${id}"
+}
+
+for a in annotationsOf(getUser) {
+    if (a is Route) {
+        print(a.method, a.path)                // GET /users/{id}
+    }
+}
+for p in paramNames(getUser) {
+    for a in paramAnnotations(getUser, p) {
+        if (a is Query) {
+            print(p, "comes from the query", a.name)  // id comes from the query id
+        }
+    }
+}
+```
+
+| Function | Result |
+| --- | --- |
+| `annotationsOf(f)` | the annotations on the function `f` |
+| `paramNames(f)` | the names of its parameters, in order |
+| `paramAnnotations(f, name)` | the annotations on the parameter `name`; `[]` when it has none or there is no such parameter |
+
+`f` is a function written by its name: a top-level function or a static method such as `Api.ping`. The compiler
+knows that function, so it writes the answer into the program and it works the same on every backend. A function
+held in a variable or a lambda has no names or annotations to read, and passing one is a compile error. Built-in
+annotations such as `@Getter` cannot go on parameters.
 
 ## Annotations in bytecode
 

@@ -11,6 +11,10 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Windows installer: `irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1 | iex` installs burnup, Burn and ash on Windows, and burnup itself runs on Windows (needs a Burn release with a Windows build and a burnup release with `burnup-windows-x86_64.exe`) ([installation](./tooling/installation.mdx#windows)).
+- Annotations on function and method parameters, and `paramNames(f)`, `paramAnnotations(f, name)` and `annotationsOf(f)` to read them ([annotations](./language/annotations.mdx#reading-functions)).
+- Faster programs: locals move into the value a function returns instead of being retained and released (binary trees 41% faster), `main` no longer frees its locals one by one when the program ends, and `for x in array` reads elements without a second bounds check.
+- On Windows, `Files.remove` also deletes read-only files, such as the ones git creates.
 - Docs: the diagrams are drawn in the colors and fonts of the site, follow the light and dark theme, and are part of the page instead of separate images.
 - Shared libraries: `@Extern(lib: "sqlite3")` loads a C function from a `.so`, `.dylib` or `.dll` the first time it is called, with nothing to link; [`std/dynlib`](./stdlib/dynlib.mdx) opens libraries chosen while the program runs and finds their functions, and `@Extern(pointer: true)` calls a C function through its address. `burn build --link` and `link` in burn.toml link object files, static libraries and linker options, and a linker error about a missing C function says how to fix it ([calling C](./language/calling-c.mdx#loading-shared-libraries)).
 - `unsafe static fun` is accepted like `static unsafe fun`.

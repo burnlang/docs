@@ -12,9 +12,15 @@ Burn is installed and managed by [burnup](https://github.com/burnlang/burnup), a
 curl -fsSL https://raw.githubusercontent.com/burnlang/burnup/master/install.sh | sh
 ```
 
-This installs burnup, the newest Burn and ash into `~/.burn` and adds `~/.burn/bin` to your `PATH` in
-`~/.profile`, `~/.bashrc`, `~/.zshrc` (whichever exist) and fish. Open a new terminal (or run `. ~/.burn/env`)
-and check it:
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1 | iex
+```
+
+This installs burnup, the newest Burn and ash into `~/.burn` and adds `~/.burn/bin` to your `PATH` in `~/.profile`,
+`~/.bashrc`, `~/.zshrc` (whichever exist) and fish; on Windows into `%USERPROFILE%\.burn`, added to the user `PATH`
+([Windows](#windows)). Open a new terminal (or run `. ~/.burn/env`) and check it:
 
 ```sh
 burn version
@@ -36,8 +42,11 @@ See [the toolchain](./toolchain.mdx) for what each command does.
 
 ## Requirements
 
-- Linux or macOS (Windows: see [Windows](#windows))
+- Linux, macOS or Windows (x86-64; on Windows see [Windows](#windows))
 - `git`, which burnup and ash use to download Burn versions and packages
+- For native executables (`burn build`), a C compiler: `cc`, or `gcc` from MinGW-w64 on Windows. Burn writes the
+  machine code itself; the C compiler's assembler and linker turn it into an executable. `burn run` and everything
+  on bvm work without it.
 - A C compiler (`cc`), `tar` and `xz` for versions built from source (branches such as `master`, and any version
   without a prebuilt release): the C compiler assembles the seed that comes with the sources, which builds the rest.
   Nothing else is needed, no Burn and no Rust.
@@ -126,8 +135,32 @@ tar -xzf burn-linux-x86_64.tar.gz
 
 ## Windows
 
-Each release has `burn-windows-x86_64.zip`. Unzip it, for example to `%LOCALAPPDATA%\Programs\burn`, and add its
-`bin` folder to `PATH`:
+```powershell
+irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1 | iex
+```
+
+installs burnup, the newest Burn release that has a Windows build, and ash into `%USERPROFILE%\.burn`, and adds
+`%USERPROFILE%\.burn\bin` to your user `PATH`. The window you ran it in can use `burn` right away; other windows
+see it once they are reopened. With options:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1))) -Toolchain 26.1 -NoAsh
+```
+
+| Option | What it does |
+| --- | --- |
+| `-Prefix <folder>` | install somewhere else than `%USERPROFILE%\.burn` (or `$env:BURN_HOME`) |
+| `-Toolchain <version>` | the Burn version to install first |
+| `-NoAsh` | do not install ash |
+| `-NoModifyPath` | do not change the user `PATH` |
+
+burnup works the same as on the other systems (`burnup install`, `burnup default`, `burnup pin`, ...), with two
+differences: versions come only from releases, since burnup cannot build Burn from source on Windows, and the tools
+in `bin` are copies of `burnup.exe` that run the active version. `burnup self uninstall` removes everything again,
+including the `PATH` entry. ash needs [git](https://git-scm.com) to download packages.
+
+To install without burnup, unzip `burn-windows-x86_64.zip` from a release, for example to
+`%LOCALAPPDATA%\Programs\burn`, and add its `bin` folder to `PATH`:
 
 ```powershell
 Expand-Archive burn-windows-x86_64.zip "$env:LOCALAPPDATA\Programs"
