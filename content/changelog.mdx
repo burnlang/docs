@@ -11,6 +11,7 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- A register-allocating code generator for x86-64 on Linux and macOS. Functions with a loop or a recursive call keep their values in registers instead of the stack frame. Floats get xmm registers, and `float32` math runs in single precision where that gives the same results. The element address and length of arrays read in loops that cannot change them are loaded once. Registers are saved only on the paths of a function that need them. Compared with the previous code generator: `tree` is 23% faster, `sieve` 6%, `graph` 7% and `nbody` 4%, and the other benchmarks are as fast as before. Build times are unchanged ([native executables](./internals/native.mdx#functions-with-loops-register-allocation)).
 - Removing a map key no longer rebuilds the map's index: the entry is emptied in place and its slot becomes a tombstone, and emptied entries are squeezed out, in order, when the map is walked or grows. Emptying a 20,000-key map one key at a time went from 2.25 seconds to 10 milliseconds.
 - JavaScript: `uint64` values are BigInt, exact over the whole range; before, values above `2^53` lost their low bits, also between bit operations.
 - `len`, `charAt` and `substring` on long non-ASCII strings remember the last position, so walking such a string character by character is linear instead of quadratic, natively and in JavaScript.
