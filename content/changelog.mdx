@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Twelve benchmark programs instead of six: `tree`, `interp` and `graph` from the Goose suite, and Burn's own `sieve`, `intmap` and `nbody`, each in Burn, Go, Rust and Goose. Burn builds all twelve in 0.49 seconds (Go 1.69, Rust 2.06, Goose 3.30) and is faster than Go on eleven of them and faster than Rust on six.
+- Fields of `def value` array elements: reading or writing `bs[i].x` checks the index once for as long as neither `bs` nor `i` changes and nothing is called, keeps the array's data and the element offsets of two indexes in registers, and moves `float` fields straight between memory and xmm registers. An n-body simulation went from 1.1 seconds to 0.34, and a recursive walk over a pool of nodes is 8% faster.
+- `float` locals in loops on x86-64 get up to nine xmm registers in loops over arrays of values, no longer take integer registers, and are written back to memory once when the loop ends instead of on every assignment.
 - `repeat(a, n)` makes an array of `n` copies of the elements of `a`: `repeat([0], n)` is `n` zeros, taken straight from fresh memory, so a sieve over 50 million numbers is faster than Rust's ([builtins](./stdlib/builtins.mdx#arrays)).
 - In loops that call nothing, x86-64 keeps `float` locals and constants in xmm registers instead of moving them through integer registers (a Mandelbrot loop is 40% faster). `def value` records round only to their largest field, so three `int32` take 12 bytes instead of 16 (a pool-linked tree is 37% faster). `a[i] += k` on `int` and `int32` arrays checks the bounds once and updates the element in a register.
 
