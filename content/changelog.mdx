@@ -12,7 +12,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 ## Unreleased
 
 - Removing a map key no longer rebuilds the map's index: the entry is emptied in place and its slot becomes a tombstone, and emptied entries are squeezed out, in order, when the map is walked or grows. Emptying a 20,000-key map one key at a time went from 2.25 seconds to 10 milliseconds.
-- The JavaScript page now says what happens to `uint64` values above `2^53`: they lose their low bits like `int` values.
+- JavaScript: `uint64` values are BigInt, exact over the whole range; before, values above `2^53` lost their low bits, also between bit operations.
+- `len`, `charAt` and `substring` on long non-ASCII strings remember the last position, so walking such a string character by character is linear instead of quadratic, natively and in JavaScript.
+- `m[k] = v` hashes the key once.
 - Maps: a key's hash no longer forces its lowest bit, which had left half of every map's slots unused as starting points and made probe runs long. Counting 10 million int keys is 17% faster and counting words 8% faster.
 - Passing a field or element to a function (`f(o.name)`, `f(arr[i])`) no longer retains and releases it when the function cannot free what the object or array holds. The compiler builds about 1% faster from this alone.
 - `abs` on integers and `!!` compile without a call on x86-64; wrapping multiplies by powers of two and `x % 2^k` use shifts.
