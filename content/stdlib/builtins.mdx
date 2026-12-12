@@ -48,7 +48,18 @@ characters.
 
 `len`, `push(a, v)`, `append(a, v)` (returns the array), `pop(a)`, `insert(a, i, v)`, `remove(a, i)`,
 `contains(a, v)`, `indexOf(a, v)`, `join(a, sep)`, `reverse(a)`, `sort(a)`, `slice(a, start, end?)`, `copy(a)`,
-`clear(a)`, and `a + b` to concatenate.
+`clear(a)`, `repeat(a, n)`, and `a + b` to concatenate.
+
+`repeat(a, n)` makes a new array with the elements of `a` `n` times over, so `repeat([0], n)` is an array of `n`
+zeros, like `[0] * n` in Python or `vec![0; n]` in Rust. It is the fast way to make a large array: an array of zeros
+costs nothing to fill, where pushing `n` elements one by one runs a loop. `def value` elements are copied; other
+elements, such as strings and arrays, are shared between the copies.
+
+```burn
+var counts = repeat([0], 256)
+[uint8] seen = repeat([0 as uint8], 1000000)
+var grid = repeat([0.0], width * height)
+```
 
 ## Maps
 
