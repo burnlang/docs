@@ -11,6 +11,11 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Small recursive functions are inlined into themselves once in native code, so a tree walk or a recursive builder makes half as many calls; inlining also takes functions with array, record or string parameters and statements that read fields, elements and lengths. Building and dropping binary trees is about 27% faster, and pushing `def value` literals leaves no temporary behind.
+- Division and remainder by constants use a shorter multiply-and-shift sequence for most divisors (all of them for counters that are never negative), and dividing by a local that holds a constant is as fast as dividing by the constant.
+- `split` finds separators 16 bytes at a time, and checking that bytes are ASCII looks at 32 at a time, both with SSE2 on x86-64; making a string from ASCII bytes checks them once instead of twice.
+- x86-64 computes a `float32` field that a later statement reads straight into the register that keeps it (the particles loop runs 13% fewer instructions), assigns register locals directly, and gives a loop's accumulator a register before temporaries that only hold `null`.
+
 - Faster builds: the compiler builds itself in about 1.2 seconds instead of 1.7 and type-checks itself in 0.38 seconds. Strings joined from three or more parts, such as templates, are built once instead of being copied for every `+`; appending to a string in place is hand-written assembly on x86-64; `bytes()` copies a string in one go; `contains` and `indexOf` compare `int`, `bool` and string elements directly; and the compiler allocates far fewer small lists while it walks the program.
 - The cycle collector backs off faster when a collection frees nothing, and runs three times instead of seven while the compiler compiles itself. Peak memory stays about the same.
 - Native code divides counters that are never negative by a constant with the cheaper unsigned instructions, and knows that `x % k` lies within `k - 1` of zero (`push` runs 4% fewer instructions).
