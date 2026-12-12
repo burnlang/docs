@@ -33,16 +33,15 @@ becomes, on x86-64:
 bf_1:
     push rbp
     mov rbp, rsp
-    sub rsp, 32
-    mov rax, qword ptr [rbp + 24]     ; a
-    mov rcx, qword ptr [rbp + 16]     ; b
-    add rax, rcx
-    jo .L9                            ; integer overflow?
-    mov qword ptr [rbp - 24], rax
-    mov rax, qword ptr [rbp - 24]
+    sub rsp, 16
+    mov qword ptr [rbp - 8], rdi      ; a arrives in rdi
+    mov qword ptr [rbp - 16], rsi     ; b arrives in rsi
+    mov rax, qword ptr [rbp - 8]
+    add rax, qword ptr [rbp - 16]
+    jo .L6                            ; integer overflow?
     leave
     ret
-.L9:
+.L6:
     mov edi, 1                        ; location id of `a + b`
     and rsp, -16
     call burn_err_overflow@PLT
@@ -52,23 +51,38 @@ bf_1:
 ![The stack frame of add(a, b): arguments, return address, saved rbp, locals](../images/native-frame.svg)
 
 - **Functions** are labeled by number (`bf_1`); `--no-strip` keeps these labels in the symbol table.
-- **Arguments** are pushed on the stack by the caller, first argument first, so the last one is closest to the
-  callee's frame; the caller removes them after the call. Results come back in `rax` (`x0` on ARM).
-- **Parameters** stay where the caller pushed them; the function reads and writes them there.
-- **Locals** live in the stack frame at fixed offsets, except the hottest locals used in loops: up to four live in
-  `rbx`, `r13`, `r14` and `r15` (eight in `x19`–`x26` on ARM), which the function saves on entry and restores when
-  it returns. Expressions are evaluated into `rax`/`x0`, with intermediate values pushed on the stack; constants
-  that fit are used as immediates, and `x += 1` on a register local is a single instruction.
+- **Arguments** go in registers: the first six in `rdi`, `rsi`, `rdx`, `rcx`, `r8` and `r9` (the first eight in
+  `x0`–`x7` on ARM), the same registers C uses. The caller evaluates them in order; constants and locals that no
+  argument assigns are loaded straight into their registers at the end. A call with more arguments pushes all of them
+  on the stack, first argument first, also loads the first six into registers, and removes them after the call.
+  Results come back in `rax` (`x0` on ARM).
+- **Parameters** that arrive in registers are stored in the frame when the function reads them, or kept in a saved
+  register when they are hot; the rest stay where the caller pushed them.
+- **Locals** live in the stack frame at fixed offsets, except the hottest locals used in loops: up to four registers,
+  `rbx`, `r13`, `r14` and `r15` (eight, `x19`–`x26`, on ARM), which the function saves on entry and restores when it
+  returns. Locals whose uses lie in different top-level statements of the function, like the variables of two loops
+  one after the other, can share a register. Expressions are evaluated into `rax`/`x0`, with intermediate values
+  pushed on the stack; constants that fit are used as immediates, and `x += 1` on a register local is a single
+  instruction.
+- **Loops** test their condition once before the first iteration and then at the bottom, so an iteration takes one
+  conditional jump. In `for i in a..b`, `i` is the loop counter itself when the body never assigns it.
+- **Moves and starting nulls:** a reference local starts as null and is cleared when its value is moved out (see
+  [ownership](./memory.mdx)). When nothing reads the local afterwards, not even a release, the clearing is left out,
+  and so is the starting null of a local that is assigned before anything reads it.
 - **Small functions** whose body is one expression over their parameters (getters, wrappers, the runtime's memory
   helpers) are inlined at their call sites before code generation (`lower/inline.bn`).
 - **Division by a constant** uses shifts for powers of two and a multiplication by a precomputed magic number
-  otherwise, instead of the slow divide instruction.
+  otherwise, instead of the slow divide instruction. `x % 64 == 0` tests the low bits of `x`, and a comparison with
+  0 or null tests the value directly.
 - **`push`** stores the element in place while the array has room and only calls the runtime to grow it.
 - **Checks** are inline: overflow is a `jo` (on ARM, the flags after `adds`/`subs`, or a widening multiply),
   bounds checks compare with the length stored in the array, null checks test for zero. The error path is placed
   after the function and calls the runtime with the location id, so the fast path has no extra jumps.
-- **Calls into the runtime** (`burn_print`, `burn_to_str`, `burn_str_concat`, ...) use the platform's C calling
-  convention, with the stack aligned to 16 bytes.
+- **Calls into the runtime** (`burn_print`, `burn_to_str`, `burn_str_concat`, ...) call the runtime's Burn code
+  directly, under the function's name with `__b` added (`call burn_print__b`), like any Burn function. Every
+  exported Burn function whose arguments go in registers the same way for C and for Burn (at most six, or eight on
+  ARM, and no floats) has that second label; the plain name is the entry for C, which aligns nothing but saves the
+  registers C expects to survive.
 - **Reference counting** is inlined: a retain or release is a null test, a static test, a test of the
   multi-threaded flag and an increment or decrement of the count at offset 12. Only freeing and the cycle check call
   into the runtime, through one shared stub per program ([memory management](./memory.mdx#retain-and-release-at-runtime)).
@@ -107,19 +121,20 @@ bs_1:
 ## The trampoline
 
 The runtime sometimes has to call a Burn function of the program: to start an async task, or to run a closure that
-was passed to it. Burn functions take their arguments on the stack, which a function with the C calling convention
-cannot set up, so every executable contains a short generated function, `burn_call_trampoline(f, args, n)`, that
-pushes the `n` arguments and calls `f`. The runtime calls the program's code only through it. (Functions marked
-[`@Extern`](../language/calling-c.mdx) are different: they take their arguments the C way, so C can call them
-directly.)
+was passed to it. It knows the arguments only as an array of `n` values, so every executable contains a short
+generated function, `burn_call_trampoline(f, args, n)`, that pushes them, loads the first six (eight on ARM) into
+the argument registers and calls `f`. The runtime calls the program's code only through it. (Functions marked
+[`@Extern`](../language/calling-c.mdx) are different: they have an entry that takes their arguments the C way and
+saves the registers C expects to survive, so C can call them directly.)
 
 ## Inline assembly
 
 An [`asm` block](../language/inline-assembly.mdx) has its `x86_64` or `arm64` code copied into the function as
-written. Before it, the code generator stores every operand in a slot of the frame, and `{x}` becomes that slot's
-address (`qword ptr [rbp - 24]` or `[x29, #16]`); after it, the slots are copied back into the variables. Nothing in
-the generated code keeps a value in a register from one statement to the next, which is why the block may use the
-caller-saved registers freely.
+written, and `{x}` becomes the address of a slot in the frame (`qword ptr [rbp - 24]` or `[x29, #16]`). A local or
+parameter of type `int`, `uint64` or `float` is used in its own slot; any other operand (a global, a variable that
+lambdas share, a constant) is stored in a slot of its own before the code and copied back after it. A function with
+an `asm` block keeps all its locals in the frame, and nothing in the generated code keeps a value in a caller-saved
+register from one statement to the next, which is why the block may use the caller-saved registers freely.
 
 ## Linking
 

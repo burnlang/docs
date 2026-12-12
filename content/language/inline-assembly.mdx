@@ -114,9 +114,10 @@ variable or a variable that a closure captures, and it must be an `int`, a `uint
 error: `s` has type string, but an asm operand must be an `int`, `uint64` or `float`
 ```
 
-Each operand is copied into a slot of its own before the code runs, and copied back into the variable after it, so
-the code can read and change it in place. A constant is copied in but not back: changing it in the assembly has no
-effect. Using the same name twice gives the same slot.
+The code can read and change each operand in place. A local variable or parameter is used in its own slot; a global
+variable or a variable that a closure captures and changes is copied into a slot of its own before the code runs, and
+copied back after it. A constant is copied in but not back: changing it in the assembly has no effect. Using the
+same name twice gives the same slot.
 
 What `{name}` turns into depends on the target:
 
