@@ -11,6 +11,10 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Faster builds: the compiler builds itself in about 1.2 seconds instead of 1.7 and type-checks itself in 0.38 seconds. Strings joined from three or more parts, such as templates, are built once instead of being copied for every `+`; appending to a string in place is hand-written assembly on x86-64; `bytes()` copies a string in one go; `contains` and `indexOf` compare `int`, `bool` and string elements directly; and the compiler allocates far fewer small lists while it walks the program.
+- The cycle collector backs off faster when a collection frees nothing, and runs three times instead of seven while the compiler compiles itself. Peak memory stays about the same.
+- Native code divides counters that are never negative by a constant with the cheaper unsigned instructions, and knows that `x % k` lies within `k - 1` of zero (`push` runs 4% fewer instructions).
+
 - Sums over `int32` and `uint32` arrays, `for x in a { total += x }` and the same with `x ^ k`, `x & k` or `x | k`, add four elements at a time with SSE2 on x86-64. A check before the loop makes sure no partial sum can overflow; otherwise the loop runs as before, with its overflow checks. The `sum` benchmark is now faster than the Goose version.
 - Native code leaves out overflow and conversion checks it can prove never fire, from the ranges of constants, sized integer types, array lengths and remainders by a constant: `(97 + x % 26) as uint8` has no checks at all (`sum`, `push` and `strlist` run 5 to 6% fewer instructions).
 - x86-64 keeps a `float32` field it just stored in a register for the statements right after it, so `p.y = p.y + p.vy` right after `p.vy = ...` does not load `p.vy` again (the particles benchmark is about 15% faster). Functions keep a fifth number local in a register (r12).
