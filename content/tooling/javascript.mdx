@@ -39,7 +39,7 @@ Memory is managed by the JavaScript engine instead of reference counting, so `gc
 | | bvm and native | JavaScript |
 | --- | --- | --- |
 | `int` | exact 64-bit integers | JavaScript numbers: exact up to `2^53`; larger values are rounded, though overflow past 64 bits is still caught |
-| `uint64` | exact | exact for bit operations and wrapping, rounded when printed above `2^53` |
+| `uint64` | exact | JavaScript numbers, like `int`: values above `2^53` lose their low bits, also between bit operations, so a 64-bit hash or xorshift generator gives other numbers than native code |
 | `async fun` | runs in its own thread | runs to the end when it is called; `await` returns its result |
 | `sleep(ms)` | sleeps | blocks the thread with `Atomics.wait` |
 | speed | bvm optimizes while running; native code is fastest | Node's JIT; between bvm and native for most programs |
