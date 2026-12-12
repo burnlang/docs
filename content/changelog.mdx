@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- `repeat(a, n)` makes an array of `n` copies of the elements of `a`: `repeat([0], n)` is `n` zeros, taken straight from fresh memory, so a sieve over 50 million numbers is faster than Rust's ([builtins](./stdlib/builtins.mdx#arrays)).
+- In loops that call nothing, x86-64 keeps `float` locals and constants in xmm registers instead of moving them through integer registers (a Mandelbrot loop is 40% faster). `def value` records round only to their largest field, so three `int32` take 12 bytes instead of 16 (a pool-linked tree is 37% faster). `a[i] += k` on `int` and `int32` arrays checks the bounds once and updates the element in a register.
+
 - On Linux, the elements of large arrays and maps (4 MB or more) get mappings of their own on 2 MB boundaries with huge pages; from 32 MB they grow by moving their pages instead of copying them. `push` is now faster than the Goose version.
 - x86-64 aligns loop tops to 32 bytes: a jump in a loop that crossed a 32-byte boundary made identical code 15% slower depending on where it landed.
 - A new array of 1-, 2- or 4-byte elements starts with room for as many as fill its 16-byte block, so a short `[uint8]` no longer grows twice (building the word list of the word-count benchmark takes 30% fewer instructions). A key that `m[k] = (m[k] ?? d) + e` adds to a map is inserted where the lookup found room, without hashing it again.
