@@ -11,6 +11,10 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Maps: a key's hash no longer forces its lowest bit, which had left half of every map's slots unused as starting points and made probe runs long. Counting 10 million int keys is 17% faster and counting words 8% faster.
+- Passing a field or element to a function (`f(o.name)`, `f(arr[i])`) no longer retains and releases it when the function cannot free what the object or array holds. The compiler builds about 1% faster from this alone.
+- `abs` on integers and `!!` compile without a call on x86-64; wrapping multiplies by powers of two and `x % 2^k` use shifts.
+- Searching for a separator of two or more bytes (`split(s, ", ")`, `replace`, `indexOf`) jumps between candidates with `memchr` (2.3× faster on a large text); `repeat` on strings copies by doubling; JSON strings are copied in runs; freeing a map no longer copies its keys and values first.
 - Twelve benchmark programs instead of six: `tree`, `interp` and `graph` from the Goose suite, and Burn's own `sieve`, `intmap` and `nbody`, each in Burn, Go, Rust and Goose. Burn builds all twelve in 0.49 seconds (Go 1.69, Rust 2.06, Goose 3.30) and is faster than Go on eleven of them and faster than Rust on six.
 - Fields of `def value` array elements: reading or writing `bs[i].x` checks the index once for as long as neither `bs` nor `i` changes and nothing is called, keeps the array's data and the element offsets of two indexes in registers, and moves `float` fields straight between memory and xmm registers. An n-body simulation went from 1.1 seconds to 0.34, and a recursive walk over a pool of nodes is 8% faster.
 - `float` locals in loops on x86-64 get up to nine xmm registers in loops over arrays of values, no longer take integer registers, and are written back to memory once when the loop ends instead of on every assignment.
