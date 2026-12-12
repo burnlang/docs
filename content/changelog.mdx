@@ -11,6 +11,10 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- On Linux, the elements of large arrays and maps (4 MB or more) get mappings of their own on 2 MB boundaries with huge pages; from 32 MB they grow by moving their pages instead of copying them. `push` is now faster than the Goose version.
+- x86-64 aligns loop tops to 32 bytes: a jump in a loop that crossed a 32-byte boundary made identical code 15% slower depending on where it landed.
+- A new array of 1-, 2- or 4-byte elements starts with room for as many as fill its 16-byte block, so a short `[uint8]` no longer grows twice (building the word list of the word-count benchmark takes 30% fewer instructions). A key that `m[k] = (m[k] ?? d) + e` adds to a map is inserted where the lookup found room, without hashing it again.
+
 - Huge pages on Linux: blocks of 4 MB or more, and the regions small objects are cut from, ask the kernel for 2 MB pages, so a program that fills a lot of fresh memory takes a fraction of the page faults (splitting a 31 MB text into 4 million strings went from 48,000 to about 6,000). Large arrays grow into a fresh block instead of through `realloc`. `sum` is now faster than the Goose version and `push` within 3% of it; the word count is about 25% faster.
 - Floats: converting an integer to a float no longer waits for whatever last used the register (the setup of the particles benchmark is 2.5× faster), dividing by a constant power of two is an exact multiplication, and `int as float32` of a bounded integer is one instruction.
 - x86-64 aligns the top of every loop to 16 bytes, so a loop's speed no longer depends on where it lands in the executable (one unrelated change had made the particles loop 15% slower).
