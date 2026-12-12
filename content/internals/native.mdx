@@ -90,6 +90,82 @@ bf_1:
   [values in memory](./values.mdx).
 - **Interface calls** load the object's type id, index the dispatch table and call through it.
 
+## Functions with loops: register allocation
+
+On x86-64 for Linux and macOS, a function with a loop or a recursive call goes through a second generator,
+`compiler/src/native/rx.bn`, that keeps values in registers instead of the stack frame:
+
+```burn
+fun sum(a: [int]): int {
+    var total = 0
+    for x in a {
+        total += x
+    }
+    return total
+}
+```
+
+```text
+bf_1:
+    push rbp
+    mov rbp, rsp
+    xor r11d, r11d                    ; total
+    xor r10d, r10d                    ; the index
+    mov r9, qword ptr [rdi + 32]      ; the elements of a, loaded once
+    mov rdi, qword ptr [rdi + 16]     ; the length of a, loaded once
+    cmp r10, rdi
+    jge .Lx1_2
+.p2align 5
+.Lx1_0:
+    mov r8, qword ptr [r9 + r10*8 + 0]
+    add r11, r8
+    jo .Lxc1_1
+.Lx1_1:
+    add r10, 1
+    cmp r10, rdi
+    jl .Lx1_0
+.Lx1_2:
+    mov rax, r11
+    leave
+    ret
+```
+
+- **Lowering:** the function is turned into simple instructions over virtual registers: one per local and one per
+  intermediate value.
+- **Live ranges:** liveness over the basic blocks gives every virtual register the first and last instruction it
+  is live at, and whether it is live across a call.
+- **Allocation:** linear scan hands out registers in order of where the ranges start:
+  - values that live across a call get `rbx` and `r12` to `r15`, which calls keep; the others get `rsi`, `rdi`
+    and `r8` to `r11`;
+  - `rax`, `rcx` and `rdx` stay free for the instructions themselves;
+  - floats get `xmm2` to `xmm15`;
+  - when registers run out, the value used least often, counting uses in loops eight times per loop level, goes
+    to the stack;
+  - a result takes over the register of an operand that ends there, so `s = s + x` is one `add`;
+  - a value used much more often in loops than at the calls it lives across takes a register calls change, saved
+    around those calls.
+- **Floats:** `float32` values are kept and computed in single precision where that gives the same result as
+  computing in double precision and rounding (`p.x + p.vx` is one `addss`).
+- **Arrays in loops:** before a loop that calls nothing and pushes nothing, the address of the elements and the
+  length of every array local it reads are loaded once.
+- **Repeated accesses:** reading `pool[n].l` after `pool[n].v` checks the index once.
+- **Fields and memory:** a field that was just stored or loaded is not read again. A value loaded and used once
+  folds into the instruction that uses it.
+- **Shrink-wrapping:** when a function can return on a path from its start that calls nothing (the leaf case of a
+  recursive function), it saves the registers that calls keep only on the paths that go on.
+- **Cold paths:** error paths and slow paths into the runtime save only the registers that hold live values.
+
+A function that uses something this generator does not handle yet goes through `x86.bn` instead:
+
+- indirect and interface calls, and calls with more than six arguments;
+- `try` and inline assembly;
+- `def value` literals pushed through a temporary;
+- loops that add up an `int32` array, which `x86.bn` vectorizes;
+- every function on Windows.
+
+So does a function without loops or recursion, which `x86.bn` compiles faster. `BURN_RX=0` turns the generator
+off; `BURN_RX_WHY=1` prints, for every function it was given, why it left it to `x86.bn`.
+
 The ARM generator (`arm64.bn`) produces the same structure with ARM instructions: results in `x0`, the second operand
 in `x1`, locals relative to the frame pointer `x29`, addresses formed with `adrp`/`add`, constants built with
 `movz`/`movk`. Both generators share the data layout, the argument order and the decisions about what a program
