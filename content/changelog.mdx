@@ -11,6 +11,11 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Huge pages on Linux: blocks of 4 MB or more, and the regions small objects are cut from, ask the kernel for 2 MB pages, so a program that fills a lot of fresh memory takes a fraction of the page faults (splitting a 31 MB text into 4 million strings went from 48,000 to about 4,000). Large arrays grow into a fresh block instead of through `realloc`. `sum` is now faster than the Goose version and `push` within 3% of it; the word count is about 25% faster.
+- Floats: converting an integer to a float no longer waits for whatever last used the register (the setup of the particles benchmark is 2.5× faster), dividing by a constant power of two is an exact multiplication, and `int as float32` of a bounded integer is one instruction.
+- x86-64 aligns the top of every loop to 16 bytes, so a loop's speed no longer depends on where it lands in the executable (one unrelated change had made the particles loop 15% slower).
+- Counting into a map with string keys hashes, probes and adds in one assembly pass; `join` copies short pieces without a call and prefetches the next ones; arrays of `def value` records keep their element size instead of looking it up; and reading `a[i].f` folds the element address into the load.
+
 - Small recursive functions are inlined into themselves once in native code, so a tree walk or a recursive builder makes half as many calls; inlining also takes functions with array, record or string parameters and statements that read fields, elements and lengths. Building and dropping binary trees is about 27% faster, and pushing `def value` literals leaves no temporary behind.
 - Division and remainder by constants use a shorter multiply-and-shift sequence for most divisors (all of them for counters that are never negative), and dividing by a local that holds a constant is as fast as dividing by the constant.
 - `split` finds separators 16 bytes at a time, and checking that bytes are ASCII looks at 32 at a time, both with SSE2 on x86-64; making a string from ASCII bytes checks them once instead of twice.
