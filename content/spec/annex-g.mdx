@@ -9,25 +9,23 @@ group: Annexes
 
 ## G.1 Version described
 
-1. This specification describes **Burn 26.1**, the language of the 26.1 development series, as implemented by the
-   reference implementation at version `26.1.0-experimental-10` together with the changes listed as *Unreleased* in the
-   [changelog](../changelog.mdx) at the time of writing (in particular exceptions,
-   [9.3](./exceptions.mdx#93-exceptions)). The reference toolchain used to check this specification reports itself as
-   `Burn 26.1.0-experimental-10`.
+1. This specification describes **Burn 26.1**, the language of the first release of 2026, as implemented by the
+   reference implementation at version `26.1.0`. The reference toolchain used to check this specification reports
+   itself as `Burn 26.1.0`. Until 26.1.0 is published, its changes are listed as *Unreleased* in the
+   [changelog](../changelog.mdx).
 2. Burn uses yearly versions, `YY.RELEASE.PATCH` ([Burn standards](../standards.mdx#yearly-versions)). This
-   specification describes release 26.1. The experimental releases before `26.1.0` may still change the language,
-   and this specification is revised with them; later releases (`26.2.0`, `27.1.0`, ...) will have their own
-   revision. Patch releases do not change the language.
+   specification describes release 26.1; later releases (`26.2.0`, `27.1.0`, ...) will have their own revision.
+   Patch releases (`26.1.1`, ...) fix the implementation and do not change the language.
 3. The style conventions for Burn code ([Burn standards](../standards.mdx)) are not part of this specification.
 
 ## G.2 Language changes in the 26.1 series
 
-The following changes of the 26.1 series affect the language as specified here. Changes to tools, performance and
-the implementation are listed only in the changelog.
+The following changes of the 26.1 series (the experimental releases and the changes up to `26.1.0`) affect the language
+as specified here. Changes to tools, performance and the implementation are listed only in the changelog.
 
 | Release | Changes to the language | Clauses |
 | --- | --- | --- |
-| Unreleased | exceptions: `throw`, `try`, `catch`, `finally`, `Exception`; a program's own declarations win over standard ones imported under the same name; `toInt` and `toFloat` accept sized integers; new standard modules `std/csv`, `std/encoding`, `std/hash`, `std/url`, `std/cli`, `std/log`, `std/maps` and additions to `std/strings`, `std/math`, `std/list`, `std/collections` | [9](./exceptions.mdx), [13](./library.mdx) |
+| 26.1.0 (*Unreleased* in the changelog) | checked float-to-integer conversions; reported exceptions of unawaited tasks; `finally` after `?`; `is` between interfaces; `JsonError` from `JSON.parse`; exceptions: `throw`, `try`, `catch`, `finally`, `Exception`; a program's own declarations win over standard ones imported under the same name; `toInt` and `toFloat` accept sized integers; new standard modules `std/csv`, `std/encoding`, `std/hash`, `std/url`, `std/cli`, `std/log`, `std/maps` and additions to `std/strings`, `std/math`, `std/list`, `std/collections` | [9](./exceptions.mdx), [13](./library.mdx) |
 | experimental-10 | `def value` types, generic enums, `Result` and `?`, generic methods and interfaces, reflection, parameter annotations, `@Extern(lib: ...)`, `repeat` on arrays | [4.7.4](./types.mdx#474-value-types), [4.8](./types.mdx#48-enums), [4.12](./types.mdx#412-generics), [9.2](./exceptions.mdx#92-result-and-the--operator), [11.5](./ffi.mdx#115-shared-libraries-and-function-addresses) |
 | experimental-7 | `@Extern`: calling C and being called from C | [11](./ffi.mdx) |
 | experimental-6 | import aliases (`as`) and imports inside functions and blocks | [5.2](./declarations.mdx#52-imports) |

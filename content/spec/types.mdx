@@ -526,7 +526,7 @@ The cast `e as T` ([6.6.2](./expressions.mdx#662-as)) converts the value of `e` 
 | `T` | `T` | the value |
 | integer type | integer type | the same integer; traps ("cannot convert 300 to uint8") if it is not in the range of `T`; a constant that does not fit is a compile-time error |
 | `float`, `float32` | sized integer type | the value truncated toward zero; traps if NaN or if the truncated value is not in the range of `T` |
-| `float`, `float32` | `int` | the value truncated toward zero; the result for NaN and out-of-range values is unspecified ([Annex D](./annex-d.mdx)) |
+| `float`, `float32` | `int` | the value truncated toward zero; traps if NaN, infinite or if the truncated value is not in the range of `int` ("cannot convert 1e30 to int") |
 | integer type | `float`, `float32` | the nearest representable value |
 | `float` | `float32` | rounded to nearest binary32 |
 | `bool` | `int` | `1` for `true`, `0` for `false` |

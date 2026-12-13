@@ -20,7 +20,6 @@ group: Annexes
 
 | Behaviour | Clause |
 | --- | --- |
-| The result of `float as int` (and of other float-to-`int` conversions) for NaN and for values outside the range of `int` | [4.15](./types.mdx#415-explicit-conversions) |
 | The value of `n as E` for a plain enum `E` when `n` is not the ordinal of a variant | [4.15](./types.mdx#415-explicit-conversions) |
 | Whether two separately created closures with the same code are equal under `==` | [4.10](./types.mdx#410-function-types) |
 | The result of `==` on distinct cyclic structures | [6.4.5](./expressions.mdx#645-equality) |
@@ -29,7 +28,6 @@ group: Annexes
 | The value read from a global variable before its initialization, where the use is not diagnosed (calls through function values, cycles of imports) | [5.4.4](./declarations.mdx#544-initialization-order-of-globals), [12.2](./execution.mdx#122-module-initialization) |
 | When the storage of an unreachable value is reclaimed | [8.3](./memory.mdx#83-lifetime-and-reclamation) |
 | The relative order of the actions of different tasks, including the order of their output | [10.5](./concurrency.mdx#105-ordering-guarantees) |
-| Whether a diagnostic is written for an exception stored in a future that is never awaited | [9.3.6](./exceptions.mdx#936-exceptions-and-await) |
 | The results of library functions that depend on the environment (time, time zone, random numbers, the file system, the network, other programs) beyond their descriptions | [13.1](./library.mdx#131-general) |
 
 ## D.3 Undefined behaviour
@@ -47,35 +45,10 @@ group: Annexes
 
 ## D.4 Open issues and known deviations
 
-1. This subclause records places where the reference implementation (Burn 26.1.0-experimental-10) does not behave
+1. This subclause records places where the reference implementation (Burn 26.1.0) does not behave
    as this specification requires, and questions this specification leaves open. It is informative. Each item gives
    a minimal program.
-2. **`?` inside `try` skips `finally`.** When `?` returns from a function from within a `try` block that has a
-   `finally` block, the `finally` block does not run ([9.2](./exceptions.mdx#92-result-and-the--operator), rule 5).
-
-   ```burn
-   fun f(x: int?): int? {
-       try {
-           var y = x?
-           return y + 1
-       } catch (e: Exception) {
-       } finally {
-           print("finally")     // not printed for f(null)
-       }
-       return 0
-   }
-   print(f(null))
-   ```
-
-3. **`try` with only `finally` is rejected.** A `try` statement without `catch` clauses, in a module that does not
-   otherwise mention `throw` or `Exception`, is rejected with "exceptions need the standard library's `Exception`,
-   which this program does not have" ([9.3.1](./exceptions.mdx#931-exception-types), rule 1).
-
-   ```burn
-   try { print(1) } finally { print("fin") }
-   ```
-
-4. **Method syntax on values of enums with data.** `x.f()` where `f` is a function whose first parameter has the
+2. **Method syntax on values of enums with data.** `x.f()` where `f` is a function whose first parameter has the
    type of `x`, an enum with data, is rejected although rule 4 of [6.10.3](./expressions.mdx#6103-method-calls)
    allows it. The message calls the enum an interface. This also affects the functions of `std/result`
    (`r.isOk()`). Plain enums, interfaces and the other types are not affected.
@@ -87,7 +60,7 @@ group: Annexes
    print(x.show())     // "interface D has no method `show`"
    ```
 
-5. **Inference through generic interfaces.** An argument whose parameter type is an instance of a generic interface
+3. **Inference through generic interfaces.** An argument whose parameter type is an instance of a generic interface
    does not bind the interface's type arguments ([4.12.3](./types.mdx#4123-type-argument-inference)).
 
    ```burn
@@ -98,7 +71,7 @@ group: Annexes
    print(take(src))    // "cannot tell which type to use for `T`"
    ```
 
-6. **Inclusive ranges at the maximum `int`.** `for i in a..=b` with `b` equal to the maximum `int` does not stop
+4. **Inclusive ranges at the maximum `int`.** `for i in a..=b` with `b` equal to the maximum `int` does not stop
    after `b` ([7.4.3](./statements.mdx#743-for-in-loops)).
 
    ```burn
@@ -110,18 +83,42 @@ group: Annexes
    print(n)            // 6; 2 is required
    ```
 
-7. **Float to `int` conversion.** `as int` on NaN or on a value outside the range of `int` gives the minimum `int`
-   on the native and bvm targets, and on the JavaScript target a value that is not an `int` (`print(1e30 as int)`
-   prints `1e+30`); the conversion to sized integer types traps. This specification leaves the result unspecified
-   (D.2); trapping, as for the sized types, is the expected resolution.
-8. **Unchecked enum casts.** `n as E` for a plain enum does not check that `n` is an ordinal of `E`
+5. **Unchecked enum casts.** `n as E` for a plain enum does not check that `n` is an ordinal of `E`
    (`7 as C` is printed as `7`).
-9. **Exceptions in tasks that are never awaited** are discarded on every target. The JavaScript runtime contains a
-   report for them ("uncaught exception ... in an async task that nothing awaited") that is never invoked.
-10. **Return in a function without a result type.** For `fun v(): void { return 1 }` the diagnostic reads "`v` does
+6. **Unawaited futures held in globals.** An exception in a task whose future is stored in a global variable and
+   never awaited is not reported on the native and bvm targets: the program ends with exit status 0
+   ([9.3.6](./exceptions.mdx#936-exceptions-and-await), rule 2). The JavaScript target reports it as required.
+
+   ```burn
+   async fun bad(): int {
+       throw new Exception("lost")
+   }
+   var f = bad()
+   print("end")        // then exit status 1 is required
+   ```
+
+7. **Return in a function without a result type.** For `fun v(): void { return 1 }` the diagnostic reads "`v` does
     not declare a return type, but returns int" and suggests the malformed fix `fun v(): int: void`.
-11. **Visibility of library helpers.** Top-level declarations and struct members of the standard modules that are
+8. **Visibility of library helpers.** Top-level declarations and struct members of the standard modules that are
     not marked `priv` are visible to programs (13.1, rule 5), for example `cText` and `dlOpen` in `std/dynlib` and
     the field `entries` of `Set`.
-12. **Data races through calls.** The constraints of [10.4](./concurrency.mdx#104-data-race-rules) are not applied
+9. **Data races through calls.** The constraints of [10.4](./concurrency.mdx#104-data-race-rules) are not applied
     to non-async functions called from an async function, nor to fields of objects given to a task.
+10. **Initialization order through function values.** The analysis of
+    [5.4.4](./declarations.mdx#544-initialization-order-of-globals) treats a call through a function value as a
+    possible call of every lambda and function of the same arity whose value is taken, and so rejects programs that
+    never read an uninitialized global ("`x` is used before it is initialized").
+
+    ```burn
+    fun counter(): fun(): int {
+        var n = 0
+        return fun(): int {
+            n += 1
+            return n
+        }
+    }
+    var c = counter()
+    print(c())          // rejected: "this runs `<lambda:11>`, which reads `x`"
+    var x = 1
+    var f = fun(): int { return x }
+    ```

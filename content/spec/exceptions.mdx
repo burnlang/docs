@@ -32,7 +32,7 @@ group: Clauses
 | `!!` on `null` | `unexpected null value` |
 | `as` on a value of another dynamic type | `cannot cast value of type int to string` |
 | `as` from `null` to a non-optional type | `cannot cast value of type null to int` |
-| float to a sized integer type, out of range | `cannot convert 256.0 to uint8` |
+| float to an integer type (`as`, `toInt`, `floor`, `ceil`, `round`) when NaN, infinite or out of range | `cannot convert 256.0 to uint8`, `cannot convert NaN to int` |
 | `pop()` on an empty array | `pop from empty array` |
 | `toInt` on text that is not an integer | `cannot convert "x" to int` |
 | using an object after `destroy` ([8.4](./memory.mdx#84-destroy)) | `this object was destroyed and can no longer be used` |
@@ -85,10 +85,6 @@ group: Clauses
 5. The return performed by `?` is a return in the sense of [7.5](./statements.mdx#75-the-return-statement): it ends
    the function, and the function's result is the `Err` or `null` value. `finally` blocks of `try` statements that
    enclose the `?` and are inside the same function shall run before the function returns ([9.3.4](#934-finally)).
-
-   > **Note.** The reference implementation does not run such `finally` blocks when `?` returns; see
-   > [Annex D](./annex-d.mdx#d4-open-issues-and-known-deviations).
-
 6. The text form of a value of `Result` shows the type arguments: `Result<int, string>.Ok(3)`,
    `Result<int, string>.Err("empty")`.
 
@@ -222,7 +218,8 @@ group: Clauses
    (9.3.6) into one of these, the program ends: the implementation writes a diagnostic to the standard error stream
    and ends the process with exit status 1. `finally` blocks between the `throw` and the top have run before.
 2. The diagnostic should be `runtime error: uncaught exception <T>: <message>`, where `<T>` is the name of the
-   exception's dynamic type and `<message>` its `message` field, with the location of the `throw`.
+   exception's dynamic type and `<message>` its `message` field, with the location of the `throw` that first raised
+   the exception (a re-raise in a `catch` block, 9.3.2 rule 3, does not change it).
 
 > **Example.**
 >
@@ -236,9 +233,11 @@ group: Clauses
 1. An exception that propagates out of the body of an `async` function is stored in the function's future
    ([10.2](./concurrency.mdx#102-async-functions)). Each `await` of that future raises the stored exception at the
    `await` expression, where it propagates as if raised there.
-2. If the future of a task that ended with an exception is never awaited, the exception is not reported. Whether
-   the implementation writes a diagnostic for it is unspecified; the reference implementation discards it and the
-   exit status is not affected.
+2. If a task ends with an exception and its future is never awaited, the program ends with a runtime error when
+   it would otherwise end normally ([12.4](./execution.mdx#124-program-termination)): after `main` returns (or the
+   last top-level statement completes) and the started tasks have completed, the implementation writes a diagnostic
+   and ends the process with exit status 1. The diagnostic should be `runtime error: uncaught exception <T> in an
+   async task that nothing awaited: <message>`, with the location of the `throw`.
 
 > **Example.**
 >

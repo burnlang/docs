@@ -76,7 +76,8 @@ group: Clauses
 1. A program **ends normally** when `main` returns, or, without `main`, when initialization of the root module
    completes. When a program ends normally, the implementation shall wait until every task that was started
    ([10.5](./concurrency.mdx#105-ordering-guarantees)) has completed, flush the standard output and standard error
-   streams, and end the process with exit status 0.
+   streams, and end the process with exit status 0, unless a task ended with an exception that nothing awaited
+   ([9.3.6](./exceptions.mdx#936-exceptions-and-await)), which ends the program with a runtime error.
 2. A program ends **with a runtime error** as described in [9.1](./exceptions.mdx#91-runtime-errors) (exit status 1),
    including an uncaught exception ([9.3.5](./exceptions.mdx#935-uncaught-exceptions)). Running tasks are not waited
    for.

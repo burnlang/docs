@@ -11,12 +11,13 @@ group: Clauses
 
 1. The **library** consists of the built-in functions (13.2) and the standard modules (13.4). A conforming hosted
    implementation shall provide all of them with the signatures and behaviour given in this clause. An implementation
-   for a freestanding environment (the reference implementation's `--no-std` builds) need provide only `print`,
-   `eprint`, `write` and the functions of 13.2.4 to 13.2.7; which other parts it provides is implementation-defined.
+   for a freestanding environment (the reference implementation's `--no-std` builds) provides an
+   implementation-defined subset of the library.
 2. Each declaration is given by a **synopsis**, a Burn declaration without its body, followed by a description. The
    description specifies the required behaviour: the result, the effects, and when the function traps
    ([9.1](./exceptions.mdx#91-runtime-errors)). *Parameters:* names the role of each parameter, *Result:* the value
-   returned, *Fields:* the meaning of the fields of a type, *Traps:* the conditions under which a call is a runtime
+   returned, *Fields:* the meaning of the fields of a type, *Throws:* the exceptions a call raises
+   ([9.3](./exceptions.mdx#93-exceptions)), *Traps:* the conditions under which a call is a runtime
    error. Where no trap is listed, a call with arguments of the declared types does not trap, except for resource
    exhaustion ([8.7](./memory.mdx#87-resource-exhaustion)).
 3. Results that depend on the environment (the time, the time zone, random numbers, the file system, the network,
@@ -992,8 +993,8 @@ pub def struct JsonError(message: string, offset: int) : Exception(message) {}
 
 - `JSON`: Helpers to read and write JSON. Parsed JSON is returned as `any`: objects become `{string: any}` maps,
   arrays become `[any]` lists, and numbers, strings, booleans and `null` become the matching Burn values.
-  - `JSON.parse`: Parses JSON text. *Parameters:* `text`: the JSON text. *Result:* the parsed value. *Traps:*
-    JsonError when the text is not valid JSON; it can be caught with `try`.
+  - `JSON.parse`: Parses JSON text. *Parameters:* `text`: the JSON text. *Result:* the parsed value. *Throws:*
+    `JsonError` when the text is not valid JSON; it can be caught with `try`.
   - `JSON.stringify`: Converts a value to compact JSON text. *Parameters:* `value`: the value to convert. *Result:*
     the JSON text, without spaces or line breaks.
   - `JSON.get`: Returns the value stored under a key of a JSON object. *Parameters:* `value`: the JSON object;

@@ -180,7 +180,8 @@ value) unless it is a constant, and shall not assign any global variable
 3. Where the use is hidden from the analysis of rule 2 (for example through a function value whose target cannot be
    determined, or across modules that import each other cyclically), the value read is unspecified
    ([Annex D](./annex-d.mdx)). The reference implementation treats a call through a function value as a possible call
-   of every function of the same arity whose value is taken.
+   of every function and lambda of the same arity whose value is taken, and reports the read; this rejects some
+   programs that never read the variable ([D.4](./annex-d.mdx#d4-open-issues-and-known-deviations)).
 
 ## 5.5 Functions
 

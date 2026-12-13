@@ -29,7 +29,6 @@ group: Annexes
 | --- | --- | --- | --- |
 | `int` values | exact 64-bit | exact 64-bit | JavaScript numbers: exact only up to 2⁵³ in magnitude; larger values are rounded, and overflow is detected only when the rounded result exceeds the range ([4.3](./types.mdx#43-numeric-semantics)) |
 | `uint64` values | exact | exact | exact (BigInt) |
-| `float as int` for NaN or out of range | minimum `int` | minimum `int` | a value that is not an integer |
 | `async` calls | a new OS thread per task | a new OS thread per task | the body runs to completion at the call |
 | `sleep(ms)` in a task | suspends the task | suspends the task | blocks the whole program |
 | `asm` sections | `x86_64` or `arm64` | `bvm` | `js` |
@@ -66,5 +65,4 @@ group: Annexes
 > - keeps `int` values within ±2⁵³ (or does not target JavaScript);
 > - does not depend on the order of output of different tasks, and awaits every task whose effects it needs;
 > - guards C calls and `std/dynlib` behind a check of the target, or provides `asm` and `else` sections;
-> - does not convert NaN or out-of-range floats to `int`;
 > - uses only the behaviour this specification defines.

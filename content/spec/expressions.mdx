@@ -440,7 +440,8 @@ A call `e.m(args)` is resolved as follows; the first applicable rule is used.
    ([5.5](./declarations.mdx#55-functions)).
 2. **Capture.** The body may use the local variables and parameters of the enclosing functions and blocks. Such a
    variable is **captured by reference**: the lambda and the enclosing code share one variable, and an assignment by
-   either is seen by the other, also after the enclosing function has returned.
+   either is seen by the other, also after the enclosing function has returned. For a captured variable of a value
+   type ([4.7.4](./types.mdx#474-value-types)), assigning a field through the lambda changes the shared variable.
 3. Each iteration of a `for` loop has its own loop variable, so a lambda created in an iteration sees the value of
    that iteration.
 4. Lambdas may be recursive through a variable of function type that is assigned after its declaration.
