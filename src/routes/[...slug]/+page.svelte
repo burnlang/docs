@@ -62,6 +62,7 @@
         <p class="next-steps">
           <a class="primary" href={resolve('/[...slug]', { slug: 'getting-started' })}>Get started</a>
           <a href={resolve('/[...slug]', { slug: 'language/syntax' })}>Take the syntax tour</a>
+          <a href={resolve('/[...slug]', { slug: 'spec' })}>Read the specification</a>
         </p>
       </div>
       <div class="sample">{@html data.home.sample}</div>

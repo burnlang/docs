@@ -1,0 +1,49 @@
+---
+title: Annex C Implementation-defined behaviour
+description: Every behaviour this specification leaves to the implementation, which a conforming implementation documents, with the choices of the reference implementation.
+order: 103
+group: Annexes
+---
+
+# Annex C (normative) Implementation-defined behaviour
+
+## C.1 General
+
+A conforming implementation shall document its choice for each item of this annex
+([1.4](./general.mdx#14-conformance)). The column *Reference implementation* records the choices of Burn 26.1; it is
+informative.
+
+## C.2 Translation
+
+| Item | Clause | Reference implementation |
+| --- | --- | --- |
+| The text and form of diagnostics, other than that a diagnostic is issued | [1.4](./general.mdx#14-conformance), [Annex F](./annex-f.mdx) | the messages of Annex F, with source excerpts, help lines and suggested fixes |
+| How source files are named and found, and how a path in an import that depends on the file system is resolved | [5.2.2](./declarations.mdx#522-import-paths) | relative to the importing file, then to the working directory |
+| Packages: how package paths are resolved and fetched | [5.2.2](./declarations.mdx#522-import-paths) | `burn.toml` dependencies |
+| The meaning of imports of compiled bytecode libraries (`.bvm`, `.bvmc`, `.bar`) | [5.2.2](./declarations.mdx#522-import-paths) | the library's functions become available at the top level |
+| The meaning of `@Native`, `@Export`, `@Inject`, `@Overwrite` and `@Redirect` | [5.12.2](./declarations.mdx#5122-built-in-annotations) | host functions, bytecode exports and bytecode mixins of bvm |
+| The maximum number of instances of one generic declaration | [4.12](./types.mdx#412-generics) | 256 |
+| Whether `float32` operations are evaluated in binary32 directly or in binary64 with rounding to binary32 | [4.3](./types.mdx#43-numeric-semantics) | binary64 with rounding |
+| The targets for which `asm` sections exist, and the rules a section must obey | [7.13](./statements.mdx#713-the-asm-statement) | `x86_64`, `arm64`, `bvm`, `js`; the platform ABI's preserved registers and stack balance |
+| Which parts of the library a freestanding implementation provides | [13.1](./library.mdx#131-general) | `--no-std` builds keep the built-in functions that need no runtime services; `async` is unavailable |
+
+## C.3 Execution
+
+| Item | Clause | Reference implementation |
+| --- | --- | --- |
+| The text of runtime-error messages and the form of the location shown | [9.1](./exceptions.mdx#91-runtime-errors) | `runtime error: <message>`, then `--> file:line:column`, the source line and a help line |
+| The amount of storage available | [8.7](./memory.mdx#87-resource-exhaustion) | limited by the system, or by `BURN_MAX_HEAP_MB` |
+| The maximum depth of nested calls | [8.7](./memory.mdx#87-resource-exhaustion) | limited by the stack size of the thread |
+| Whether tasks run concurrently with the task that started them | [10.1](./concurrency.mdx#101-general) | concurrently, one OS thread per task, on native and bvm; run to completion when started, on JavaScript |
+| Whether standard output is buffered | [12.6](./execution.mdx#126-standard-streams) | buffered; flushed before standard error is written and at exit |
+| The exit status observed for `exit(code)` with `code` outside 0 to 255 | [12.4](./execution.mdx#124-program-termination) | the low 8 bits on POSIX systems |
+| How the results of environment-dependent library functions are obtained (clock, time zone, random source, HTTP transport) | [13.1](./library.mdx#131-general), [13.4.10](./library.mdx#13410-stdhttp) | the system clock and time zone; a seeded pseudo-random generator; HTTP by the runtime for `http://` and by `curl` for `https://` (always `curl` on JavaScript) |
+
+## C.4 Foreign function interface
+
+| Item | Clause | Reference implementation |
+| --- | --- | --- |
+| How object files and libraries are given to the linker | [11.5.1](./ffi.mdx#1151-linked-symbols) | `burn build --link`, `link` in `burn.toml` |
+| How a short library name is mapped to file names | [11.5.2](./ffi.mdx#1152-libraries-loaded-at-run-time) | `lib<name>.so`, `lib<name>.so.0` to `.so.9`; `lib<name>.dylib`, `<name>.framework`; `<name>.dll`, `lib<name>.dll` |
+| The size and representation of an `@Extern` global variable | [11.8](./ffi.mdx#118-extern-global-variables) | 8 bytes; an `int` as `int64_t` |
+| The representation reached through `__addr` | [13.2.13](./library.mdx#13213-reserved-names) | the runtime's object layout |

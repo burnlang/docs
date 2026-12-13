@@ -1,0 +1,267 @@
+---
+title: 2 Lexical structure
+description: Source encoding, line terminators, whitespace, comments, identifiers, keywords, literals, string templates, operators and the rules that end a statement.
+order: 2
+group: Clauses
+---
+
+# 2 Lexical structure
+
+## 2.1 Source text
+
+1. A source file is a sequence of bytes that shall be valid UTF-8 (RFC 3629). Its characters are the Unicode scalar
+   values the bytes encode.
+2. A source file is translated by dividing it into **tokens** from left to right; at each point the longest sequence
+   of characters that forms a token is taken (the *longest match* rule), except where this clause states otherwise.
+   Whitespace and comments separate tokens and are otherwise discarded, but whether a line terminator occurred
+   between two tokens is recorded ([2.9](#29-line-terminators-and-statement-termination)).
+3. If the first two characters of a file are `#!`, everything up to the first line feed is ignored (an interpreter
+   line). `#` has no other meaning in Burn.
+4. A character that cannot begin a token is a compile-time error (reference message: ``unexpected character `c` ``).
+
+> **Note.** The reference implementation does not skip a byte order mark (U+FEFF) at the start of a file; it reports
+> it as an unexpected character. A strictly conforming program has no byte order mark.
+
+## 2.2 Line terminators and whitespace
+
+1. A **line terminator** is the character LINE FEED (U+000A). A CARRIAGE RETURN (U+000D) is whitespace, so lines
+   ending in CR LF behave as lines ending in LF.
+2. **Whitespace** is SPACE (U+0020), CHARACTER TABULATION (U+0009) and CARRIAGE RETURN (U+000D). No other
+   character is whitespace outside comments and string literals.
+3. Line numbers start at 1 and increase after each line feed. Columns count characters from 1.
+
+## 2.3 Comments
+
+1. A **line comment** starts with `//` outside a string literal and extends to the end of the line. It does not
+   include the line terminator.
+2. A **block comment** starts with `/*` and ends with the matching `*/`. Block comments **nest**: each `/*` inside a
+   block comment opens a further level that needs its own `*/`. A block comment that is not closed before the end of
+   the file is a compile-time error ("unterminated block comment"). A line feed inside a block comment counts as a
+   line terminator for [2.9](#29-line-terminators-and-statement-termination).
+3. A block comment that starts with `/**` is a **documentation comment** (Burndoc). It is a comment for the purposes
+   of this specification; tools may give it meaning when it immediately precedes a declaration. Its contents (tags
+   such as `@param`) have no effect on the meaning of a program.
+
+> **Example.**
+>
+> ```burn
+> /* outer /* inner */ still a comment */
+> print(1) // 1
+> ```
+
+## 2.4 Identifiers
+
+```text
+IDENT       = ident_start { ident_char } ;     (* and not a reserved keyword *)
+ident_start = "A".."Z" | "a".."z" | "_" | non_ascii_alnum ;
+ident_char  = ident_start | "0".."9" ;
+```
+
+1. An identifier is a maximal sequence of characters that starts with an ASCII letter, `_` or a non-ASCII character
+   that is *alphanumeric*, and continues with ASCII letters, ASCII digits, `_` and non-ASCII alphanumeric
+   characters. A character is alphanumeric when it has the Unicode property `Alphabetic` or the general category
+   `Nd`, `Nl` or `No`.
+2. Identifiers are case-sensitive and compared by their sequence of scalar values. No normalization is applied.
+3. A sequence that forms a reserved keyword ([2.5](#25-keywords)) is not an identifier.
+4. The identifier `_` has no special lexical meaning; [6.12](./expressions.mdx#612-match-expressions) gives it a
+   meaning in enum patterns.
+
+> **Example.** `count`, `_tmp`, `Point3D`, `名前` and `größe` are identifiers.
+
+## 2.5 Keywords
+
+1. The following 22 words are **reserved keywords**. They are tokens of their own and cannot be used as identifiers:
+
+   ```text
+   as       async    await    break    const    continue def      else
+   false    for      fun      if       import   in       is       null
+   priv     pub      return   true     var      while
+   ```
+
+2. The following words are **contextual keywords**: they are identifiers that have a special meaning only in the
+   positions the grammar ([Clause 3](./syntax.mdx)) gives them, and can be used as names elsewhere:
+
+   ```text
+   abstract   annotation asm        catch      class      destroy    enum
+   finally    interface  match      new        record     self       static
+   struct     throw      trait      try        type       unsafe     value
+   ```
+
+   > **Note.** Using a contextual keyword as a name is permitted but can make code hard to read; for example a
+   > variable named `match` followed by `{` on the same line starts a `match` expression.
+
+3. The names of the built-in types ([4.2](./types.mdx#42-primitive-types)) and of the built-in annotations
+   ([5.12](./declarations.mdx#512-annotations)) are not keywords. [Annex B](./annex-b.mdx) lists all of them.
+
+## 2.6 Literals
+
+### 2.6.1 Integer literals
+
+```text
+INT_LIT  = dec_lit | hex_lit | bin_lit | oct_lit ;
+dec_lit  = digit { digit | "_" } ;
+hex_lit  = "0" ( "x" | "X" ) { hex_digit | "_" } ;
+bin_lit  = "0" ( "b" | "B" ) { "0" | "1" | "_" } ;
+oct_lit  = "0" ( "o" | "O" ) { "0".."7" | "_" } ;
+```
+
+1. Underscores may appear anywhere among the digits after the first character and are ignored. A decimal literal
+   may have leading zeros; they do not make it octal (`007` is seven).
+2. After the prefix of a hexadecimal, binary or octal literal, the lexer takes the maximal run of ASCII letters,
+   digits and underscores; if the run (without underscores) is empty or contains a character that is not a digit of
+   the radix, the literal is a compile-time error ("invalid number literal").
+3. The value of an integer literal is a non-negative integer. If it is at most 2⁶³−1 the literal is an ordinary
+   integer literal. If it is greater than 2⁶³−1 and at most 2⁶⁴−1 it is a *large integer literal*, which is only
+   valid where [4.3.4](./types.mdx#434-integer-literals) allows it. A decimal literal greater than 2⁶⁴−1 is a
+   compile-time error ("integer literal is too large"); a radix literal greater than 2⁶⁴−1 is "invalid number literal".
+4. There is no negative integer literal: `-5` is the unary minus applied to `5`
+   ([6.7.1](./expressions.mdx#671-unary-minus)). The minus sign applied directly to the decimal literal
+   `9223372036854775808` produces the smallest `int`.
+
+### 2.6.2 Floating-point literals
+
+```text
+FLOAT_LIT = dec_lit "." digit { digit | "_" } [ exponent ]
+          | dec_lit exponent ;
+exponent  = ( "e" | "E" ) [ "+" | "-" ] digit { digit } ;
+```
+
+1. A floating-point literal has a fractional part, an exponent or both. A `.` is part of a number only when a digit
+   follows it: `1.5` is one token, `1.e3` is the integer `1` followed by `.` and the identifier `e3`, and `1..3` is
+   `1`, `..`, `3`.
+2. Underscores are allowed in the integer and fractional parts, not in the exponent.
+3. The value is the decimal number the literal denotes, rounded to the nearest binary64 value (ties to even). The
+   literal has type `float` unless [4.3.5](./types.mdx#435-floating-point-literals) gives it type `float32`.
+
+### 2.6.3 String literals
+
+```text
+STRING_LIT = '"' { str_char | escape | template_part } '"'
+           | "'" { str_char | escape | template_part } "'" ;
+escape     = "\" ( "n" | "t" | "r" | "0" | "\" | '"' | "'" | "$" | "u{" hex_scalar "}" ) ;
+```
+
+1. A string literal is enclosed in double quotes or in single quotes; the two forms are equivalent. A string literal
+   cannot contain a line feed: a line feed before the closing quote is a compile-time error ("unterminated string
+   literal").
+2. Inside a string literal, `\` starts an **escape sequence**:
+
+   | Escape | Character |
+   | --- | --- |
+   | `\n` | LINE FEED U+000A |
+   | `\t` | CHARACTER TABULATION U+0009 |
+   | `\r` | CARRIAGE RETURN U+000D |
+   | `\0` | NULL U+0000 |
+   | `\\` | `\` |
+   | `\"` | `"` |
+   | `\'` | `'` |
+   | `\$` | `$` (prevents a template, see 2.6.4) |
+   | `\u{h}` | the Unicode scalar value with the hexadecimal number `h` |
+
+   In `\u{h}`, `h` is one or more hexadecimal digits (an optional leading `+` is accepted) whose value is a Unicode
+   scalar value, that is at most `10FFFF` and not in the surrogate range `D800`–`DFFF`; otherwise the escape is a
+   compile-time error ("invalid unicode escape"). Any other character after `\` is a compile-time error ("unknown
+   escape sequence").
+3. Every other character stands for itself. A string literal has type `string`; its value is the sequence of
+   characters it denotes.
+
+> **Note.** There is no character type and no character literal; a string of length 1 is used instead
+> ([4.2.6](./types.mdx#426-string)). There are no raw or multi-line string literals.
+
+### 2.6.4 String templates
+
+```text
+template_part = "${" expression "}" ;
+```
+
+1. Inside a string literal, `${` not preceded by an escaping `\` starts a **template part**. The template part
+   extends to the matching `}`: braces are counted, and quoted strings inside the part are skipped (so a `}` inside
+   such a string does not end the part). The template part shall end on the same line; otherwise the program is
+   ill-formed ("unterminated `${` in string template").
+2. The text of the template part is lexed as Burn tokens, recursively, and parsed as one `expression`
+   ([Clause 6](./expressions.mdx)); tokens left after the expression are a compile-time error.
+3. A string literal with at least one template part is a **template literal**; its meaning is given in
+   [6.14](./expressions.mdx#614-string-templates). A `$` that is not followed by `{` is an ordinary character.
+
+> **Example.**
+>
+> ```burn
+> var n = 3
+> print("n + 1 = ${n + 1}, nested: ${"<${n}>"}")  // n + 1 = 4, nested: <3>
+> print("price: \${n}")                           // price: ${n}
+> ```
+
+### 2.6.5 Boolean and null literals
+
+`true` and `false` are the literals of type `bool`. `null` is the null literal ([4.4](./types.mdx#44-optional-types)).
+
+## 2.7 Operators and punctuators
+
+The following character sequences are tokens. By the longest-match rule, `>>>=` is one token, not `>>` followed
+by `>=`:
+
+```text
++    -    *    /    %    =    +=   -=   *=   /=   %=
+==   !=   <    >    <=   >=   &&   ||   !
+&    |    ^    ~    <<   >>   >>>  &=   |=   ^=   <<=  >>=  >>>=
+(    )    {    }    [    ]    ,    ;    :    ::   .    ..   ..=
+?    ?.   ??   ->   =>   @
+```
+
+1. `!!` is not a token; the non-null assertion ([6.6.5](./expressions.mdx#665-non-null-assertion)) is two `!` tokens
+   with nothing between them.
+2. When the parser expects `>` to close a list of type arguments or type parameters and the next token is `>>`,
+   `>>>`, `>=`, `>>=` or `>>>=`, the token is split and its first `>` is used. This allows `Map<string, List<int>>`.
+
+## 2.8 Inline assembly text
+
+1. When the identifier `asm` begins a statement (it is the first token of a line, or follows `{`, `}` or `;`) and the
+   next non-blank character on the same line is `{`, the lexer reads an **asm block** instead of ordinary tokens.
+2. Inside an asm block, the lexer reads a sequence of sections. Each section starts with a name made of ASCII
+   letters, digits and `_`, then optional spaces or tabs, then `{`. For a section whose name is not `else`, the text
+   up to the matching `}` (braces counted, comments and strings not recognized) becomes a single `ASM_TEXT` token.
+   The section named `else` is lexed as ordinary Burn tokens. The block ends at the `}` that closes it.
+3. An asm block or section that is not closed is a compile-time error. The meaning of asm blocks is given in
+   [7.13](./statements.mdx#713-the-asm-statement).
+
+## 2.9 Line terminators and statement termination
+
+1. Burn has no mandatory statement terminator. Each token records whether a line terminator (in whitespace or in a
+   block comment) occurred between it and the previous token; such a token is said to be **on a new line**. The
+   first token of a file and the end of the file are on a new line.
+2. A statement ends at a `;`, before a token on a new line, before `}` or at the end of the file
+   ([7.1](./statements.mdx#71-general)). A statement that is followed by any other token is a compile-time error
+   ("expected end of statement").
+3. Because of rule 2, the grammar only continues an expression onto the next line where it cannot be complete. The
+   following tokens **do not** continue an expression when they are on a new line, and instead begin a new
+   statement:
+
+   | Token on a new line | Is not read as |
+   | --- | --- |
+   | `-` | binary subtraction |
+   | `(` | a call |
+   | `[` | an index |
+   | `?` | the `?` operator |
+   | `!` `!` | the non-null assertion |
+   | `!` before `is` | `!is` |
+   | `is` | a type test |
+   | `as` | a cast |
+   | `<` after a type name | type arguments |
+   | `?` after a type | an optional type |
+   | `{` after an expression | a struct literal, an `if`/`while` body continuation, or a `match` body |
+
+   Every other binary operator, `.` and `?.` continue the expression on the next line. This is expressed by `NONL`
+   in the grammar.
+
+> **Example.**
+>
+> ```burn
+> var a = 5
+> var b = a
+>     + 3      // continues: b is 8
+> var c = a
+> -3           // a new statement: c is 5, then the value -3 is computed and discarded
+> print(b, c)  // 8 5
+> ```
+
+4. Extra `;` tokens are allowed between items, statements, members and match arms and have no effect.

@@ -16,13 +16,20 @@ const SECTIONS: Record<string, string> = {
   tooling: 'Tools',
   internals: 'How Burn works',
   bvm: 'The Burn VM',
-  guides: 'Guides'
+  guides: 'Guides',
+  spec: 'Specification'
 };
 
-/** The area of the site a section belongs to: the documentation, or the guides with their own navigation. */
+/** The sections that are areas of their own, with their own navigation: the guides and the specification. */
 const GUIDES = 'guides';
+const SPEC = 'spec';
 /** The groups of the guides, in the order the navigation and the start page show them. */
 const GUIDE_GROUPS = ['Programs', 'Writing Burn', 'Projects and tools', 'Native code'];
+/** The groups of the specification, in the order its navigation shows them. */
+const SPEC_GROUPS = ['Clauses', 'Annexes'];
+
+/** The area of the site a page belongs to. */
+export type Area = 'docs' | 'guides' | 'spec';
 
 const BLURBS: Record<string, string> = {
   language: 'The language itself: variables and types, functions and closures, match, structs and enums, generics, null safety, modules, async and inline assembly.',
@@ -265,11 +272,11 @@ export function sectionTitle(section: string): string {
   return SECTIONS[section] ?? section;
 }
 
-/** The navigation of the documentation, by section; the guides have their own. */
+/** The navigation of the documentation, by section; the guides and the specification have their own. */
 export function navigation(): NavSection[] {
   const sections: NavSection[] = [];
   for (const p of pages) {
-    if (p.section === GUIDES) {
+    if (p.section === GUIDES || p.section === SPEC) {
       continue;
     }
     let s = sections.find((x) => x.id === p.section);
@@ -282,28 +289,38 @@ export function navigation(): NavSection[] {
   return sections;
 }
 
-/** The navigation of the guides: the start page, then the guides by their `group`. */
-export function guidesNavigation(): NavSection[] {
+/** The navigation of an area with its own start page: the start page, then the pages by their `group`. */
+function groupedNavigation(section: string, title: string, startTitle: string, groups: string[]): NavSection[] {
   const sections: NavSection[] = [];
   for (const p of pages) {
-    if (p.section !== GUIDES) {
+    if (p.section !== section) {
       continue;
     }
-    const id = p.slug === GUIDES ? '' : p.group;
+    const id = p.slug === section ? '' : p.group;
     let s = sections.find((x) => x.id === id);
     if (!s) {
-      s = { id, title: id === '' ? 'Guides' : id, pages: [] };
+      s = { id, title: id === '' ? title : id, pages: [] };
       sections.push(s);
     }
-    s.pages.push({ slug: p.slug, title: p.slug === GUIDES ? 'All guides' : p.title, href: href(p.slug) });
+    s.pages.push({ slug: p.slug, title: p.slug === section ? startTitle : p.title, href: href(p.slug) });
   }
-  const rank = (id: string) => (id === '' ? -1 : GUIDE_GROUPS.indexOf(id) < 0 ? GUIDE_GROUPS.length : GUIDE_GROUPS.indexOf(id));
+  const rank = (id: string) => (id === '' ? -1 : groups.indexOf(id) < 0 ? groups.length : groups.indexOf(id));
   return sections.sort((a, b) => rank(a.id) - rank(b.id));
 }
 
-/** Whether a page belongs to the guides. */
-export function isGuide(p: Page): boolean {
-  return p.section === GUIDES;
+/** The navigation of the guides: the start page, then the guides by their `group`. */
+export function guidesNavigation(): NavSection[] {
+  return groupedNavigation(GUIDES, 'Guides', 'All guides', GUIDE_GROUPS);
+}
+
+/** The navigation of the specification: the foreword and contents, then the clauses and the annexes. */
+export function specNavigation(): NavSection[] {
+  return groupedNavigation(SPEC, 'Specification', 'Foreword and contents', SPEC_GROUPS);
+}
+
+/** The area a page belongs to: the documentation, the guides or the specification. */
+export function areaOf(p: Page): Area {
+  return p.section === GUIDES ? 'guides' : p.section === SPEC ? 'spec' : 'docs';
 }
 
 /** The pages of the guides, with their descriptions, by group, for the start page of the guides. */
@@ -319,9 +336,10 @@ export function guideGroups(): { title: string; guides: { title: string; descrip
     }));
 }
 
-/** The pages in reading order, within the documentation or within the guides. */
-export function ordered(guides = false): PageLink[] {
-  return (guides ? guidesNavigation() : navigation()).flatMap((s) => s.pages);
+/** The pages in reading order, within the documentation, the guides or the specification. */
+export function ordered(area: Area = 'docs'): PageLink[] {
+  const nav = area === 'guides' ? guidesNavigation() : area === 'spec' ? specNavigation() : navigation();
+  return nav.flatMap((s) => s.pages);
 }
 
 export function pageBySlug(slug: string): Page | undefined {

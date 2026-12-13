@@ -1,0 +1,269 @@
+---
+title: 9 Errors and exceptions
+description: Runtime errors and how a program ends on one, Result and the ? operator, exceptions, try, catch and finally, uncaught exceptions and exceptions that cross await.
+order: 9
+group: Clauses
+---
+
+# 9 Errors and exceptions
+
+## 9.1 Runtime errors
+
+1. A **runtime error** occurs when an operation that this specification says *traps* is executed. When a runtime error
+   occurs, a conforming implementation shall:
+   - stop executing the program at that operation, without running any further statement, `catch` clause or
+     `finally` block, and without running the remaining top-level statements or `main`;
+   - write a diagnostic to the standard error stream; and
+   - end the process with exit status 1.
+2. Data the program wrote to the standard output stream before the runtime error shall have been written.
+3. A runtime error is not an exception. It cannot be caught by `catch` and does not run `finally` blocks.
+4. The diagnostic should have the form `runtime error: <message>`, followed by the source location of the operation
+   (`--> file:line:column`), the source line and, where useful, a help line. The text of the message is
+   implementation-defined; the messages below are those of the reference implementation and are used throughout this
+   specification.
+
+| Operation | Reference message |
+| --- | --- |
+| integer arithmetic overflows `int` ([4.3](./types.mdx#43-numeric-semantics)) | `integer overflow` |
+| a sized integer result does not fit its type | `integer overflow: 200 does not fit in int8` |
+| integer `/` or `%` by zero | `division by zero` |
+| array index outside `0 .. len - 1` (read or write) | `index 5 out of bounds (length 1)` |
+| string index outside the string | `string index 3 out of bounds (length 3)` |
+| `!!` on `null` | `unexpected null value` |
+| `as` on a value of another dynamic type | `cannot cast value of type int to string` |
+| `as` from `null` to a non-optional type | `cannot cast value of type null to int` |
+| float to an integer type (`as`, `toInt`, `floor`, `ceil`, `round`) when NaN, infinite or out of range | `cannot convert 256.0 to uint8`, `cannot convert NaN to int` |
+| `pop()` on an empty array | `pop from empty array` |
+| `toInt` on text that is not an integer | `cannot convert "x" to int` |
+| using an object after `destroy` ([8.4](./memory.mdx#84-destroy)) | `this object was destroyed and can no longer be used` |
+| reaching the end of a function with a return type ([5.6](./declarations.mdx#55-functions)) | `function ended without returning a value` |
+| iterating or indexing `any` that holds a non-indexable value | `cannot index value of type int` |
+| recursion deeper than the implementation's limit | `stack overflow (recursion is too deep)` |
+| an exception that no `catch` takes ([9.3.5](#935-uncaught-exceptions)) | `uncaught exception MyErr: my` |
+| calling a C function on a target without FFI ([11.7](./ffi.mdx#117-targets-without-ffi)) | `labs` is the C function `labs` (@Extern), which only exists in native executables |
+
+5. Library functions that cannot complete (for example `readFile` on a missing file, `parseJSON` on invalid text)
+   trap unless their description in [Clause 13](./library.mdx) says that they return `null`, a `Result`, or `false`.
+
+> **Example.**
+>
+> ```burn
+> print("out")
+> var a = [1]
+> print(a[3])          // runtime error: index 3 out of bounds (length 1); exit status 1
+> print("not reached")
+> ```
+
+> **Note.** Runtime errors are for programming errors and for conditions the program did not plan for. Expected
+> failures are reported with `Result` (9.2) or with optional results; failures that a caller several levels up should
+> handle are reported with exceptions (9.3).
+
+## 9.2 Result and the ? operator
+
+1. `Result<T, E>` is the generic enum defined by the standard module `std/result`
+   ([13.4.20](./library.mdx#13420-stdresult)):
+
+   ```burn
+   pub def enum Result<T, E> {
+       Ok(value: T),
+       Err(error: E)
+   }
+   ```
+
+   It is an ordinary enum with data ([4.8](./types.mdx#48-enums)). Using the name `Result` requires importing
+   `std/result` ("`Result` is in the standard library module `std/result`").
+2. The postfix `?` operator ([6.8.3](./expressions.mdx#683-the--operator)) applied to an operand of type
+   `Result<T, E>` evaluates the operand; if it is `Result.Ok(v)` the result is `v` of type `T`. If it is
+   `Result.Err(e)`, the enclosing function returns `Result.Err(e)` immediately.
+3. *Constraints.* `?` shall appear inside a function body ("`?` can only be used inside a function"). When applied to a
+   `Result<T, E>`, the enclosing function shall return `Result<U, E2>` for some `U`, and `E` shall be assignable to
+   `E2` ("`?` cannot return the error: it is string, but the function's errors are int"). When applied to an
+   optional `T?`, the enclosing function shall return an optional type ("`?` on int? returns `null`, but the
+   function returns string").
+4. Applied to an operand of type `T?`, `?` yields the value with type `T` if it is not `null`, and otherwise makes the
+   enclosing function return `null`.
+5. The return performed by `?` is a return in the sense of [7.5](./statements.mdx#75-the-return-statement): it ends
+   the function, and the function's result is the `Err` or `null` value. `finally` blocks of `try` statements that
+   enclose the `?` and are inside the same function shall run before the function returns ([9.3.4](#934-finally)).
+6. The text form of a value of `Result` shows the type arguments: `Result<int, string>.Ok(3)`,
+   `Result<int, string>.Err("empty")`.
+
+> **Example.**
+>
+> ```burn
+> import "std/result"
+>
+> fun parsePort(text: string): Result<int, string> {
+>     if (!isInt(text)) {
+>         return Result.Err("`${text}` is not a number")
+>     }
+>     return Result.Ok(toInt(text))
+> }
+>
+> fun address(host: string, port: string): Result<string, string> {
+>     return Result.Ok("${host}:${parsePort(port)?}")
+> }
+>
+> print(address("localhost", "80"))    // Result<string, string>.Ok("localhost:80")
+> print(address("localhost", "http"))  // Result<string, string>.Err("`http` is not a number")
+> ```
+
+## 9.3 Exceptions
+
+### 9.3.1 Exception types
+
+1. The standard module `std/exception` defines
+
+   ```burn
+   pub def struct Exception(message: string) {}
+   ```
+
+   Every module may name `Exception` without importing `std/exception`; an implementation shall make it available
+   to every module that uses `throw`, `try` or the name `Exception`.
+2. An **exception type** is `Exception` or a struct that extends it, directly or indirectly
+   ([5.8.2](./declarations.mdx#582-inheritance-and-implementation)). An **exception** is an object of an exception type.
+
+> **Example.**
+>
+> ```burn
+> def struct ParseError(message: string, line: int) : Exception(message) {}
+> ```
+
+### 9.3.2 Throwing
+
+1. `throw e` ([7.7](./statements.mdx#77-the-throw-statement)) evaluates `e` and **raises** the resulting exception.
+   *Constraint:* the static type of `e` shall be an exception type ("`throw` needs an exception, but this is int").
+2. When an exception is raised, execution of the current statement ends and control transfers to the innermost
+   dynamically enclosing `try` statement whose `try` block is executing and that has a `catch` clause that takes the
+   exception (9.3.3). While leaving each `try` statement on the way, its `finally` block, if any, runs (9.3.4).
+   Leaving a function this way returns no value to its caller; the exception is raised again at the call.
+3. Within a `catch` clause, `throw x` where `x` is the clause's parameter re-raises the caught exception unchanged.
+
+### 9.3.3 The try statement
+
+1. A `try` statement has the form (see [3.5](./syntax.mdx#35-statements))
+
+   ```text
+   try_stmt     = "try" NONL block { catch_clause } [ "finally" block ] ;
+   catch_clause = "catch" [ "(" IDENT [ ":" type ] ")" ] block ;
+   ```
+
+   *Constraint:* it shall have at least one `catch` clause or a `finally` block ("`try` needs a `catch` or a
+   `finally` block after it").
+2. In `catch (x: T)`, `T` shall be an exception type ("`catch` takes exceptions, but P is not one"). `catch (x)` is
+   equivalent to `catch (x: Exception)`. `catch { ... }` without parentheses takes every exception and binds no name.
+3. The `try` block is executed. If it completes without raising an exception, no `catch` clause runs.
+4. If an exception `v` is raised while the `try` block executes and is not caught inside it, the `catch` clauses are
+   considered in source order; the first clause whose type `T` satisfies `v is T` is selected. Its parameter, if
+   any, is bound to `v` with static type `T` in a new scope covering the clause's block, and the block is executed.
+   If no clause is selected, the exception continues to propagate (9.3.2) after the `finally` block runs.
+5. An exception raised inside a `catch` block is not handled by the clauses of the same `try` statement; it
+   propagates outward after the `finally` block runs.
+6. A `catch` clause that can never be selected because an earlier clause of the same statement takes a supertype
+   shall cause a warning ("this `catch` is never reached: an earlier `catch` takes these exceptions").
+
+> **Example.**
+>
+> ```burn
+> def struct AErr() : Exception("A") {}
+> def struct BErr() : AErr() {}
+>
+> try {
+>     throw new BErr()
+> } catch (e: AErr) {
+>     print("A", typeOf(e))   // A AErr
+> }
+> ```
+
+### 9.3.4 finally
+
+1. If a `try` statement has a `finally` block, the block runs exactly once whenever control leaves the `try`
+   statement after its `try` block started, whether by
+   - completing the `try` block or the selected `catch` block normally;
+   - `break` or `continue` that leaves the statement;
+   - `return`, or a `?` that returns ([9.2](#92-result-and-the--operator));
+   - an exception that is not caught by the statement's `catch` clauses, or that is raised in a `catch` block.
+2. A runtime error does not run `finally` blocks ([9.1](#91-runtime-errors)).
+3. If the `finally` block completes normally, the transfer of control that caused it to run continues: the pending
+   value is returned, the pending exception propagates, the pending `break` or `continue` takes effect.
+4. If the `finally` block itself transfers control (by `return`, `break`, `continue` or raising an exception), that
+   transfer replaces the pending one: the pending return value or exception is discarded.
+5. `finally` blocks of nested `try` statements run from the innermost outward.
+
+> **Example.**
+>
+> ```burn
+> fun h(): int {
+>     try {
+>         return 1
+>     } finally {
+>         print("cleanup")
+>     }
+> }
+> print(h())   // cleanup, then 1
+>
+> fun g(): int {
+>     try {
+>         throw new Exception("original")
+>     } finally {
+>         throw new Exception("from finally")   // replaces "original"
+>     }
+> }
+> try { g() } catch (e) { print(e.message) }   // from finally
+> ```
+
+### 9.3.5 Uncaught exceptions
+
+1. If an exception propagates out of `main`, out of a top-level statement of any module, or out of an awaited task
+   (9.3.6) into one of these, the program ends: the implementation writes a diagnostic to the standard error stream
+   and ends the process with exit status 1. `finally` blocks between the `throw` and the top have run before.
+2. The diagnostic should be `runtime error: uncaught exception <T>: <message>`, where `<T>` is the name of the
+   exception's dynamic type and `<message>` its `message` field, with the location of the `throw` that first raised
+   the exception (a re-raise in a `catch` block, 9.3.2 rule 3, does not change it).
+
+> **Example.**
+>
+> ```burn
+> def struct MyErr() : Exception("my") {}
+> throw new MyErr()    // runtime error: uncaught exception MyErr: my; exit status 1
+> ```
+
+### 9.3.6 Exceptions and await
+
+1. An exception that propagates out of the body of an `async` function is stored in the function's future
+   ([10.2](./concurrency.mdx#102-async-functions)). Each `await` of that future raises the stored exception at the
+   `await` expression, where it propagates as if raised there.
+2. If a task ends with an exception and its future is never awaited, the program ends with a runtime error when
+   it would otherwise end normally ([12.4](./execution.mdx#124-program-termination)): after `main` returns (or the
+   last top-level statement completes) and the started tasks have completed, the implementation writes a diagnostic
+   and ends the process with exit status 1. The diagnostic should be `runtime error: uncaught exception <T> in an
+   async task that nothing awaited: <message>`, with the location of the `throw`.
+
+> **Example.**
+>
+> ```burn
+> async fun work(): int {
+>     throw new Exception("in task")
+> }
+>
+> try {
+>     var v = await work()
+> } catch (e) {
+>     print("caught", e.message)   // caught in task
+> }
+> ```
+
+### 9.3.7 Exceptions in other contexts
+
+1. An exception raised in a lambda propagates to the caller of the lambda like one raised in a named function.
+2. An exception raised while evaluating a global's initializer or a top-level statement propagates to the top of
+   that module's initialization and, if not caught there, ends the program as in 9.3.5.
+3. A function exported to C ([11.6](./ffi.mdx#116-calling-burn-from-c)) shall not let an exception propagate into
+   C code; doing so is undefined behaviour.
+
+## 9.4 Choosing a mechanism
+
+> **Note.** This subclause is informative. A conforming implementation gives the three mechanisms the following
+> costs: a runtime error ends the program; `Result` and optionals cost an ordinary return value; exceptions unwind
+> through callers and run `finally` blocks. Library modules in [Clause 13](./library.mdx) report expected failures
+> with optional or `Result` results and trap on misuse.

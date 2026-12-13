@@ -1,0 +1,124 @@
+---
+title: Annex D Undefined and unspecified behaviour
+description: Every behaviour this specification does not constrain or leaves open, the undefined behaviour unsafe code can cause, and the open issues and known deviations of the reference implementation.
+order: 104
+group: Annexes
+---
+
+# Annex D (normative) Undefined and unspecified behaviour
+
+## D.1 General
+
+1. **Unspecified behaviour** is behaviour for which this specification allows several outcomes and does not require
+   an implementation to document which one occurs ([1.3](./general.mdx#13-terms-and-definitions)). A program whose
+   output depends on unspecified behaviour is not strictly conforming.
+2. **Undefined behaviour** is behaviour for which this specification imposes no requirements. Outside unsafe code,
+   `asm` and the foreign function interface, a program that satisfies all constraints has no undefined behaviour
+   other than data races (D.3).
+
+## D.2 Unspecified behaviour
+
+| Behaviour | Clause |
+| --- | --- |
+| The value of `n as E` for a plain enum `E` when `n` is not the ordinal of a variant | [4.15](./types.mdx#415-explicit-conversions) |
+| Whether two separately created closures with the same code are equal under `==` | [4.10](./types.mdx#410-function-types) |
+| The result of `==` on distinct cyclic structures | [6.4.5](./expressions.mdx#645-equality) |
+| The text form of a cyclic structure beyond 64 levels of nesting | [6.14](./expressions.mdx#614-string-templates) |
+| The elements visited by a `for`-`in` loop whose array or map changes size in a way the implementation does not detect | [7.4.3](./statements.mdx#743-for-in-loops) |
+| The value read from a global variable before its initialization, where the use is not diagnosed (calls through function values, cycles of imports) | [5.4.4](./declarations.mdx#544-initialization-order-of-globals), [12.2](./execution.mdx#122-module-initialization) |
+| When the storage of an unreachable value is reclaimed | [8.3](./memory.mdx#83-lifetime-and-reclamation) |
+| The relative order of the actions of different tasks, including the order of their output | [10.5](./concurrency.mdx#105-ordering-guarantees) |
+| The results of library functions that depend on the environment (time, time zone, random numbers, the file system, the network, other programs) beyond their descriptions | [13.1](./library.mdx#131-general) |
+
+## D.3 Undefined behaviour
+
+| Behaviour | Clause |
+| --- | --- |
+| A data race: two tasks change the same shared mutable value at the same time, or one changes it while another reads it, by a route the constraints of 10.4 do not cover | [10.4](./concurrency.mdx#104-data-race-rules) |
+| Reading or writing raw memory outside a block obtained from `std/memory`, after `Memory.free`, or through an address that `Memory.resize` replaced | [8.6](./memory.mdx#86-raw-memory) |
+| Any other use of unsafe code that breaks the invariants the implementation relies on | [5.9](./declarations.mdx#59-unsafe-code) |
+| An `asm` section that does not follow the rules of its target | [7.13](./statements.mdx#713-the-asm-statement) |
+| A C function that does not have the declared parameter and result types, or that misuses memory | [11.1](./ffi.mdx#111-general) |
+| A call with `pointer: true` whose first argument is not the address of a matching C function | [11.5.3](./ffi.mdx#1153-calls-through-an-address) |
+| A call of an exported function from C outside a thread running Burn code, or an exception propagating out of it into C | [11.6](./ffi.mdx#116-calling-burn-from-c) |
+| `__str` applied to an address that does not hold a string | [13.2.13](./library.mdx#13213-reserved-names) |
+
+## D.4 Open issues and known deviations
+
+1. This subclause records places where the reference implementation (Burn 26.1.0) does not behave
+   as this specification requires, and questions this specification leaves open. It is informative. Each item gives
+   a minimal program.
+2. **Method syntax on values of enums with data.** `x.f()` where `f` is a function whose first parameter has the
+   type of `x`, an enum with data, is rejected although rule 4 of [6.10.3](./expressions.mdx#6103-method-calls)
+   allows it. The message calls the enum an interface. This also affects the functions of `std/result`
+   (`r.isOk()`). Plain enums, interfaces and the other types are not affected.
+
+   ```burn
+   def enum D { A(v: int), B }
+   fun show(d: D): string { return "d" }
+   var x = D.A(1)
+   print(x.show())     // "interface D has no method `show`"
+   ```
+
+3. **Inference through generic interfaces.** An argument whose parameter type is an instance of a generic interface
+   does not bind the interface's type arguments ([4.12.3](./types.mdx#4123-type-argument-inference)).
+
+   ```burn
+   def interface Source<T> { fun next(): T }
+   def struct Ones :: Source<int> { fun next(): int { return 1 } }
+   fun take<T>(s: Source<T>): T { return s.next() }
+   Source<int> src = new Ones()
+   print(take(src))    // "cannot tell which type to use for `T`"
+   ```
+
+4. **Inclusive ranges at the maximum `int`.** `for i in a..=b` with `b` equal to the maximum `int` does not stop
+   after `b` ([7.4.3](./statements.mdx#743-for-in-loops)).
+
+   ```burn
+   var n = 0
+   for i in 9223372036854775806..=9223372036854775807 {
+       n += 1
+       if (n > 5) { break }
+   }
+   print(n)            // 6; 2 is required
+   ```
+
+5. **Unchecked enum casts.** `n as E` for a plain enum does not check that `n` is an ordinal of `E`
+   (`7 as C` is printed as `7`).
+6. **Unawaited futures held in globals.** An exception in a task whose future is stored in a global variable and
+   never awaited is not reported on the native and bvm targets: the program ends with exit status 0
+   ([9.3.6](./exceptions.mdx#936-exceptions-and-await), rule 2). The JavaScript target reports it as required.
+
+   ```burn
+   async fun bad(): int {
+       throw new Exception("lost")
+   }
+   var f = bad()
+   print("end")        // then exit status 1 is required
+   ```
+
+7. **Return in a function without a result type.** For `fun v(): void { return 1 }` the diagnostic reads "`v` does
+    not declare a return type, but returns int" and suggests the malformed fix `fun v(): int: void`.
+8. **Visibility of library helpers.** Top-level declarations and struct members of the standard modules that are
+    not marked `priv` are visible to programs (13.1, rule 5), for example `cText` and `dlOpen` in `std/dynlib` and
+    the field `entries` of `Set`.
+9. **Data races through calls.** The constraints of [10.4](./concurrency.mdx#104-data-race-rules) are not applied
+    to non-async functions called from an async function, nor to fields of objects given to a task.
+10. **Initialization order through function values.** The analysis of
+    [5.4.4](./declarations.mdx#544-initialization-order-of-globals) treats a call through a function value as a
+    possible call of every lambda and function of the same arity whose value is taken, and so rejects programs that
+    never read an uninitialized global ("`x` is used before it is initialized").
+
+    ```burn
+    fun counter(): fun(): int {
+        var n = 0
+        return fun(): int {
+            n += 1
+            return n
+        }
+    }
+    var c = counter()
+    print(c())          // rejected: "this runs `<lambda:11>`, which reads `x`"
+    var x = 1
+    var f = fun(): int { return x }
+    ```

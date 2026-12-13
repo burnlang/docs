@@ -1,0 +1,1724 @@
+---
+title: 13 Standard library
+description: The built-in functions and every standard module, with the signature and required behaviour of each public declaration, and the limits of each target.
+order: 13
+group: Clauses
+---
+
+# 13 Standard library
+
+## 13.1 General
+
+1. The **library** consists of the built-in functions (13.2) and the standard modules (13.4). A conforming hosted
+   implementation shall provide all of them with the signatures and behaviour given in this clause. An implementation
+   for a freestanding environment (the reference implementation's `--no-std` builds) provides an
+   implementation-defined subset of the library.
+2. Each declaration is given by a **synopsis**, a Burn declaration without its body, followed by a description. The
+   description specifies the required behaviour: the result, the effects, and when the function traps
+   ([9.1](./exceptions.mdx#91-runtime-errors)). *Parameters:* names the role of each parameter, *Result:* the value
+   returned, *Fields:* the meaning of the fields of a type, *Throws:* the exceptions a call raises
+   ([9.3](./exceptions.mdx#93-exceptions)), *Traps:* the conditions under which a call is a runtime
+   error. Where no trap is listed, a call with arguments of the declared types does not trap, except for resource
+   exhaustion ([8.7](./memory.mdx#87-resource-exhaustion)).
+3. Results that depend on the environment (the time, the time zone, random numbers, the file system, the network,
+   other programs) are unspecified beyond the description.
+4. The descriptions of this clause are taken from the documentation comments of the reference implementation's
+   library sources (`lib/std/*.bn` and `lib/doc/builtins.bn` of the Burn 26.1 distribution), which are normative for
+   this specification to the extent that they state results and effects. Examples in those comments are informative.
+5. A standard struct may have fields and members in addition to those listed here. A strictly conforming program
+   shall not use members that this clause does not list.
+
+   > **Note.** In the reference implementation such members are visible to programs, because members are public by
+   > default ([5.10](./declarations.mdx#510-visibility)); for example `Set` has a field `entries`. The same holds for
+   > some top-level helpers that are not marked `priv` (for example `dlOpen` and `cText` in `std/dynlib`).
+
+## 13.2 Built-in functions
+
+### 13.2.1 General
+
+1. The **built-in functions** are available in every module without an import, under the names listed in 13.2.2 to
+   13.2.12, except those gated by a standard module (rule 3).
+2. A built-in function is not a value: it shall be called ("built-in function `len` must be called, e.g.
+   `len(...)`"). A user-declared function or variable with the same name hides the built-in function
+   ([5.3.5](./declarations.mdx#535-lookup-of-called-names)).
+3. A **gated** built-in function is available in a module only if that module imports the standard module named
+   with it (shown below as [`std/...`]). Using it without the import shall be diagnosed ("`min` is in the standard
+   library module `std/math`"). Gating applies to each module separately.
+4. Several built-in functions have **aliases**: other names for the same function (for example `println` for `print`
+   and `size` for `len`). An alias behaves exactly like the function.
+5. A parameter written `name: T = default` is optional; a call may omit it, and it then has the default. A parameter
+   written `values: any...` takes any number of arguments. Built-in functions are the only functions with optional and
+   variadic parameters.
+6. The type variables `T`, `K` and `V` in the synopses are notation: a built-in function whose synopsis uses them
+   accepts arrays `[T]` and maps `{K: V}` of every element, key and value type, and its result has the corresponding
+   type.
+7. A built-in function whose first parameter accepts a value can also be called with method syntax on that value
+   ([6.10.3](./expressions.mdx#6103-method-calls)): `xs.push(1)` is `push(xs, 1)` and `" a ".trim()` is `trim(" a ")`.
+8. Functions that take a value of type `any` accept every value except `void`. Converting a value to text
+   (`toString`, `print`, string templates) follows [6.14](./expressions.mdx#614-string-templates).
+
+### 13.2.2 Output
+
+```burn
+fun print(values: any...)
+fun eprint(values: any...)
+fun write(value: any)
+```
+
+- `print` (also `println`): Prints its arguments to standard output, separated by spaces, followed by a newline.
+  Values are formatted the same way as in string templates. Without arguments, prints an empty line. *Parameters:*
+  `values`: the values to print, any number of them.
+- `eprint`: Prints its arguments to standard error, separated by spaces, followed by a newline. Values are formatted
+  like `print` does. Standard output is flushed first, so messages appear in the order the program wrote them.
+  *Parameters:* `values`: the values to print, any number of them.
+- `write`: Prints one value to standard output without a newline. The value is formatted like `print` does. Use it
+  to build a line from several pieces or to show a prompt. *Parameters:* `value`: the value to print.
+
+### 13.2.3 Input
+
+```burn
+fun input(prompt: string = ""): string
+fun readStdin(): string
+```
+
+- `input`: Prints a prompt and reads one line from standard input. The line is returned without its line break (`\n`
+  or `\r\n`). At the end of the input, returns an empty string. *Parameters:* `prompt`: the text to print before
+  reading, without a newline. *Result:* the line that was read.
+- `readStdin`: Reads all remaining standard input until it ends. Bytes that are not valid UTF-8 are replaced with
+  `U+FFFD`. Returns an empty string when nothing is left. *Result:* everything left on standard input.
+
+### 13.2.4 Conversion
+
+```burn
+fun toString(value: any): string
+fun toInt(value: any): int
+fun toFloat(value: any): float
+fun isInt(text: string): bool
+fun isNumber(text: string): bool
+```
+
+- `toString` (also `str`): Converts a value to a string. The result is the same text that `print` and string
+  templates produce: strings are returned unchanged and `null` becomes `"null"`. Works as a method on every value,
+  including structs: `point.toString()`. *Parameters:* `value`: the value to convert, anything except `void`.
+  *Result:* the value as text.
+- `toInt` (also `parseInt`): Converts a string, float, bool or enum value to an `int`. Strings may have surrounding
+  whitespace; a string with a decimal point or an exponent is read as a float and truncated. Floats are truncated
+  toward zero, `true` becomes `1`, and enum values become their position in the enum. An `any` value must already
+  hold an `int`; narrow it with `is` to convert other types. *Parameters:* `value`: a string, float, int, bool or
+  enum value. *Result:* the value as an `int`. *Traps:* when a string is not a number, or an `any` value does not
+  hold an `int`.
+- `toFloat` (also `parseFloat`): Converts a string or an `int` to a `float`. Strings may have surrounding whitespace
+  and use exponents such as `"1e3"`. *Parameters:* `value`: a string, int or float. *Result:* the value as a
+  `float`. *Traps:* when a string is not a number.
+- `isInt`: Tells whether a string holds a whole number. Surrounding whitespace and a leading sign are allowed. Use
+  it to check input before calling `toInt`. *Parameters:* `text`: the string to test. *Result:* `true` if the text
+  is an integer such as `"42"` or `"-7"`.
+- `isNumber`: Tells whether a string holds a number that `toFloat` accepts. Surrounding whitespace, a sign, a
+  decimal point and an exponent are allowed. *Parameters:* `text`: the string to test. *Result:* `true` if
+  `toFloat(text)` succeeds.
+
+### 13.2.5 Strings
+
+The functions `isLetter`, `isDigit`, `isAlphanumeric`, `isWhitespace` of this subclause are gated by `std/strings`
+(13.2.1, rule 3).
+
+```burn
+fun substring(text: string, start: int, end: int = len(text)): string
+fun charAt(text: string, index: int): string
+fun split(text: string, separator: string = " "): [string]
+fun trim(text: string): string
+fun upper(text: string): string
+fun lower(text: string): string
+fun startsWith(text: string, prefix: string): bool
+fun endsWith(text: string, suffix: string): bool
+fun replace(text: string, target: string, replacement: string): string
+fun repeat(text: string, count: int): string
+fun chars(text: string): [string]
+fun charCode(text: string): int
+fun fromCharCode(code: int): string
+fun bytes(text: string): [uint8]
+fun fromBytes(data: [uint8]): string
+fun isLetter(text: string): bool
+fun isDigit(text: string): bool
+fun isAlphanumeric(text: string): bool
+fun isWhitespace(text: string): bool
+```
+
+- `substring`: Returns the part of a string between two character indexes. The result starts at `start` and ends
+  before `end`. Indexes count Unicode characters and are clamped to the string, so this never fails; when `start` is
+  not before `end` the result is empty. *Parameters:* `text`: the string; `start`: the index of the first character
+  to include; `end`: the index after the last character to include. *Result:* the characters from `start` up to, but
+  not including, `end`.
+- `charAt`: Returns the character at an index as a one-character string. Indexes count Unicode characters. Unlike
+  `text[index]`, an index outside the string gives an empty string instead of an error. *Parameters:* `text`: the
+  string; `index`: the position of the character, starting at `0`. *Result:* the character, or `""` when the index
+  is out of range.
+- `split`: Splits a string at every occurrence of a separator. Empty parts are kept, so two separators in a row
+  produce `""`. The default separator is a single space. An empty separator splits the string into its characters.
+  *Parameters:* `text`: the string to split; `separator`: the text between the parts. *Result:* the parts, in order.
+- `trim`: Removes whitespace from both ends of a string. Spaces, tabs, line breaks and other Unicode whitespace are
+  removed. Usually called as a method: `line.trim()`. *Parameters:* `text`: the string. *Result:* the string without
+  leading and trailing whitespace.
+- `upper` (also `toUpper`, `toUpperCase`): Converts a string to upper case. Uses the Unicode case rules, so the
+  result can be longer than the input. Usually called as a method: `text.upper()`. *Parameters:* `text`: the string.
+  *Result:* the string in upper case.
+- `lower` (also `toLower`, `toLowerCase`): Converts a string to lower case. Uses the Unicode case rules. Usually
+  called as a method: `text.lower()`. *Parameters:* `text`: the string. *Result:* the string in lower case.
+- `startsWith`: Tells whether a string begins with a prefix. Every string starts with the empty string. Usually
+  called as a method: `path.startsWith("/")`. *Parameters:* `text`: the string to test; `prefix`: the text to look
+  for at the start. *Result:* `true` if `text` begins with `prefix`.
+- `endsWith`: Tells whether a string ends with a suffix. Every string ends with the empty string. Usually called as
+  a method: `name.endsWith(".bn")`. *Parameters:* `text`: the string to test; `suffix`: the text to look for at the
+  end. *Result:* `true` if `text` ends with `suffix`.
+- `replace`: Replaces every occurrence of a text in a string. When `target` is empty the string is returned
+  unchanged. Usually called as a method: `text.replace("-", " ")`. *Parameters:* `text`: the string to search;
+  `target`: the text to replace; `replacement`: the text to put in its place. *Result:* a new string with all
+  occurrences replaced.
+- `repeat`: Repeats a string a number of times. A count of zero or less gives an empty string. *Parameters:* `text`:
+  the string to repeat; `count`: how many copies to join. *Result:* `count` copies of `text`, one after another.
+- `chars`: Splits a string into its characters. Each element is one Unicode character. *Parameters:* `text`: the
+  string. *Result:* the characters, each as a one-character string.
+- `charCode`: Returns the Unicode code point of the first character of a string. *Parameters:* `text`: the string,
+  usually a single character. *Result:* the code point, or `-1` for an empty string.
+- `fromCharCode`: Returns the character with a Unicode code point as a string. *Parameters:* `code`: the code point.
+  *Result:* a one-character string, or `""` when `code` is not a valid code point.
+- `bytes`: Returns the UTF-8 bytes of a string. The result is a packed `[uint8]` array that uses one byte per
+  element. *Parameters:* `text`: the string. *Result:* the bytes of `text`.
+- `fromBytes`: Decodes UTF-8 bytes into a string. Bytes that are not valid UTF-8 become the replacement character
+  `\u{FFFD}`. *Parameters:* `data`: the bytes. *Result:* the decoded string.
+- `isLetter` [`std/strings`]: Tells whether every character of a string is a letter. Letters from all scripts count.
+  An empty string gives `false`. *Parameters:* `text`: the string to test, often a single character. *Result:*
+  `true` if the string is not empty and has only letters.
+- `isDigit` [`std/strings`]: Tells whether every character of a string is a digit from `0` to `9`. Only ASCII digits
+  count. An empty string gives `false`. *Parameters:* `text`: the string to test, often a single character.
+  *Result:* `true` if the string is not empty and has only the digits `0` to `9`.
+- `isAlphanumeric` [`std/strings`]: Tells whether every character of a string is a letter or a number. Letters and
+  numbers from all scripts count, not only ASCII. An empty string gives `false`. *Parameters:* `text`: the string to
+  test, often a single character. *Result:* `true` if the string is not empty and has only letters and numbers.
+- `isWhitespace` [`std/strings`]: Tells whether every character of a string is whitespace. Spaces, tabs, line breaks
+  and other Unicode whitespace count. An empty string gives `false`. *Parameters:* `text`: the string to test, often
+  a single character. *Result:* `true` if the string is not empty and has only whitespace.
+
+### 13.2.6 Arrays
+
+```burn
+fun len(value: any): int
+fun push(items: [T], value: T)
+fun append(items: [T], value: T): [T]
+fun pop(items: [T]): T
+fun insert(items: [T], index: int, value: T)
+fun remove(items: [T], index: int): T
+fun contains(items: [T], value: T): bool
+fun indexOf(items: [T], value: T): int
+fun join(items: [T], separator: string = ""): string
+fun reverse(items: [T])
+fun sort(items: [T])
+fun slice(items: [T], start: int, end: int = len(items)): [T]
+fun copy(items: [T]): [T]
+fun clear(items: [T])
+```
+
+- `len` (also `length`, `size`): Returns the length of a string, array or map. Strings count Unicode characters,
+  arrays count elements and maps count entries. An `any` value that is `null` has length `0`. It can also be written
+  as a property: `items.length`. *Parameters:* `value`: a string, array or map. *Result:* the number of characters,
+  elements or entries. *Traps:* when an `any` value holds something other than a string, array or map.
+- `push`: Adds a value to the end of an array. The array is changed in place. Usually called as a method:
+  `items.push(x)`. *Parameters:* `items`: the array to change; `value`: the value to add.
+- `append`: Adds a value to the end of an array and returns the array. Works like `push`, but returns the same
+  array, not a copy, so calls can be chained. Usually called as a method: `items.append(x)`. *Parameters:* `items`:
+  the array to change; `value`: the value to add. *Result:* `items`, after the value was added.
+- `pop`: Removes the last element of an array and returns it. Usually called as a method: `stack.pop()`.
+  *Parameters:* `items`: the array to change. *Result:* the element that was removed. *Traps:* when the array is
+  empty.
+- `insert`: Inserts a value into an array before an index. Later elements move one place back. An index equal to the
+  length adds the value at the end. Usually called as a method: `items.insert(0, x)`. *Parameters:* `items`: the
+  array to change; `index`: the position the new value will have, from `0` to `len(items)`; `value`: the value to
+  insert. *Traps:* when the index is below `0` or greater than the length.
+- `remove`: Removes the element at an index from an array and returns it. Later elements move one place forward.
+  Given a map, `remove(map, key)` removes the key instead and returns whether it was there; a missing key is not an
+  error. Usually called as a method: `items.remove(0)`. *Parameters:* `items`: the array to change, or a map;
+  `index`: the position of the element, or the key for a map. *Result:* the element that was removed; for a map,
+  `true` if the key was there. *Traps:* when the index is out of bounds.
+- `contains`: Tells whether an array contains a value. Elements are compared with `==`, so arrays, maps and structs
+  are compared by content. Also works on strings, where it looks for a substring, and on maps, where it looks for a
+  key. *Parameters:* `items`: the array to search, or a string or map; `value`: the element to look for; a substring
+  for strings, a key for maps. *Result:* `true` if the value was found.
+- `indexOf`: Returns the index of the first element equal to a value. Elements are compared with `==`. Also works on
+  strings, where it returns the character index of the first occurrence of a substring. *Parameters:* `items`: the
+  array to search, or a string; `value`: the element to look for, or a substring for strings. *Result:* the index of
+  the first match, or `-1` if there is none.
+- `join`: Joins the elements of an array into one string. Elements are converted like `toString` does, so strings
+  are not quoted. *Parameters:* `items`: the array; `separator`: the text to put between two elements. *Result:* the
+  joined text.
+- `reverse`: Reverses the order of the elements of an array. The array is changed in place. Given a string, returns
+  a new string with the characters in reverse order instead. *Parameters:* `items`: the array to change, or a
+  string.
+- `sort`: Sorts an array in ascending order. The array is changed in place. Only arrays of `int`, `float`, `string`,
+  `bool`, enum or `any` values can be sorted. Strings are compared byte by byte, so upper case letters come before
+  lower case ones, and enum values are sorted by their position in the enum. *Parameters:* `items`: the array to
+  sort.
+- `slice`: Returns a new array with the elements between two indexes. The result starts at `start` and ends before
+  `end`. Indexes are clamped to the array, so this never fails; negative indexes count as `0`. Given a string,
+  returns a substring like `substring` does. *Parameters:* `items`: the array, or a string; `start`: the index of
+  the first element to include; `end`: the index after the last element to include. *Result:* a new array; the
+  original is not changed.
+- `copy`: Returns a shallow copy of an array. Changing the copy does not change the original, but both share the
+  elements themselves. Maps are not supported. *Parameters:* `items`: the array to copy. *Result:* a new array with
+  the same elements.
+- `clear`: Removes all elements from an array. The array is changed in place. Maps are not supported. Usually called
+  as a method: `items.clear()`. *Parameters:* `items`: the array to empty.
+
+### 13.2.7 Maps
+
+```burn
+fun keys(map: {K: V}): [K]
+fun values(map: {K: V}): [V]
+fun has(map: {K: V}, key: K): bool
+fun get(map: {K: V}, key: K, fallback: V = none): V
+```
+
+- `keys`: Returns the keys of a map. Keys are in insertion order. Usually called as a method: `map.keys()`.
+  *Parameters:* `map`: the map. *Result:* a new array with the keys.
+- `values`: Returns the values of a map. Values are in insertion order of their keys. Usually called as a method:
+  `map.values()`. *Parameters:* `map`: the map. *Result:* a new array with the values.
+- `has`: Tells whether a map contains a key. Usually called as a method: `map.has(key)`. *Parameters:* `map`: the
+  map; `key`: the key to look for. *Result:* `true` if the key is in the map.
+- `get`: Returns the value for a key in a map. Without a fallback, a missing key stops the program, like `map[key]`.
+  Given an array and an index, returns the element like `items[index]`. Usually called as a method: `map.get(key,
+  fallback)`. *Parameters:* `map`: the map; `key`: the key to look up; `fallback`: the value to return when the key is
+  missing; if omitted, a missing key is an error. *Result:* the value for the key, or `fallback` when the key is
+  missing. *Traps:* when the key is missing and no fallback is given.
+
+### 13.2.8 Math
+
+The functions `abs`, `min`, `max`, `pow`, `sqrt`, `floor`, `ceil`, `round`, `exp`, `log`, `log10`, `sin`, `cos`,
+`tan`, `asin`, `acos`, `atan`, `atan2` of this subclause are gated by `std/math` (13.2.1, rule 3).
+
+```burn
+fun abs(x: float): float
+fun min(a: float, b: float): float
+fun max(a: float, b: float): float
+fun pow(base: float, exponent: float): float
+fun sqrt(x: float): float
+fun wrappingAdd(x: int, y: int): int
+fun wrappingSub(x: int, y: int): int
+fun wrappingMul(x: int, y: int): int
+fun floor(x: float): int
+fun ceil(x: float): int
+fun round(x: float): int
+fun exp(x: float): float
+fun log(x: float): float
+fun log10(x: float): float
+fun sin(x: float): float
+fun cos(x: float): float
+fun tan(x: float): float
+fun asin(x: float): float
+fun acos(x: float): float
+fun atan(x: float): float
+fun atan2(y: float, x: float): float
+```
+
+- `abs` [`std/math`]: Returns the absolute value of a number. An `int` argument gives an `int`, a `float` argument a
+  `float`. The smallest `int` has no positive counterpart, so `abs` of it is a runtime error. *Parameters:* `x`: the
+  number. *Result:* `x` without its sign.
+- `min` [`std/math`]: Returns the smaller of two numbers. When both arguments are `int` the result is an `int`;
+  otherwise both are converted to `float`. *Parameters:* `a`: the first number; `b`: the second number. *Result:*
+  the smaller of `a` and `b`.
+- `max` [`std/math`]: Returns the larger of two numbers. When both arguments are `int` the result is an `int`;
+  otherwise both are converted to `float`. *Parameters:* `a`: the first number; `b`: the second number. *Result:*
+  the larger of `a` and `b`.
+- `pow` [`std/math`]: Raises a number to a power. When both arguments are `int` the result is an `int`: a negative
+  exponent gives `0` and a result that does not fit in an `int` is a runtime error. Otherwise both are converted to
+  `float`. *Parameters:* `base`: the number to raise; `exponent`: the power. *Result:* `base` raised to `exponent`.
+- `sqrt` [`std/math`]: Returns the square root of a number. *Parameters:* `x`: a number, `int` values are converted
+  to `float`. *Result:* the square root, `NaN` for negative numbers.
+- `wrappingAdd`: Adds two integers and wraps around at the edges of their type instead of failing. Use it for hashes
+  and checksums, where overflowing is expected. Works on every integer type; the result has the same type.
+  *Parameters:* `x`: the first number; `y`: the number to add. *Result:* `x + y`, wrapped to the range of the type.
+- `wrappingSub`: Subtracts two integers and wraps around at the edges of their type instead of failing.
+  *Parameters:* `x`: the first number; `y`: the number to subtract. *Result:* `x - y`, wrapped to the range of the
+  type.
+- `wrappingMul`: Multiplies two integers and wraps around at the edges of their type instead of failing.
+  *Parameters:* `x`: the first number; `y`: the number to multiply by. *Result:* `x * y`, wrapped to the range of
+  the type.
+- `floor` [`std/math`]: Rounds a number down to the nearest `int`. An `int` argument is returned unchanged.
+  *Parameters:* `x`: the number. *Result:* the largest `int` that is less than or equal to `x`.
+- `ceil` [`std/math`]: Rounds a number up to the nearest `int`. An `int` argument is returned unchanged.
+  *Parameters:* `x`: the number. *Result:* the smallest `int` that is greater than or equal to `x`.
+- `round` [`std/math`]: Rounds a number to the nearest `int`. Halfway cases are rounded away from zero. An `int`
+  argument is returned unchanged. *Parameters:* `x`: the number. *Result:* the `int` closest to `x`.
+- `exp` [`std/math`]: Returns Euler's number `e` raised to a power. *Parameters:* `x`: the exponent, `int` values
+  are converted to `float`. *Result:* `e` to the power of `x`.
+- `log` [`std/math`]: Returns the natural logarithm of a number. *Parameters:* `x`: a number, `int` values are
+  converted to `float`. *Result:* the logarithm to base `e`; `-Infinity` for `0.0` and `NaN` for negative numbers.
+- `log10` [`std/math`]: Returns the base 10 logarithm of a number. *Parameters:* `x`: a number, `int` values are
+  converted to `float`. *Result:* the logarithm to base 10; `-Infinity` for `0.0` and `NaN` for negative numbers.
+- `sin` [`std/math`]: Returns the sine of an angle. *Parameters:* `x`: the angle in radians, `int` values are
+  converted to `float`. *Result:* the sine, from `-1.0` to `1.0`.
+- `cos` [`std/math`]: Returns the cosine of an angle. *Parameters:* `x`: the angle in radians, `int` values are
+  converted to `float`. *Result:* the cosine, from `-1.0` to `1.0`.
+- `tan` [`std/math`]: Returns the tangent of an angle. *Parameters:* `x`: the angle in radians, `int` values are
+  converted to `float`. *Result:* the tangent.
+- `asin` [`std/math`]: Returns the arc sine of a number. *Parameters:* `x`: a number from `-1.0` to `1.0`, `int`
+  values are converted to `float`. *Result:* the angle in radians, from `-PI / 2` to `PI / 2`; `NaN` when `x` is
+  outside the range.
+- `acos` [`std/math`]: Returns the arc cosine of a number. *Parameters:* `x`: a number from `-1.0` to `1.0`, `int`
+  values are converted to `float`. *Result:* the angle in radians, from `0.0` to `PI`; `NaN` when `x` is outside the
+  range.
+- `atan` [`std/math`]: Returns the arc tangent of a number. *Parameters:* `x`: a number, `int` values are converted
+  to `float`. *Result:* the angle in radians, from `-PI / 2` to `PI / 2`.
+- `atan2` [`std/math`]: Returns the angle of the point `(x, y)` from the positive x axis. Unlike `atan(y / x)`, the
+  signs of both arguments are used to find the quadrant, and `x` may be `0`. *Parameters:* `y`: the y coordinate,
+  `int` values are converted to `float`; `x`: the x coordinate, `int` values are converted to `float`. *Result:* the
+  angle in radians, from `-PI` to `PI`.
+
+### 13.2.9 Random numbers and time
+
+The functions `random`, `randomInt`, `seed`, `now`, `nowMs`, `clock`, `sleep` of this subclause are gated by
+`std/random`, `std/time` (13.2.1, rule 3).
+
+```burn
+fun random(): float
+fun randomInt(min: int, max: int): int
+fun seed(value: int)
+fun now(): float
+fun nowMs(): int
+fun clock(): int
+fun sleep(ms: int)
+```
+
+- `random` [`std/random`]: Returns a random float from `0.0` up to, but not including, `1.0`. The generator is
+  seeded from the clock when the program starts; call `seed` for a repeatable sequence. It is not suitable for
+  cryptography. *Result:* a random number in the range `[0.0, 1.0)`.
+- `randomInt` [`std/random`]: Returns a random `int` in a range, both ends included. When `max` is not greater than
+  `min`, returns `min`. *Parameters:* `min`: the smallest possible result; `max`: the largest possible result.
+  *Result:* a random number from `min` to `max`.
+- `seed` [`std/random`]: Seeds the random number generator. After the same seed, `random` and `randomInt` return the
+  same sequence of numbers. *Parameters:* `value`: the seed.
+- `now` [`std/time`]: Returns the current time in seconds since the Unix epoch. The epoch is 1 January 1970 UTC. The
+  fractional part holds the sub-second time. *Result:* the seconds since the epoch.
+- `nowMs` (also `millis`) [`std/time`]: Returns the current time in milliseconds since the Unix epoch. The epoch is
+  1 January 1970 UTC. *Result:* the whole milliseconds since the epoch.
+- `clock` [`std/time`]: Returns the value of a monotonic clock in nanoseconds. The clock never goes backwards, even
+  when the system time changes, but its starting point is not fixed. Use it to measure durations by subtracting two
+  values. *Result:* the clock value in nanoseconds.
+- `sleep` [`std/time`]: Pauses the current task for a number of milliseconds. Standard output is flushed first. A
+  `float` is truncated to whole milliseconds, and negative values do not pause. Other async tasks keep running.
+  *Parameters:* `ms`: how long to pause, in milliseconds.
+
+### 13.2.10 Reflection
+
+```burn
+fun typeOf(value: any): string
+fun annotationsOf(value: any): [any]
+fun fieldNames(value: any): [string]
+fun getField(value: any, name: string): any
+fun setField(value: any, name: string, newValue: any): bool
+fun fieldAnnotations(value: any, name: string): [any]
+```
+
+- `typeOf`: Returns the name of the type of a value. For `any` and interface values this is the type of the value at
+  runtime, and `null` gives `"null"`. Works as a method on every value, including structs: `shape.typeOf()`.
+  *Parameters:* `value`: the value. *Result:* the type name, such as `"int"`, `"[string]"` or `"Point"`.
+- `annotationsOf`: Returns the annotations declared on the type of a value. Only annotations declared with `def
+  annotation` are listed, not built-in ones such as `@Getter`. Narrow each element with `is` to read its fields. For
+  `any` and interface values the type at runtime is used. *Parameters:* `value`: the value whose type to inspect.
+  *Result:* the annotation values, empty when there are none.
+- `fieldNames`: Returns the names of the public fields of a struct or type value. The fields come in declaration
+  order: constructor parameters, then the fields of the body, with inherited fields first. Private fields are left
+  out. For `any` and interface values the type at runtime is used, and other values, such as numbers, arrays or
+  `null`, give an empty list. *Parameters:* `value`: the value to inspect. *Result:* the field names.
+- `getField`: Returns the value of a public field, found by name. *Parameters:* `value`: the struct or type value;
+  `name`: the name of the field. *Result:* the field's value, or `null` when the value has no public field of that
+  name.
+- `setField`: Sets a public field, found by name, when the new value has the field's type. An `int` is accepted for
+  a `float` field, and `null` for an optional field. *Parameters:* `value`: the struct or type value; `name`: the
+  name of the field; `newValue`: the value to store. *Result:* `true` when the field was set, `false` when there is
+  no such public field or the value has another type.
+- `fieldAnnotations`: Returns the annotations declared on a field. Works like `annotationsOf` for a single field,
+  including constructor parameters and fields inherited from a parent struct. *Parameters:* `value`: the struct or
+  type value; `name`: the name of the field. *Result:* the annotation values, empty when there are none.
+
+### 13.2.11 Program
+
+The functions `args`, `env`, `exit`, `panic`, `assert` of this subclause are gated by `std/process`, `std/testing`
+(13.2.1, rule 3).
+
+```burn
+fun args(): [string]
+fun env(name: string): string
+fun exit(code: int = 0)
+fun panic(message: string = "explicit panic")
+fun assert(condition: bool, message: string = "")
+fun gc()
+```
+
+- `args` [`std/process`]: Returns the command-line arguments of the program. The program name and the file name are
+  not included. *Result:* the arguments, in order.
+- `env` [`std/process`]: Returns the value of an environment variable. *Parameters:* `name`: the name of the
+  variable. *Result:* the value, or `""` when the variable is not set.
+- `exit` [`std/process`]: Ends the program with an exit code. Waits for running async tasks and flushes the output
+  first. *Parameters:* `code`: the exit code, `0` for success.
+- `panic` [`std/process`]: Stops the program with a runtime error. Prints the message and the source location to
+  standard error and exits with code `1`. The message is converted like `toString` does. *Parameters:* `message`:
+  the error message. *Traps:* always.
+- `assert` [`std/testing`]: Stops the program with a runtime error when a condition is false. The error reads
+  `assertion failed:` followed by the message. Without a message, the source text of the condition is used.
+  *Parameters:* `condition`: the condition that must hold; `message`: the text to show when the condition is false.
+  *Traps:* when the condition is false.
+- `gc`: Frees values that only refer to each other, right now. Memory is freed automatically as soon as a value is
+  no longer used, and cycles are found on their own, so this is rarely needed. It can help when measuring memory
+  use.
+
+### 13.2.12 Files and JSON
+
+The functions `readFile`, `writeFile`, `appendFile`, `fileExists`, `parseJSON`, `toJSON` of this subclause are gated
+by `std/fs`, `std/json` (13.2.1, rule 3).
+
+```burn
+fun readFile(path: string): string
+fun writeFile(path: string, content: any): bool
+fun appendFile(path: string, content: any): bool
+fun fileExists(path: string): bool
+fun parseJSON(text: string): any
+fun toJSON(value: any): string
+```
+
+- `readFile` [`std/fs`]: Reads a whole file as text. Bytes that are not valid UTF-8 are replaced with `U+FFFD`.
+  *Parameters:* `path`: the path of the file, relative to the working directory or absolute. *Result:* the contents
+  of the file. *Traps:* when the file does not exist or cannot be read.
+- `writeFile` [`std/fs`]: Writes text to a file, replacing its contents. The file is created if it does not exist;
+  its directory must exist. The content is converted like `toString` does. Failure does not stop the program, so
+  check the result. *Parameters:* `path`: the path of the file; `content`: the text to write. *Result:* `true` if
+  the file was written, `false` on failure.
+- `appendFile` [`std/fs`]: Adds text to the end of a file. The file is created if it does not exist; its directory
+  must exist. The content is converted like `toString` does, and no newline is added. *Parameters:* `path`: the path
+  of the file; `content`: the text to add. *Result:* `true` if the text was written, `false` on failure.
+- `fileExists` [`std/fs`]: Tells whether a file or directory exists. *Parameters:* `path`: the path to test.
+  *Result:* `true` if something exists at the path, including a directory.
+- `parseJSON` [`std/json`]: Parses JSON text into a value. Objects become `{string: any}` maps, arrays become
+  `[any]`, numbers become `int` or `float`, and `null` becomes `null`. Read the result with indexing
+  (`data["name"]`, `data.tags[0]`) and narrow values with `is`. *Parameters:* `text`: the JSON text. *Result:* the
+  parsed value. *Traps:* when the text is not valid JSON.
+- `toJSON` [`std/json`]: Converts a value to JSON text. The output is compact, without whitespace between values.
+  Maps and structs become objects, arrays become arrays, and `null` becomes `null`. Works as a method on every
+  value, including structs: `point.toJSON()`. *Parameters:* `value`: the value to convert. *Result:* the value as
+  JSON.
+### 13.2.13 Reserved names
+
+1. Identifiers that begin with two underscores are reserved for the implementation. The reference implementation
+   uses them for built-in functions through which the standard modules reach the runtime (`__exec`, `__fsOp`,
+   `__listDir`, `__cwd`, `__httpRequest`, `__localTime`, `__mem`, `__memLoadFloat`, `__memStoreFloat`, `__fail`).
+   A strictly conforming program does not call them.
+2. Three reserved built-in functions are part of this specification, and each shall be called only in unsafe code
+   ([5.9](./declarations.mdx#59-unsafe-code)):
+   - `__cfun(f): int` gives the C address of the function `f` marked `@Extern`
+     ([11.6](./ffi.mdx#116-calling-burn-from-c)).
+   - `__addr(value): int` gives the address of the run-time representation of a value of a reference type. The
+     representation is implementation-defined.
+   - `__str(address: int): string` gives the string whose representation is at `address`, as obtained from
+     `__addr` on a string. Any other argument causes undefined behaviour.
+
+## 13.3 Standard modules
+
+1. A **standard module** is imported with `import "std/name"` ([5.2.2](./declarations.mdx#522-import-paths)). The
+   standard modules are listed in 13.4 in alphabetical order. Each subclause gives the module's purpose, a synopsis of
+   its public declarations, and a description of each.
+2. Importing a standard module brings its public declarations into scope like any other import and makes the
+   built-in functions it gates available (13.2.1).
+3. Unless stated otherwise, the standard modules behave the same on every target. [Annex E](./annex-e.mdx)
+   summarizes the differences.
+4. A static struct (`def static struct`) of a standard module is a namespace: its members are called as
+   `Name.member(...)`.
+
+## 13.4 Module descriptions
+
+### 13.4.1 std/cli
+
+Parsing of command-line arguments into flags, options and positional arguments, with generated help text.
+
+```burn
+pub def struct CliArgs {
+    {string: bool} flags = {}
+    {string: string} options = {}
+    [string] positionals = []
+    string? error = null
+    bool helpWanted = false
+    fun flag(name: string): bool
+    fun option(name: string): string
+    fun intOption(name: string): int?
+}
+pub def struct Cli(name: string, about: string) {
+    fun flag(name: string, short: string, help: string)
+    fun option(name: string, short: string, help: string, fallback: string)
+    fun positional(name: string, help: string)
+    fun help(): string
+    fun tryParse(argv: [string]): CliArgs
+    fun parse(argv: [string]): CliArgs
+}
+```
+
+- `CliArgs`: The result of parsing: which flags were given, the option values, and the remaining arguments.
+  - `CliArgs.flag`: Reports whether a flag was given. *Parameters:* `name`: the flag's long name. *Result:* `true`
+    if it was given.
+  - `CliArgs.option`: Returns an option's value: the given one, or its default. *Parameters:* `name`: the option's
+    long name. *Result:* the value.
+  - `CliArgs.intOption`: Returns an option's value as an integer. *Parameters:* `name`: the option's long name.
+    *Result:* the value, or `null` if it is not an integer.
+- `Cli`: Describes a program's command line and parses it.
+  - `Cli.flag`: See the synopsis.
+  - `Cli.option`: Adds an option that takes a value: `--name value`, `--name=value`, `-s value` or `-svalue`.
+    *Parameters:* `name`: the long name; `short`: a one-letter short name, or `""` for none; `help`: one line for
+    `--help`; `fallback`: the value when the option isn't given.
+  - `Cli.positional`: Names a positional argument, for `--help`. Positional arguments are not checked: all of them
+    end up in `positionals`. *Parameters:* `name`: the name shown in the usage line; `help`: one line for `--help`.
+  - `Cli.help`: Returns the help text: a usage line, the description, the arguments and the options. *Result:* the
+    help text.
+  - `Cli.tryParse`: Parses arguments without printing or exiting. *Parameters:* `argv`: the arguments, usually
+    `args()`. *Result:* the result; `error` says what was wrong, and `helpWanted` is set for `--help`, and for `-h`
+    unless a flag or option uses that letter.
+  - `Cli.parse`: Parses arguments. With `--help` (or `-h`, unless a flag uses that letter) it prints the help and
+    exits with code 0; on a mistake it prints the error and the usage to standard error and exits with code 2.
+    *Parameters:* `argv`: the arguments, usually `args()`. *Result:* the result.
+
+### 13.4.2 std/collections
+
+Generic collection structs: sets, queues, stacks, counters and priority queues.
+
+```burn
+pub def struct Set<T>() {
+    fun add(value: T): bool
+    fun addAll(values: [T])
+    fun delete(value: T): bool
+    fun includes(value: T): bool
+    fun size(): int
+    fun items(): [T]
+    fun clearAll()
+    fun union(other: Set<T>): Set<T>
+    fun intersect(other: Set<T>): Set<T>
+    fun difference(other: Set<T>): Set<T>
+}
+pub fun setOf<T>(values: [T]): Set<T>
+pub def struct Queue<T>() {
+    fun enqueue(value: T)
+    fun dequeue(): T?
+    fun peek(): T?
+    fun size(): int
+    fun isEmpty(): bool
+}
+pub def struct Stack<T>() {
+    fun push(value: T)
+    fun pop(): T?
+    fun peek(): T?
+    fun size(): int
+    fun isEmpty(): bool
+}
+pub def struct Counter<T>() {
+    fun add(value: T)
+    fun addAll(values: [T])
+    fun count(value: T): int
+    fun mostCommon(n: int): [T]
+    fun size(): int
+}
+pub def struct PriorityQueue<T>(less: fun(T, T): bool) {
+    fun push(value: T)
+    fun pop(): T?
+    fun peek(): T?
+    fun size(): int
+    fun isEmpty(): bool
+}
+```
+
+- `Set`: A collection of unique values, kept in the order they were first added. The values must be strings, ints,
+  bools or enums.
+  - `Set.add`: Adds a value. *Parameters:* `value`: the value to add. *Result:* `true` if it was not in the set yet.
+  - `Set.addAll`: Adds every value of an array. *Parameters:* `values`: the values to add.
+  - `Set.delete`: Removes a value. *Parameters:* `value`: the value to remove. *Result:* `true` if it was in the
+    set.
+  - `Set.includes`: Tells whether a value is in the set. *Parameters:* `value`: the value to look for. *Result:*
+    `true` if it is in the set.
+  - `Set.size`: Counts the values. *Result:* the number of values.
+  - `Set.items`: Lists the values. *Result:* the values, in the order they were added.
+  - `Set.clearAll`: Removes every value.
+  - `Set.union`: Makes a set with the values of this set and another one. *Parameters:* `other`: the other set.
+    *Result:* a new set.
+  - `Set.intersect`: Makes a set with the values that are in both sets. *Parameters:* `other`: the other set.
+    *Result:* a new set.
+  - `Set.difference`: Makes a set with the values of this set that are not in another one. *Parameters:* `other`:
+    the other set. *Result:* a new set.
+- `setOf`: Makes a set from the values of an array. *Parameters:* `values`: the values. *Result:* a set with each
+  value once.
+- `Queue`: A first-in, first-out queue: values come out in the order they went in. Adding and taking values are
+  fast, even for long queues.
+  - `Queue.enqueue`: Adds a value at the back. *Parameters:* `value`: the value to add.
+  - `Queue.dequeue`: Takes the value at the front. *Result:* the oldest value, or `null` if the queue is empty.
+  - `Queue.peek`: Looks at the value at the front without taking it. *Result:* the oldest value, or `null` if the
+    queue is empty.
+  - `Queue.size`: Counts the values. *Result:* the number of values waiting.
+  - `Queue.isEmpty`: Tells whether the queue has no values. *Result:* `true` if it is empty.
+- `Stack`: A last-in, first-out stack: the value added last comes out first.
+  - `Stack.push`: Adds a value on top. *Parameters:* `value`: the value to add.
+  - `Stack.pop`: Takes the value on top. *Result:* the newest value, or `null` if the stack is empty.
+  - `Stack.peek`: Looks at the value on top without taking it. *Result:* the newest value, or `null` if the stack is
+    empty.
+  - `Stack.size`: Counts the values. *Result:* the number of values.
+  - `Stack.isEmpty`: Tells whether the stack has no values. *Result:* `true` if it is empty.
+- `Counter`: Counts how often each value appears. The values must be strings, ints, bools or enums.
+  - `Counter.add`: Counts one more of a value. *Parameters:* `value`: the value.
+  - `Counter.addAll`: Counts every value of an array. *Parameters:* `values`: the values.
+  - `Counter.count`: Tells how often a value was counted. *Parameters:* `value`: the value. *Result:* its count, `0`
+    if it never appeared.
+  - `Counter.mostCommon`: Lists the values that appear most often. *Parameters:* `n`: how many values to return.
+    *Result:* at most `n` values, the most frequent first; ties keep the order they first appeared in.
+  - `Counter.size`: Counts the different values. *Result:* the number of distinct values.
+- `PriorityQueue`: A priority queue: values come out smallest first, by a comparison you give. Adding and taking
+  take time in proportion to the logarithm of the size (a binary heap). *Fields:* `less`: tells whether its first
+  value comes out before its second.
+  - `PriorityQueue.push`: Adds a value. *Parameters:* `value`: the value to add.
+  - `PriorityQueue.pop`: Takes the value that comes first. *Result:* the smallest value by `less`, or `null` if the
+    queue is empty.
+  - `PriorityQueue.peek`: Looks at the value that comes first without taking it. *Result:* the smallest value by
+    `less`, or `null` if the queue is empty.
+  - `PriorityQueue.size`: Counts the values. *Result:* the number of values waiting.
+  - `PriorityQueue.isEmpty`: Tells whether the queue has no values. *Result:* `true` if it is empty.
+
+### 13.4.3 std/csv
+
+Reading and writing comma-separated values (RFC 4180 quoting).
+
+```burn
+pub fun parseCSV(text: string, separator: string): [[string]]
+pub fun parseCSVRecords(text: string, separator: string): [{string: string}]
+pub fun toCSV(rows: [[string]], separator: string): string
+```
+
+- `parseCSV`: Parses CSV text into rows of fields. *Parameters:* `text`: the CSV text; `separator`: the character
+  between fields, usually `","` (or `";"` or `"\t"`). *Result:* one array of fields per row; a line break at the end
+  of the text does not add an empty row.
+- `parseCSVRecords`: Parses CSV text whose first row names the columns. *Parameters:* `text`: the CSV text;
+  `separator`: the character between fields, usually `","`. *Result:* one map from column name to field per row
+  after the first; missing fields are `""`.
+- `toCSV`: Writes rows of fields as CSV text. Fields that contain the separator, a quote or a line break are quoted.
+  *Parameters:* `rows`: the rows; `separator`: the character between fields, usually `","`. *Result:* the CSV text,
+  every row ended by `\n`.
+
+### 13.4.4 std/date
+
+Calendar dates in the proleptic Gregorian calendar, without a time of day.
+
+```burn
+pub def struct Date(year: int, month: int, day: int) {
+    static fun now(): Date
+    static fun today(): string
+    static fun createDate(year: int, month: int, day: int): Date
+    static fun create(year: int, month: int, day: int): Date
+    static fun formatDate(date: Date): string
+    static fun parse(text: string): Date
+    static fun currentYear(): int
+    static fun currentMonth(): int
+    static fun currentDay(): int
+    static fun isLeapYear(year: int): bool
+    static fun daysInMonth(year: int, month: int): int
+    static fun dayOfWeek(date: Date): int
+    static fun dayName(date: Date): string
+    static fun addDays(date: Date, days: int): Date
+    static fun subtractDays(date: Date, days: int): Date
+    static fun daysBetween(from: Date, to: Date): int
+    fun format(): string
+    fun plusDays(days: int): Date
+    fun isBefore(other: Date): bool
+    fun isAfter(other: Date): bool
+}
+```
+
+- `Date`: A calendar date without a time of day. Dates use the proleptic Gregorian calendar. The constructor does
+  not validate its arguments: `new Date(2024, 2, 30)` is accepted, and the day arithmetic such as `Date.addDays`
+  normalizes it to 2024-03-01. *Fields:* `year`: the year, for example `2024`; `month`: the month, from 1 to 12;
+  `day`: the day of the month, from 1 to 31.
+  - `Date.now`: Returns today's date in the local time zone. *Result:* today's date.
+  - `Date.today`: Returns today's date in the local time zone as `YYYY-MM-DD` text. *Result:* today's date, for
+    example `"2024-03-05"`.
+  - `Date.createDate`: Creates a date from a year, a month and a day. Same as `Date.create`. *Parameters:* `year`:
+    the year, for example `2024`; `month`: the month, from 1 to 12; `day`: the day of the month, from 1 to 31.
+    *Result:* the new date, not validated.
+  - `Date.create`: Creates a date from a year, a month and a day. The arguments are not validated, see `Date`.
+    *Parameters:* `year`: the year, for example `2024`; `month`: the month, from 1 to 12; `day`: the day of the
+    month, from 1 to 31. *Result:* the new date.
+  - `Date.formatDate`: Formats a date as `YYYY-MM-DD` text. The month and the day always have two digits; the year
+    is written as is, without padding. *Parameters:* `date`: the date to format. *Result:* the formatted date, for
+    example `"2024-03-05"`.
+  - `Date.parse`: Parses a date written as `YYYY-MM-DD`. Whitespace around the text is ignored and the parts do not
+    need leading zeros, so `"2024-3-5"` also works. The month and the day are not range-checked. Negative years
+    cannot be parsed. *Parameters:* `text`: the text to parse, for example `"2024-03-05"`. *Result:* the parsed
+    date. *Traps:* when the text is not three whole numbers separated by `-`.
+  - `Date.currentYear`: Returns the current year in the local time zone. *Result:* the current year, for example
+    `2024`.
+  - `Date.currentMonth`: Returns the current month in the local time zone. *Result:* the current month, from 1 to
+    12.
+  - `Date.currentDay`: Returns the current day of the month in the local time zone. *Result:* the current day of the
+    month, from 1 to 31.
+  - `Date.isLeapYear`: Tells whether a year is a leap year in the Gregorian calendar. A year is a leap year when it
+    is divisible by 4, except for years divisible by 100 that are not divisible by 400. *Parameters:* `year`: the
+    year, for example `2024`. *Result:* `true` if the year has 366 days.
+  - `Date.daysInMonth`: Returns the number of days in a month. February has 29 days in leap years, see
+    `Date.isLeapYear`. *Parameters:* `year`: the year, for example `2024`; `month`: the month, from 1 to 12.
+    *Result:* the number of days, from 28 to 31.
+  - `Date.dayOfWeek`: Returns the day of the week of a date as a number. The week starts on Saturday: 0 is Saturday,
+    1 is Sunday, 2 is Monday and so on up to 6 for Friday. *Parameters:* `date`: the date. *Result:* the day of the
+    week, from 0 (Saturday) to 6 (Friday).
+  - `Date.dayName`: Returns the English name of the day of the week of a date. *Parameters:* `date`: the date.
+    *Result:* the name of the day, from `"Monday"` to `"Sunday"`.
+  - `Date.addDays`: Returns the date a number of days after another date. Month and year boundaries and leap years
+    are handled; a negative number of days goes back in time. *Parameters:* `date`: the start date; `days`: the
+    number of days to add, may be negative. *Result:* a new date; the given date is not changed.
+  - `Date.subtractDays`: Returns the date a number of days before another date. *Parameters:* `date`: the start
+    date; `days`: the number of days to subtract, may be negative. *Result:* a new date; the given date is not
+    changed.
+  - `Date.daysBetween`: Returns the number of days from one date to another. *Parameters:* `from`: the start date;
+    `to`: the end date. *Result:* the number of days, negative when `to` is before `from`.
+  - `Date.format`: Formats this date as `YYYY-MM-DD` text. *Result:* the formatted date, for example `"2024-03-05"`.
+  - `Date.plusDays`: Returns the date a number of days after this date. *Parameters:* `days`: the number of days to
+    add, may be negative. *Result:* a new date; this date is not changed.
+  - `Date.isBefore`: Tells whether this date is before another date. *Parameters:* `other`: the date to compare
+    with. *Result:* `true` if this date is strictly earlier, `false` for the same day.
+  - `Date.isAfter`: Tells whether this date is after another date. *Parameters:* `other`: the date to compare with.
+    *Result:* `true` if this date is strictly later, `false` for the same day.
+
+### 13.4.5 std/dynlib
+
+Shared libraries loaded at run time ([11.5](./ffi.mdx#115-shared-libraries-and-function-addresses)). Available only on
+targets with FFI: on the reference bvm and JavaScript targets, `Library.open` traps.
+
+```burn
+pub def struct Library(name: string) {
+    unsafe static fun open(name: string): Result<Library, string>
+    fun symbol(name: string): Result<int, string>
+    fun has(name: string): bool
+    fun isOpen(): bool
+    unsafe fun close(): bool
+}
+```
+
+- `Library`: A shared library loaded while the program runs: a `.so` file on Linux, a `.dylib` file on macOS or a
+  `.dll` file on Windows. `Library.open` takes a path, or a short name that it turns into the file name of the
+  system: `"sqlite3"` is `libsqlite3.so` (or `libsqlite3.so.0`, ..), `libsqlite3.dylib` or `sqlite3.dll`. `symbol`
+  gives the address of a function, which an `@Extern(pointer: true)` function calls. Libraries only load in native
+  executables. When the library is known when the program is written, `@Extern(lib: "sqlite3")` on each function is
+  simpler: it loads the library on the first call.
+  - `Library.open`: Loads a library. Loading runs the library's own start-up code, so it needs unsafe code.
+    *Parameters:* `name`: a path such as `"./plugins/libgreet.so"`, or a short name such as `"sqlite3"`. *Result:*
+    the library, or the reason it could not be loaded.
+  - `Library.symbol`: The address of a function or variable of the library. *Parameters:* `name`: the C name of the
+    function, such as `"sqlite3_open"`. *Result:* the address, or an error when the library has no such symbol or is
+    closed.
+  - `Library.has`: Tells whether the library has a function or variable. *Parameters:* `name`: the C name. *Result:*
+    `true` if `symbol(name)` would give an address.
+  - `Library.isOpen`: Tells whether the library is still open. *Result:* `false` after `close`.
+  - `Library.close`: Closes the library. Addresses from `symbol` must not be used afterwards. The system may keep
+    the library loaded while something else still uses it. *Result:* `true` if the library was open and is closed
+    now.
+
+### 13.4.6 std/encoding
+
+Base64, hexadecimal and percent (URL) encoding.
+
+```burn
+pub fun base64Encode(data: [uint8]): string
+pub fun base64UrlEncode(data: [uint8]): string
+pub fun base64Decode(text: string): [uint8]?
+pub fun hexEncode(data: [uint8]): string
+pub fun hexDecode(text: string): [uint8]?
+pub fun urlEncode(text: string): string
+pub fun urlDecode(text: string, plusIsSpace: bool): string?
+```
+
+- `base64Encode`: Encodes bytes as Base64 (RFC 4648), with `=` padding. *Parameters:* `data`: the bytes. *Result:*
+  the Base64 text.
+- `base64UrlEncode`: Encodes bytes as URL-safe Base64: `-` and `_` instead of `+` and `/`, and no padding.
+  *Parameters:* `data`: the bytes. *Result:* the Base64 text.
+- `base64Decode`: Decodes Base64, in the standard or the URL-safe alphabet, with or without padding. Whitespace is
+  skipped. *Parameters:* `text`: the Base64 text. *Result:* the bytes, or `null` if the text is not Base64.
+- `hexEncode`: Encodes bytes as lowercase hexadecimal, two digits per byte. *Parameters:* `data`: the bytes.
+  *Result:* the hex text.
+- `hexDecode`: Decodes hexadecimal text, in upper- or lowercase. *Parameters:* `text`: the hex text, two digits per
+  byte. *Result:* the bytes, or `null` if the text is not hex or has an odd length.
+- `urlEncode`: Percent-encodes text for a URL query or path segment. Letters, digits and `-`, `_`, `.`, `~` stay as
+  they are; every other byte of the UTF-8 text becomes `%XX`. *Parameters:* `text`: the text. *Result:* the encoded
+  text.
+- `urlDecode`: Decodes percent-encoded text, as found in URLs. *Parameters:* `text`: the encoded text;
+  `plusIsSpace`: whether `+` stands for a space, as in HTML form data. *Result:* the decoded text, or `null` if a
+  `%` is not followed by two hex digits.
+
+### 13.4.7 std/exception
+
+The base type of exceptions ([9.3.1](./exceptions.mdx#931-exception-types)). This module is imported implicitly by every
+module that uses `throw`, `try` or the name `Exception`.
+
+```burn
+pub def struct Exception(message: string) {}
+```
+
+- `Exception`: The base of everything `throw` can throw. Extend it to say what kind of problem happened, and catch
+  it with `try` and `catch`. Every module can use `Exception` without importing it. An exception that no `catch`
+  takes stops the program with `runtime error: uncaught exception <Type>: <message>`, at the `throw`.
+
+### 13.4.8 std/fs
+
+Files and directories. Importing `std/fs` makes the built-in functions `readFile`, `writeFile`, `appendFile` and
+`fileExists` ([13.2.12](#13212-files-and-json)) available.
+
+```burn
+pub def static struct Files {
+    static fun makeDir(path: string): bool
+    static fun remove(path: string): bool
+    static fun rename(from: string, to: string): bool
+    static fun copy(from: string, to: string): bool
+    static fun list(path: string): [string]
+    static fun isDir(path: string): bool
+    static fun isFile(path: string): bool
+    static fun join(parts: [string]): string
+}
+```
+
+- `Files`: Works with files and directories. Importing `std/fs` gives `readFile`, `writeFile`, `appendFile` and
+  `fileExists` for file contents; `Files` adds what is needed to manage whole directories. No function stops the
+  program: failures are reported by the return value.
+  - `Files.makeDir`: Creates a directory together with any missing parents. *Parameters:* `path`: the directory to
+    create. *Result:* `true` when the directory exists afterwards.
+  - `Files.remove`: Removes a file, or a directory with everything in it. *Parameters:* `path`: the file or
+    directory. *Result:* `true` when nothing is left at `path`.
+  - `Files.rename`: Moves or renames a file or directory. *Parameters:* `from`: the current path; `to`: the new
+    path. *Result:* `true` on success.
+  - `Files.copy`: Copies a file. *Parameters:* `from`: the file to copy; `to`: the path of the copy, replaced if it
+    exists. *Result:* `true` on success.
+  - `Files.list`: Lists the names in a directory, sorted. *Parameters:* `path`: the directory. *Result:* the entry
+    names without the directory, or `[]` if it cannot be read.
+  - `Files.isDir`: Checks whether a path is a directory. *Parameters:* `path`: the path to check. *Result:* `true`
+    for an existing directory.
+  - `Files.isFile`: Checks whether a path is a regular file. *Parameters:* `path`: the path to check. *Result:*
+    `true` for an existing file.
+  - `Files.join`: Joins path parts with `/`. Empty parts are skipped and doubled slashes between parts are avoided.
+    *Parameters:* `parts`: the parts to join. *Result:* the joined path.
+
+### 13.4.9 std/hash
+
+SHA-256, CRC-32 and FNV-1a. The results are the same on every target.
+
+```burn
+pub fun sha256Bytes(data: [uint8]): [uint8]
+pub fun sha256(text: string): string
+pub fun crc32(data: [uint8]): uint32
+pub fun fnv1a(text: string): uint64
+```
+
+- `sha256Bytes`: Computes the SHA-256 digest of bytes. *Parameters:* `data`: the bytes. *Result:* the 32-byte
+  digest.
+- `sha256`: Computes the SHA-256 digest of text, as lowercase hex. *Parameters:* `text`: the text. *Result:* 64 hex
+  digits.
+- `crc32`: Computes the CRC-32 checksum of bytes, as used by zip, gzip and PNG. *Parameters:* `data`: the bytes.
+  *Result:* the checksum.
+- `fnv1a`: Computes the 64-bit FNV-1a hash of text: fast and well spread, for hash tables and fingerprints.
+  *Parameters:* `text`: the text. *Result:* the hash.
+
+### 13.4.10 std/http
+
+A minimal HTTP client. Requests never trap; a failure is reported as a response with status code 0. How requests are
+sent is implementation-defined (the reference implementation handles `http://` itself on native and bvm and uses the
+`curl` program for `https://`, and for every request on JavaScript).
+
+```burn
+pub def type HTTPResponse {
+    int statusCode
+    string body
+    [string] headers
+}
+pub def static struct HTTP {
+    static fun request(method: string, url: string, body: string): HTTPResponse
+    static fun get(url: string): HTTPResponse
+    static fun post(url: string, body: string): HTTPResponse
+    static fun put(url: string, body: string): HTTPResponse
+    static fun patch(url: string, body: string): HTTPResponse
+    static fun delete(url: string): HTTPResponse
+    static fun setHeaders(headers: [string]): bool
+    static fun addHeader(header: string)
+    static fun getHeader(response: HTTPResponse, name: string): string
+    static fun parseJSON(body: string): any
+}
+```
+
+- `HTTPResponse`: The response to an HTTP request. *Fields:* `statusCode`: the HTTP status code, for example `200`,
+  or `0` if the request failed; `body`: the response body, or the error message if `statusCode` is `0`; `headers`:
+  the response header lines in the form `Name: value`, without the status line.
+- `HTTP`: A simple HTTP client. `http://` URLs are handled by the runtime itself, `https://` URLs are sent through
+  the `curl` command, which must be installed. Redirects are not followed. Requests never stop the program: a
+  failure is reported as a response with status code `0`.
+  - `HTTP.request`: Sends an HTTP request with the default headers. *Parameters:* `method`: the HTTP method, for
+    example `"GET"` or `"POST"`; `url`: the `http://` or `https://` URL to request; `body`: the request body, or
+    `""` to send none. *Result:* the response, with status code `0` and the error message as body if the request
+    failed.
+  - `HTTP.get`: Sends a `GET` request. *Parameters:* `url`: the URL to request. *Result:* the response.
+  - `HTTP.post`: Sends a `POST` request with a body. *Parameters:* `url`: the URL to request; `body`: the request
+    body. *Result:* the response.
+  - `HTTP.put`: Sends a `PUT` request with a body. *Parameters:* `url`: the URL to request; `body`: the request
+    body. *Result:* the response.
+  - `HTTP.patch`: Sends a `PATCH` request with a body. *Parameters:* `url`: the URL to request; `body`: the request
+    body. *Result:* the response.
+  - `HTTP.delete`: Sends a `DELETE` request. *Parameters:* `url`: the URL to request. *Result:* the response.
+  - `HTTP.setHeaders`: Replaces the header lines sent with every request. The list is copied, so changing it later
+    does not affect requests. *Parameters:* `headers`: the header lines in the form `Name: value`. *Result:* always
+    `true`.
+  - `HTTP.addHeader`: Adds a header line to the headers sent with every request. *Parameters:* `header`: the header
+    line in the form `Name: value`.
+  - `HTTP.getHeader`: Returns the value of a response header. The name is matched without regard to case, and the
+    first matching header wins. *Parameters:* `response`: the response to search; `name`: the header name, for
+    example `"Content-Type"`. *Result:* the trimmed header value, or `""` if the response has no such header.
+  - `HTTP.parseJSON`: Parses a response body as JSON. Same as `JSON.parse`. *Parameters:* `body`: the JSON text,
+    usually `response.body`. *Result:* the parsed value. *Traps:* when the body is not valid JSON.
+
+### 13.4.11 std/json
+
+JSON text. Importing `std/json` makes the built-in functions `parseJSON` and `toJSON` available.
+
+```burn
+pub def static struct JSON {
+    static fun parse(text: string): any
+    static fun stringify(value: any): string
+    static fun get(value: any, key: string): any
+    static fun at(value: any, index: int): any
+    static fun isObject(value: any): bool
+    static fun isArray(value: any): bool
+}
+pub def struct JsonError(message: string, offset: int) : Exception(message) {}
+```
+
+- `JSON`: Helpers to read and write JSON. Parsed JSON is returned as `any`: objects become `{string: any}` maps,
+  arrays become `[any]` lists, and numbers, strings, booleans and `null` become the matching Burn values.
+  - `JSON.parse`: Parses JSON text. *Parameters:* `text`: the JSON text. *Result:* the parsed value. *Throws:*
+    `JsonError` when the text is not valid JSON; it can be caught with `try`.
+  - `JSON.stringify`: Converts a value to compact JSON text. *Parameters:* `value`: the value to convert. *Result:*
+    the JSON text, without spaces or line breaks.
+  - `JSON.get`: Returns the value stored under a key of a JSON object. *Parameters:* `value`: the JSON object;
+    `key`: the key to look up. *Result:* the value for `key`, or `null` if the object has no such key. *Traps:* when
+    `value` cannot be indexed, for example a number.
+  - `JSON.at`: Returns the element at a position of a JSON array. *Parameters:* `value`: the JSON array; `index`:
+    the position, from 0 to the length minus 1. *Result:* the element at `index`. *Traps:* when the index is out of
+    bounds or `value` cannot be indexed.
+  - `JSON.isObject`: Tells whether a parsed JSON value is an object. *Parameters:* `value`: the value to test.
+    *Result:* `true` if `value` is a `{string: any}` map.
+  - `JSON.isArray`: Tells whether a parsed JSON value is an array. *Parameters:* `value`: the value to test.
+    *Result:* `true` if `value` is an `[any]` list.
+- `JsonError`: Thrown by `JSON.parse` when the text is not valid JSON.
+
+### 13.4.12 std/list
+
+Generic functions on arrays. Every function returns a new array and leaves its argument unchanged, except where stated.
+
+```burn
+pub fun map<T, U>(items: [T], f: fun(T): U): [U]
+pub fun filter<T>(items: [T], keep: fun(T): bool): [T]
+pub fun reduce<T, R>(items: [T], start: R, f: fun(R, T): R): R
+pub fun each<T>(items: [T], f: fun(T))
+pub fun find<T>(items: [T], test: fun(T): bool): T?
+pub fun findIndex<T>(items: [T], test: fun(T): bool): int
+pub fun any<T>(items: [T], test: fun(T): bool): bool
+pub fun all<T>(items: [T], test: fun(T): bool): bool
+pub fun countWhere<T>(items: [T], test: fun(T): bool): int
+pub fun total<T>(items: [T], zero: T): T
+pub fun first<T>(items: [T]): T?
+pub fun last<T>(items: [T]): T?
+pub fun take<T>(items: [T], n: int): [T]
+pub fun drop<T>(items: [T], n: int): [T]
+pub fun chunk<T>(items: [T], size: int): [[T]]
+pub fun flatten<T>(lists: [[T]]): [T]
+pub fun unique<T>(items: [T]): [T]
+pub fun sortBy<T, K>(items: [T], key: fun(T): K): [T]
+pub fun sortWith<T>(items: [T], less: fun(T, T): bool): [T]
+pub fun groupBy<T, K>(items: [T], key: fun(T): K): {K: [T]}
+pub fun partition<T>(items: [T], test: fun(T): bool): [[T]]
+pub fun zipWith<A, B, R>(a: [A], b: [B], f: fun(A, B): R): [R]
+pub fun maxBy<T, K>(items: [T], key: fun(T): K): T?
+pub fun minBy<T, K>(items: [T], key: fun(T): K): T?
+pub fun range(start: int, end: int): [int]
+pub fun fill<T>(value: T, n: int): [T]
+pub fun flatMap<T, U>(items: [T], f: fun(T): [U]): [U]
+pub fun takeWhile<T>(items: [T], test: fun(T): bool): [T]
+pub fun dropWhile<T>(items: [T], test: fun(T): bool): [T]
+pub fun findLast<T>(items: [T], test: fun(T): bool): T?
+pub fun windows<T>(items: [T], size: int): [[T]]
+pub fun distinctBy<T, K>(items: [T], key: fun(T): K): [T]
+pub fun associateBy<T, K>(items: [T], key: fun(T): K): {K: T}
+pub fun sumBy<T>(items: [T], f: fun(T): int): int
+pub fun binarySearch(items: [int], value: int): int
+pub fun rotate<T>(items: [T], n: int): [T]
+```
+
+- `map`: Makes a new array with the result of a function for every item. *Parameters:* `items`: the items to
+  transform; `f`: the function to call for each item. *Result:* the results, in the same order.
+- `filter`: Makes a new array with the items for which a test returns true. *Parameters:* `items`: the items to
+  test; `keep`: the test. *Result:* the items that passed, in the same order.
+- `reduce`: Combines all items into one value, from left to right. *Parameters:* `items`: the items to combine;
+  `start`: the value to start with; `f`: gets the value so far and the next item, and returns the new value.
+  *Result:* the final value, or `start` for an empty array.
+- `each`: Calls a function for every item. *Parameters:* `items`: the items; `f`: the function to call.
+- `find`: Finds the first item for which a test returns true. *Parameters:* `items`: the items to search; `test`:
+  the test. *Result:* the first matching item, or `null`.
+- `findIndex`: Finds the position of the first item for which a test returns true. *Parameters:* `items`: the items
+  to search; `test`: the test. *Result:* the index of the first matching item, or `-1`.
+- `any`: Tells whether a test returns true for at least one item. *Parameters:* `items`: the items to test; `test`:
+  the test. *Result:* `true` if any item passes; `false` for an empty array.
+- `all`: Tells whether a test returns true for every item. *Parameters:* `items`: the items to test; `test`: the
+  test. *Result:* `true` if every item passes; `true` for an empty array.
+- `countWhere`: Counts the items for which a test returns true. *Parameters:* `items`: the items to test; `test`:
+  the test. *Result:* the number of items that passed.
+- `total`: Adds up all items with `+`. Works for any item type that supports `+`, such as `int`, `float` and
+  `string`. *Parameters:* `items`: the items to add; `zero`: the value for an empty array. *Result:* the sum.
+- `first`: Returns the first item. *Parameters:* `items`: the items. *Result:* the first item, or `null` for an
+  empty array.
+- `last`: Returns the last item. *Parameters:* `items`: the items. *Result:* the last item, or `null` for an empty
+  array.
+- `take`: Returns the first items. *Parameters:* `items`: the items; `n`: how many to take. *Result:* at most `n`
+  items from the start.
+- `drop`: Returns the items after the first ones. *Parameters:* `items`: the items; `n`: how many to skip. *Result:*
+  the items from position `n` on.
+- `chunk`: Splits the items into groups of a fixed size. The last group can be smaller. *Parameters:* `items`: the
+  items; `size`: the size of each group, at least 1. *Result:* the groups, in order.
+- `flatten`: Joins a list of arrays into one array. *Parameters:* `lists`: the arrays. *Result:* all items, in
+  order.
+- `unique`: Removes repeated items, keeping the first of each. *Parameters:* `items`: the items. *Result:* the items
+  without repeats, in order.
+- `sortBy`: Sorts items by a key, without changing the original array. The sort is stable: items with equal keys
+  keep their order. Keys are compared with `<`, so they can be numbers or strings. *Parameters:* `items`: the items
+  to sort; `key`: gives the value to sort by. *Result:* a new, sorted array.
+- `sortWith`: Sorts items with a comparison, without changing the original array. The sort is stable: items that are
+  not less than each other keep their order. *Parameters:* `items`: the items to sort; `less`: tells whether the
+  first item belongs before the second. *Result:* a new, sorted array.
+- `groupBy`: Groups items by a key. *Parameters:* `items`: the items; `key`: gives the group of each item; it must
+  be a string, int, bool or enum. *Result:* a map from each key to its items, in order.
+- `partition`: Splits items into those that pass a test and those that do not. *Parameters:* `items`: the items;
+  `test`: the test. *Result:* two arrays: the items that passed, then the others.
+- `zipWith`: Combines two arrays item by item. *Parameters:* `a`: the first array; `b`: the second array; `f`: gets
+  one item of each and returns the combined value. *Result:* one result per pair; as long as the shorter array.
+- `maxBy`: Finds the item with the largest key. *Parameters:* `items`: the items; `key`: gives the value to compare,
+  with `>`. *Result:* the first item with the largest key, or `null` for an empty array.
+- `minBy`: Finds the item with the smallest key. *Parameters:* `items`: the items; `key`: gives the value to
+  compare, with `<`. *Result:* the first item with the smallest key, or `null` for an empty array.
+- `range`: Makes an array of whole numbers. *Parameters:* `start`: the first number; `end`: the number to stop
+  before. *Result:* `start`, `start + 1`, .. up to `end - 1`; empty when `end <= start`.
+- `fill`: Makes an array with the same value several times. *Parameters:* `value`: the value; `n`: how many times.
+  *Result:* `n` copies of `value`.
+- `flatMap`: Maps every item to an array and joins the arrays. *Parameters:* `items`: the items; `f`: the function
+  that gives the values for one item. *Result:* all values, in order.
+- `takeWhile`: Takes items from the start while they pass a test. *Parameters:* `items`: the items; `test`: the
+  condition. *Result:* the items before the first one that fails the test.
+- `dropWhile`: Skips items from the start while they pass a test. *Parameters:* `items`: the items; `test`: the
+  condition. *Result:* the items from the first one that fails the test on.
+- `findLast`: Finds the last item that passes a test. *Parameters:* `items`: the items; `test`: the condition.
+  *Result:* the last matching item, or `null`.
+- `windows`: Lists every run of consecutive items of a given size. *Parameters:* `items`: the items; `size`: the
+  length of each window, `1` or more. *Result:* the windows, each a new array; none if there are fewer than `size`
+  items.
+- `distinctBy`: Keeps the first item for every key. *Parameters:* `items`: the items; `key`: the function that gives
+  an item's key; keys must be strings, ints, bools or enums. *Result:* the items whose key was not seen before, in
+  order.
+- `associateBy`: Makes a map from each item's key to the item. *Parameters:* `items`: the items; `key`: the function
+  that gives an item's key; keys must be strings, ints, bools or enums. *Result:* the map; for equal keys the last
+  item wins.
+- `sumBy`: Adds up a number for every item. *Parameters:* `items`: the items; `f`: the function that gives an item's
+  number. *Result:* the sum, `0` for no items.
+- `binarySearch`: Finds a value in a sorted array of ints by halving the range. *Parameters:* `items`: ints in
+  ascending order; `value`: the int to find. *Result:* a position of `value`, or `-1` if it is not there.
+- `rotate`: Makes a copy of an array with every item moved some places to the left, wrapping around. *Parameters:*
+  `items`: the items; `n`: how many places to move; negative moves to the right. *Result:* the rotated copy.
+
+### 13.4.13 std/log
+
+Leveled log messages written to standard error.
+
+```burn
+pub def static struct Log {
+    static fun setLevel(name: string): bool
+    static fun showTimes(on: bool)
+    static fun enabled(name: string): bool
+    static fun debug(message: string)
+    static fun info(message: string)
+    static fun warn(message: string)
+    static fun error(message: string)
+}
+```
+
+- `Log`: Writes log messages to standard error, with a level in front.
+  - `Log.setLevel`: Sets the lowest level that is written. *Parameters:* `name`: `debug`, `info`, `warn`, `error` or
+    `off`. *Result:* `false` if the name is not a level, which leaves the level unchanged.
+  - `Log.showTimes`: Turns a millisecond timestamp in front of every message on or off. *Parameters:* `on`: whether
+    to write timestamps.
+  - `Log.enabled`: Reports whether messages of a level are written. *Parameters:* `name`: the level. *Result:*
+    `true` if they are.
+  - `Log.debug`: Writes a message for debugging, hidden unless the level is `debug`. *Parameters:* `message`: the
+    message.
+  - `Log.info`: Writes an informational message. *Parameters:* `message`: the message.
+  - `Log.warn`: Writes a warning. *Parameters:* `message`: the message.
+  - `Log.error`: Writes an error message. It does not stop the program. *Parameters:* `message`: the message.
+
+### 13.4.14 std/maps
+
+Generic functions on maps.
+
+```burn
+pub fun mapValues<K, V, R>(m: {K: V}, f: fun(V): R): {K: R}
+pub fun filterMap<K, V>(m: {K: V}, keep: fun(K, V): bool): {K: V}
+pub fun merge<K, V>(a: {K: V}, b: {K: V}): {K: V}
+pub fun invert<K, V>(m: {K: V}): {V: K}
+pub fun countBy<T>(items: [T]): {T: int}
+pub fun sortedKeys<K, V>(m: {K: V}): [K]
+```
+
+- `mapValues`: Applies a function to every value. *Parameters:* `m`: the map; `f`: the function to apply. *Result:*
+  a map with the same keys and the new values.
+- `filterMap`: Keeps the entries for which a test is true. *Parameters:* `m`: the map; `keep`: the test, given each
+  key and value. *Result:* a map with the kept entries.
+- `merge`: Joins two maps; where both have a key, the value from `b` wins. *Parameters:* `a`: the first map; `b`:
+  the second map. *Result:* the joined map.
+- `invert`: Swaps keys and values; when values repeat, the last key wins. *Parameters:* `m`: the map. *Result:* the
+  swapped map.
+- `countBy`: Counts how often each value appears in an array. *Parameters:* `items`: the array. *Result:* a map from
+  each value to its count, in order of first appearance.
+- `sortedKeys`: Returns the keys of a map in sorted order. *Parameters:* `m`: the map. *Result:* the sorted keys.
+
+### 13.4.15 std/math
+
+Mathematical constants and functions. Importing `std/math` makes the built-in math functions of [13.2.8](#1328-math)
+available.
+
+```burn
+pub const PI = 3.141592653589793
+pub const E = 2.718281828459045
+pub const TAU = 6.283185307179586
+pub def static struct Math {
+    static fun clamp(x: float, low: float, high: float): float
+    static fun lerp(a: float, b: float, t: float): float
+    static fun toRadians(degrees: float): float
+    static fun toDegrees(radians: float): float
+    static fun sign(x: float): int
+    static fun hypot(a: float, b: float): float
+    static fun gcd(a: int, b: int): int
+    static fun lcm(a: int, b: int): int
+    static fun factorial(n: int): int
+    static fun isPrime(n: int): bool
+    static fun sum(values: [float]): float
+    static fun average(values: [float]): float
+    static fun median(values: [float]): float
+    static fun stdDev(values: [float]): float
+    static fun roundTo(x: float, decimals: int): float
+    static fun clampInt(x: int, low: int, high: int): int
+    static fun mod(a: int, b: int): int
+    static fun isNaN(x: float): bool
+    static fun isFinite(x: float): bool
+    static fun log2(x: float): float
+    static fun powInt(base: int, exponent: int): int
+}
+```
+
+- `PI`: The ratio of a circle's circumference to its diameter, about `3.14159`.
+- `E`: Euler's number, the base of the natural logarithm, about `2.71828`.
+- `TAU`: The ratio of a circle's circumference to its radius, equal to `2 * PI`.
+- `Math`: Math helpers that complement the built-in math functions. Importing `std/math` also gives the basic
+  functions `sqrt`, `pow`, `abs`, `floor`, `ceil`, `round`, `min`, `max`, the trigonometric functions, `log`,
+  `log10` and `exp`.
+  - `Math.clamp`: Limits a number to a range. If `low` is greater than `high`, the result is always `low`.
+    *Parameters:* `x`: the number to limit; `low`: the lower bound; `high`: the upper bound. *Result:* `low` if `x`
+    is below the range, `high` if it is above, `x` otherwise.
+  - `Math.lerp`: Interpolates linearly between two numbers. `t` is not limited to the range 0 to 1, so values
+    outside it extrapolate. *Parameters:* `a`: the start value, returned for `t = 0`; `b`: the end value, returned
+    for `t = 1`; `t`: the position between `a` and `b`. *Result:* `a + (b - a) * t`.
+  - `Math.toRadians`: Converts an angle from degrees to radians. *Parameters:* `degrees`: the angle in degrees.
+    *Result:* the angle in radians.
+  - `Math.toDegrees`: Converts an angle from radians to degrees. *Parameters:* `radians`: the angle in radians.
+    *Result:* the angle in degrees.
+  - `Math.sign`: Returns the sign of a number. *Parameters:* `x`: the number. *Result:* `1` if `x` is positive, `-1`
+    if it is negative, `0` otherwise.
+  - `Math.hypot`: Returns the length of the hypotenuse of a right triangle. *Parameters:* `a`: the length of one
+    side; `b`: the length of the other side. *Result:* `sqrt(a * a + b * b)`.
+  - `Math.gcd`: Returns the greatest common divisor of two integers. Uses Euclid's algorithm on the absolute values.
+    *Parameters:* `a`: the first integer; `b`: the second integer. *Result:* the greatest common divisor, never
+    negative; `0` when both are `0`.
+  - `Math.lcm`: Returns the least common multiple of two integers. *Parameters:* `a`: the first integer; `b`: the
+    second integer. *Result:* the least common multiple, never negative; `0` when either is `0`.
+  - `Math.factorial`: Returns the factorial of a number. The factorial is the product of all integers from 1 to `n`.
+    The result overflows for `n` greater than 20. *Parameters:* `n`: the number. *Result:* `n!`, or `1` when `n` is
+    less than 2.
+  - `Math.isPrime`: Tells whether a number is prime. Uses trial division, so it is meant for small numbers.
+    *Parameters:* `n`: the number. *Result:* `true` if `n` is prime; `false` for numbers below 2.
+  - `Math.sum`: Returns the sum of a list of numbers. *Parameters:* `values`: the numbers to add. *Result:* the sum,
+    `0.0` for an empty list.
+  - `Math.average`: Returns the arithmetic mean of a list of numbers. *Parameters:* `values`: the numbers. *Result:*
+    the average, `0.0` for an empty list.
+  - `Math.median`: Returns the middle value of a list of numbers. *Parameters:* `values`: the numbers, in any order.
+    *Result:* the middle value, or the mean of the two middle values for an even count; `0.0` for an empty list.
+  - `Math.stdDev`: Returns the population standard deviation of a list of numbers. *Parameters:* `values`: the
+    numbers. *Result:* how far the numbers spread around their average, `0.0` for fewer than two numbers.
+  - `Math.roundTo`: Rounds a number to a number of decimals. *Parameters:* `x`: the number; `decimals`: how many
+    digits to keep after the decimal point. *Result:* the rounded number.
+  - `Math.clampInt`: Keeps an integer within a range. *Parameters:* `x`: the number; `low`: the lower bound; `high`:
+    the upper bound. *Result:* `low` if `x` is below the range, `high` if it is above, `x` otherwise.
+  - `Math.mod`: The remainder of a division that is never negative for a positive divisor, unlike `%`. *Parameters:*
+    `a`: the number to divide; `b`: the divisor, not `0`. *Result:* `a` modulo `b`, between `0` and `b - 1` for a
+    positive `b`.
+  - `Math.isNaN`: Tells whether a float is NaN ("not a number"), such as the result of `0.0 / 0.0`. *Parameters:*
+    `x`: the number. *Result:* `true` for NaN.
+  - `Math.isFinite`: Tells whether a float is an ordinary number: not infinite and not NaN. *Parameters:* `x`: the
+    number. *Result:* `true` unless `x` is infinite or NaN.
+  - `Math.log2`: Returns the base-2 logarithm. *Parameters:* `x`: the number, greater than `0`. *Result:* the power
+    of 2 that gives `x`.
+  - `Math.powInt`: Raises an integer to a power exactly, unlike `pow`, which works on floats. *Parameters:* `base`:
+    the number; `exponent`: the power, `0` or more. *Result:* `base` multiplied by itself `exponent` times; a
+    runtime error if the result does not fit in an `int` or `exponent` is negative.
+
+### 13.4.16 std/memory
+
+Raw memory outside Burn values ([8.6](./memory.mdx#86-raw-memory)). Every member is unsafe. Addresses are machine
+addresses on native and bvm targets; on the JavaScript target they are offsets into a growable heap and freed blocks are
+not reused.
+
+```burn
+pub def static struct Memory {
+    unsafe fun alloc(size: int): int
+    unsafe fun free(address: int)
+    unsafe fun resize(address: int, size: int): int
+    unsafe fun load8(address: int): int
+    unsafe fun load16(address: int): int
+    unsafe fun load32(address: int): int
+    unsafe fun load64(address: int): int
+    unsafe fun loadFloat(address: int): float
+    unsafe fun store8(address: int, value: int)
+    unsafe fun store16(address: int, value: int)
+    unsafe fun store32(address: int, value: int)
+    unsafe fun store64(address: int, value: int)
+    unsafe fun storeFloat(address: int, value: float)
+    unsafe fun copy(to: int, from: int, size: int)
+    unsafe fun fill(address: int, byte: int, size: int)
+}
+```
+
+- `Memory`: Raw memory: blocks of bytes outside Burn's own values, addressed by plain `int`s. Every function is
+  unsafe, so it can only be called in an `unsafe` block or an `unsafe fun`. Nothing checks an address: reading or
+  writing outside a block, after `free`, or through an address that never came from `alloc` breaks the program.
+  Blocks are not reference counted; each one lives until `free`. Loads and stores read and write little-endian
+  numbers of 8, 16, 32 or 64 bits. The smaller loads give the value without a sign (`load8` gives 0 to 255).
+  Addresses do not need to be aligned.
+  - `Memory.alloc`: Reserves a block of `size` bytes, all zero, and gives its address. The address is aligned to 16
+    bytes. A size of 0 gives a block that holds nothing but can still be resized and freed. *Parameters:* `size`:
+    how many bytes, not negative. *Result:* the address of the block, or `0` if it cannot be made.
+  - `Memory.free`: Gives a block back. Freeing `0` does nothing. *Parameters:* `address`: an address that `alloc` or
+    `resize` gave and that was not freed yet.
+  - `Memory.resize`: Makes a block larger or smaller, keeping its bytes. New bytes are zero. The block may move: use
+    the returned address from now on, not the old one. Resizing `0` is the same as `alloc`. *Parameters:* `address`:
+    the block, from `alloc` or `resize`; `size`: the new size in bytes, not negative. *Result:* the address of the
+    block, or `0` if it cannot be resized (the old block stays valid).
+  - `Memory.load8`: Reads one byte. *Parameters:* `address`: where to read. *Result:* the byte, from 0 to 255.
+  - `Memory.load16`: Reads a 16-bit number. *Parameters:* `address`: where to read. *Result:* the number, from 0 to
+    65535.
+  - `Memory.load32`: Reads a 32-bit number. *Parameters:* `address`: where to read. *Result:* the number, from 0 to
+    4294967295.
+  - `Memory.load64`: Reads a 64-bit number. *Parameters:* `address`: where to read. *Result:* the number as an
+    `int`.
+  - `Memory.loadFloat`: Reads a 64-bit float. *Parameters:* `address`: where to read. *Result:* the float stored
+    there.
+  - `Memory.store8`: Writes one byte: the lowest 8 bits of `value`. *Parameters:* `address`: where to write;
+    `value`: the value, of which only the lowest 8 bits are kept.
+  - `Memory.store16`: Writes the lowest 16 bits of `value`. *Parameters:* `address`: where to write; `value`: the
+    value, of which only the lowest 16 bits are kept.
+  - `Memory.store32`: Writes the lowest 32 bits of `value`. *Parameters:* `address`: where to write; `value`: the
+    value, of which only the lowest 32 bits are kept.
+  - `Memory.store64`: Writes a 64-bit number. *Parameters:* `address`: where to write; `value`: the value.
+  - `Memory.storeFloat`: Writes a 64-bit float. *Parameters:* `address`: where to write; `value`: the float.
+  - `Memory.copy`: Copies `size` bytes from one place to another. The two may overlap. *Parameters:* `to`: where to
+    write; `from`: where to read; `size`: how many bytes; nothing happens when it is 0 or less.
+  - `Memory.fill`: Sets `size` bytes to the same byte. *Parameters:* `address`: where to start; `byte`: the byte, of
+    which only the lowest 8 bits are kept; `size`: how many bytes; nothing happens when it is 0 or less.
+
+### 13.4.17 std/path
+
+Manipulation of file paths as text, with `/` as the separator. Nothing touches the file system.
+
+```burn
+pub fun joinPath(base: string, child: string): string
+pub fun joinAll(parts: [string]): string
+pub fun normalize(path: string): string
+pub fun baseName(path: string): string
+pub fun dirName(path: string): string
+pub fun extension(path: string): string
+pub fun stem(path: string): string
+pub fun isAbsolute(path: string): bool
+```
+
+- `joinPath`: Joins two parts of a file path with `/`. If `child` is absolute it is returned unchanged.
+  *Parameters:* `base`: the first part; `child`: the part to add. *Result:* the joined path.
+- `joinAll`: Joins several parts of a file path with `/`. *Parameters:* `parts`: the parts. *Result:* the joined
+  path.
+- `normalize`: Removes `.` parts, resolves `.` parts and repeated slashes. *Parameters:* `path`: the path to clean.
+  *Result:* the shortest equivalent path, `"."` for an empty result.
+- `baseName`: Returns the last part of a path. *Parameters:* `path`: the path. *Result:* the file or folder name,
+  without the folders before it.
+- `dirName`: Returns the folder part of a path. *Parameters:* `path`: the path. *Result:* everything before the last
+  part, `"."` if there is none.
+- `extension`: Returns the extension of a file name, including the dot. *Parameters:* `path`: the path. *Result:*
+  for example `".bn"`, or `""` when the name has no extension.
+- `stem`: Returns a file name without its extension. *Parameters:* `path`: the path. *Result:* the last part of the
+  path, without the extension.
+- `isAbsolute`: Tells whether a path starts at the root of the file system. *Parameters:* `path`: the path.
+  *Result:* `true` if it starts with `/`.
+
+### 13.4.18 std/process
+
+Running other programs and the current directory. Importing `std/process` makes the built-in functions `env`, `args`,
+`exit` and `panic` ([13.2.11](#13211-program)) available.
+
+```burn
+pub def type ProcessOutput {
+    int code
+    string out
+    string err
+}
+pub def static struct Process {
+    static fun run(program: string, args: [string]): int
+    static fun output(program: string, args: [string]): ProcessOutput
+    static fun shell(command: string): int
+    static fun shellOutput(command: string): ProcessOutput
+    static fun cwd(): string
+    static fun setCwd(path: string): bool
+}
+```
+
+- `ProcessOutput`: The result of a program run with `Process.output`. *Fields:* `code`: the exit code, `0` on
+  success, or `-1` if the program could not be started; `out`: everything the program wrote to standard output;
+  `err`: everything the program wrote to standard error, or why it could not be started.
+- `Process`: Runs other programs and works with the current directory. Programs are found through `PATH`.
+  `Process.run` shares the terminal with the program, `Process.output` collects what it prints. The `shell` variants
+  hand a whole command line to `sh`, so pipes and `&&` work.
+  - `Process.run`: Runs a program in the terminal and waits for it. *Parameters:* `program`: the program to run;
+    `args`: its arguments. *Result:* the exit code, or `-1` if the program could not be started.
+  - `Process.output`: Runs a program and collects its output. *Parameters:* `program`: the program to run; `args`:
+    its arguments. *Result:* the exit code and both outputs.
+  - `Process.shell`: Runs a command line with `sh` (`cmd` on Windows) in the terminal and waits for it.
+    *Parameters:* `command`: the command line, for example `"burnc src/main.bn -o build/app"`. *Result:* the exit
+    code.
+  - `Process.shellOutput`: Runs a command line with `sh` (`cmd` on Windows) and collects its output. *Parameters:*
+    `command`: the command line. *Result:* the exit code and both outputs.
+  - `Process.cwd`: Returns the current working directory. *Result:* its absolute path.
+  - `Process.setCwd`: Changes the current working directory. Relative paths and programs started afterwards use the
+    new directory. *Parameters:* `path`: the new working directory. *Result:* `true` when the directory exists and
+    was entered.
+
+### 13.4.19 std/random
+
+Random choices built on the built-in random number generator. Importing `std/random` makes the built-in functions
+`random`, `randomInt` and `seed` ([13.2.9](#1329-random-numbers-and-time)) available.
+
+```burn
+pub fun shuffled<T>(items: [T]): [T]
+pub fun pick<T>(items: [T]): T?
+pub fun sample<T>(items: [T], n: int): [T]
+pub fun chance(probability: float): bool
+pub fun randomString(length: int, alphabet: string): string
+```
+
+- `shuffled`: Makes a shuffled copy of an array. Every order is equally likely. Use `seed` first to get the same
+  order every time. *Parameters:* `items`: the items to shuffle. *Result:* a new array with the same items in random
+  order.
+- `pick`: Picks a random item. *Parameters:* `items`: the items to pick from. *Result:* one of the items, or `null`
+  for an empty array.
+- `sample`: Picks several different items at random. *Parameters:* `items`: the items to pick from; `n`: how many to
+  pick. *Result:* at most `n` items, each from a different position.
+- `chance`: Returns `true` with a given probability. *Parameters:* `probability`: a number from 0 (never) to 1
+  (always). *Result:* `true` in about `probability` of the calls.
+- `randomString`: Makes a random string. *Parameters:* `length`: how many characters; `alphabet`: the characters to
+  choose from. *Result:* a string of `length` characters taken from `alphabet`.
+
+### 13.4.20 std/result
+
+The `Result` type used with the `?` operator ([9.2](./exceptions.mdx#92-result-and-the--operator)).
+
+```burn
+pub def enum Result<T, E> {
+    Ok(value: T),
+    Err(error: E)
+}
+pub fun isOk<T, E>(r: Result<T, E>): bool
+pub fun isErr<T, E>(r: Result<T, E>): bool
+pub fun unwrapOr<T, E>(r: Result<T, E>, fallback: T): T
+pub fun okValue<T, E>(r: Result<T, E>): T?
+pub fun errValue<T, E>(r: Result<T, E>): E?
+pub fun okOr<T, E>(value: T?, error: E): Result<T, E>
+```
+
+- `Result`: The result of something that can fail in an expected way: the value, or an error that says what went
+  wrong. Write `?` after a `Result` to take its value, or to return its error from the function right away; the
+  function must return a `Result` too.
+- `isOk`: Tells whether a result holds a value. *Parameters:* `r`: the result. *Result:* `true` for `Result.Ok`.
+- `isErr`: Tells whether a result holds an error. *Parameters:* `r`: the result. *Result:* `true` for `Result.Err`.
+- `unwrapOr`: Takes the value of a result, or a fallback when it holds an error. *Parameters:* `r`: the result;
+  `fallback`: what to give for an error. *Result:* the value, or `fallback`.
+- `okValue`: The value of a result, or `null` when it holds an error. *Parameters:* `r`: the result. *Result:* the
+  value, or `null`.
+- `errValue`: The error of a result, or `null` when it holds a value. *Parameters:* `r`: the result. *Result:* the
+  error, or `null`.
+- `okOr`: Turns a value that may be `null` into a result. *Parameters:* `value`: the value; `error`: the error to
+  give when `value` is `null`. *Result:* `Result.Ok(value)`, or `Result.Err(error)` for `null`.
+
+### 13.4.21 std/strings
+
+Functions on strings beyond the built-in ones. Importing `std/strings` makes the built-in functions `isLetter`,
+`isDigit`, `isAlphanumeric` and `isWhitespace` ([13.2.5](#1325-strings)) available.
+
+```burn
+pub fun padLeft(text: string, width: int, fill: string): string
+pub fun padRight(text: string, width: int, fill: string): string
+pub fun isEmpty(text: string): bool
+pub fun isBlank(text: string): bool
+pub fun capitalize(text: string): string
+pub fun countOf(text: string, part: string): int
+pub fun lines(text: string): [string]
+pub fun words(text: string): [string]
+pub fun isDigits(text: string): bool
+pub fun isAlpha(text: string): bool
+pub fun trimStart(text: string): string
+pub fun trimEnd(text: string): string
+pub fun removePrefix(text: string, prefix: string): string
+pub fun removeSuffix(text: string, suffix: string): string
+pub fun lastIndexOf(text: string, part: string): int
+pub fun splitOnce(text: string, separator: string): [string]?
+pub fun center(text: string, width: int, fill: string): string
+pub fun truncate(text: string, width: int, marker: string): string
+pub fun wrap(text: string, width: int): [string]
+pub fun toCamelCase(text: string): string
+pub fun toSnakeCase(text: string): string
+pub fun toKebabCase(text: string): string
+pub fun toTitleCase(text: string): string
+pub fun editDistance(a: string, b: string): int
+pub fun formatFloat(value: float, decimals: int): string
+pub fun groupDigits(n: int, separator: string): string
+pub fun formatBytes(bytes: int): string
+```
+
+- `padLeft`: Pads text on the left until it is at least a given length. Text that is already long enough is returned
+  unchanged. With a fill of more than one character the result can be longer than `width`. An empty fill returns the
+  text unchanged. *Parameters:* `text`: the text to pad; `width`: the minimum length, in characters; `fill`: the
+  text to add in front. *Result:* the padded text.
+- `padRight`: Pads text on the right until it is at least a given length. Text that is already long enough is
+  returned unchanged. With a fill of more than one character the result can be longer than `width`. An empty fill
+  returns the text unchanged. *Parameters:* `text`: the text to pad; `width`: the minimum length, in characters;
+  `fill`: the text to add at the end. *Result:* the padded text.
+- `isEmpty`: Tells whether text is empty. *Parameters:* `text`: the text to test. *Result:* `true` if the text has
+  no characters.
+- `isBlank`: Tells whether text is empty or contains only whitespace. *Parameters:* `text`: the text to test.
+  *Result:* `true` if nothing is left after trimming whitespace.
+- `capitalize`: Makes the first character of text uppercase. The rest of the text is left unchanged. *Parameters:*
+  `text`: the text to capitalize. *Result:* the capitalized text, or `""` for empty text.
+- `countOf`: Counts the occurrences of a piece of text. Occurrences do not overlap: `"aa"` occurs twice in `"aaaa"`.
+  *Parameters:* `text`: the text to search; `part`: the text to count. *Result:* the number of occurrences, `0` when
+  `part` is empty.
+- `lines`: Splits text into lines. Both `\n` and `\r\n` line endings are recognized. A line break at the end of the
+  text ends the last line and does not start an empty one, so text with and without a final line break gives the
+  same lines, and an empty text has no lines. *Parameters:* `text`: the text to split. *Result:* the lines, without
+  their line endings.
+- `words`: Splits text into words separated by whitespace. Spaces, tabs, line breaks and other whitespace characters
+  separate words, and runs of them count as one separator. *Parameters:* `text`: the text to split. *Result:* the
+  non-empty words.
+- `isDigits`: Tells whether text consists only of the digits `0` to `9`. Signs, decimal points and spaces are not
+  digits. *Parameters:* `text`: the text to test. *Result:* `true` if the text is not empty and every character is a
+  digit.
+- `isAlpha`: Tells whether text consists only of ASCII letters. Letters are `a` to `z` and `A` to `Z`; accented
+  letters do not count. *Parameters:* `text`: the text to test. *Result:* `true` if the text is not empty and every
+  character is a letter.
+- `trimStart`: Removes whitespace from the start of text. *Parameters:* `text`: the text. *Result:* the text without
+  leading spaces, tabs and line breaks.
+- `trimEnd`: Removes whitespace from the end of text. *Parameters:* `text`: the text. *Result:* the text without
+  trailing spaces, tabs and line breaks.
+- `removePrefix`: Removes a prefix if text starts with it. *Parameters:* `text`: the text; `prefix`: the part to
+  remove. *Result:* the text without the prefix, or the text unchanged.
+- `removeSuffix`: Removes a suffix if text ends with it. *Parameters:* `text`: the text; `suffix`: the part to
+  remove. *Result:* the text without the suffix, or the text unchanged.
+- `lastIndexOf`: Finds the last place where a part occurs in text. *Parameters:* `text`: the text to search; `part`:
+  the text to look for. *Result:* the character position of the last occurrence, or `-1`.
+- `splitOnce`: Splits text at the first occurrence of a separator. *Parameters:* `text`: the text to split;
+  `separator`: where to split. *Result:* the part before and the part after the separator, or `null` if the
+  separator does not occur.
+- `center`: Centers text in a field of a given width. When the padding cannot be split evenly, the extra character
+  goes on the right. *Parameters:* `text`: the text to center; `width`: the width of the field in characters;
+  `fill`: the character to pad with, usually `" "`. *Result:* the padded text, or the text unchanged if it is
+  already as wide.
+- `truncate`: Shortens text to a maximum length, ending it with a marker when it was cut. *Parameters:* `text`: the
+  text to shorten; `width`: the maximum length in characters, marker included; `marker`: what to end shortened text
+  with, such as `".."`. *Result:* the text, at most `width` characters long.
+- `wrap`: Breaks text into lines of at most a given width, at spaces. Words longer than the width get a line of
+  their own. Line breaks in the text start a new line. *Parameters:* `text`: the text to wrap; `width`: the maximum
+  line length in characters. *Result:* the lines.
+- `toCamelCase`: Writes the words of text in camelCase. Words are separated by anything that is not a letter or
+  digit, and by a change from a lowercase to an uppercase letter. *Parameters:* `text`: the text. *Result:* the
+  words joined, each but the first capitalized.
+- `toSnakeCase`: Writes the words of text in snake_case. *Parameters:* `text`: the text. *Result:* the words in
+  lowercase, joined with `_`.
+- `toKebabCase`: Writes the words of text in kebab-case. *Parameters:* `text`: the text. *Result:* the words in
+  lowercase, joined with `-`.
+- `toTitleCase`: Capitalizes every word of text. *Parameters:* `text`: the text. *Result:* the text with the first
+  letter of every word in uppercase.
+- `editDistance`: Counts the single-character edits (insertions, deletions, substitutions) that turn one text into
+  another. Useful to suggest the closest of several names. *Parameters:* `a`: the first text; `b`: the second text.
+  *Result:* the Levenshtein distance.
+- `formatFloat`: Writes a number with a fixed number of digits after the decimal point. *Parameters:* `value`: the
+  number; `decimals`: how many digits to write after the point, `0` or more. *Result:* the number rounded to that
+  many decimals.
+- `groupDigits`: Writes an integer with a separator between groups of three digits. *Parameters:* `n`: the number;
+  `separator`: what to put between the groups, such as `","` or `"_"`. *Result:* the grouped number.
+- `formatBytes`: Writes a number of bytes in the largest unit that keeps it at 1 or more: B, KB, MB, GB or TB
+  (powers of 1024). *Parameters:* `bytes`: the number of bytes. *Result:* the size with one decimal, such as `"1.5 MB"`;
+  plain bytes have none.
+
+### 13.4.22 std/testing
+
+A minimal test harness. Importing `std/testing` makes the built-in function `assert` ([13.2.11](#13211-program))
+available.
+
+```burn
+pub fun test(name: string, body: fun())
+pub fun expect(condition: bool, message: string)
+pub fun expectEqual<T>(actual: T, expected: T)
+pub fun expectNotEqual<T>(actual: T, unwanted: T)
+pub fun expectNear(actual: float, expected: float, tolerance: float)
+pub fun finish()
+```
+
+- `test`: Runs one named test and prints whether it passed. A test fails when one of the `expect` functions fails
+  inside it, or when it throws an exception that it does not catch. The other tests still run; call `finish` at the
+  end to get the exit code. *Parameters:* `name`: what the test checks; `body`: the test.
+- `expect`: Checks that a condition is true. *Parameters:* `condition`: the condition; `message`: what went wrong if
+  it is false.
+- `expectEqual`: Checks that two values are equal, comparing them like `==`. *Parameters:* `actual`: the value the
+  code produced; `expected`: the value it should be.
+- `expectNotEqual`: Checks that two values are different. *Parameters:* `actual`: the value the code produced;
+  `unwanted`: the value it must not be.
+- `expectNear`: Checks that two numbers are close to each other. *Parameters:* `actual`: the number the code
+  produced; `expected`: the number it should be; `tolerance`: how far apart they may be.
+- `finish`: Prints how many tests passed and ends the program with exit code 1 if any failed.
+
+### 13.4.23 std/time
+
+Times of day and durations. Importing `std/time` makes the built-in functions `now`, `nowMs`, `millis`, `clock` and
+`sleep` ([13.2.9](#1329-random-numbers-and-time)) available.
+
+```burn
+pub def struct Time(hours: int, minutes: int, seconds: int, milliseconds: int) {
+    static fun create(hours: int, minutes: int, seconds: int, milliseconds: int): Time
+    static fun now(): Time
+    static fun fromMilliseconds(ms: int): Time
+    static fun fromSeconds(seconds: float): Time
+    static fun parse(text: string): Time
+    fun toMilliseconds(): int
+    fun toSeconds(): float
+    fun add(other: Time): Time
+    fun subtract(other: Time): Time
+    fun format(): string
+    fun formatWithMs(): string
+}
+pub fun createTime(hours: int, minutes: int, seconds: int, milliseconds: int): Time
+pub fun formatTime(totalSeconds: float): string
+pub fun parseTime(text: string): float
+pub fun currentTime(): string
+pub fun hoursToMinutes(hours: float): float
+pub fun minutesToHours(minutes: float): float
+pub fun hoursToSeconds(hours: float): float
+pub fun secondsToHours(seconds: float): float
+pub fun minutesToSeconds(minutes: float): float
+pub fun secondsToMinutes(seconds: float): float
+pub fun secondsToMs(seconds: float): float
+pub fun msToSeconds(ms: float): float
+```
+
+- `Time`: A time of day or a duration, with millisecond precision. The fields are not validated or wrapped around:
+  hours can go past 23, which makes `Time` usable for durations as well. *Fields:* `hours`: the hours, usually from
+  0 to 23; `minutes`: the minutes, from 0 to 59; `seconds`: the seconds, from 0 to 59; `milliseconds`: the
+  milliseconds, from 0 to 999.
+  - `Time.create`: Creates a time from its parts. *Parameters:* `hours`: the hours, usually from 0 to 23; `minutes`:
+    the minutes, from 0 to 59; `seconds`: the seconds, from 0 to 59; `milliseconds`: the milliseconds, from 0 to
+    999. *Result:* the new time, not validated.
+  - `Time.now`: Returns the current time of day in the local time zone. *Result:* the current time.
+  - `Time.fromMilliseconds`: Converts a number of milliseconds to a time. The milliseconds are split into hours,
+    minutes, seconds and milliseconds. Hours are not wrapped at 24. A negative number gives negative fields.
+    *Parameters:* `ms`: the number of milliseconds, not negative. *Result:* the time.
+  - `Time.fromSeconds`: Converts a number of seconds to a time. The seconds are rounded to the nearest millisecond.
+    *Parameters:* `seconds`: the number of seconds, not negative. *Result:* the time.
+  - `Time.parse`: Parses a time written as `H:MM:SS` with optional milliseconds. Accepts `H`, `H:MM` or `H:MM:SS`,
+    optionally followed by a fraction of a second such as `.5`, `.25` or `.250`. Missing parts are 0, and the parts
+    do not need leading zeros. Nothing is range-checked. *Parameters:* `text`: the text to parse, for example
+    `"09:05:30.250"`. *Result:* the parsed time. *Traps:* when a part is not a whole number.
+  - `Time.toMilliseconds`: Returns this time as a total number of milliseconds. *Result:* the total number of
+    milliseconds.
+  - `Time.toSeconds`: Returns this time as a total number of seconds. *Result:* the total number of seconds,
+    including the milliseconds as a fraction.
+  - `Time.add`: Adds another time to this one. The result is not wrapped at 24 hours. *Parameters:* `other`: the
+    time to add. *Result:* a new time; this time is not changed.
+  - `Time.subtract`: Subtracts another time from this one. If `other` is longer than this time, the result has
+    negative fields, see `Time.fromMilliseconds`. *Parameters:* `other`: the time to subtract. *Result:* a new time;
+    this time is not changed.
+  - `Time.format`: Formats this time as `HH:MM:SS` text. Each field has at least two digits. The milliseconds are
+    left out, see `Time.formatWithMs`. *Result:* the formatted time, for example `"09:05:30"`.
+  - `Time.formatWithMs`: Formats this time as `HH:MM:SS.mmm` text. *Result:* the formatted time, for example
+    `"09:05:30.250"`.
+- `createTime`: Creates a time from its parts. Same as `Time.create`. *Parameters:* `hours`: the hours, usually from
+  0 to 23; `minutes`: the minutes, from 0 to 59; `seconds`: the seconds, from 0 to 59; `milliseconds`: the
+  milliseconds, from 0 to 999. *Result:* the new time, not validated.
+- `formatTime`: Formats a number of seconds as `HH:MM:SS` text. The seconds are rounded to the nearest millisecond,
+  and the milliseconds are then left out. *Parameters:* `totalSeconds`: the number of seconds, not negative.
+  *Result:* the formatted time, for example `"01:02:05"`.
+- `parseTime`: Parses a time written as `H:MM:SS` and returns it in seconds. Accepts the same forms as `Time.parse`.
+  *Parameters:* `text`: the text to parse, for example `"01:02:05.5"`. *Result:* the total number of seconds.
+  *Traps:* when a part is not a whole number.
+- `currentTime`: Returns the current local time of day as `HH:MM:SS` text. *Result:* the current time, for example
+  `"14:30:00"`.
+- `hoursToMinutes`: Converts hours to minutes. *Parameters:* `hours`: the number of hours. *Result:* the number of
+  minutes.
+- `minutesToHours`: Converts minutes to hours. *Parameters:* `minutes`: the number of minutes. *Result:* the number
+  of hours.
+- `hoursToSeconds`: Converts hours to seconds. *Parameters:* `hours`: the number of hours. *Result:* the number of
+  seconds.
+- `secondsToHours`: Converts seconds to hours. *Parameters:* `seconds`: the number of seconds. *Result:* the number
+  of hours.
+- `minutesToSeconds`: Converts minutes to seconds. *Parameters:* `minutes`: the number of minutes. *Result:* the
+  number of seconds.
+- `secondsToMinutes`: Converts seconds to minutes. *Parameters:* `seconds`: the number of seconds. *Result:* the
+  number of minutes.
+- `secondsToMs`: Converts seconds to milliseconds. *Parameters:* `seconds`: the number of seconds. *Result:* the
+  number of milliseconds.
+- `msToSeconds`: Converts milliseconds to seconds. *Parameters:* `ms`: the number of milliseconds. *Result:* the
+  number of seconds.
+
+### 13.4.24 std/url
+
+Splitting and building URLs and query strings.
+
+```burn
+pub def type Url {
+    string scheme
+    string user
+    string host
+    int port
+    string path
+    string query
+    string fragment
+}
+pub fun parseUrl(text: string): Url?
+pub fun formatUrl(u: Url): string
+pub fun parseQuery(query: string): {string: string}
+pub fun buildQuery(params: {string: string}): string
+```
+
+- `Url`: The parts of a URL such as `https://user@example.com:8080/a/b?x=1#top`. Parts the URL doesn't have are
+  `""`; `port` is `-1` when the URL names none.
+- `parseUrl`: Splits a URL into its parts. Nothing is decoded: use `parseQuery` for the query and `urlDecode` for
+  the path. *Parameters:* `text`: the URL. *Result:* the parts, or `null` if the port is not a number.
+- `formatUrl`: Puts a URL back together from its parts. *Parameters:* `u`: the parts. *Result:* the URL text.
+- `parseQuery`: Decodes a query string such as `q=burn+lang&page=2`. `+` counts as a space. A key without `=` gets
+  the value `""`; when a key repeats, the last value wins. *Parameters:* `query`: the query string, with or without
+  a leading `?`. *Result:* the keys and values, decoded.
+- `buildQuery`: Encodes keys and values as a query string. *Parameters:* `params`: the keys and values, in the order
+  they should appear. *Result:* the query string, without a leading `?`.

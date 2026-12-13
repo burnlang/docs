@@ -1,0 +1,85 @@
+---
+title: Annex B Keywords and reserved names
+description: Reserved keywords, contextual keywords and where each is special, predeclared type names, built-in annotations, and names reserved for the implementation.
+order: 102
+group: Annexes
+---
+
+# Annex B (normative) Keywords and reserved names
+
+## B.1 Reserved keywords
+
+The following 22 words are tokens of their own and cannot be used as identifiers ([2.5](./lexical.mdx#25-keywords)):
+
+| Keyword | Used in |
+| --- | --- |
+| `as` | casts ([6.6.2](./expressions.mdx#662-as)), `as?`, import aliases |
+| `async` | async functions ([10.2](./concurrency.mdx#102-async-functions)) |
+| `await` | await expressions ([10.3](./concurrency.mdx#103-await)) |
+| `break` | `break` statements |
+| `const` | constant declarations |
+| `continue` | `continue` statements |
+| `def` | type definitions ([5.7](./declarations.mdx#57-type-definitions)) |
+| `else` | `if` statements and expressions |
+| `false` | boolean literal |
+| `for` | `for` loops |
+| `fun` | functions, methods, lambdas and function types |
+| `if` | `if` statements and expressions |
+| `import` | import declarations |
+| `in` | `for`-`in` loops |
+| `is` | type tests and patterns ([6.6.1](./expressions.mdx#661-is)) |
+| `null` | the null literal |
+| `priv` | visibility ([5.10](./declarations.mdx#510-visibility)) |
+| `pub` | visibility |
+| `return` | `return` statements |
+| `true` | boolean literal |
+| `var` | variable declarations |
+| `while` | `while` loops |
+
+## B.2 Contextual keywords
+
+The following words are identifiers that are special only where the grammar of [Clause 3](./syntax.mdx) uses them.
+Elsewhere they may be used as names.
+
+| Word | Special where |
+| --- | --- |
+| `abstract` | after `def`, before `struct`; before `fun` in a struct body |
+| `annotation` | after `def` |
+| `asm` | at the start of a statement, before `{` |
+| `catch` | after the block of a `try` statement |
+| `class` | after `def`; accepted by the grammar and then rejected ("classes are now structs") |
+| `destroy` | at the start of a statement ([7.12](./statements.mdx#712-the-destroy-statement)); as a method name in a struct |
+| `enum` | after `def` |
+| `finally` | after the block or the `catch` clauses of a `try` statement |
+| `interface` | after `def` |
+| `match` | at the start of a primary expression, followed by an expression and `{` |
+| `new` | at the start of a primary expression, followed by a type name |
+| `record` | after `def`, as a synonym of `type` |
+| `self` | in a method body, the object the method was called on |
+| `static` | after `def`; before members of a struct |
+| `struct` | after `def` |
+| `throw` | at the start of a statement, followed by an expression |
+| `trait` | after `def`, as a synonym of `interface` |
+| `try` | at the start of a statement, followed by `{` on the same line |
+| `type` | after `def` |
+| `unsafe` | before `fun`, before a block, before `static` in a struct body |
+| `value` | after `def` |
+
+## B.3 Predeclared names
+
+1. The names of the primitive types and their synonyms ([4.2.1](./types.mdx#421-names)) and `array`, `Array`, `map`
+   and `Map` are predeclared type names; a definition shall not use them as its name. `Future`, `Task` and `Promise`
+   followed by type arguments denote future types ([4.11](./types.mdx#411-future-types)); a definition may use these
+   names, and the name without type arguments then denotes the definition.
+2. `Exception` is predeclared in every module that uses `throw`, `try` or the name `Exception`
+   ([9.3.1](./exceptions.mdx#931-exception-types)).
+3. The built-in functions ([13.2](./library.mdx#132-built-in-functions)) and their aliases are predeclared function
+   names. They are hidden by declarations of the same name.
+4. The built-in annotations are `Getter`, `Setter`, `Deprecated`, `Export`, `Native`, `Extern`, `Inject`,
+   `Overwrite` and `Redirect` ([5.12.2](./declarations.mdx#5122-built-in-annotations)).
+
+## B.4 Names reserved for the implementation
+
+Identifiers that begin with two underscores (`__`) are reserved for the implementation
+([13.2.13](./library.mdx#13213-reserved-names)). Standard module names (`std/...`) are reserved for the standard
+library.

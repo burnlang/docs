@@ -1,0 +1,119 @@
+---
+title: 12 Program execution
+description: How a program is assembled from modules, the order of module initialization, the main function, command-line arguments, the standard streams, and how a program ends and with which exit status.
+order: 12
+group: Clauses
+---
+
+# 12 Program execution
+
+## 12.1 Programs
+
+1. A **program** consists of a **root module** (the source file the implementation is asked to run or build) and
+   every module reachable from it through import declarations ([5.2](./declarations.mdx#52-imports)), including the
+   standard modules it imports and `std/exception` where it is used implicitly
+   ([9.3.1](./exceptions.mdx#931-exception-types)).
+2. Each module of a program is loaded once, however many import declarations name it. Two modules may import each
+   other (directly or through other modules).
+3. A program is executed in a single **main task** ([10.1](./concurrency.mdx#101-general)), in this order:
+   1. module initialization (12.2);
+   2. the call of `main`, if the root module declares one (12.3);
+   3. program termination (12.4).
+
+## 12.2 Module initialization
+
+1. **Initializing** a module executes its top-level statements, including the initializers of its global variables,
+   in source order ([5.4.4](./declarations.mdx#544-initialization-order-of-globals)). Declarations of functions,
+   types and annotations have no run-time effect and are available before initialization.
+2. The modules of a program are initialized one after another, each exactly once, in the following order. Starting
+   with the root module, a module `M` is **visited** by first visiting, in the order of the import declarations of
+   `M` in source order, every module that `M` imports and that has not yet been visited, and then initializing `M`.
+   A module whose visit has begun is not visited again, so in a cycle of imports the module reached last is
+   initialized first.
+3. Consequently every module is initialized after the modules it imports, except in a cycle of imports, and the root
+   module is initialized last.
+4. Import declarations inside blocks ([5.2.1](./declarations.mdx#521-import-declarations)) take part in the order of
+   2 in their textual position among the module's import declarations.
+
+   > **Note.** The reference implementation lists a module's top-level imports first and its block-level imports
+   > after them.
+
+5. Within a cycle of imports, a module may call a function of a module that is not yet initialized. If that function
+   reads a global variable of its module that is not yet initialized, the value read is unspecified
+   ([Annex D](./annex-d.mdx)).
+
+> **Example.** If the root module imports `a.bn`, and `a.bn` imports `b.bn` which imports `a.bn`, the order of
+> initialization is `b.bn`, `a.bn`, root module.
+
+## 12.3 The main function
+
+1. If the root module declares a top-level function named `main`, it is called once after all modules have been
+   initialized. A function named `main` in any other module is an ordinary function and is not called
+   automatically.
+2. *Constraint.* `main` shall have no parameters ("`main` must not take parameters (use `args()` to read command
+   line arguments)").
+3. `main` may declare a result type and may be `async`. A value returned by `main` is discarded; it does not
+   influence the exit status (12.4). An `async main` is awaited.
+4. A program without `main` consists of its top-level statements only.
+5. `main` may also be called explicitly like any function; such calls do not replace the automatic call.
+
+> **Example.**
+>
+> ```burn
+> print("top")
+>
+> fun main() {
+>     print("main")
+> }
+>
+> print("top2")
+> ```
+>
+> prints `top`, `top2`, `main`.
+
+## 12.4 Program termination
+
+1. A program **ends normally** when `main` returns, or, without `main`, when initialization of the root module
+   completes. When a program ends normally, the implementation shall wait until every task that was started
+   ([10.5](./concurrency.mdx#105-ordering-guarantees)) has completed, flush the standard output and standard error
+   streams, and end the process with exit status 0, unless a task ended with an exception that nothing awaited
+   ([9.3.6](./exceptions.mdx#936-exceptions-and-await)), which ends the program with a runtime error.
+2. A program ends **with a runtime error** as described in [9.1](./exceptions.mdx#91-runtime-errors) (exit status 1),
+   including an uncaught exception ([9.3.5](./exceptions.mdx#935-uncaught-exceptions)). Running tasks are not waited
+   for.
+3. A call of `exit(code)` (from `std/process`, [13.4.18](./library.mdx#13418-stdprocess)) ends the program with exit
+   status `code`. No `finally` block runs, and the remaining statements are not executed. As in rule 1, the
+   implementation first waits for every started task and flushes the output streams. The exit status
+   observed by the environment for a `code` outside 0 to 255 is implementation-defined (on POSIX systems, the low 8
+   bits).
+4. A call of `panic(message)` ends the program with a runtime error whose message is `message` ("runtime error:
+   boom").
+5. Exit status 2 is used by the reference tools for a program that does not compile; this is outside this
+   specification.
+
+## 12.5 Command-line arguments
+
+1. `args()` ([13.4.18](./library.mdx#13418-stdprocess)) yields the arguments given to the program, as an array of
+   strings, in order. It does not include the name of the program or of the source file.
+2. `env(name)` yields the value of the environment variable `name`, or `""` when it is not set.
+
+## 12.6 Standard streams
+
+1. A program has three standard streams: standard input, standard output and standard error. Strings are written to
+   and read from them as UTF-8.
+2. `print(values...)` writes the text form ([6.14](./expressions.mdx#614-string-templates)) of each value, separated by
+   single spaces, followed by a line feed, to standard output. `write(value)` writes the text form without a line
+   feed. `eprint(values...)` writes like `print` to standard error.
+3. `input(prompt)` writes `prompt` (if not empty) to standard output, then reads one line from standard input and
+   yields it without its line terminator (`\n` or `\r\n`). At the end of input it yields `""`.
+4. `readStdin()` reads standard input until its end and yields everything not yet read.
+5. Output written to standard output and to standard error is each written in the order of the calls that produced
+   it. Whether standard output is buffered is implementation-defined, but all of it shall have been written before
+   the process ends by 12.4.1, 12.4.2 or 12.4.3.
+
+## 12.7 Implementations
+
+> **Note.** The reference implementation runs a program in three ways with the same observable behaviour, apart from
+> the differences listed in [Annex E](./annex-e.mdx): `burn file.bn` compiles to bytecode and runs it on the Burn VM
+> (bvm); `burn build` (or `burn run --native`) produces a native executable for x86-64 or arm64; `burn build --target
+> js` produces a JavaScript program for Node.js.

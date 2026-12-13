@@ -1,0 +1,132 @@
+---
+title: 10 Concurrency
+description: Async functions, futures and tasks, await, the data-race rules a conforming compiler enforces, and what is guaranteed about the order of events across tasks.
+order: 10
+group: Clauses
+---
+
+# 10 Concurrency
+
+## 10.1 General
+
+1. A **task** is an execution of the body of an `async` function that runs concurrently with the code that started
+   it. The program's main flow of control (module initialization, top-level statements and `main`) is the **main
+   task**.
+2. Tasks may run in parallel on several processors. The only synchronization a program can express in the language
+   is `await` (10.3) and the end of the program (10.5).
+3. A conforming implementation may run a task to completion at the moment it is started instead of concurrently
+   (implementation-defined; see [Annex E](./annex-e.mdx)), provided the observable behaviour is one that the rules of
+   this clause permit.
+
+## 10.2 Async functions
+
+1. A function declared with the `async` modifier ([5.5](./declarations.mdx#55-functions)) is an **async function**.
+   Top-level functions, generic functions, struct methods and `main` may be async. *Constraints:* a lambda shall not
+   be async ("async lambdas are not supported yet"); an `@Extern` function shall not be async
+   ([11.2](./ffi.mdx#112-extern-functions)).
+2. If the declared result type of an async function is `T` (or the function has no result type, in which case
+   `T` is `void`), a call of it has the type `Future<T>` ([4.11](./types.mdx#411-future-types)).
+3. Evaluating a call of an async function evaluates the receiver and the arguments in the calling task (as in
+   [6.16](./expressions.mdx#616-calls)), then starts a new task that executes the body with those arguments, and
+   yields a future for that task without waiting for it.
+4. When the body completes by `return v`, the value `v` is stored in the future. When the body completes because an
+   exception propagates out of it, the exception is stored in the future
+   ([9.3.6](./exceptions.mdx#936-exceptions-and-await)). A runtime error in a task ends the whole program as in
+   [9.1](./exceptions.mdx#91-runtime-errors).
+5. `async fun main()` is permitted; the program then behaves as if `main` were awaited by the main task.
+
+## 10.3 await
+
+1. `await e` ([6.7.4](./expressions.mdx#674-await)) requires `e` to have a future type `Future<T>` ("`await` needs a
+   Future, but this is int"); its type is `T`. `await` may appear in any function and at the top level, not only in
+   async functions.
+2. `await` evaluates `e`, then blocks the current task until the task of the future has completed. If the task
+   stored a value, the result is that value. If it stored an exception, `await` raises that exception.
+3. A future may be awaited any number of times, from any task. Every `await` of the same future yields the same value
+   (or raises the same exception); the task runs only once.
+4. An expression `await e` of type `Future<void>` produces no value and may only be used as an expression statement
+   ("cannot print a value of type void").
+
+> **Example.**
+>
+> ```burn
+> async fun square(n: int): int {
+>     return n * n
+> }
+>
+> [Future<int>] pending = []
+> for i in 0..5 {
+>     pending.push(square(i))
+> }
+> var total = 0
+> for f in pending {
+>     total += await f
+> }
+> print(total)   // 30
+> ```
+
+## 10.4 Data-race rules
+
+1. A value of an array, map, record, struct or enum-with-data type is **shared mutable**. The following constraints
+   prevent two tasks from changing the same shared mutable value at the same time. A conforming implementation shall
+   diagnose a violation of each.
+2. **Given values.** When a local or global variable whose type is shared mutable is passed as an argument (or as the
+   receiver) of a call of an async function, the variable is **given** to the started task. Until the call's future is
+   awaited (either directly, `await fill(xs)`, or through the variable the future was assigned to), the variable
+   shall not be used ("`xs` was given to the async call on line 8, which may still be changing it"). The help is to
+   await first or to pass `copy(xs)`.
+3. **Globals in async functions.** In the body of an async function,
+   - a global variable shall not be assigned or changed by a compound assignment ("async functions run on their own
+     thread, so changing the global `count` here races with the rest of the program");
+   - a global variable that is not a constant and whose type is shared mutable shall not be read ("async functions run
+     on their own thread, so reading the global `log` here races with code that changes it").
+4. The rules 2 and 3 are checked only on the variables and the bodies they name. Changing a shared
+   mutable value from two tasks at the same time by any other route (through a field of an object passed to a task,
+   or through a non-async function that an async function calls) is a **data race**. The behaviour of a program with
+   a data race is undefined ([Annex D](./annex-d.mdx)).
+
+   > **Note.** For example, an async function may call a plain function that pushes to a global array; the reference
+   > implementation accepts such a program.
+
+5. Reference counting ([8.3](./memory.mdx#83-lifetime-and-reclamation)) is safe across tasks: sharing a value between
+   tasks shall never cause it to be reclaimed while any task can still reach it.
+
+## 10.5 Ordering guarantees
+
+1. Within one task, statements and expressions are evaluated in the order this specification gives
+   ([6.2](./expressions.mdx#62-evaluation-order)).
+2. Everything a task did before completing *happens before* every `await` of its future returns. In particular, the
+   effects of the task on values passed to it are visible to the awaiting task after `await`.
+3. Everything the starting task did before the call of an async function happens before the body of the started task
+   begins.
+4. Apart from 2 and 3, the relative order of the actions of different tasks is unspecified. In particular, the order
+   in which output written with `print` by different tasks appears is unspecified; each single call of `print` writes
+   its line as a whole.
+5. At the end of the program ([12.4](./execution.mdx#124-program-termination)), after `main` (or the last top-level
+   statement) completes, the implementation shall wait until every started task has completed before the process
+   exits. A task that was never awaited still runs to its end.
+6. `sleep(ms)` ([13.4.23](./library.mdx#13423-stdtime)) suspends only the calling task, on implementations that run
+   tasks concurrently.
+
+> **Example.** The following program prints `main` and `a` in an unspecified order on a concurrent implementation
+> (the reference native and bvm targets print `main` first; the JavaScript target prints `a` first). It always exits
+> only after both lines have been printed.
+>
+> ```burn
+> import "std/time"
+>
+> async fun tick(name: string) {
+>     sleep(50)
+>     print(name)
+> }
+>
+> tick("a")
+> print("main")
+> ```
+
+## 10.6 Implementation notes
+
+> **Note.** The reference implementation runs each task on its own operating-system thread on the native and bvm
+> targets, and switches reference counting to atomic operations while more than one task runs. On the JavaScript
+> target a call of an async function runs the body to completion before returning the future, so `await` never
+> blocks. Programs compiled without the standard runtime (`--no-std`) cannot use `async`.

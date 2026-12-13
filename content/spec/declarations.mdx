@@ -1,0 +1,387 @@
+---
+title: 5 Declarations and scopes
+description: Modules and imports, visibility, scopes and name resolution, variables and constants, functions, type definitions, structs and their members, unsafe code, extensions and annotations.
+order: 5
+group: Clauses
+---
+
+# 5 Declarations and scopes
+
+## 5.1 Modules
+
+1. Each source file is a **module**. A module consists of the items of its file
+   ([3.2](./syntax.mdx#32-files-and-items)): imports, function declarations, definitions, and top-level statements,
+   which include the declarations of **global variables** and **global constants**.
+2. The **root module** is the file an implementation is asked to run or build. The program consists of the root
+   module and every module it imports, directly or indirectly. Each module is part of a program at most once, however
+   many times and through however many paths it is imported.
+3. The **standard modules** ([Clause 13](./library.mdx)) are modules provided by the implementation under the names
+   `std/name`. The module `std/exception` is implicitly available to every module: the name `Exception` resolves to
+   its struct without an import ([9.3](./exceptions.mdx#93-exceptions)).
+4. The names a module declares at its top level (functions, definitions, global variables and constants) are its
+   **module-level names**. They are visible in the whole module, including before their declaration
+   ([5.3](#53-name-resolution)), subject to the initialization rule of [5.4.4](#544-initialization-order-of-globals).
+
+## 5.2 Imports
+
+### 5.2.1 Import declarations
+
+1. `import "path"` makes the module-level names of the module that `path` denotes available in the importing
+   module. `import "path" as A` makes them available only qualified by `A` (`A.name`, `A.Type`); the names are then
+   not visible unqualified ("cannot find `Memory` in this scope").
+2. A parenthesized list imports several modules: `import ("std/math" "std/strings" as S)`; entries may be separated
+   by commas, semicolons or line terminators.
+3. An import at the top level of a file applies to the whole module. An import inside a block applies only within
+   that block, from its position to the end of the block ("`sqrt` is in the standard library module `std/math`" after
+   the block).
+4. Importing the same module more than once has no further effect. A module shall not import itself ("a module
+   cannot import itself"). Modules may import each other cyclically; initialization order is defined in
+   [12.2](./execution.mdx#122-module-initialization).
+5. *Constraints.* An alias shall not be the name of a type declared in the importing file ("`Box` is declared in this
+   file, so it cannot also name an imported module"), and two imports in one file shall not use the same alias ("`X`
+   already names the module `std/math`"). A qualified name shall name a public name of the aliased module ("`M` (the
+   module `std/math`) has no public name `sqrtt`"; "... has no public type `Vec`").
+
+### 5.2.2 Import paths
+
+The path string is resolved as follows; the first rule that applies is used.
+
+1. A path that ends in `.bvmc`, `.bar` or `.bvm` names a compiled bytecode library ([bvm](../bvm/linking.mdx)). It
+   shall be imported at the top level and without `as`. The meaning of such imports is implementation-defined.
+2. A path that starts with `@/` names a file relative to the source directory of the project that contains the
+   importing file.
+3. A path that names a package of the project's dependencies (`github.com/owner/project/sub`) names a module of that
+   package. Packages and their resolution are implementation-defined ([Annex C](./annex-c.mdx)).
+4. A path that starts with `std/` or `std:`, or that consists of a single name without `/` and without `.bn`, names
+   the standard module of that name if there is one: `"std/math"`, `"std:math"` and `"math"` are equivalent.
+5. Otherwise the path is relative: it is looked up relative to the directory of the importing file as `path`,
+   `path.bn` and `path/mod.bn`, then relative to the current working directory as `path` and `path.bn`. The first
+   existing file is the module. If none exists and the path names a standard module, that module is used.
+6. A path that resolves to no module is a compile-time error ("cannot find module `p`").
+
+> **Note.** The forms of rule 5 are implementation-defined in that they depend on the file system.
+
+## 5.3 Name resolution
+
+### 5.3.1 Namespaces
+
+There are two namespaces: **values** (variables, constants, parameters, functions, and fields and statics where they
+are in scope) and **types** (definitions, aliases, type parameters and the built-in type names). A name can denote a
+value and a type at the same time without conflict. Using a type name where a value is required is a compile-time
+error, except where the grammar allows it (calls of record types and static members, `Type.member`, enum variants).
+
+### 5.3.2 Scopes
+
+1. The **module scope** contains the module-level names of a module. It is the outermost scope of every function and
+   of the top-level statements.
+2. Each block, each function body, each lambda body, each `for` loop, each `catch` clause and each `match` arm opens a
+   **local scope** nested in the enclosing scope. Parameters are in the scope of the function body; a `for` loop
+   variable is in the scope of the loop; a `catch` variable in the scope of its clause; a pattern binding in the scope
+   of its arm.
+3. A local variable is in scope from the end of its declaration to the end of the block that contains it. Reading a
+   local variable before its declaration is a compile-time error.
+4. A local declaration may hide a name of an enclosing scope, including a global. Declaring a second local variable
+   with the same name in the same block is permitted and hides the first; a conforming implementation should warn
+   ("`x` shadows a variable declared on line N in the same block").
+5. Global variables, constants, functions and definitions of one module shall have distinct names in each namespace
+   ("`f` is already defined on line 1"). There is no overloading of functions by parameter types.
+
+### 5.3.3 Lookup of simple names
+
+A simple name `x` used as a value is looked up in this order; the first match is used.
+
+1. Local variables and parameters, from the innermost scope outward, including variables of enclosing functions
+   captured by a lambda ([6.13](./expressions.mdx#613-lambdas)).
+2. Inside a method: the fields of `self` and the methods of the struct (including inherited ones), and the static
+   members of the struct and its ancestors. (A field default expression sees the constructor parameters, not the
+   other fields; [5.8.3](#583-object-creation).)
+3. The module-level names of the current module.
+4. The public module-level names of the modules imported without an alias. If the name is found in more than one
+   imported module, a module that is not a standard module is preferred over standard modules; if it is still
+   found in more than one module, the use is a compile-time error ("`x` is ambiguous").
+5. The built-in functions ([13.2](./library.mdx#132-built-in-functions)) that need no import.
+
+If the name is not found, the program violates a constraint ("cannot find `c` in this scope"). If the name is a
+built-in function of a standard module that is not imported, the diagnostic should name the module ("`sqrt` is in
+the standard library module `std/math`"); the same holds for the types of standard modules ("`Result` is in the
+standard library module `std/result`").
+
+### 5.3.4 Lookup of type names
+
+A type name is looked up among the type parameters in scope, the definitions and aliases of the current module, the
+public definitions of the modules imported without an alias (with the same preference and ambiguity rule as values),
+and the built-in type names. `A.Name` looks up `Name` in the module aliased by `A`; `E.V`, where both start with an
+uppercase letter and `E` is an enum, is the variant type `V` of `E`.
+
+### 5.3.5 Lookup of called names
+
+In a call `f(args)` where `f` is a simple name, `f` is resolved as in 5.3.3, with these additions in that order:
+
+1. a local variable of function type is called;
+2. inside a struct, a method (or generic method, or static) of the struct or its ancestors named `f` is called with
+   `self` as receiver; if a module-level function of the same name exists and the number of arguments does not match
+   the method, the module-level function is called instead;
+3. a generic function `f` is instantiated ([4.12.3](./types.mdx#4123-type-argument-inference));
+4. a module-level function or global variable of function type is called;
+5. if `f` names a type, a type or value type is constructed positionally
+   ([6.9.3](./expressions.mdx#693-record-literals)), a struct is a compile-time error ("`Point` is a struct, so its
+   objects are created with `new`");
+6. a built-in function is called.
+
+A user-declared function hides a built-in function of the same name in the module that declares it and in the modules
+that import it unqualified.
+
+## 5.4 Variables and constants
+
+### 5.4.1 Declarations
+
+```burn
+var count = 0              // type int, inferred
+var ratio: float = 1       // declared type
+int? found                 // typed declaration, initialized to null
+const LIMIT = 100          // constant
+const string NAME = "burn" // typed constant
+```
+
+1. A `var_decl` declares a variable. Its type is the declared type if there is one, otherwise the static type of the
+   initializer. A `typed_decl` (`T name [= e]`) is the same as `var name: T [= e]`.
+2. The initializer shall be assignable to the declared type ([4.14](./types.mdx#414-assignability)).
+3. Without an initializer, the variable has the zero value of its type ([4.16](./types.mdx#416-zero-values)); a type
+   without a zero value requires an initializer ("`x` of type T must be initialized").
+4. The inferred type of an initializer is its static type with these adjustments: an integer literal gives `int`; a
+   floating-point literal gives `float`; `null` alone cannot give a type ("cannot infer the type of `x` from `null`");
+   an empty array or map literal cannot give a type ("cannot tell what this empty array will hold"); the result of a
+   `void` call cannot initialize a variable.
+5. A **constant** (`const`) shall be initialized and shall not be the target of an assignment or compound
+   assignment ("cannot assign to constant `LIMIT`"). A constant does not make the value immutable: the elements of a
+   constant array and the fields of a constant record can be changed.
+
+### 5.4.2 Global and local variables
+
+A declaration among the top-level statements of a module declares a **global** variable or constant, which exists for
+the whole run of the program and is visible in every function of the module (and, if public, of importing modules). A
+declaration in a block declares a **local** variable, which exists while its scope is active, and longer if a lambda
+captures it ([6.13](./expressions.mdx#613-lambdas)).
+
+### 5.4.3 Global variables and async functions
+
+An `async` function shall not read a global variable whose type is an array, map, record or struct (a mutable shared
+value) unless it is a constant, and shall not assign any global variable
+([10.4](./concurrency.mdx#104-data-race-rules)).
+
+### 5.4.4 Initialization order of globals
+
+1. The top-level statements of a module run in order ([12.2](./execution.mdx#122-module-initialization)); a global
+   variable is initialized when its declaration runs. Until then it has no value.
+2. *Constraint.* A top-level statement shall not read a global variable of the same module whose declaration comes
+   later, directly or through a call of a function or method that reads it, transitively ("`count` is used before it
+   is initialized"). A diagnostic should show the chain of calls. A direct reference to a global before its
+   declaration is reported as "`later` is used before it is declared".
+3. Where the use is hidden from the analysis of rule 2 (for example through a function value whose target cannot be
+   determined, or across modules that import each other cyclically), the value read is unspecified
+   ([Annex D](./annex-d.mdx)). The reference implementation treats a call through a function value as a possible call
+   of every function and lambda of the same arity whose value is taken, and reports the read; this rejects some
+   programs that never read the variable ([D.4](./annex-d.mdx#d4-open-issues-and-known-deviations)).
+
+## 5.5 Functions
+
+1. A **function declaration** at the top level of a module declares a function. Function declarations are not
+   allowed in blocks; lambdas ([6.13](./expressions.mdx#613-lambdas)) are used instead.
+2. Parameters are local variables of the function body, initialized with the arguments. Parameters can be assigned.
+   User-declared functions have no default parameter values and no variable numbers of parameters; a call shall
+   supply exactly one argument per parameter ("`add` expects 2 arguments but got 1").
+3. **Result type.** If the declaration states a result type `R`, every `return` with a value shall return a value
+   assignable to `R`, a function whose result type is not `void` shall not `return` without a value, and reaching
+   the end of the body without `return` is a runtime error ("function ended without returning a value") unless the
+   result type is `void`. If no result type is stated, the result type is inferred from the `return` statements of
+   the body: `void` if none returns a value; otherwise the common type of the returned values, where `int` and
+   `float` give `float`, a type and `null` give the optional type, structs give their nearest common supertype, and
+   any other mix is a compile-time error ("`pick` returns int on one path and string on another").
+4. **Recursion.** Functions may call themselves and each other in any order, whether they are declared before or
+   after the call.
+5. **Modifiers.** `async` makes the function asynchronous ([Clause 10](./concurrency.mdx)). `unsafe` makes it an
+   unsafe function, which can only be called in unsafe code ([5.9](#59-unsafe-code)).
+6. **Bodyless functions.** A function without a body shall be annotated with `@Native` (a function the host provides)
+   or `@Extern` (a C function, [Clause 11](./ffi.mdx)) and shall state its result type ("function `now` has no body";
+   "@Extern function `f` needs a return type").
+7. **main.** A top-level function named `main` in the root module is the entry point
+   ([12.3](./execution.mdx#123-the-main-function)). It shall take no parameters.
+
+## 5.6 Methods
+
+1. A **method** is a function declared in the body of a struct. Inside a method, `self` denotes the receiver object;
+   the fields and methods of the receiver can also be named directly ([5.3.3](#533-lookup-of-simple-names)).
+2. A method is called with `object.method(args)` ([6.10](./expressions.mdx#610-member-access)). Methods are
+   **virtual**: the method that runs is the one of the dynamic type of the receiver, found by searching that struct
+   and then its ancestors.
+3. **Overriding.** A struct may declare a method with the name of a method of an ancestor. The overriding method
+   shall have the same parameter types and result type ("`B.f` does not match `A.f`"). `Parent.m(self, args)` calls
+   the method `m` of struct `Parent` without virtual dispatch.
+4. **Static methods** (`static fun`) have no receiver and are called with `Struct.name(args)`, or by their simple name
+   inside the struct.
+5. **The `init` method.** A method named `init` with no parameters is not called by name: it runs automatically when
+   an object is created ([5.8.3](#583-object-creation)). It shall take no parameters ("`init` takes no parameters")
+   and have no type parameters; its result type is `void`.
+6. **The `destroy` method.** A method named `destroy` runs when the object is destroyed with a `destroy` statement
+   ([7.12](./statements.mdx#712-the-destroy-statement)). It shall not be called directly.
+7. **Abstract methods** (`abstract fun`) are declared without a body in an abstract struct; every non-abstract struct
+   that extends or implements the abstract struct shall implement them ("struct `Square` does not implement abstract
+   method `Shape.area`").
+8. Generic methods (methods with type parameters) are allowed except for `init`; async methods are allowed but shall
+   not be called through an abstract struct ("async methods cannot be called through an abstract struct yet").
+
+## 5.7 Type definitions
+
+1. `def type Name { fields }` (or `def record`) declares a record type ([4.7.2](./types.mdx#472-types)).
+   `def value Name { fields }` declares a value type ([4.7.4](./types.mdx#474-value-types)). A field is
+   `name: T [= default]` or `T name [= default]`.
+2. `def type Name = T` (or `def record Name = T`) declares an **alias**: `Name` denotes `T`.
+3. `def enum Name { variants }` declares an enum ([4.8](./types.mdx#48-enums)); `def interface Name { signatures }`
+   (or `def trait`) declares an interface ([4.9](./types.mdx#49-interfaces)); `def annotation Name { fields }`
+   declares an annotation type ([5.12](#512-annotations)); `def struct` declares a struct ([5.8](#58-structs)).
+4. Definitions shall only appear at the top level. Definitions of one module shall have distinct names, which shall
+   not be built-in type names ([4.2.1](./types.mdx#421-names)).
+5. `@Deprecated` and user annotations may precede a definition.
+
+## 5.8 Structs
+
+### 5.8.1 Declaration
+
+```text
+def [abstract | static] struct Name[<T, ...>][(constructor parameters)]
+    [: Parent[<args>][(arguments)]]
+    [:: Interface[<args>], AbstractStruct[(arguments)], ...] {
+    members
+}
+```
+
+1. **Constructor parameters** become fields of the struct, in order, unless an ancestor already has a field with the
+   same name and type, in which case the parameter initializes that field. A parameter with the name of an ancestor's
+   field but another type is a compile-time error. A struct without parentheses has no constructor parameters.
+2. **Fields** declared in the body (`[var | const] name: T [= default]` or `T name [= default]`) follow. A field
+   without a default gets the zero value of its type ([4.16](./types.mdx#416-zero-values)); a field whose type has no
+   zero value needs a default ("field `f` needs a default value"). A field shall not repeat a field of an ancestor
+   ("field already defined in Parent").
+3. **Static members** (`static var`, `static const`, or every value member of a static struct) belong to the struct,
+   not to objects. They shall have an initializer. They are accessed as `Name.member`, or by their simple name inside
+   the struct. They are initialized when the top-level code of the module reaches the struct definition
+   ([12.2](./execution.mdx#122-module-initialization)); a static member used before that is a compile-time error
+   ("`Config.port` is used before it is initialized").
+4. **Methods** are described in [5.6](#56-methods).
+5. Members may be marked `pub` or `priv`. A `priv` field or method can only be used inside the struct's own methods
+   and field initializers ("field `secret` of R is private"; "method `m` is private").
+
+### 5.8.2 Inheritance and implementation
+
+1. After `:` a struct names at most one **parent** struct, with arguments for the parent's constructor parameters if
+   it has any. The parent shall be a regular struct (not abstract, static or an interface; "`Shape` is an interface,
+   so it is used with `::`"). The number of arguments shall match the parent's constructor parameters ("`P` expects 2
+   arguments but got 1"). A struct shall not extend itself, directly or indirectly.
+2. After `::` a struct names interfaces and abstract structs it implements; an abstract struct with constructor
+   parameters is given arguments here.
+3. A **static struct** shall not have constructor parameters, a parent or implemented types, and has no objects
+   ("`Config` is a static struct and has no objects").
+4. A struct inherits the fields and methods of its parent and of the abstract structs it implements. It may override
+   methods ([5.6](#56-methods)).
+
+### 5.8.3 Object creation
+
+`new S(args)` ([6.9.4](./expressions.mdx#694-new)) creates an object of `S` as follows:
+
+1. The arguments are evaluated left to right and bound to the constructor parameters of `S`.
+2. The field values are computed in field order: for the parent (recursively, starting with the root ancestor) first
+   its parent arguments, written in the declaration of the child, are evaluated in the scope of the child's
+   constructor parameters, then the parent's fields; then the constructor parameters of `S`; then the fields declared
+   in the body of `S`, each from its default expression, evaluated in order, in a scope where the constructor
+   parameters are visible, or from its zero value.
+3. The object is created with these values.
+4. The `init` methods run, first the one of the root ancestor, last the one of `S`.
+5. The object is the result of `new`.
+
+### 5.8.4 Generated accessors
+
+`@Getter` and `@Setter` on a struct, a field or a constructor parameter generate methods for each affected field `f`
+of type `T`: `getF(): T` (or `isF(): bool` for a `bool` field) and `setF(value: T)`. A method of the same name written
+in the struct takes precedence. They shall not be used elsewhere ("@Getter can only be used on structs and their
+fields, not on a parameter").
+
+## 5.9 Unsafe code
+
+1. **Unsafe code** is the body of an `unsafe` block and the body of an `unsafe fun` (including lambdas within them).
+2. The following shall only appear in unsafe code ("`danger` is an unsafe function, so calling it needs an `unsafe`
+   block"; "inline assembly needs an `unsafe` block"):
+   - calls of `unsafe` functions and methods, including the functions of `std/memory` and `Library.open` and
+     `Library.close` of `std/dynlib`, and using such a function as a value;
+   - calls of `@Extern` functions without a body ([Clause 11](./ffi.mdx));
+   - `asm` statements ([7.13](./statements.mdx#713-the-asm-statement));
+   - the internal functions `__mem`, `__memLoadFloat`, `__memStoreFloat`, `__addr` and `__cfun`.
+3. Unsafe code can have undefined behaviour: accessing memory through invalid addresses, breaking the invariants the
+   implementation relies on in assembly, or calling C functions with wrong arguments. Outside unsafe code a strictly
+   conforming program has no undefined behaviour other than what [Annex D](./annex-d.mdx) lists.
+
+## 5.10 Visibility
+
+1. Every module-level name is **public** unless it is marked `priv`. `pub` states the default explicitly.
+2. A `priv` name can be used only in the module that declares it ("`hidden` is private to its module"). Through an
+   alias: "`hidden` is private to `S`".
+3. Inside structs, `priv` restricts a member to the struct ([5.8.1](#581-declaration)).
+
+> **Note.** Functions of standard modules that are not marked `pub` are therefore visible to importing modules in the
+> reference implementation. Programs should not rely on names a standard module does not document in
+> [Clause 13](./library.mdx).
+
+## 5.11 Extending objects and types
+
+### 5.11.1 Method-call syntax for functions
+
+A call `x.f(args)` where `x` has no member `f` calls a function `f` whose first parameter accepts `x`, as if written
+`f(x, args)` ([6.10.3](./expressions.mdx#6103-method-calls)). This allows functions to be used as methods of any type.
+
+### 5.11.2 Functions on one object
+
+```text
+extension_stmt = IDENT "." IDENT NONL signature NONL block ;
+```
+
+1. `x.name(params) { body }`, where `x` is a variable holding a struct object, adds a function `name` to that object.
+   Inside the body, the object's fields and methods can be named directly, as in a method.
+2. *Constraints.* `x` shall be a variable whose static type is a struct ("functions can only be added to struct
+   objects"), not of optional type, and `name` shall not be a member of the struct ("R already has a member named
+   `m`").
+3. The function can be called as `x.name(args)` on the same variable, in the code that follows the extension
+   statement in the same function, as far as the compiler can follow the variable. It is not part of the struct's
+   type: calls through other variables, parameters or in other functions are compile-time errors ("Robot has no
+   method `wave`").
+
+## 5.12 Annotations
+
+### 5.12.1 Annotation types and uses
+
+1. `def annotation Name { fields }` declares an annotation type with the fields of a record; without fields the
+   braces can be omitted.
+2. `@Name(args)` applies an annotation to the following definition, function, method, global variable, field,
+   constructor parameter or parameter. Arguments are given positionally in field order, by name (`key: value`), or
+   positionally followed by named arguments. Every field without a default shall be given.
+3. Annotation arguments shall be literals: integers, floating-point numbers, strings, `true`, `false`, or `null` for
+   optional fields. An integer literal is accepted for a `float` field.
+4. An annotation name shall denote a declared annotation type or a built-in annotation ("unknown annotation
+   `@Rout`"). Arguments shall have the field's type ("`weight` of @Route must be int") and every field without a
+   default shall be given ("@Route needs a value for `path`").
+   A user annotation type shall not use the name of a built-in annotation.
+5. The annotations of a type, field, function and parameter can be read at runtime with `annotationsOf`,
+   `fieldAnnotations` and `paramAnnotations` ([13.2.10](./library.mdx#13210-reflection)). Built-in annotations are not
+   included.
+
+### 5.12.2 Built-in annotations
+
+| Annotation | Allowed on | Meaning |
+| --- | --- | --- |
+| `@Getter`, `@Setter` | structs, their fields and constructor parameters | generate accessors ([5.8.4](#584-generated-accessors)) |
+| `@Deprecated[(message: string)]` | functions, methods, types | each use is reported with a warning ("`f` is deprecated: message") |
+| `@Extern[(name, macos:, windows:, lib:, macosLib:, windowsLib:, pointer:)]` | top-level functions and global variables | C interface ([Clause 11](./ffi.mdx)) |
+| `@Native[(name)]` | top-level functions without a body | a function supplied by the host program that embeds the implementation; implementation-defined |
+| `@Export[(name)]` | top-level functions with a body | exports the function from a bytecode library; implementation-defined |
+| `@Inject`, `@Overwrite`, `@Redirect` | top-level functions | bytecode mixins; implementation-defined ([bvm mixins](../bvm/mixins.mdx)) |
+
+> **Note.** There is no built-in `@Test` annotation; tests are written with `std/testing`
+> ([13.4.22](./library.mdx#13422-stdtesting)).

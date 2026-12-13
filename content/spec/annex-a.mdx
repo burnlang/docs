@@ -1,0 +1,257 @@
+---
+title: Annex A Grammar summary
+description: The complete lexical and syntactic grammar of Burn in one place, collected from Clauses 2 and 3.
+order: 101
+group: Annexes
+---
+
+# Annex A (normative) Grammar summary
+
+## A.1 General
+
+1. This annex repeats the grammar of [Clause 2](./lexical.mdx) and [Clause 3](./syntax.mdx) in the notation of
+   [1.5](./general.mdx#15-notation). Where this annex and those clauses differ, the clauses take precedence. The
+   disambiguation rules of [3.8](./syntax.mdx#38-disambiguation) and the newline rules of
+   [2.9](./lexical.mdx#29-line-terminators-and-statement-termination) apply in addition to the productions.
+2. Nonterminals in `UPPER_CASE` are tokens (Clause 2); the others are syntactic (Clause 3). `NONL` requires that no
+   line terminator occurs between the neighbouring tokens, and `EOF` is the end of the file.
+
+## A.2 Lexical grammar
+
+### A.2.1 Identifiers
+
+See [2.4](./lexical.mdx#24-identifiers).
+
+```text
+IDENT       = ident_start { ident_char } ;     (* and not a reserved keyword *)
+ident_start = "A".."Z" | "a".."z" | "_" | non_ascii_alnum ;
+ident_char  = ident_start | "0".."9" ;
+```
+
+### A.2.2 Integer literals
+
+See [2.6.1](./lexical.mdx#261-integer-literals).
+
+```text
+INT_LIT  = dec_lit | hex_lit | bin_lit | oct_lit ;
+dec_lit  = digit { digit | "_" } ;
+hex_lit  = "0" ( "x" | "X" ) { hex_digit | "_" } ;
+bin_lit  = "0" ( "b" | "B" ) { "0" | "1" | "_" } ;
+oct_lit  = "0" ( "o" | "O" ) { "0".."7" | "_" } ;
+```
+
+### A.2.3 Floating-point literals
+
+See [2.6.2](./lexical.mdx#262-floating-point-literals).
+
+```text
+FLOAT_LIT = dec_lit "." digit { digit | "_" } [ exponent ]
+          | dec_lit exponent ;
+exponent  = ( "e" | "E" ) [ "+" | "-" ] digit { digit } ;
+```
+
+### A.2.4 String literals
+
+See [2.6.3](./lexical.mdx#263-string-literals).
+
+```text
+STRING_LIT = '"' { str_char | escape | template_part } '"'
+           | "'" { str_char | escape | template_part } "'" ;
+escape     = "\" ( "n" | "t" | "r" | "0" | "\" | '"' | "'" | "$" | "u{" hex_scalar "}" ) ;
+```
+
+### A.2.5 String templates
+
+See [2.6.4](./lexical.mdx#264-string-templates).
+
+```text
+template_part = "${" expression "}" ;
+```
+
+### A.2.6 Operators and punctuators
+
+See [2.7](./lexical.mdx#27-operators-and-punctuators).
+
+```text
++    -    *    /    %    =    +=   -=   *=   /=   %=
+==   !=   <    >    <=   >=   &&   ||   !
+&    |    ^    ~    <<   >>   >>>  &=   |=   ^=   <<=  >>=  >>>=
+(    )    {    }    [    ]    ,    ;    :    ::   .    ..   ..=
+?    ?.   ??   ->   =>   @
+```
+
+## A.3 Keywords
+
+The reserved and contextual keywords are listed in [Annex B](./annex-b.mdx).
+
+## A.4 Syntactic grammar
+
+### A.4.1 Files and items
+
+See [3.2](./syntax.mdx#32-files-and-items).
+
+```text
+file          = { item | ";" } EOF ;
+item          = { annotation } [ visibility ] item_body ;
+visibility    = "pub" | "priv" ;
+item_body     = import_decl
+              | function_decl
+              | "def" ( function_decl | definition )
+              | statement ;
+annotation    = "@" IDENT [ NONL "(" [ ann_arg { "," ann_arg } [ "," ] ] ")" ] ;
+ann_arg       = [ IDENT ":" ] expression ;
+import_decl   = "import" ( import_path | "(" { import_path | "," | ";" } ")" ) ;
+import_path   = STRING_LIT [ "as" IDENT ] ;
+```
+
+### A.4.2 Functions
+
+See [3.3](./syntax.mdx#33-functions).
+
+```text
+function_decl = [ "unsafe" NONL ] [ "async" ] "fun" IDENT [ type_params ] signature [ block ] ;
+type_params   = NONL "<" IDENT { "," IDENT } ">" ;
+signature     = "(" [ param { "," param } [ "," ] ] ")" [ ( ":" | "->" ) type ] ;
+param         = { annotation } ( IDENT ":" type | type IDENT ) ;
+```
+
+### A.4.3 Definitions
+
+See [3.4](./syntax.mdx#34-definitions).
+
+```text
+definition     = struct_def | record_def | alias_def | annotation_def | interface_def | enum_def ;
+
+struct_def     = [ "abstract" | "static" ] ( "struct" | "class" ) IDENT [ type_params ] [ NONL ctor_params ]
+                 [ ":" super_ref { "," super_ref } ] [ "::" super_ref { "," super_ref } ]
+                 "{" { struct_member | "," | ";" } "}" ;
+ctor_params    = "(" [ param { "," param } [ "," ] ] ")" ;
+super_ref      = IDENT [ NONL type_args ] [ NONL call_args ] ;
+struct_member  = { annotation } [ visibility ]
+                 ( "abstract" function_decl | method_decl | static_member | field_decl ) ;
+method_decl    = [ "unsafe" NONL "static" | "static" ] function_decl ;
+static_member  = "static" static_value
+               | static_value ;                       (* the second form only in a static struct *)
+static_value   = ( "var" | "const" ) ( IDENT [ ":" type ] | type IDENT ) "=" expression
+               | ( IDENT ":" type | type IDENT ) "=" expression ;
+field_decl     = [ "var" | "const" ] field ;
+field          = ( IDENT ":" type | type IDENT ) [ "=" expression ] ;
+
+record_def     = ( "type" | "record" | "value" ) IDENT [ type_params ]
+                 "{" { { annotation } field | "," | ";" } "}" ;
+alias_def      = ( "type" | "record" ) IDENT "=" type ;
+annotation_def = "annotation" IDENT [ "{" { { annotation } field | "," | ";" } "}" ] ;
+interface_def  = ( "interface" | "trait" ) IDENT [ type_params ] "{" { interface_fun | "," | ";" } "}" ;
+interface_fun  = [ "async" ] "fun" IDENT signature ;
+enum_def       = "enum" IDENT [ type_params ] "{" { variant | "," | ";" } "}" ;
+variant        = IDENT [ "(" [ param { "," param } [ "," ] ] ")" ] ;
+```
+
+### A.4.4 Statements
+
+See [3.5](./syntax.mdx#35-statements).
+
+```text
+statement      = var_decl | const_decl | typed_decl
+               | if_stmt | while_stmt | for_stmt
+               | return_stmt | "break" | "continue"
+               | block | unsafe_block
+               | throw_stmt | try_stmt
+               | asm_stmt | destroy_stmt | extension_stmt
+               | expression ;
+block          = "{" { statement | import_decl | ";" } "}" ;
+
+var_decl       = "var" IDENT [ ":" type ] [ "=" expression ] ;
+const_decl     = "const" ( type NONL IDENT | IDENT [ ":" type ] ) "=" expression ;
+typed_decl     = type NONL IDENT [ "=" expression ] ;
+
+if_stmt        = "if" condition block [ "else" ( if_stmt | block ) ] ;
+while_stmt     = "while" condition block ;
+condition      = expression ;                            (* without struct literals, see 3.8 *)
+for_stmt       = "for" ( for_in_head | "(" for_in_head ")" ) block
+               | "for" ( c_for_head | "(" c_for_head ")" ) block ;
+for_in_head    = [ "&" ] IDENT [ "," IDENT ] "in" expression [ ( ".." | "..=" ) expression ] ;
+c_for_head     = [ for_init ] ";" [ expression ] ";" [ expression ] ;
+for_init       = var_decl | typed_decl | expression ;
+
+return_stmt    = "return" [ expression ] ;
+unsafe_block   = "unsafe" NONL block ;
+throw_stmt     = "throw" NONL expression ;
+try_stmt       = "try" NONL block { catch_clause } [ "finally" block ] ;
+catch_clause   = "catch" [ "(" IDENT [ ":" type ] ")" ] block ;
+asm_stmt       = "asm" "{" { IDENT ASM_TEXT | "else" block } "}" ;
+destroy_stmt   = "destroy" NONL IDENT NONL call_args ;
+extension_stmt = IDENT "." IDENT NONL signature NONL block ;
+```
+
+### A.4.5 Expressions
+
+See [3.6](./syntax.mdx#36-expressions).
+
+```text
+expression     = assignment ;
+assignment     = or_expr [ assign_op assignment ] ;
+assign_op      = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" ;
+or_expr        = and_expr { "||" and_expr } ;
+and_expr       = eq_expr { "&&" eq_expr } ;
+eq_expr        = coalesce { ( "==" | "!=" ) coalesce } ;
+coalesce       = rel_expr [ "??" coalesce ] ;
+rel_expr       = bitor_expr { ( "<" | ">" | "<=" | ">=" ) bitor_expr
+                            | NONL "is" type
+                            | NONL "!" "is" type } ;
+bitor_expr     = bitxor_expr { "|" bitxor_expr } ;
+bitxor_expr    = bitand_expr { "^" bitand_expr } ;
+bitand_expr    = shift_expr { "&" shift_expr } ;
+shift_expr     = additive { ( "<<" | ">>" | ">>>" ) additive } ;
+additive       = multiplicative { ( "+" | NONL "-" ) multiplicative } ;
+multiplicative = cast_expr { ( "*" | "/" | "%" ) cast_expr } ;
+cast_expr      = unary { NONL "as" [ NONL "?" ] type } ;
+unary          = ( "-" | "!" | "~" | "await" ) unary
+               | postfix ;
+postfix        = primary { NONL call_args
+                         | NONL "[" expression "]"
+                         | "." ( IDENT | INT_LIT )
+                         | "?." IDENT [ NONL call_args ]
+                         | NONL "!" "!"
+                         | NONL "?" } ;
+call_args      = "(" [ expression { "," expression } [ "," ] ] ")" ;
+
+primary        = INT_LIT | FLOAT_LIT | STRING_LIT | "true" | "false" | "null"
+               | new_expr | match_expr | struct_lit | name
+               | "(" expression ")"
+               | array_lit | map_lit | anon_record_lit | lambda ;
+name           = IDENT [ "." IDENT ] ;                   (* the second part only after an import alias *)
+new_expr       = "new" NONL name [ NONL type_args ] NONL call_args ;
+type_args      = "<" type { "," type } ">" ;
+struct_lit     = name NONL field_inits ;
+anon_record_lit = field_inits ;
+field_inits    = "{" [ field_init { ( "," | ";" ) field_init } [ "," | ";" ] ] "}" ;
+field_init     = IDENT [ ":" expression ] ;
+array_lit      = "[" [ expression { "," expression } [ "," ] ] "]" ;
+map_lit        = "{" [ map_entry { "," map_entry } [ "," ] ] "}" ;
+map_entry      = expression ":" expression ;
+lambda         = [ "async" ] "fun" signature block ;
+
+match_expr     = "match" NONL [ expression ] "{" { match_arm arm_end } "}" ;
+match_arm      = ( "else" | pattern { "," pattern } ) [ "if" expression ] "=>" ( block | expression ) ;
+arm_end        = "," | ";" | (* the next token is "}" or on a new line *) ;
+```
+
+### A.4.6 Types and patterns
+
+See [3.7](./syntax.mdx#37-types-and-patterns).
+
+```text
+type           = base_type { NONL "?" } ;
+base_type      = type_name [ NONL type_args ]
+               | "null"
+               | "[" type "]"
+               | "{" type ":" type "}"
+               | "fun" "(" [ fun_param { "," fun_param } [ "," ] ] ")" [ ( ":" | "->" ) type ] ;
+type_name      = IDENT [ "." IDENT ] ;
+fun_param      = [ IDENT ":" ] type ;
+
+pattern        = "is" type [ NONL IDENT ]                 (* in a match with a subject *)
+               | bitor_expr [ ( ".." | "..=" ) bitor_expr ]
+               | or_expr ;                                (* in a match without a subject *)
+```
