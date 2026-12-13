@@ -101,8 +101,8 @@ cat poem.txt poem.txt | burn run count.bn
 
 - `for ch in text` goes over the characters of a string, each a one-character string, and `isWhitespace` from
   [std/strings](../stdlib/strings.mdx) is true for spaces, tabs and line breaks. `std/strings` also has `lines(text)`
-  and `words(text)`, but they split only at `\n` and at spaces, and `lines` of a file that ends in a line break has an
-  empty last element, so `count` follows `wc` by hand.
+  and `words(text)`, and `len(words(text))` gives the same word count; `count` walks the text once to get all three
+  numbers instead of building those lists.
 - `len` of a string counts characters, not bytes. `len(bytes(text))` gives the size in bytes.
 - `Counts` is a [struct](../language/structs-and-interfaces.mdx) whose constructor parameters are its fields.
 - The program checks `fileExists` first, because `readFile` stops the program with a runtime error when it cannot
