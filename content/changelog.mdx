@@ -9,6 +9,28 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
+## Unreleased
+
+- `lines` no longer gives an empty last line when the text ends with a line break, and `words` splits at tabs and line
+  breaks as well as spaces ([std/strings](./stdlib/strings.mdx)).
+- New standard library modules: [`std/csv`](./stdlib/csv.mdx) (RFC 4180 with quoted fields and header rows),
+  [`std/encoding`](./stdlib/encoding.mdx) (Base64, hex, URL percent-encoding), [`std/hash`](./stdlib/hash.mdx)
+  (SHA-256, CRC-32, FNV-1a), [`std/url`](./stdlib/url.mdx) (URLs and query strings), [`std/cli`](./stdlib/cli.mdx)
+  (flags, options and a generated `--help`), [`std/log`](./stdlib/log.mdx) (leveled messages on standard error) and
+  [`std/maps`](./stdlib/maps.mdx).
+- More in existing modules: `trimStart`, `trimEnd`, `removePrefix`, `removeSuffix`, `lastIndexOf`, `splitOnce`,
+  `center`, `truncate`, `wrap`, case conversions, `editDistance`, `formatFloat`, `groupDigits` and `formatBytes` in
+  `std/strings`; `Math.median`, `stdDev`, `roundTo`, `clampInt`, `mod`, `isNaN`, `isFinite`, `log2` and `powInt`;
+  `flatMap`, `takeWhile`, `dropWhile`, `findLast`, `windows`, `distinctBy`, `associateBy`, `sumBy`, `binarySearch`
+  and `rotate` in `std/list`; and `PriorityQueue<T>` in `std/collections`.
+- A program's own functions and types now win over the standard library's when both are imported under the same
+  name, so new standard library functions can't break existing programs. Two of your own modules with the same name
+  are still an error.
+- Programs only compile what they use of the standard library: unused functions of an imported module are neither
+  type-checked nor compiled, which keeps build times and executables small as the library grows.
+- `toInt` and `toFloat` accept the sized integer types (`uint8`, `int32` and the others).
+- `burn run file.bn -- args` no longer passes the `--` to the program, the same as `burn run -p name -- args`.
+
 ## 26.1.0-experimental-10
 
 Burn runs on Windows, and its native code is many times faster: a register-allocating code generator on every target,

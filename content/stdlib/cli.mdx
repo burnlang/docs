@@ -1,0 +1,66 @@
+---
+title: std/cli
+description: Command line arguments with flags, options, positional arguments and a generated --help.
+order: 28.5
+---
+
+# `std/cli`
+
+```burn
+import "std/cli"
+import "std/process"
+
+fun main() {
+    var cli = new Cli("wc", "Counts the words in files.")
+    cli.flag("lines", "l", "count lines instead")
+    cli.option("min", "m", "skip words shorter than this", "1")
+    cli.positional("files", "the files to read")
+    var a = cli.parse(args())
+    print(a.flag("lines"), a.intOption("min"), a.positionals)
+}
+```
+
+`wc -l --min=3 a.txt b.txt` prints `true 3 ["a.txt", "b.txt"]`, and `wc --help` prints:
+
+```text
+usage: wc [options] <files>...
+
+Counts the words in files.
+
+arguments:
+  <files>               the files to read
+
+options:
+  -l, --lines           count lines instead
+  -m, --min <value>     skip words shorter than this (default: 1)
+  -h, --help            show this help
+```
+
+## `Cli(name, about)`
+
+| Method | Does |
+| --- | --- |
+| `flag(name, short, help)` | adds `--name` / `-s`, which is on or off |
+| `option(name, short, help, fallback)` | adds `--name value` / `-s value`, with a default |
+| `positional(name, help)` | names a positional argument for the help text |
+| `parse(argv)` | parses; prints the help and exits with `0` for `-h`/`--help`, prints the error and exits with `2` on a mistake |
+| `tryParse(argv)` | parses without printing or exiting; check `error` and `helpWanted` yourself |
+| `help()` | the help text |
+
+Pass `""` as `short` for an option without a one-letter name.
+
+## `CliArgs`
+
+| Member | Value |
+| --- | --- |
+| `flag(name)` | whether the flag was given |
+| `option(name)` | the option's value, or its default |
+| `intOption(name)` | the value as `int`, or `null` if it isn't one |
+| `positionals` | every other argument, in order |
+| `error` | what was wrong (`unknown option`, `needs a value`, `takes no value`), or `null` |
+| `helpWanted` | whether `-h` or `--help` was given |
+
+## Details
+
+- Options take their value as `--min 3`, `--min=3`, `-m 3` or `-m3`. Short flags can be combined: `-lq`.
+- Everything after `--` is positional, and so is a lone `-` (often "standard input").

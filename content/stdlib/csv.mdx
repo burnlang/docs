@@ -1,0 +1,44 @@
+---
+title: std/csv
+description: Reading and writing CSV files, with quoted fields and a header row.
+order: 29.5
+---
+
+# `std/csv`
+
+```burn
+import "std/csv"
+
+var text = "name,note\nada,\"says \"\"hi\"\", ok\"\nbob,\"two\nlines\"\n"
+for row in parseCSV(text, ",") {
+    print(row)
+}
+for r in parseCSVRecords("name,score\nada,9\nbob,7", ",") {
+    print(r["name"], r["score"])
+}
+write(toCSV([["a", "b,c"]], ","))
+```
+
+```text
+["name", "note"]
+["ada", "says \"hi\", ok"]
+["bob", "two\nlines"]
+ada 9
+bob 7
+a,"b,c"
+```
+
+| Function | Result |
+| --- | --- |
+| `parseCSV(text, separator)` | one `[string]` per row |
+| `parseCSVRecords(text, separator)` | one `{string: string}` per row, keyed by the first row; missing fields are `""` |
+| `toCSV(rows, separator)` | the rows as CSV text, every row ending in `\n` |
+
+## Details
+
+- The format is RFC 4180. A field in double quotes may contain the separator, line breaks and `""` for one quote.
+- Rows end at `\n` or `\r\n`. A line break at the end of the text does not add an empty row.
+- The separator is one character: `","`, `";"` or `"\t"` for tab-separated files.
+- `toCSV` quotes exactly the fields that need it (those with the separator, a quote or a line break), so
+  `parseCSV(toCSV(rows, ","), ",")` gives the rows back.
+- Fields stay text; convert them with `toInt`, `toFloat` or `isInt`.

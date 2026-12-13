@@ -34,19 +34,33 @@ number, or whitespace.
 | `isBlank(text)` | whether nothing is left after trimming whitespace | `isBlank("  \t")` is `true` |
 | `capitalize(text)` | the first character in uppercase | `capitalize("hello world")` is `"Hello world"` |
 | `countOf(text, part)` | how often `part` occurs, without overlaps | `countOf("banana", "an")` is `2` |
-| `lines(text)` | the lines, split at `\n` or `\r\n` | `lines("a\r\nb\nc")` is `["a", "b", "c"]` |
-| `words(text)` | the words between spaces, without empty ones | `words("  the quick  fox ")` is `["the", "quick", "fox"]` |
+| `lines(text)` | the lines, split at `\n` or `\r\n`; a line break at the end adds no empty line | `lines("a\r\nb\nc\n")` is `["a", "b", "c"]` |
+| `words(text)` | the words between whitespace (spaces, tabs, line breaks), without empty ones | `words(" the\tquick\nfox ")` is `["the", "quick", "fox"]` |
 | `isDigits(text)` | whether the text is non-empty and only `0`-`9` | `isDigits("-1")` is `false` |
 | `isAlpha(text)` | whether the text is non-empty and only ASCII letters | `isAlpha("Burn2")` is `false` |
+| `trimStart(text)`, `trimEnd(text)` | the text without whitespace at the start / at the end | `trimEnd("hi  ")` is `"hi"` |
+| `removePrefix(text, prefix)`, `removeSuffix(text, suffix)` | the text without that start / end, unchanged if it isn't there | `removePrefix("v1.2", "v")` is `"1.2"` |
+| `lastIndexOf(text, part)` | the position of the last occurrence, or `-1` | `lastIndexOf("a/b/c", "/")` is `3` |
+| `splitOnce(text, separator)` | `[before, after]` around the first separator, or `null` | `splitOnce("key=a=b", "=")` is `["key", "a=b"]` |
+| `center(text, width, fill)` | the text in the middle, filled on both sides | `center("hi", 6, "*")` is `"**hi**"` |
+| `truncate(text, width, marker)` | the text cut to `width` characters, ending in `marker` when cut | `truncate("hello world", 8, "...")` is `"hello..."` |
+| `wrap(text, width)` | the words packed into lines of at most `width` characters | `wrap("the quick brown fox", 10)` is `["the quick", "brown fox"]` |
+| `toCamelCase`, `toSnakeCase`, `toKebabCase`, `toTitleCase` | the words of the text rejoined in that style | `toSnakeCase("userName ID")` is `"user_name_id"` |
+| `editDistance(a, b)` | the Levenshtein distance: how many single-character edits turn `a` into `b` | `editDistance("kitten", "sitting")` is `3` |
+| `formatFloat(value, decimals)` | the number with exactly `decimals` digits after the point | `formatFloat(3.14159, 2)` is `"3.14"` |
+| `groupDigits(n, separator)` | the integer with its digits in groups of three | `groupDigits(1234567, ",")` is `"1,234,567"` |
+| `formatBytes(bytes)` | a size in `B`, `KB`, `MB`, `GB` or `TB` (steps of 1024) | `formatBytes(1536)` is `"1.5 KB"` |
 
 ## Details
+
+- The case conversions split words at every character that is not a letter or digit, and where a lowercase letter is
+  followed by an uppercase one.
 
 - Lengths and positions count characters (Unicode code points), not bytes: `len("héllo")` is `5`. `bytes(text)` gives
   the UTF-8 bytes as `[uint8]`.
 - Text that is already long enough is returned unchanged by `padLeft` and `padRight`; a fill of more than one
   character can make the result longer than `width`, and an empty fill changes nothing.
-- A line break at the end gives `lines` an empty last line. `words` only splits at spaces; split at other characters
-  with `split`.
+- `lines("")` is `[]`, and `lines("x\n\n")` is `["x", ""]`: only the one line break that ends the text is dropped.
 - Strings are values: functions return new strings and never change the one they get. `s += "x"` appends in place when
   `s` is the only reference to the string, so building a string in a loop is fast.
 - String templates format any value: `"${name} has ${len(items)} items"`.
