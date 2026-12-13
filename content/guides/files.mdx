@@ -9,7 +9,7 @@ group: Programs
 
 Two small programs that read text files and print what they find: `count`, which works like `wc`, and `report`,
 which reads a CSV file of sales and writes a summary. They use [`std/fs`](../stdlib/fs.mdx) for the files,
-[`std/strings`](../stdlib/strings.mdx) for the text and [`std/list`](../stdlib/collections.mdx) for sorting and
+[`std/strings`](../stdlib/strings.mdx) for the text and [`std/list`](../stdlib/list.mdx) for sorting and
 grouping.
 
 ## Count lines, words and characters
@@ -305,7 +305,7 @@ West,1,24.90
 
 - `indexOf(header, "region")` finds the columns by name, so the program keeps working when the columns move.
 - `groupBy(sales, key)` returns a map from each key to the items with that key, and `reduce` folds a list into one
-  value ([std/list](../stdlib/collections.mdx)).
+  value ([std/list](../stdlib/list.mdx)).
 - The error for a broken row names the file and the line, counting the header as line 1, like a compiler would.
 - `writeFile` returns `false` when it cannot write; for anything you cannot afford to lose, check it as the
   [command line tool guide](./cli-tool.mdx) does.
@@ -320,5 +320,5 @@ one line at a time from standard input with `input()`.
 
 - [JSON](./json.mdx): reading and writing structured data instead of CSV.
 - [Error handling](./errors.mdx): report bad rows with `Result` instead of stopping the program.
-- [std/path](../stdlib/collections.mdx): `baseName`, `extension` and `joinPath` for working with file names.
+- [std/path](../stdlib/path.mdx): `baseName`, `extension` and `joinPath` for working with file names.
 

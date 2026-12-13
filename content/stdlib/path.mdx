@@ -1,0 +1,104 @@
+---
+title: std/path
+description: Joining, cleaning and taking apart file paths, as text, without touching the file system.
+order: 27.5
+---
+
+# `std/path`
+
+```burn
+import "std/path"
+
+var source = "src/lib/../app/main.bn"
+var clean = normalize(source)
+print(clean)
+print(dirName(clean), baseName(clean))
+print(stem(clean), extension(clean))
+print(joinAll(["build", dirName(clean), stem(clean) + ".js"]))
+```
+
+```text
+src/app/main.bn
+src/app main.bn
+main .bn
+build/src/app/main.js
+```
+
+The functions work on the text of a path only: they never look at the file system, so the path does not have to
+exist. To read, list, create or remove files, use [`std/fs`](./fs.mdx).
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `joinPath(base: string, child: string): string` | the two parts joined with one `/`; `child` alone when it is absolute or `base` is `""`; `base` when `child` is `""` |
+| `joinAll(parts: [string]): string` | the parts joined from left to right with `joinPath`; an absolute part starts again from there, empty parts are skipped |
+| `normalize(path: string): string` | the path without `.` parts and repeated slashes, with each `..` taking away the part before it; `"."` when nothing is left |
+| `baseName(path: string): string` | the last part: the name of the file or folder, without a slash at the end |
+| `dirName(path: string): string` | everything before the last part; `"."` when there is none, `"/"` for a file at the root |
+| `extension(path: string): string` | the end of the last part from its last `.`, dot included; `""` when there is none |
+| `stem(path: string): string` | the last part without its extension |
+| `isAbsolute(path: string): bool` | whether the path starts with `/` |
+
+```burn
+import "std/path"
+
+print(joinPath("src", "main.bn"))     // src/main.bn
+print(joinPath("src/", "main.bn"))    // src/main.bn
+print(joinPath("src", "/etc/hosts"))  // /etc/hosts
+print(joinPath("", "main.bn"), joinPath("src", ""))  // main.bn src
+print(joinAll(["home", "ada", "notes.txt"]))  // home/ada/notes.txt
+print(joinAll(["home", "", "notes.txt"]))     // home/notes.txt
+
+print(normalize("a/./b/../c//d"))  // a/c/d
+print(normalize("../x/../../y"))   // ../../y
+print(normalize("/../etc"))        // /etc
+print(normalize("a/.."), normalize(""))  // . .
+
+print(baseName("src/lib/main.bn"), baseName("src/lib/"))  // main.bn lib
+print(dirName("src/lib/main.bn"), dirName("src/lib/"))    // src/lib src
+print(dirName("main.bn"), dirName("/main.bn"))            // . /
+
+print(extension("notes.txt"), extension("archive.tar.gz"))  // .txt .gz
+print(stem("notes.txt"), stem("archive.tar.gz"))            // notes archive.tar
+print(extension(".bashrc") == "", stem(".bashrc"))          // true .bashrc
+print(extension("Makefile") == "", stem("Makefile"))        // true Makefile
+
+print(isAbsolute("/etc/hosts"), isAbsolute("etc/hosts"))    // true false
+```
+
+## Details
+
+- Paths use `/`, on every system. A `\` is an ordinary character, not a separator.
+- `normalize` keeps a `..` that has nothing before it in a relative path (`../../y`), and drops it at the root of an
+  absolute path (`/../etc` is `/etc`). It does not follow symbolic links, so `a/link/..` becomes `a` even when
+  `link` points somewhere else.
+- `normalize` removes a slash at the end (`a/b/` becomes `a/b`); `baseName` and `dirName` ignore one.
+  `baseName("/")` is `""` and `dirName("/")` is `"/"`.
+- `dirName` keeps repeated slashes before the last part (`dirName("a//b")` is `a/`). Call `normalize` first when the
+  path may contain them.
+- A name that starts with a dot and has no other dot, such as `.bashrc`, has no extension. Only the last extension
+  counts: `archive.tar.gz` has the extension `.gz` and the stem `archive.tar`.
+- `extension` and `stem` look at the last part of the path only, so a dot in a folder name does not count:
+  `extension("v1.2/README")` is `""`.
+- `joinPath` adds no `/` when `base` already ends in one, but it does not remove other repeated slashes. `Files.join`
+  from [`std/fs`](./fs.mdx#files) is similar but never starts again at an absolute part: `Files.join(["a", "/b"])` is
+  `a/b`, where `joinAll(["a", "/b"])` is `/b`.
+
+## Example: output files next to the sources
+
+```burn
+import "std/path"
+
+fun outputFor(source: string, outDir: string): string {
+    var name = stem(source) + ".bvmc"
+    if (isAbsolute(source)) {
+        return joinPath(outDir, name)
+    }
+    return normalize(joinAll([outDir, dirName(source), name]))
+}
+
+print(outputFor("src/app/main.bn", "build"))   // build/src/app/main.bvmc
+print(outputFor("./tools/../fmt.bn", "build")) // build/fmt.bvmc
+print(outputFor("/tmp/scratch.bn", "build"))   // build/scratch.bvmc
+```

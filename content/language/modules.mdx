@@ -202,15 +202,17 @@ therefore not depend on a cycle.
 | --- | --- |
 | `std/math` | `PI`, `E`, `TAU`, the `Math` helpers and the math functions ([page](../stdlib/math.mdx)) |
 | `std/strings` | padding, lines, words and character tests ([page](../stdlib/strings.mdx)) |
-| `std/list` | `map`, `filter`, `reduce`, `sortBy`, `range` and other array helpers ([page](../stdlib/collections.mdx)) |
-| `std/collections` | sets, stacks, queues and counters ([page](../stdlib/collections.mdx)) |
-| `std/fs`, `std/path` | files, folders and paths ([page](../stdlib/fs.mdx)) |
+| `std/list` | `map`, `filter`, `reduce`, `sortBy`, `range` and other array helpers ([page](../stdlib/list.mdx)) |
+| `std/collections` | sets, stacks, queues, counters and priority queues ([page](../stdlib/collections.mdx)) |
+| `std/fs` | reading and writing files, and `Files` for folders ([page](../stdlib/fs.mdx)) |
+| `std/path` | joining, cleaning and splitting paths ([page](../stdlib/path.mdx)) |
 | `std/process` | arguments, environment, running programs, `exit` and `panic` ([page](../stdlib/process.mdx)) |
 | `std/json` | `JSON.parse`, `JSON.stringify` ([page](../stdlib/json.mdx)) |
 | `std/http` | HTTP requests ([page](../stdlib/http.mdx)) |
 | `std/date`, `std/time` | dates, times, `sleep` ([date](../stdlib/date.mdx), [time](../stdlib/time.mdx)) |
-| `std/random` | random numbers ([page](../stdlib/collections.mdx)) |
-| `std/testing` | `test`, `expectEqual` and friends ([page](../tooling/testing.mdx)) |
+| `std/random` | random numbers, `shuffled`, `pick`, `sample` and `seed` ([page](../stdlib/random.mdx)) |
+| `std/testing` | `assert`, `test`, `expectEqual` and friends ([page](../stdlib/testing.mdx)) |
+| `std/exception` | `Exception`, the base of everything `throw` throws; needs no import ([page](../stdlib/exception.mdx)) |
 | `std/memory` | raw memory for unsafe code: `Memory.alloc`, loads, stores, `copy` and `fill` ([page](../stdlib/memory.mdx)) |
 
 The `std/` prefix is optional (`import "math"`). When a program uses a standard library function without importing its

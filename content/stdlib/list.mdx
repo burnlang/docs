@@ -1,0 +1,229 @@
+---
+title: std/list
+description: Mapping, filtering, searching, sorting and grouping arrays, with functions that also work as methods.
+order: 23.5
+---
+
+# `std/list`
+
+```burn
+import "std/list"
+
+def struct Order(customer: string, total: int) {}
+
+var orders = [
+    new Order("ada", 30),
+    new Order("lin", 12),
+    new Order("ada", 7),
+    new Order("bo", 45)
+]
+
+var big = orders.filter(fun(o: Order): bool { return o.total >= 20 })
+print(big.map(fun(o: Order): string { return o.customer }))
+print(orders.sumBy(fun(o: Order): int { return o.total }))
+
+var byCustomer = orders.groupBy(fun(o: Order): string { return o.customer })
+for name, list in byCustomer {
+    print(name, len(list))
+}
+
+var largest = orders.maxBy(fun(o: Order): int { return o.total })
+print(largest?.customer)
+```
+
+```text
+["ada", "bo"]
+94
+ada 2
+lin 1
+bo 1
+bo
+```
+
+Every function except `range` and `fill` takes an array as its first argument, so it can also be called as a method
+on it: `map(nums, f)` and `nums.map(f)` are the same. They are generic and work for arrays of any type. None of them
+changes the array it is given; every array they return is a new one.
+
+The functions they take are ordinary [closures](../language/functions.mdx). Their parameters need types, and a named
+closure can be passed to several calls (`var big = fun(n: int): bool { return n > 4 }`).
+
+The built-in array functions need no import: `len`, `push`, `pop`, `insert`, `remove`, `contains`, `indexOf`,
+`join`, `reverse`, `sort`, `slice`, `copy` and `clear` ([built-in functions](./builtins.mdx#arrays)).
+
+## Transforming
+
+| Function | Result |
+| --- | --- |
+| `map(items: [T], f: fun(T): U): [U]` | `f` applied to every item, in order |
+| `filter(items: [T], keep: fun(T): bool): [T]` | the items for which `keep` returns `true`, in order |
+| `reduce(items: [T], start: R, f: fun(R, T): R): R` | one value: `f` gets the value so far and the next item, from left to right; `start` for an empty array |
+| `each(items: [T], f: fun(T))` | calls `f` for every item and returns nothing |
+| `flatMap(items: [T], f: fun(T): [U]): [U]` | the arrays `f` returns for each item, joined into one |
+| `flatten(lists: [[T]]): [T]` | the items of all the arrays, in order |
+| `zipWith(a: [A], b: [B], f: fun(A, B): R): [R]` | `f` applied to the items at the same position; as long as the shorter array |
+| `total(items: [T], zero: T): T` | the items added with `+`, starting from `zero`; works for `int`, `float` and `string` |
+| `sumBy(items: [T], f: fun(T): int): int` | the sum of the `int`s `f` returns; `0` for an empty array |
+
+```burn
+import "std/list"
+
+print([1, 2, 3].map(fun(x: int): int { return x * 2 }))                    // [2, 4, 6]
+print([1, 2, 3, 4].filter(fun(x: int): bool { return x % 2 == 0 }))        // [2, 4]
+print([1, 2, 3].reduce(0, fun(sum: int, x: int): int { return sum + x }))  // 6
+print(flatMap([1, 2], fun(n: int): [int] { return [n, n * 10] }))          // [1, 10, 2, 20]
+print(flatten([[1, 2], [3], [4, 5]]))                                       // [1, 2, 3, 4, 5]
+
+var pairs = zipWith([1, 2, 3], ["a", "b"], fun(n: int, s: string): string { return s + n })
+print(pairs)                                                                // ["a1", "b2"]
+
+print([1, 2, 3].total(0), ["a", "b"].total(""), [0.5, 0.25].total(0.0))   // 6 ab 0.75
+print(sumBy(["a", "bcd"], fun(s: string): int { return len(s) }))          // 4
+
+["red", "green"].each(fun(c: string) { print("color: " + c) })
+// color: red
+// color: green
+```
+
+## Searching and testing
+
+| Function | Result |
+| --- | --- |
+| `find(items: [T], test: fun(T): bool): T?` | the first item that passes, or `null` |
+| `findIndex(items: [T], test: fun(T): bool): int` | the index of the first item that passes, or `-1` |
+| `findLast(items: [T], test: fun(T): bool): T?` | the last item that passes, or `null` |
+| `any(items: [T], test: fun(T): bool): bool` | whether at least one item passes; `false` for an empty array |
+| `all(items: [T], test: fun(T): bool): bool` | whether every item passes; `true` for an empty array |
+| `countWhere(items: [T], test: fun(T): bool): int` | how many items pass |
+| `first(items: [T]): T?`, `last(items: [T]): T?` | the first / last item, or `null` for an empty array |
+| `maxBy(items: [T], key: fun(T): K): T?` | the item with the largest key (compared with `>`); the first one on a tie; `null` for an empty array |
+| `minBy(items: [T], key: fun(T): K): T?` | the item with the smallest key (compared with `<`); the first one on a tie; `null` for an empty array |
+| `binarySearch(items: [int], value: int): int` | an index of `value` in an array of `int`s sorted in ascending order, or `-1` |
+
+```burn
+import "std/list"
+
+var nums = [3, 8, 1, 8, 5]
+var big = fun(n: int): bool { return n > 4 }
+
+print(nums.find(big), nums.findIndex(big), nums.findLast(big))  // 8 1 5
+print(nums.find(fun(n: int): bool { return n > 10 }))           // null
+print(nums.any(big), nums.all(big), nums.countWhere(big))       // true false 3
+print(nums.first(), nums.last())                                // 3 5
+print(binarySearch([1, 3, 5, 7], 5), binarySearch([1, 3, 5, 7], 4))  // 2 -1
+
+var words = ["fig", "banana", "kiwi", "cherry"]
+print(words.maxBy(fun(w: string): int { return len(w) }))  // banana
+print(words.minBy(fun(w: string): int { return len(w) }))  // fig
+
+[string] none = []
+print(none.first(), none.maxBy(fun(w: string): int { return len(w) }))  // null null
+```
+
+`find`, `findLast`, `first`, `last`, `maxBy` and `minBy` return a nullable value, so use `?.`, `??` or an `if` check
+before reading it ([null safety](../language/smart-casts.mdx)). `find` cannot tell an item that is `null` from no match;
+use `findIndex` for arrays that hold `null`s.
+
+## Taking parts
+
+| Function | Result |
+| --- | --- |
+| `take(items: [T], n: int): [T]` | the first `n` items; all of them if there are fewer; `[]` when `n <= 0` |
+| `drop(items: [T], n: int): [T]` | the items from index `n` on; `[]` if there are fewer; all of them when `n <= 0` |
+| `takeWhile(items: [T], test: fun(T): bool): [T]` | the items before the first one that fails `test` |
+| `dropWhile(items: [T], test: fun(T): bool): [T]` | the items from the first one that fails `test` on |
+| `chunk(items: [T], size: int): [[T]]` | groups of `size` items, the last one possibly smaller; a `size` below `1` counts as `1` |
+| `windows(items: [T], size: int): [[T]]` | every run of `size` neighbouring items; `[]` when there are fewer items or `size < 1` |
+| `partition(items: [T], test: fun(T): bool): [[T]]` | two arrays: the items that pass, then the others |
+| `rotate(items: [T], n: int): [T]` | the items moved `n` places to the left, wrapping around; a negative `n` moves them right |
+
+```burn
+import "std/list"
+
+var nums = [1, 2, 3, 4, 5]
+print(nums.take(2), nums.drop(2))      // [1, 2] [3, 4, 5]
+print(nums.take(10), nums.drop(10))    // [1, 2, 3, 4, 5] []
+var small = fun(n: int): bool { return n < 3 }
+print(nums.takeWhile(small), nums.dropWhile(small))  // [1, 2] [3, 4, 5]
+print(nums.chunk(2))                   // [[1, 2], [3, 4], [5]]
+print(nums.windows(3))                 // [[1, 2, 3], [2, 3, 4], [3, 4, 5]]
+print(nums.partition(fun(n: int): bool { return n % 2 == 0 }))  // [[2, 4], [1, 3, 5]]
+print(nums.rotate(2), nums.rotate(-1)) // [3, 4, 5, 1, 2] [5, 1, 2, 3, 4]
+```
+
+`chunk` is handy for doing work in batches, such as
+[a few HTTP requests at a time](../guides/async.mdx#a-limited-number-at-a-time).
+
+## Sorting, removing repeats and grouping
+
+| Function | Result |
+| --- | --- |
+| `sortBy(items: [T], key: fun(T): K): [T]` | a sorted copy, by the key of each item compared with `<` (numbers or strings) |
+| `sortWith(items: [T], less: fun(T, T): bool): [T]` | a sorted copy; `less(a, b)` says whether `a` belongs before `b` |
+| `unique(items: [T]): [T]` | the items without repeats (compared with `==`), keeping the first of each |
+| `distinctBy(items: [T], key: fun(T): K): [T]` | the first item for each key |
+| `groupBy(items: [T], key: fun(T): K): {K: [T]}` | a map from each key to its items, in order |
+| `associateBy(items: [T], key: fun(T): K): {K: T}` | a map from each key to its item; for repeated keys the last item wins |
+
+```burn
+import "std/list"
+
+def struct Player(name: string, team: string, score: int) {}
+
+var players = [
+    new Player("ada", "red", 12),
+    new Player("lin", "blue", 9),
+    new Player("bo", "red", 9),
+    new Player("cy", "blue", 15)
+]
+var name = fun(p: Player): string { return p.name }
+
+var byScore = players.sortBy(fun(p: Player): int { return p.score })
+print(byScore.map(name))  // ["lin", "bo", "ada", "cy"]
+
+var best = players.sortWith(fun(a: Player, b: Player): bool { return a.score > b.score })
+print(best.map(name))     // ["cy", "ada", "lin", "bo"]
+
+var teams = players.groupBy(fun(p: Player): string { return p.team })
+print(teams["red"]?.map(name), teams["blue"]?.map(name))  // ["ada", "bo"] ["lin", "cy"]
+
+var byTeam = players.associateBy(fun(p: Player): string { return p.team })
+print(byTeam["red"]?.name)  // bo
+
+var firstPerTeam = players.distinctBy(fun(p: Player): string { return p.team })
+print(firstPerTeam.map(name))  // ["ada", "lin"]
+
+print([3, 1, 3, 2, 1].unique())  // [3, 1, 2]
+```
+
+- Both sorts are stable: items with equal keys, or that are not `less` than each other, keep their order (`lin` stays
+  before `bo` above). They are merge sorts, so they take `O(n log n)` time. To sort in descending order, use
+  `sortWith` with `>`, or a key such as `-p.score`.
+- The built-in `sort(items)` sorts an array of numbers or strings in place. Use `sortBy` or `sortWith` for other
+  types, or to keep the original order.
+- `groupBy`, `distinctBy` and `associateBy` keep the keys in a map, so a key must be a `string`, `int`, `bool` or enum.
+  Any other key type, such as `float`, is a compile error.
+- `unique` compares with `==`, so it also works for arrays, maps and structs, which are equal when their contents are.
+  It checks each item against the ones kept so far, so for long arrays of strings or numbers `distinctBy` with the
+  item itself as the key is faster.
+
+## Making arrays
+
+| Function | Result |
+| --- | --- |
+| `range(start: int, end: int): [int]` | `[start, start + 1, ..., end - 1]`; `[]` when `end <= start` |
+| `fill(value: T, n: int): [T]` | `n` copies of `value`; `[]` when `n <= 0` |
+
+```burn
+import "std/list"
+
+print(range(0, 5), range(3, 3))  // [0, 1, 2, 3, 4] []
+print(fill("-", 3), fill(0, 0))  // ["-", "-", "-"] []
+var squares = range(1, 6).map(fun(n: int): int { return n * n })
+print(squares)                   // [1, 4, 9, 16, 25]
+```
+
+A `for` loop over `start..end` needs no array; `range` is for when the numbers themselves are the data. `fill` puts
+the same value in every place: `fill([0], 3)` holds the same array three times, so pushing to one changes all of
+them. The built-in `repeat([0], n)` is the faster way to make a large array of one number.
+
+For maps, see [`std/maps`](./maps.mdx); for sets, queues, stacks and counters, [`std/collections`](./collections.mdx).

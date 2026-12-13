@@ -1,0 +1,153 @@
+---
+title: std/testing
+description: assert, named tests that keep going after a failure, the expect checks, and finish.
+order: 33.8
+---
+
+# `std/testing`
+
+```burn
+import "std/testing"
+
+fun average(values: [float]): float {
+    var sum = 0.0
+    for v in values {
+        sum += v
+    }
+    return sum / len(values)
+}
+
+test("average of three", fun() {
+    expectNear(average([1.0, 2.0, 4.0]), 2.3333, 0.001)
+})
+
+test("average of one", fun() {
+    expectEqual(average([5.0]), 5.0)
+    expectNotEqual(average([1.0, 3.0]), 1.0)
+})
+
+test("average of none", fun() {
+    expect(average([]) == 0.0, "an empty list averages to 0")
+})
+
+finish()
+```
+
+```text
+ok   average of three
+ok   average of one
+     an empty list averages to 0
+FAIL average of none
+2 passed, 1 failed
+```
+
+The program then exits with code `1`, because a test failed. A test file is an ordinary program: run it with
+`burn run`, or put it in a project's `tests/` folder and run every test file with `burn test`
+([testing](../tooling/testing.mdx)).
+
+## Functions
+
+| Function | Does |
+| --- | --- |
+| `assert(condition: bool, message: string = "")` | stops the program at once with `runtime error: assertion failed: <message>` when `condition` is false |
+| `test(name: string, body: fun())` | runs `body`, then prints `ok   <name>` or `FAIL <name>` |
+| `expect(condition: bool, message: string)` | records a failure with `message` when `condition` is false |
+| `expectEqual(actual: T, expected: T)` | records `expected <expected> but got <actual>` when the two are not equal with `==` |
+| `expectNotEqual(actual: T, unwanted: T)` | records `did not expect <unwanted>` when the two are equal with `==` |
+| `expectNear(actual: float, expected: float, tolerance: float)` | records `expected <expected> (within <tolerance>) but got <actual>` when the two are further apart than `tolerance` |
+| `finish()` | prints `<n> passed, <m> failed` and exits with code `1` if any test failed |
+
+`assert` is built into the runtime and needs `std/testing` to be imported, like the rest. Without a message, it
+shows the condition as written. In a file `check.bn`:
+
+```burn
+import "std/testing"
+
+var x = 5
+assert(x > 10)
+```
+
+```text
+runtime error: assertion failed: x > 10
+ --> check.bn:4:1
+  |
+4 | assert(x > 10)
+  | ^
+```
+
+## How failures are reported
+
+The `expect` functions do not stop anything: a failure is printed, indented under the test, and the test goes on to
+its next check. When the body ends, the test prints `FAIL` if any check failed and `ok` otherwise. An exception that
+the body throws and does not catch also fails the test, and the next test runs:
+
+```burn
+import "std/testing"
+
+test("messages", fun() {
+    expectEqual("Burn".upper(), "Burn")
+    expectEqual([1, 2] + [3], [1, 2, 3])
+    expectNear(0.1 + 0.2, 0.25, 0.01)
+    expect(contains("burn", "x"), "burn should contain x")
+})
+
+test("throws", fun() {
+    expectEqual(1 + 1, 2)
+    throw new Exception("not implemented yet")
+})
+
+expectEqual(len("abc"), 4)
+finish()
+```
+
+```text
+     expected Burn but got BURN
+     expected 0.25 (within 0.01) but got 0.30000000000000004
+     burn should contain x
+FAIL messages
+     uncaught exception Exception: not implemented yet
+FAIL throws
+FAIL expected 4 but got 3
+0 passed, 3 failed
+```
+
+- A check outside any `test` counts as a failed test of its own, printed as `FAIL <message>`.
+- `expectEqual` and `expectNotEqual` compare with `==`, so arrays, maps and structs are equal when their contents
+  are. Both values must have the same type; an `int` is accepted where the other value is a `float`.
+- Values in messages are written as `${...}` writes them, so strings appear without quotes.
+- `expectNear` fails when either number is `NaN`. Use it rather than `expectEqual` for results of `float` arithmetic.
+- Runtime errors are not exceptions: an index out of bounds, a failed `assert` or a `panic` inside a test stops the
+  whole program, and the tests after it do not run.
+- A `test` can run other tests inside it to group them. Each inner test prints its own result, and when one fails,
+  the outer test fails too.
+- An exception a test does not catch is reported with the type of the thrown object, for example
+  `uncaught exception ParseError: ...` for a struct that extends `Exception`.
+
+## `finish` and the exit code
+
+`finish()` is what turns failed checks into a failed program. Without it the program ends normally with exit code
+`0` however many checks failed, and `burn test` reports the file as `ok`. End every test file with `finish()`, after
+all the tests.
+
+```sh
+burn run tests/average.bn   # prints the results, exit code 1 when a test failed
+burn test                   # runs every file in tests/ and shows the output of the ones that failed
+burn test average           # only the files whose name contains "average"
+```
+
+```text
+testing github.com/ada/stats (1 file)
+test tests/average.bn ... FAILED
+
+---- tests/average.bn ----
+ok   average of three
+ok   average of one
+     an empty list averages to 0
+FAIL average of none
+2 passed, 1 failed
+
+0 passed, 1 failed
+```
+
+The last line of `burn test` counts files, not the tests inside them. [Testing](../tooling/testing.mdx) has more on
+`burn test`, workspaces and CI, and [errors](../language/errors.mdx) on `assert`, `panic` and exceptions.

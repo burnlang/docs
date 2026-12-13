@@ -1,0 +1,149 @@
+---
+title: std/exception
+description: Exception, the base type of everything throw can throw, and how to define and catch your own.
+order: 33.4
+---
+
+# `std/exception`
+
+```burn
+def struct ConfigError(message: string, line: int) : Exception(message) {}
+
+fun parsePort(text: string, line: int): int {
+    if (!isInt(text)) {
+        throw new ConfigError("`${text}` is not a port", line)
+    }
+    return toInt(text)
+}
+
+try {
+    print(parsePort("8080", 1))
+    print(parsePort("http", 2))
+} catch (e: ConfigError) {
+    print("line ${e.line}: ${e.message}")
+}
+```
+
+```text
+8080
+line 2: `http` is not a port
+```
+
+`std/exception` holds one type, `Exception`. Every module can use it without importing it; `import "std/exception"`
+is allowed but changes nothing.
+
+## The type
+
+```burn
+pub def struct Exception(message: string) {}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `message: string` | what went wrong, in words for a person |
+
+`throw` only takes an `Exception` or a struct that extends it. Throwing anything else is a compile error:
+
+```text
+error: `throw` needs an exception, but this is string
+ --> app.bn:1:7
+  |
+1 | throw "oops"
+  |       ^^^^^^
+  = help: throw an object of `Exception` or of a struct that extends it, such as `throw new Exception("it failed")`
+```
+
+`new Exception("disk full")` is enough for a one-off failure. When callers need to tell failures apart or need more
+than a message, define a struct that [extends](../language/structs-and-interfaces.mdx) `Exception`, passing the
+message on to it. Its other fields can carry anything the handler needs, such as a line number or a status code.
+
+## Families of exceptions
+
+An exception type can extend another exception type, and a `catch` for a type also takes every type that extends it.
+The message can be built from the fields:
+
+```burn
+def struct HttpError(status: int) : Exception("HTTP ${status}") {}
+def struct NotFound(status: int, path: string) : HttpError(status) {}
+
+fun fetch(path: string): string {
+    if (path == "/") {
+        return "home"
+    }
+    if (path == "/admin") {
+        throw new HttpError(403)
+    }
+    throw new NotFound(404, path)
+}
+
+for path in ["/", "/admin", "/missing"] {
+    try {
+        print(fetch(path))
+    } catch (e: NotFound) {
+        print("no page at ${e.path}")
+    } catch (e: HttpError) {
+        print("failed with ${e.status}: ${e.message}")
+    }
+}
+```
+
+```text
+home
+failed with 403: HTTP 403
+no page at /missing
+```
+
+The first `catch` that matches runs, so put the more specific types first. `catch (e: Exception)`, `catch (e)` and
+`catch { }` take every exception.
+
+## Catching, passing on and cleaning up
+
+```burn
+fun loadSettings() {
+    try {
+        throw new Exception("cannot read settings")
+    } catch (err) {
+        print("logging:", err.message)
+        throw err
+    } finally {
+        print("cleaning up")
+    }
+}
+
+try {
+    loadSettings()
+} catch (err: Exception) {
+    print("caller got:", err.message)
+}
+
+var e = new Exception("disk full")
+print(e)  // Exception { message: "disk full" }
+throw e
+```
+
+```text
+logging: cannot read settings
+cleaning up
+caller got: cannot read settings
+Exception { message: "disk full" }
+runtime error: uncaught exception Exception: disk full
+  --> app.bn:20:1
+   |
+20 | throw e
+   | ^
+```
+
+- `throw err` inside a `catch` passes the exception on to the caller.
+- `finally` runs however the `try` ends: normally, through an exception, or by `return`, `break` or `continue`.
+- An exception that nothing catches stops the program with `runtime error: uncaught exception <Type>: <message>`,
+  pointing at the `throw`, and exit code `1`.
+- `print` shows an exception like any struct, with its type and every field.
+
+## In the standard library
+
+- [`JSON.parse`](./json.mdx) throws `JsonError(message, offset)`, which extends `Exception`, for text that is not valid
+  JSON.
+- A [test](./testing.mdx) whose body throws an exception that it does not catch fails, and the other tests still run.
+
+[Errors](../language/errors.mdx#exceptions) explains `throw`, `try`, `catch` and `finally` in full, exceptions in
+`async` code, and when to return a [`Result`](./result.mdx) or a nullable value instead of throwing.
