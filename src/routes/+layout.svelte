@@ -86,8 +86,10 @@
     <a class="brand" href={resolve('/[...slug]', { slug: '' })}>
       <img src={asset('logo.svg')} alt="" width="22" height="22" />
       <span class="word">burn</span>
-      <span class="slash">/</span>
-      <span class="docs">{area === 'docs' ? 'docs' : area}</span>
+      {#if !home}
+        <span class="slash">/</span>
+        <span class="docs">{area}</span>
+      {/if}
     </a>
     <nav class="areas" aria-label="Areas of the site">
       {#each areas as a (a.id)}
@@ -95,7 +97,7 @@
       {/each}
     </nav>
     <button class="search" onclick={() => (searchOpen = true)}>
-      <span>Search the docs</span>
+      <span>Search</span>
       <kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>
     </button>
     <nav class="links" aria-label="Elsewhere">

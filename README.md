@@ -1,9 +1,10 @@
-# Burn documentation
+# Burn
 
-The documentation of the [Burn programming language](https://github.com/burnlang/burn): the language, the standard
-library, the toolchain, how Burn works in the background, and the Burn Virtual Machine.
+The homepage of the [Burn programming language](https://github.com/burnlang/burn): its documentation of the language,
+the standard library, the toolchain, how Burn works in the background and the Burn Virtual Machine, the guides, and the
+playground.
 
-Read it at **https://burn.opengl.tech/**.
+It is live at **https://burn.opengl.tech/**.
 
 ## Layout
 
