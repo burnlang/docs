@@ -1,6 +1,6 @@
 ---
 title: Errors
-description: Compile errors, runtime errors, panic and assert, and how to report expected failures.
+description: Compile errors, runtime errors, panic and assert, exceptions, and how to report expected failures.
 order: 20
 ---
 
@@ -13,6 +13,7 @@ Burn sorts problems into three kinds:
 | compile error | the program does not type-check | nothing runs; `burn` prints every error with a help line and exits with `1` |
 | runtime error | a checked operation fails while running | the program stops, prints where and why, and exits with `1` |
 | expected failure | something that can go wrong, such as a missing file | the function reports it in its result, and the program decides |
+| exception | a function `throw`s | the nearest `try` with a matching `catch` handles it; uncaught, the program stops like a runtime error |
 
 ## Compile errors
 
@@ -192,6 +193,64 @@ fun cityOf(users: {string: string}, cities: {string: string}, name: string): str
 | `unwrapOr(r, fallback)` | the value, or `fallback` for an error |
 | `okValue(r)`, `errValue(r)` | the value or the error, or `null` |
 | `okOr(value, error)` | `Result.Ok(value)`, or `Result.Err(error)` when `value` is `null` |
+
+## Exceptions
+
+`throw` stops the current function and every caller in turn, until a `try` whose `catch` takes the exception.
+An exception is an `Exception`, or a struct that extends it; `Exception` has a `message` and needs no import:
+
+```burn
+def struct ConfigError(message: string, line: int) : Exception(message) {}
+
+fun parseLine(text: string, line: int): int {
+    if (!isInt(text)) {
+        throw new ConfigError("`${text}` is not a number", line)
+    }
+    return toInt(text)
+}
+
+fun total(lines: [string]): int {
+    var sum = 0
+    for i in 0..len(lines) {
+        sum += parseLine(lines[i], i + 1)
+    }
+    return sum
+}
+
+fun main() {
+    try {
+        print(total(["1", "2", "3"]))
+        print(total(["1", "two", "3"]))
+    } catch (e: ConfigError) {
+        print("line ${e.line}: ${e.message}")
+    } finally {
+        print("done")
+    }
+}
+```
+
+```text
+6
+line 2: `two` is not a number
+done
+```
+
+- `catch (e: T)` takes exceptions of type `T` or a struct that extends it; `catch (e)` and `catch { }` take any.
+  The first `catch` that matches runs, so put the more specific ones first; the compiler warns about a `catch` that
+  an earlier one already covers.
+- `finally` runs however the `try` ends: normally, by an exception, or by `return`, `break` or `continue`. An
+  exception that no `catch` took goes on after it.
+- `throw e` inside a `catch` passes the exception on; it keeps the place it was first thrown.
+- An exception thrown in an `async` function is thrown again at the `await` of its future.
+- An exception that nothing catches stops the program with `uncaught exception ConfigError: ...` and the line of the
+  `throw`, and exit code `1`.
+
+Exceptions work on every target: bvm, native code and JavaScript. A program that never uses `throw` pays nothing for
+them; in one that does, each call to a function that can throw is followed by one check.
+
+Use exceptions for failures that should travel up several calls to one place that handles them, such as a parse error
+deep in a loader. For failures the caller handles right away, a `Result` or a nullable value says so in the type and
+is usually clearer.
 
 ## Exit codes
 
