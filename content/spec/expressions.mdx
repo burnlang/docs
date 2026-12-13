@@ -1,0 +1,520 @@
+---
+title: 6 Expressions
+description: Every expression form of Burn with its typing rules and meaning, operator precedence, evaluation order, smart casts, null safety, match, lambdas, string templates and the text form of values.
+order: 6
+group: Clauses
+---
+
+# 6 Expressions
+
+## 6.1 General
+
+1. An expression is evaluated to produce a value, to cause side effects, or both. Each expression has a static type
+   determined by the rules of this clause; the value it produces at runtime has that type or, for `any`, interface,
+   struct and enum types, a subtype of it.
+2. Some expressions are checked against an **expected type** from their context: the declared type of the variable
+   being initialized or assigned, the parameter type of an argument, the result type of the enclosing function for a
+   `return` value, the element type of an enclosing literal, or the type of the other operand of a binary operator.
+   The expected type is used for integer literals ([4.3.4](./types.mdx#434-integer-literals)), empty literals,
+   record literals, `null`, lambdas and inference ([4.12.3](./types.mdx#4123-type-argument-inference)).
+3. A **place** is an expression that denotes a storage location: a variable name, a member access `e.f` and an
+   index `e[i]`. Only places can be assigned ([6.15](#615-assignment)).
+
+## 6.2 Evaluation order
+
+1. Operands are evaluated **left to right**: the left operand of a binary operator before the right, the callee and
+   receiver of a call before the arguments, the arguments of a call from left to right, the elements of a literal
+   from first to last, the object of a member access or index before the index.
+2. Every operand is evaluated exactly once, except as follows: `&&` and `||` evaluate their right operand only when
+   needed ([6.4.6](#646-logical-operators)); `??` evaluates its right operand only when the left is `null`;
+   `?.` evaluates its arguments only when the receiver is not `null`; a `match` evaluates its subject once and its arms
+   and guards only as described in [6.12](#612-match-expressions).
+3. In an assignment `p = e` the operands of the place `p` (the object and the index) are evaluated before `e`, and
+   the store happens after `e` is evaluated. In a compound assignment `p op= e`, the operands of `p` are evaluated
+   once.
+4. A side effect of an expression is complete before the evaluation of the next operand starts.
+
+> **Example.**
+>
+> ```burn
+> fun t(s: string, v: int): int {
+>     print(s)
+>     return v
+> }
+> var a = [0, 0, 0]
+> a[t("index", 1)] += t("value", 5)  // prints index, then value
+> print(a)                           // [0, 5, 0]
+> ```
+
+## 6.3 Precedence and associativity
+
+From the highest precedence to the lowest:
+
+| Level | Operators | Associativity | Clause |
+| --- | --- | --- | --- |
+| 1 | `f(args)` `e[i]` `e.name` `e?.name` `e!!` `e?` | left (postfix) | 6.6, 6.8, 6.10, 6.11, 6.16 |
+| 2 | `-e` `!e` `~e` `await e` | right (prefix) | 6.7 |
+| 3 | `e as T` `e as? T` | left | 6.6 |
+| 4 | `*` `/` `%` | left | 6.4.1 |
+| 5 | `+` `-` | left | 6.4.1, 6.4.2 |
+| 6 | `<<` `>>` `>>>` | left | 4.3.3 |
+| 7 | `&` | left | 4.3.3 |
+| 8 | `^` | left | 4.3.3 |
+| 9 | `\|` | left | 4.3.3 |
+| 10 | `<` `>` `<=` `>=` `is` `!is` | left | 6.4.4, 6.6 |
+| 11 | `??` | right | 6.8.2 |
+| 12 | `==` `!=` | left | 6.4.5 |
+| 13 | `&&` | left | 6.4.6 |
+| 14 | `\|\|` | left | 6.4.6 |
+| 15 | `=` `+=` `-=` `*=` `/=` `%=` `&=` `\|=` `^=` `<<=` `>>=` `>>>=` | right | 6.15 |
+
+> **Note.** The bitwise operators bind more tightly than the comparisons, and `??` more tightly than `==`: `2 & 3 == 2`
+> is `(2 & 3) == 2` and `a ?? 5 == 5` is `(a ?? 5) == 5`. Prefix minus binds more tightly than `as`: `-2 as float` is
+> `(-2) as float`.
+
+## 6.4 Operators
+
+### 6.4.1 Arithmetic operators
+
+1. `+`, `-`, `*`, `/` and `%` apply to numeric operands. The operands are converted to their common type
+   ([4.3.6](./types.mdx#436-binary-numeric-promotion)), the operation is performed in that type
+   ([4.3.1](./types.mdx#431-integer-arithmetic) to [4.3.7](./types.mdx#437-floating-point-arithmetic)) and the
+   result has that type.
+2. *Constraints.* Both operands shall be numeric, except for `+` in 6.4.2 and 6.4.3 ("cannot apply `*` to string and
+   int"). An operand of type `any` or of an optional type is not numeric; a diagnostic should suggest narrowing it.
+
+### 6.4.2 String concatenation
+
+If at least one operand of `+` has type `string`, `+` is **concatenation**: the other operand is converted to text
+as in a string template ([6.14](#614-string-templates)) and the result is a new string with the characters of the
+left operand followed by those of the right. Neither operand shall have type `void`. `+=` on a string variable
+concatenates and assigns.
+
+> **Example.** `"x" + 1` is `"x1"`; `1 + "x"` is `"1x"`; `"n: " + null` is `"n: null"`; `"a" + [1]` is `"a[1]"`.
+
+### 6.4.3 Array concatenation
+
+If both operands of `+` have the same array type `[T]`, the result is a new array of type `[T]` with the elements of
+the left operand followed by those of the right.
+
+### 6.4.4 Relational operators
+
+1. `<`, `<=`, `>` and `>=` produce a `bool`. They apply to two numeric operands (compared after conversion to the
+   common type; an `int` and a `float` are compared as `float`), to two strings, to two values of the same plain
+   enum type (by ordinal). Values of type `any` shall be narrowed first.
+2. Strings are compared lexicographically by the Unicode scalar values of their characters; a proper prefix is less
+   than the longer string.
+3. *Constraints.* Other operand types are a compile-time error ("cannot order bool and bool with `>`").
+4. Relational operators are left-associative, so `a < b < c` would order the `bool` result of `a < b`; since `bool`
+   is not ordered, such chains are always rejected.
+
+### 6.4.5 Equality
+
+1. `==` and `!=` produce a `bool`; `a != b` is `!(a == b)`.
+2. *Constraints.* The operands shall be **comparable**: two numeric values, two values of the same type, or a value
+   and a value whose type is assignable to the other's type (including `any` with any type, an optional with its
+   underlying type, a struct with its supertypes). Otherwise the program is ill-formed ("cannot compare string with
+   int"). Comparing with `null` requires an operand whose type admits `null` (an optional type, `any`, or an interface
+   or enum-with-data type): "a value of type int can never be null".
+3. Equality is **structural** and deep:
+   - numbers are equal when they are equal after conversion to the common type (IEEE equality for floating point);
+   - strings when they have the same characters; `bool` values when they are the same;
+   - `null` only to `null`;
+   - arrays when they have the same length and equal elements at each position; maps when they have the same keys
+     and equal values for each key (order is not significant);
+   - records, value types and struct objects when they have the same dynamic type and equal fields;
+   - plain enum values when they are the same variant; enum values with data when they are the same variant with
+     equal fields;
+   - function values as in [4.10](./types.mdx#410-function-types);
+   - values of type `any` when their dynamic types are comparable and the values are equal by these rules; values of
+     different dynamic types are not equal.
+4. Two struct objects that are distinct but have equal fields are equal under `==`. There is no identity comparison
+   operator.
+5. Comparing values that contain cycles terminates; the result for cyclic structures that are not identical is
+   unspecified ([Annex D](./annex-d.mdx)).
+
+### 6.4.6 Logical operators
+
+`&&`, `||` and `!` apply to `bool` operands and produce `bool`. `a && b` evaluates `b` only when `a` is `true`;
+`a || b` evaluates `b` only when `a` is `false`.
+
+## 6.5 Smart casts
+
+1. A **smart cast** narrows the static type of a variable within the code where a condition about the variable is
+   known to hold. Narrowing applies to local variables, parameters and global variables named by a simple identifier.
+   It does not apply to fields (`b.v`), index expressions or other expressions.
+2. The following conditions produce facts when they are true:
+
+   | Condition | Fact |
+   | --- | --- |
+   | `x is T` | `x` has type `T` |
+   | `x !is T` | (when false) `x` has type `T` |
+   | `x != null` | `x` has the non-optional type |
+   | `x == null` | (when false) `x` has the non-optional type |
+   | `!c` | the facts of `c` when false |
+   | `a && b` | the facts of `a` and of `b` (and `b` is checked with the facts of `a`) |
+   | `a \|\| b` | when false: the facts of `!a` and `!b` (and `b` is checked with the facts of `!a`) |
+
+3. The facts of a condition apply:
+   - in the `then` block of an `if` when the condition is true, in its `else` block when it is false;
+   - in the body of a `while` loop;
+   - after an `if` statement whose `then` block cannot complete normally (it always ends with `return`, `break`,
+     `continue` or `throw`), the facts of the condition being false; correspondingly for the `else` block;
+   - in a `match` arm whose pattern is `is T` (the subject variable has type `T`) or `null`;
+   - in the right operand of `&&`, `||` and in the true branch of conditional evaluation.
+4. A variable can only be narrowed from a type that has more specific types: `any`, an optional type, an interface,
+   a struct, an abstract struct, or an enum with data. Narrowing `T?` gives `T`; narrowing `any` or an interface to
+   `T` gives `T`; narrowing an enum with data to a variant type `E.V` gives access to the fields of `V`.
+5. Narrowing ends when the variable is assigned (after the assignment it has the static type of the assigned value,
+   if that is more specific than the declared type), at the end of the block where the fact applies, inside a loop
+   for a variable the loop assigns, and, for global variables, after every call of a function.
+6. A smart cast never changes the value; it only allows operations of the narrowed type.
+
+> **Example.**
+>
+> ```burn
+> fun describe(x: any): string {
+>     if (x !is int) {
+>         return "not an int"
+>     }
+>     return "int + 1 = ${x + 1}"
+> }
+> print(describe(2), describe("a"))  // int + 1 = 3 not an int
+> ```
+
+## 6.6 Type tests, casts and null assertions
+
+### 6.6.1 `is`
+
+1. `e is T` produces `true` when the value of `e` has dynamic type `T` or a subtype of `T`, and `false` otherwise.
+   `e is null` is `true` when the value is `null`. `e !is T` is `!(e is T)`.
+2. *Constraints.* `T` shall be a type the value could have ("a value of type int can never be string"): the static
+   type of `e` shall be `any`, optional, an interface, a struct or an enum with data, or `T` shall be the static type
+   of `e` or one of its supertypes (then the result is always `true` for non-null values).
+3. For a value of an optional type `U?`, `e is U` is the same as `e != null`.
+
+### 6.6.2 `as`
+
+`e as T` converts the value of `e` to type `T` according to [4.15](./types.mdx#415-explicit-conversions). The result
+has static type `T`.
+
+### 6.6.3 `as?`
+
+`e as? T` produces the value of `e` converted to `T` if `e is T` is `true`, and `null` otherwise. The result has type
+`T?`. A conforming implementation should warn when `as?` cannot fail ("`as?` always succeeds here: the value is already
+int").
+
+### 6.6.4 Null tests
+
+`e == null` and `e != null` are equality tests ([6.4.5](#645-equality)) that also narrow ([6.5](#65-smart-casts)).
+
+### 6.6.5 Non-null assertion
+
+`e!!`, where `e` has type `T?`, produces the value of `e` with type `T`. If the value is `null`, the program traps
+("unexpected null value").
+
+## 6.7 Unary operators
+
+### 6.7.1 Unary minus
+
+`-e` applies to numeric operands and produces the negation in the operand's type. For integers it traps on overflow
+([4.3.1](./types.mdx#431-integer-arithmetic)); for unsigned types it is a compile-time error. For floating point it
+flips the sign (`-0.0` is negative zero). Applied directly to an integer or floating-point literal, the result is a
+literal ([4.3.4](./types.mdx#434-integer-literals)).
+
+### 6.7.2 Logical not
+
+`!e` applies to `bool` and produces the negation.
+
+### 6.7.3 Bitwise not
+
+`~e` applies to integer types ([4.3.3](./types.mdx#433-shifts-and-bitwise-operators)).
+
+### 6.7.4 await
+
+`await e` applies to an expression of type `Future<T>` and produces a `T` ([10.3](./concurrency.mdx#103-await)).
+
+## 6.8 Null safety
+
+### 6.8.1 Safe member access
+
+`e?.name` and `e?.name(args)` evaluate `e`; if its value is `null`, the result is `null` and `args` are not
+evaluated; otherwise the result is that of `e.name` or `e.name(args)` on the non-null value. The result type is the
+optional type of the member's type. A conforming implementation should warn when `e` cannot be `null`.
+
+### 6.8.2 Null coalescing
+
+`a ?? b` evaluates `a`; if the value is not `null` it is the result, otherwise `b` is evaluated and is the result.
+`a` shall have an optional type, `any`, or another type admitting `null` (a warning is recommended otherwise). The
+result type is the common type of the non-optional type of `a` and the type of `b`. `??` is right-associative:
+`a ?? b ?? c` is `a ?? (b ?? c)`.
+
+> **Example.** `{"a": 1}["b"] ?? 0` is `0`.
+
+### 6.8.3 The `?` operator
+
+1. `e?` applies to a value of type `Result<T, E>` ([13.4.20](./library.mdx#13420-stdresult)) or `T?`:
+   - for `Result.Ok(v)` it produces `v`; for `Result.Err(err)` it returns `Result.Err(err)` from the enclosing
+     function immediately;
+   - for a non-null value of `T?` it produces the value with type `T`; for `null` it returns `null` from the enclosing
+     function immediately.
+2. *Constraints.* `e` shall have a `Result` or optional type ("`?` works on a Result or an optional value, not on
+   int"). For a `Result<T, E>`, the enclosing function shall return a `Result<U, E>` with the same error type `E`
+   ("`?` on Result<int, string> returns its error, but the function returns int"; "`?` cannot return the error: it is
+   string, but the function's errors are bool"). For an optional, the enclosing function shall return an optional
+   type. `?` shall only be used inside a function ("`?` can only be used inside a function").
+3. Returning through `?` runs the `finally` blocks of enclosing `try` statements
+   ([9.3.4](./exceptions.mdx#934-finally)).
+
+## 6.9 Literals
+
+### 6.9.1 Array literals
+
+1. `[e1, ..., en]` creates a new array with the values of the elements, in order.
+2. With an expected array type `[T]`, each element is checked against `T` and shall be assignable to it.
+3. Without an expected type, the element type is the common type of the elements: all elements of one type give that
+   type; `int` and `float` elements give `float`; elements and `null` give the optional type; structs give their
+   nearest common supertype. Other mixtures are a compile-time error ("this array mixes int and string"). An empty
+   array literal without an expected type is a compile-time error ("cannot tell what this empty array will hold").
+
+### 6.9.2 Map literals
+
+1. `{k1: v1, ..., kn: vn}` creates a new map with the entries in order; a later entry with an equal key replaces the
+   value of an earlier one but keeps its position.
+2. With an expected map type `{K: V}`, keys shall be assignable to `K` and values to `V`. Without one, the key type and
+   the value type are the common types of the keys and of the values, as for arrays ("the values of this map mix int
+   and [bool]").
+3. A record literal `{name: e, ...}` with an expected map type whose key type is `string` or `any` creates a map
+   whose keys are the field names as strings.
+
+### 6.9.3 Record literals
+
+1. `Name { f1: e1, ..., fn: en }` creates a record of the type or value type `Name`. Each field shall be a field of
+   `Name` and shall appear at most once ("field `x` is given twice"); fields that are not given take their default
+   value or zero value, and a field with neither shall be given ("missing field `p` in Q"). The field
+   expressions are evaluated in the order written. `f` alone is short for `f: f`.
+2. `{ f1: e1, ... }` without a name takes its type from the expected type if that is a record type (or a map type,
+   6.9.2). Without an expected type, if exactly one type or value type visible in the current module (declared in it
+   or in a module it imports) has exactly the given field names and accepts the values, the literal has that type;
+   otherwise it has an anonymous record type ([4.7.3](./types.mdx#473-anonymous-records)). `{}` needs an expected type
+   ("cannot infer the type of `{}`; add a type annotation").
+3. `Name(e1, ..., ek)` where `Name` is a type or value type creates a record positionally: the arguments initialize
+   the first `k` fields in order, and the remaining fields take their defaults or zero values. More arguments than
+   fields are a compile-time error.
+4. Record literals and positional construction shall not be used for structs ("`Point` is a struct, so its objects
+   are created with `new`").
+
+### 6.9.4 new
+
+1. `new S(args)` and `new S<T1, ..., Tn>(args)` create an object of the struct `S` as described in
+   [5.8.3](./declarations.mdx#583-object-creation). The arguments shall be assignable to the constructor parameters
+   of `S`, one per parameter.
+2. *Constraints.* `S` shall be a struct ("unknown struct `X`"; "`int` is not a struct") that is neither abstract nor
+   static.
+3. For a generic struct without type arguments, the type arguments are inferred from the arguments and the expected
+   type ([4.12.3](./types.mdx#4123-type-argument-inference)).
+
+### 6.9.5 Enum values
+
+`E.V` denotes a variant without fields of the enum `E`; `E.V(args)` creates a value of the variant `V` with fields.
+For a generic enum the type arguments are inferred ([4.12.3](./types.mdx#4123-type-argument-inference)). In a context
+where the enum type is known (a `match` pattern, [6.12](#612-match-expressions)), the variant may be written `V`
+alone.
+
+## 6.10 Member access
+
+### 6.10.1 Fields
+
+`e.f` where `e` has a record type reads the field `f` of the record. *Constraints.* The record type shall have a
+field `f` ("P has no field `0`"), accessible from the current code ([5.8.1](./declarations.mdx#581-declaration)), and
+`e` shall not have an optional type ([4.4](./types.mdx#44-optional-types)). On an enum with data narrowed to a
+variant, `e.f` reads the field of the variant. Assigning to `e.f` stores into the field.
+
+### 6.10.2 Qualified names and static members
+
+`A.name`, where `A` is an import alias, denotes the public name `name` of the aliased module. `S.name`, where `S` is a
+struct, denotes a static member or static method of `S` (or calls method `name` of `S` non-virtually, with the
+receiver as first argument: `Parent.m(self)`). `E.V` denotes an enum variant.
+
+### 6.10.3 Method calls
+
+A call `e.m(args)` is resolved as follows; the first applicable rule is used.
+
+1. If `e` names a struct, alias or enum, rule 6.10.2 applies.
+2. If `e` has a struct type: a method `m` of the struct or its ancestors (virtual dispatch,
+   [5.6](./declarations.mdx#56-methods)); a function added to the object
+   ([5.11.2](./declarations.mdx#5112-functions-on-one-object)); a field `m` of function type, which is called.
+3. If `e` has an interface type: a method `m` of the interface, dispatched to the dynamic type of the object.
+4. Otherwise, `m(e, args)` is called if there is a built-in function `m` that accepts `e` as its first argument
+   ([13.2](./library.mdx#132-built-in-functions)), or a function `m` in scope
+   ([5.3.3](./declarations.mdx#533-lookup-of-simple-names)) whose first parameter accepts `e` (generic functions
+   included).
+5. For records (types, value types, structs), only these built-in functions are available as methods: `toString`,
+   `str`, `typeOf`, `toJSON`, `fieldNames`, `getField`, `setField` and `fieldAnnotations`.
+6. Otherwise the call is ill-formed ("Robot has no method `wave`").
+
+*Constraints.* `e` shall not have an optional type; `?.` is used instead ([6.8.1](#681-safe-member-access)). Calling
+`destroy` as a method is ill-formed ([7.12](./statements.mdx#712-the-destroy-statement)).
+
+> **Note.** In the reference implementation, rule 4 is not applied when `e` has the type of an enum with data
+> (including `Result`): `x.f()` where `f` is a free function taking that enum is rejected ("interface D has no
+> method `show`"; "interface Result<int, string> has no method `isOk`"), although `f(x)` is accepted. This is
+> recorded as an open issue in [D.4](./annex-d.mdx#d4-open-issues-and-known-deviations); a strictly conforming
+> program calls such functions as `f(x)`.
+
+### 6.10.4 Length and dynamic members
+
+1. `e.length`, `e.size` and `e.len`, where `e` is a string, array or map (or `any`), are `len(e)`.
+2. `e.name` where `e` has type `any` reads the entry `"name"` of the map the value holds, like `e["name"]`
+   ([6.11](#611-indexing)); the result has type `any`.
+
+## 6.11 Indexing
+
+| `e` has type | `e[i]` requires | Result type | Result |
+| --- | --- | --- | --- |
+| `[T]` | `i` of an integer type | `T` | the element at position `i`; traps if `i < 0` or `i >= len(e)` ("index 5 out of bounds (length 3)") |
+| `string` | `i` of an integer type | `string` | the character at position `i` as a string of length 1; traps if out of range ("string index 3 out of bounds (length 3)") |
+| `{K: V}` | `i` assignable to `K` | `V?` | the value for key `i`, or `null` if there is none |
+| `any` | any `i` | `any` | indexing of the dynamic value (array, string or map); traps if the value cannot be indexed ("cannot index value of type int") |
+
+1. Negative indexes are not supported; they trap like other out-of-range indexes.
+2. As an assignment target, `a[i] = v` on an array replaces the element (traps if out of range; arrays do not grow by
+   assignment); `m[k] = v` on a map inserts or replaces the entry for `k`. Assigning to `s[i]` for a string is a
+   compile-time error.
+
+## 6.12 Match expressions
+
+1. A `match` with a subject evaluates the subject once and tries the arms in order. An arm **matches** when one of
+   its patterns matches the subject and its guard, if any, evaluates to `true`. The first matching arm is selected
+   and its body is evaluated; the other arms are not.
+2. Patterns of a `match` with a subject:
+
+   | Pattern | Matches when |
+   | --- | --- |
+   | `is T`, `is T name` | `subject is T`; `name` is bound to the subject with type `T` in the guard and body |
+   | `null` | the subject is `null` |
+   | `E.V`, `V` | the subject is the variant `V` (of a plain enum or an enum with data) |
+   | `E.V(p1, ..., pn)`, `V(p1, ..., pn)` | the subject is the variant `V`; each `pi` is a new name bound to field `i`, or `_` to ignore it; the number of patterns shall equal the number of fields ("`Tok.Num` has 1 field but the pattern lists 2") |
+   | `a..b`, `a..=b` | `a <= subject < b`, or `a <= subject <= b`; only for numeric and string subjects ("ranges only match numbers and strings, not bool") |
+   | any other expression `v` | `subject == v`; `v` shall have the subject's type or a numeric type for a numeric subject ("this pattern is string but the value being matched is int") |
+
+   A bare identifier is a variant name only when no local variable of that name is in scope.
+3. A `match` without a subject treats each pattern as a `bool` expression; an arm matches when one of its patterns
+   is `true` and its guard holds.
+4. `else` matches always and shall be the last arm; an arm after it is unreachable (a warning is recommended).
+   Patterns that repeat a case handled by an earlier arm should be warned about.
+5. When the subject is a variable, the patterns `is T` and variant patterns narrow it in the arm
+   ([6.5](#65-smart-casts)). A binding pattern requires a subject; with a subject that is not a variable, the subject is
+   stored in a hidden variable.
+6. **match as an expression.** When a `match` is used as a value, every arm body shall be an expression, not a block
+   ("an arm of a `match` that produces a value must be an expression"), and shall produce a value ("this arm produces
+   no value"); the value of the selected arm is the value of the `match`. The arm types shall have a common type
+   (as for array elements, [6.9.1](#691-array-literals); "this arm produces int but an earlier arm produces string").
+   The `match` shall be **exhaustive**: it shall have an `else` arm, or its arms shall cover every variant of an enum
+   subject (every value of a `bool` subject, `true` and `false`) ("this `match` produces a value, so it must handle
+   every case"). Arms with guards do not count towards exhaustiveness.
+7. **match as a statement.** When the `match` is an expression statement, arm bodies may be blocks or expressions, and
+   a non-exhaustive `match` over an enum should produce a warning ("`match` does not handle C.G, C.B"). If no arm
+   matches, nothing happens.
+
+> **Example.**
+>
+> ```burn
+> def enum Shape { Circle(r: float), Rect(w: float, h: float), Dot }
+>
+> fun area(s: Shape): float {
+>     return match s {
+>         Shape.Circle(r) => 3.0 * r * r
+>         Shape.Rect(w, h) => w * h
+>         Dot => 0.0
+>     }
+> }
+> var n = 5
+> print(area(Shape.Rect(2.0, 3.0)), match n { 1, 2 => "small", 3..10 => "mid", else => "big" })  // 6.0 mid
+> ```
+
+## 6.13 Lambdas
+
+1. `fun(params)[: R] { body }` creates a function value of type `fun(P1, ..., Pn): R`. Parameter types shall be
+   written. Without `: R` the result type is inferred from the `return` statements as for functions
+   ([5.5](./declarations.mdx#55-functions)).
+2. **Capture.** The body may use the local variables and parameters of the enclosing functions and blocks. Such a
+   variable is **captured by reference**: the lambda and the enclosing code share one variable, and an assignment by
+   either is seen by the other, also after the enclosing function has returned.
+3. Each iteration of a `for` loop has its own loop variable, so a lambda created in an iteration sees the value of
+   that iteration.
+4. Lambdas may be recursive through a variable of function type that is assigned after its declaration.
+5. *Constraints.* `async` lambdas are not supported ("async lambdas are not supported yet"). A lambda in unsafe code
+   is unsafe code.
+
+> **Example.**
+>
+> ```burn
+> fun counter(): fun(): int {
+>     var n = 0
+>     return fun(): int {
+>         n += 1
+>         return n
+>     }
+> }
+> var c = counter()
+> c()
+> print(c())  // 2
+> ```
+
+## 6.14 String templates
+
+1. A template literal `"text${e1}text${e2}..."` evaluates its embedded expressions from left to right, converts each
+   value to text, and produces the concatenation of the literal text and the converted values.
+2. The **text** of a value (also produced by `toString`, `print`, `+` with a string and `as string`) is:
+
+   | Value | Text |
+   | --- | --- |
+   | integer | decimal, with a leading `-` if negative |
+   | `float`, `float32` | see rule 3 |
+   | `bool` | `true` or `false` |
+   | string | the string itself at the top level; quoted inside a container (rule 4) |
+   | `null` | `null` |
+   | array | `[` elements separated by `, ` `]`, for example `[1, 2]` |
+   | map | `{` entries `"key": value` separated by `, ` `}` in insertion order, for example `{"k": [1]}` |
+   | record or object | `Name { field: value, ... }` with the dynamic type's name; anonymous records `{ field: value }` |
+   | plain enum | the variant name, for example `G` |
+   | enum with data | `E.V(field values)` or `E.V`; for a generic enum the type arguments are included: `Result<int, string>.Ok(2)` |
+   | function | `<fun>` |
+   | future | `<future>` |
+   | destroyed object | `<destroyed T>` |
+
+3. A floating-point value is written as: `NaN`, `Infinity` or `-Infinity` for those values; `0.0` or `-0.0` for zero;
+   for a finite value whose magnitude is at least 10⁻⁶ and less than 10¹⁶, the shortest decimal that rounds to the
+   same value, with `.0` added to an integral value (`3.0`, `0.30000000000000004`); otherwise the shortest decimal in
+   exponent form with `e` and no `+` sign (`1e-7`, `1e21`, `1.2345678901234568e17`). A `float32` uses the
+   shortest decimal that rounds to the same `float32`.
+4. Inside an array, map, record or enum value, strings are written in double quotes with `\"`, `\\`, `\n`, `\t`, `\r`
+   escaped and other control characters as `\u00XX`.
+5. Nesting deeper than 64 levels is written as `...`; whether a cyclic structure is written finitely is unspecified
+   beyond that limit.
+
+## 6.15 Assignment
+
+1. `p = e` evaluates the place `p` and `e` ([6.2](#62-evaluation-order)), checks that `e` is assignable to the static
+   type of `p` ([4.14](./types.mdx#414-assignability)) and stores the value. `p op= e` is `p = p op e` with `p`
+   evaluated once.
+2. An assignment is an expression. Its value is the value stored (after conversion to the type of `p`) and its type
+   is the static type of `p`. Assignment is right-associative: `a = b = 3` stores `3` in `b` and then in `a`.
+3. *Constraints.* `p` shall not be a constant ("cannot assign to constant `LIMIT`"), a character of a string, a field of
+   a value reached through a constant, or a variable captured in a way the implementation forbids. A variable of an
+   `async` function shall not be a global ([5.4.3](./declarations.mdx#543-global-variables-and-async-functions)).
+
+## 6.16 Calls
+
+1. A call `f(args)` evaluates the callee, then the arguments from left to right, binds them to the parameters
+   (converting each as for assignment), runs the function body and produces the returned value. The resolution of
+   the callee is given in [5.3.5](./declarations.mdx#535-lookup-of-called-names) and [6.10.3](#6103-method-calls).
+2. The number of arguments shall equal the number of parameters, except for built-in functions with optional
+   parameters ([13.2](./library.mdx#132-built-in-functions)).
+3. Arguments are passed by value: a parameter is a new variable; for reference types (arrays, maps, records, objects)
+   the value is a reference, so changes to the referenced value are visible to the caller; for value types the
+   argument is copied.
+4. A call of a function with result type `void` produces no value. A call of an `async` function produces a
+   `Future` ([10.2](./concurrency.mdx#102-async-functions)).
+5. Calling a function value whose type is optional requires narrowing or `?.`.

@@ -1,0 +1,84 @@
+---
+title: 8 Memory
+description: Value and reference semantics, the lifetime of values, reclamation and cycles, destroy, the memory hazards a conforming compiler rejects, raw memory and resource exhaustion.
+order: 8
+group: Clauses
+---
+
+# 8 Memory
+
+## 8.1 General
+
+1. Storage for values is managed by the implementation. A program never frees storage explicitly (except raw memory
+   obtained through `std/memory`, [8.6](#86-raw-memory)), and a strictly conforming program cannot observe when the
+   storage of a value it can no longer reach is reclaimed.
+2. This clause states the guarantees a conforming implementation gives. Notes describe how the reference
+   implementation meets them; those notes are not requirements.
+
+## 8.2 Values and references
+
+1. Values of the following types are **copied** when they are assigned, passed as arguments, returned, or stored in
+   and read from arrays, maps and fields: integer types, floating-point types, `bool`, plain enums and value types
+   ([4.7.4](./types.mdx#474-value-types)).
+2. Values of the following types are **references** to a shared entity: arrays, maps, records of `def type` and
+   anonymous records, struct objects, function values (including the variables they capture), futures, and values of
+   enums with data. Assigning or passing such a value shares the entity; a change made through one reference is seen
+   through every other.
+3. Strings are immutable; whether they are shared or copied is not observable.
+4. A value stored in a variable of type `any` or of an optional type keeps the semantics of its dynamic type: a value
+   type stored in `any` is copied when stored and when it is cast back.
+
+## 8.3 Lifetime and reclamation
+
+1. A value is **reachable** while it can be reached from a variable in scope (including captured variables and
+   variables of running tasks), a global variable, a temporary in use, or another reachable value.
+2. An implementation should reclaim the storage of a value soon after it becomes unreachable, including values that
+   only refer to each other in a cycle. A conforming implementation shall not reclaim a reachable value.
+3. Reclaiming storage has no other observable effect. In particular, the `destroy` method of a struct is **not**
+   called when an object is reclaimed; it only runs on an explicit `destroy` statement ([8.4](#84-destroy)).
+4. `gc()` ([13.2.11](./library.mdx#13211-program)) asks the implementation to reclaim unreachable cycles now. It has no
+   other observable effect.
+
+> **Note.** The reference implementation counts references and frees a value as soon as its count reaches zero. It
+> elides counting for borrowed parameters and locals, moves values on return and on self-referential reassignment, and
+> detects cycles by trial deletion, examining only values whose types can form cycles when a reference to them is
+> dropped. Numbers, bools and enums are not counted; string literals are never freed.
+
+## 8.4 destroy
+
+1. `destroy x(args)` ([7.12](./statements.mdx#712-the-destroy-statement)) calls the object's `destroy` method if it has
+   one, then marks the object destroyed and releases the references held by its fields.
+2. After an object is destroyed, any use of it through another reference other than conversion to text traps ("this
+   object was destroyed and can no longer be used"). Its text is `<destroyed T>`.
+3. Using the variable named in the `destroy` statement after it, without assigning it first, is a compile-time error
+   ([8.5](#85-hazards-a-conforming-implementation-rejects)).
+
+## 8.5 Hazards a conforming implementation rejects
+
+A conforming implementation shall reject the following programs at compile time. Each rule applies to variables
+whose uses the implementation can follow within one function; uses it cannot follow (through other references,
+fields or calls) are not required to be detected, and their behaviour is specified by the clause cited.
+
+| Hazard | Rule | Reference message |
+| --- | --- | --- |
+| use after destroy | after `destroy x(...)`, `x` shall not be read until it is assigned | "`c` was destroyed on line 5 and can no longer be used" |
+| resizing during iteration | inside `for ... in xs`, `xs` shall not be changed in size ([7.4.3](./statements.mdx#743-for-in-loops)) | "`xs` changes size while the `for` loop on line 3 goes over it" |
+| sharing with a running task | an array, map, record or object passed to an `async` call shall not be used by the caller until the call's future is awaited ([10.4](./concurrency.mdx#104-data-race-rules)) | "`xs` was given to the async call on line 8, which may still be changing it" |
+| global state in tasks | an `async` function shall not assign globals, or read global arrays, maps, records or objects that are not constants ([10.4](./concurrency.mdx#104-data-race-rules)) | "async functions run on their own thread, so changing the global `count` here races with the rest of the program" |
+| uninitialized globals | [5.4.4](./declarations.mdx#544-initialization-order-of-globals) | "`count` is used before it is initialized" |
+
+## 8.6 Raw memory
+
+1. The functions of `std/memory` ([13.4.16](./library.mdx#13416-stdmemory)) and `@Extern` functions give access to
+   memory outside the values of the program. They are unsafe ([5.9](./declarations.mdx#59-unsafe-code)).
+2. Raw memory is addressed by `int` values. Reading or writing outside a block obtained from `Memory.alloc` or
+   `Memory.resize`, or after it is freed, is undefined behaviour. Raw memory blocks are never reclaimed automatically.
+3. Raw memory is only available on the native target; see [Annex E](./annex-e.mdx) for the other targets.
+
+## 8.7 Resource exhaustion
+
+1. When the implementation cannot obtain storage for a new value, the program traps (out of memory). The amount of
+   storage available is implementation-defined; the reference implementation has a configurable heap limit
+   (`BURN_MAX_HEAP_MB`).
+2. When nested calls exceed the space available for them, the program traps ("stack overflow (recursion is too
+   deep)"). The maximum depth is implementation-defined.

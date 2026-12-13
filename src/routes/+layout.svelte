@@ -14,17 +14,21 @@
   let mac = $state(false);
 
   let home = $derived(page.params.slug === '');
-  let area = $derived<'docs' | 'guides' | 'playground'>(
+  const inArea = (slug: string | undefined, name: string) => slug === name || (slug?.startsWith(`${name}/`) ?? false);
+  let area = $derived<'docs' | 'guides' | 'spec' | 'playground'>(
     page.route.id === '/playground'
       ? 'playground'
-      : page.params.slug === 'guides' || page.params.slug?.startsWith('guides/')
+      : inArea(page.params.slug, 'guides')
         ? 'guides'
-        : 'docs'
+        : inArea(page.params.slug, 'spec')
+          ? 'spec'
+          : 'docs'
   );
-  let sideNav = $derived(area === 'guides' ? data.guides : data.nav);
+  let sideNav = $derived(area === 'guides' ? data.guides : area === 'spec' ? data.spec : data.nav);
   const areas = [
     { id: 'docs', title: 'Docs', href: resolve('/[...slug]', { slug: 'getting-started' }) },
     { id: 'guides', title: 'Guides', href: resolve('/[...slug]', { slug: 'guides' }) },
+    { id: 'spec', title: 'Spec', href: resolve('/[...slug]', { slug: 'spec' }) },
     { id: 'playground', title: 'Playground', href: resolve('/playground') }
   ] as const;
 
@@ -130,7 +134,7 @@
         <a href={a.href} aria-current={area === a.id && !home ? 'true' : undefined}>{a.title}</a>
       {/each}
     </nav>
-    <nav aria-label={area === 'guides' ? 'Guides' : 'Documentation'}>
+    <nav aria-label={area === 'guides' ? 'Guides' : area === 'spec' ? 'Specification' : 'Documentation'}>
       {#each sideNav as section (section.id)}
         <section>
           <h2>{section.title}</h2>

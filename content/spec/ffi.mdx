@@ -1,0 +1,181 @@
+---
+title: 11 Foreign function interface
+description: "@Extern functions and globals, the mapping between Burn and C types, calling conventions, shared libraries loaded at run time, calls through C function addresses, letting C call Burn, and targets without C."
+order: 11
+group: Clauses
+---
+
+# 11 Foreign function interface
+
+## 11.1 General
+
+1. This clause defines how a Burn program calls functions written in C (or any language that follows the platform's
+   C calling convention) and how such code calls Burn functions.
+2. Support for this clause is required only of implementations that produce native executables. Implementations for
+   other targets shall accept every program that uses it and behave as in 11.7.
+3. The C side of every interaction is outside this specification. A C function that does not have the parameter and
+   result types the declaration states, that accesses memory it does not own, or that does not return, causes
+   undefined behaviour ([Annex D](./annex-d.mdx)).
+
+## 11.2 Extern functions
+
+1. The built-in annotation `@Extern` ([5.12.2](./declarations.mdx#5122-built-in-annotations)) has the parameters
+
+   | Parameter | Type | Meaning |
+   | --- | --- | --- |
+   | `name` (first positional) | `string` | the C symbol; default the function's name |
+   | `macos` | `string` | the symbol on macOS; default `name` |
+   | `windows` | `string` | the symbol on Windows; default `name` |
+   | `lib` | `string` | a shared library to load the symbol from at run time (11.5) |
+   | `macosLib` | `string` | the library on macOS; default `lib` |
+   | `windowsLib` | `string` | the library on Windows; default `lib` |
+   | `pointer` | `bool` | call the C function whose address is the first argument (11.5.3) |
+
+2. `@Extern` may be applied only to top-level functions and to global variables ("@Extern can only be used on
+   top-level functions and global variables").
+3. A top-level function marked `@Extern` **without a body** is a **C function**. A call of it calls the C symbol
+   selected for the target operating system by 2 above. On macOS the implementation adds the platform's leading
+   underscore; the program writes the symbol as C source would.
+4. A top-level function marked `@Extern` **with a body** is an ordinary Burn function that is in addition **exported**
+   under the symbol (11.6).
+5. *Constraints* on every function marked `@Extern`:
+   - it shall not be `async` or generic ("an @Extern function cannot be async or generic");
+   - every parameter type shall be a C-compatible type (11.3) ("`s` has type string, but C functions only take numbers
+     and bools (pass memory as an `int` address)");
+   - it shall declare a result type, which shall be `void` or a C-compatible type ("@Extern function `x` needs a
+     return type"; "`x` returns string, but C functions only return numbers, bools or nothing");
+   - it shall have at most 8 parameters of type `float` ("an @Extern function can take at most 8 float parameters,
+     which C passes in registers");
+   - `lib`, `macosLib`, `windowsLib` and `pointer` shall be used only on functions without a body ("`lib` and
+     `pointer` of @Extern only work on functions without a body, which call C");
+   - `lib` and `pointer: true` shall not both be given ("an @Extern function either calls a function of a library
+     (`lib`) or the C function at an address (`pointer`), not both");
+   - with `pointer: true` the function shall have at least one parameter and no `name` ("`pointer: true` calls the C
+     function whose address is the first parameter").
+6. A C function is an unsafe function ([5.9](./declarations.mdx#59-unsafe-code)): calling it, or using it as a
+   function value, shall occur in unsafe code ("`labs` is an unsafe function, so calling it needs an `unsafe`
+   block").
+7. A function without a body that is marked neither `@Extern` nor `@Native` is ill-formed ("function `x` has no
+   body").
+8. C functions with a variable number of arguments cannot be declared.
+
+> **Example.**
+>
+> ```burn
+> @Extern("labs")
+> fun labs(x: int): int
+>
+> @Extern("cos")
+> fun cCos(x: float): float
+>
+> unsafe {
+>     print(labs(-3), cCos(0.0))   // 3 1.0 (native executables)
+> }
+> ```
+
+## 11.3 Type mapping
+
+1. The **C-compatible types** and their C counterparts are:
+
+   | Burn | C | Notes |
+   | --- | --- | --- |
+   | `int` | `int64_t` (also used for addresses, `intptr_t`) | |
+   | `int8`, `int16`, `int32` | `int8_t`, `int16_t`, `int32_t` | |
+   | `uint8`, `uint16`, `uint32`, `uint64` | `uint8_t`, `uint16_t`, `uint32_t`, `uint64_t` | |
+   | `float` | `double` | |
+   | `bool` | `_Bool` | |
+   | `void` (result only) | `void` | |
+
+   The spellings of 4.2 (for example `Int32`, `UInt8`) denote the same types. `float32` is not C-compatible.
+2. Strings, arrays, maps, records, structs, enums, optionals, functions and futures are not C-compatible. Memory
+   shared with C is passed as an `int` address, for example a block from `std/memory`
+   ([13.4.16](./library.mdx#13416-stdmemory)).
+3. **Arguments.** An argument of a sized integer type is passed as the C type of the table. An argument of type
+   `bool` is passed as 0 or 1.
+4. **Results.** A result of a sized integer type is taken from the low bits of the C result register that the type
+   occupies and widened (sign-extended for signed types, zero-extended for unsigned types) to the Burn value. A
+   `bool` result is `true` exactly when the low 8 bits of the result are not zero.
+
+> **Note.** A C function that returns an `int` used as a truth value (such as `isalpha`) shall be declared with an
+> integer result: declaring it with `bool` reads only the low 8 bits, so a result of 1024 is `false`.
+
+## 11.4 Calling conventions
+
+1. A call of a C function uses the C calling convention of the target platform: the System V AMD64 ABI on x86-64
+   Linux and macOS, the Win64 convention on x86-64 Windows, and the AAPCS64 procedure call standard on arm64.
+   Integer arguments beyond the convention's registers are passed on the stack. The stack is aligned as the
+   convention requires.
+2. Calls of C functions do not change the observable state of the Burn program except through the memory and the
+   values passed to them.
+
+## 11.5 Shared libraries and function addresses
+
+### 11.5.1 Linked symbols
+
+1. When `lib` is not given, the C symbol shall be provided when the program is linked. The C standard library and the
+   C math library are always available. How other object files and libraries are named to the linker is
+   implementation-defined.
+
+   > **Note.** The reference implementation takes them from `burn build --link <file or option>` and from the `link`
+   > list in `burn.toml`.
+
+### 11.5.2 Libraries loaded at run time
+
+1. When `lib` is given, the library is loaded and the symbol looked up the first time the function is called; the
+   program does not need the library to be present when it is built or started. Later calls use the address found by
+   the first.
+2. A `lib` value that contains a `/` or ends in a platform library extension (`.so`, `.dylib`, `.dll`) is a path,
+   relative to the current directory when not absolute. Any other value is a short name, which the implementation
+   maps to platform file names in an implementation-defined way.
+
+   > **Note.** The reference implementation tries `lib<name>.so` and then `lib<name>.so.0` to `lib<name>.so.9` on
+   > Linux; `lib<name>.dylib` (also in `/opt/homebrew/lib` and `/usr/local/lib`) and then `<name>.framework` on
+   > macOS; `<name>.dll` and then `lib<name>.dll` on Windows.
+
+3. If the library or the symbol cannot be found, the call traps ("cannot load the library `nopelib` for `nope_fn`
+   (tried ...): ..."). Programs that need to handle a missing library use `std/dynlib`
+   ([13.4.5](./library.mdx#1345-stddynlib)), which reports failure with a `Result`.
+
+### 11.5.3 Calls through an address
+
+1. With `pointer: true`, the first parameter (of type `int`) is the address of a C function, and the remaining
+   parameters and the result are those of that C function. A call calls the function at that address with the
+   remaining arguments.
+2. If the first argument is not the address of a C function with the declared parameters and result, the behaviour
+   is undefined.
+
+## 11.6 Calling Burn from C
+
+1. An exported function (11.2.4) can be called by C code through its symbol, with the C-compatible types of 11.3
+   and the calling convention of 11.4. When called this way it preserves the registers the convention requires to be
+   preserved.
+2. The built-in `__cfun(f)` ([13.2](./library.mdx#132-built-in-functions)), where `f` names a function marked
+   `@Extern`, yields the C address of `f` as an `int`. It shall appear in unsafe code. For a C function, it is the
+   address of the C symbol; for an exported function, the address C code calls.
+3. An exported function may be called from C only on a thread on which the Burn runtime is running (the main thread
+   or a task's thread) and only while a call from Burn into C is in progress on that thread; otherwise the behaviour
+   is undefined.
+4. An exported function shall not let an exception propagate out of it when called from C; doing so is undefined
+   behaviour.
+
+## 11.7 Targets without FFI
+
+1. On a target that cannot call C (the reference implementation's bvm and JavaScript targets), a program that
+   declares C functions is accepted. Calling a C function on such a target traps ("`labs` is the C function `labs`
+   (@Extern), which only exists in native executables").
+2. Exported functions are ordinary Burn functions on such targets.
+
+## 11.8 Extern global variables
+
+1. `@Extern("sym")` on a top-level `var` exports the storage of that global variable under the C symbol `sym`
+   (default the variable's name), so that C code can read or write it.
+2. The size and representation of the storage are implementation-defined. On the reference implementation each
+   global occupies 8 bytes; a global of type `int` holds the integer as `int64_t`.
+
+## 11.9 Unsafe code and memory
+
+1. All memory access through addresses (`std/memory`, `__addr`, `__str`, `__cfun`) and all calls of C functions
+   require unsafe code ([5.9](./declarations.mdx#59-unsafe-code)). A conforming implementation shall diagnose such
+   uses outside unsafe code.
+2. Unsafe code does not suspend any other rule of this specification; it only marks the places whose correctness
+   the implementation cannot check.

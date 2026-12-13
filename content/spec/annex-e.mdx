@@ -1,0 +1,70 @@
+---
+title: Annex E Portability
+description: How the native x86-64 and arm64, bvm and JavaScript targets of the reference implementation differ, and how to write programs that behave the same on all of them.
+order: 105
+group: Annexes
+---
+
+# Annex E (informative) Portability
+
+## E.1 Targets
+
+1. The reference implementation of Burn 26.1 translates a program for four kinds of target:
+
+   | Target | How it is produced | Runs |
+   | --- | --- | --- |
+   | native x86-64 | `burn build` (default target) | Linux, macOS and Windows executables |
+   | native arm64 | `burn build` on an arm64 host | Linux and macOS executables |
+   | bvm | `burn file.bn`, `burn build --target bvm` or `--target bar` | the Burn virtual machine on any host it runs on |
+   | JavaScript | `burn build --target js` | Node.js |
+
+2. A strictly conforming program ([1.4](./general.mdx#14-conformance)) produces the same output on every target.
+   The differences listed in this annex arise only from implementation-defined and unspecified behaviour, from
+   features that some targets lack, and from the known deviations of
+   [D.4](./annex-d.mdx#d4-open-issues-and-known-deviations).
+
+## E.2 Differences in the language
+
+| Feature | native | bvm | JavaScript |
+| --- | --- | --- | --- |
+| `int` values | exact 64-bit | exact 64-bit | JavaScript numbers: exact only up to 2⁵³ in magnitude; larger values are rounded, and overflow is detected only when the rounded result exceeds the range ([4.3](./types.mdx#43-numeric-semantics)) |
+| `uint64` values | exact | exact | exact (BigInt) |
+| `float as int` for NaN or out of range | minimum `int` | minimum `int` | a value that is not an integer |
+| `async` calls | a new OS thread per task | a new OS thread per task | the body runs to completion at the call |
+| `sleep(ms)` in a task | suspends the task | suspends the task | blocks the whole program |
+| `asm` sections | `x86_64` or `arm64` | `bvm` | `js` |
+| calling a C function (`@Extern` without body) | calls C | traps | traps |
+| `@Native`, bytecode library imports, `@Inject`, `@Overwrite`, `@Redirect` | not available | available | rejected at compile time |
+| reclamation of unreachable values | reference counting with cycle collection | reference counting with cycle collection | the JavaScript engine's garbage collector; `gc()` has no effect |
+
+> **Note.** Programs that must behave the same on the JavaScript target keep `int` values within ±2⁵³, or use
+> `uint64` for 64-bit bit patterns such as hashes.
+
+## E.3 Differences in the library
+
+| Module or function | native | bvm | JavaScript |
+| --- | --- | --- | --- |
+| `std/dynlib` (`Library.open`) | loads shared libraries | traps | traps |
+| `std/memory` | machine addresses | machine addresses | offsets into a growable heap; freed blocks are not reused |
+| `std/http` | the runtime for `http://`, `curl` for `https://` | as native | `curl` for every request; its diagnostics may appear on standard error |
+| `std/process`, `std/fs` | system calls | system calls | Node's `child_process` and `fs` |
+| `std/time`, `std/date` | system clock and time zone | as native | as native |
+
+## E.4 Platforms
+
+1. On Windows, C functions are called with the Win64 convention; elsewhere on x86-64 with the System V AMD64 ABI; on
+   arm64 with AAPCS64 ([11.4](./ffi.mdx#114-calling-conventions)).
+2. On macOS the platform's leading underscore is added to C symbols named in `@Extern`; in `asm` sections symbols
+   are written as the platform's assembler expects them.
+3. File paths are written with `/` by `std/path` and `Files.join`; how other separators are treated is a property
+   of the host system.
+4. The exit status of `exit(code)` is reduced to its low 8 bits by POSIX systems.
+
+## E.5 Writing portable programs
+
+> **Note.** A program behaves the same on every target when it
+> - keeps `int` values within ±2⁵³ (or does not target JavaScript);
+> - does not depend on the order of output of different tasks, and awaits every task whose effects it needs;
+> - guards C calls and `std/dynlib` behind a check of the target, or provides `asm` and `else` sections;
+> - does not convert NaN or out-of-range floats to `int`;
+> - uses only the behaviour this specification defines.

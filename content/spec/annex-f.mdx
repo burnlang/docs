@@ -1,0 +1,181 @@
+---
+title: Annex F Required diagnostics
+description: The constraint violations a conforming implementation diagnoses, taken from the compiler's error tests, with the reference messages and positions, and the recommended warnings.
+order: 106
+group: Annexes
+---
+
+# Annex F (normative) Required diagnostics
+
+## F.1 General
+
+1. A conforming implementation shall issue at least one error diagnostic for every program that violates a
+   constraint of this specification, and shall not run such a program ([1.4](./general.mdx#14-conformance)). The
+   constraints are stated throughout Clauses 2 to 13, together with the message of the reference implementation in
+   quotation marks.
+2. This annex lists the constraints exercised by the error tests of the reference implementation (`tests/errors`
+   in the Burn repository). For each test, a conforming implementation shall reject the test program. The position
+   (line:column of the first error) and the message are those of the reference implementation; they are
+   recommended, not required ([Annex C](./annex-c.mdx)).
+3. A diagnostic should identify the source file, line and column of the construct that violates the constraint, and
+   should suggest how to correct it when one correction is evident.
+
+## F.2 Error tests
+
+### F.2.1 Lexical structure and syntax
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `class` | 1:5 | classes are now structs | [3.4](./syntax.mdx#34-definitions) |
+| `num_too_large` | 1:9 | integer literal is too large | [2.6.1](./lexical.mdx#261-integer-literals) |
+| `oldsyntax` | 3:1 | definitions use the `def` keyword | [3.2](./syntax.mdx#32-files-and-items) |
+| `parse` | 5:13 | expected parameter name or `)` | [3.3](./syntax.mdx#33-functions) |
+
+### F.2.2 Types and conversions
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `bitand_bool` | 2:12 | `&` works on the bits of ints; use `&&` to combine bools | [4.3.3](./types.mdx#433-shifts-and-bitwise-operators) |
+| `bitnot_bool` | 1:9 | `~` flips the bits of an int | [6.7.3](./expressions.mdx#673-bitwise-not) |
+| `bitor_float` | 1:9 | cannot apply `\|` to float and float | [4.3.3](./types.mdx#433-shifts-and-bitwise-operators) |
+| `empty_array` | 1:13 | cannot tell what this empty array will hold | [6.9.1](./expressions.mdx#691-array-literals) |
+| `map_lookup` | 2:16 | expected int but found int? | [6.11](./expressions.mdx#611-indexing) |
+| `mismatch` | 3:19 | expected string but found int | [4.14](./types.mdx#414-assignability) |
+| `mixed_array` | 1:17 | this array mixes int and string | [6.9.1](./expressions.mdx#691-array-literals) |
+| `mixed_returns` | 1:5 | `pick` returns int on one path and string on another | [5.5](./declarations.mdx#55-functions) |
+| `nullable` | 9:7 | cannot read `length` from a value that may be null | [6.8.1](./expressions.mdx#681-safe-member-access) |
+| `num_bigint` | 1:11 | `10000000000000000000` does not fit in int | [4.3.4](./types.mdx#434-integer-literals) |
+| `num_constant_overflow` | 2:13 | `100 * 2` overflows int8 | [4.3.9](./types.mdx#439-constant-expressions) |
+| `num_literal_range` | 1:11 | `256` does not fit in uint8 | [4.3.4](./types.mdx#434-integer-literals) |
+| `num_mixed` | 3:9 | cannot apply `+` to uint64 and int | [4.3.6](./types.mdx#436-binary-numeric-promotion) |
+| `num_narrowing` | 2:11 | expected uint8 but found int | [4.14](./types.mdx#414-assignability) |
+| `num_negate_unsigned` | 2:9 | cannot negate a value of type uint16 | [6.7.1](./expressions.mdx#671-unary-minus) |
+| `num_negative_unsigned` | 1:12 | `-1` does not fit in uint64 | [4.3.4](./types.mdx#434-integer-literals) |
+| `overflow_const` | 3:7 | `9223372036854775807 * 2` overflows `int` | [4.3.9](./types.mdx#439-constant-expressions) |
+| `returns` | 2:12 | expected int but found float | [4.14](./types.mdx#414-assignability) |
+| `shift_range` | 1:9 | cannot shift by 64 | [4.3.3](./types.mdx#433-shifts-and-bitwise-operators) |
+| `smartcast` | 5:12 | cannot apply `+` to any and int | [6.5](./expressions.mdx#65-smart-casts) |
+| `value_string_field` | 3:12 | a value can only hold numbers and bools, but `name` is string | [4.7.4](./types.mdx#474-value-types) |
+
+### F.2.3 Generics
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `generic_arg_count` | 5:1 | `Pair` takes 2 type argument(s) but 1 were given | [4.12.2](./types.mdx#4122-instances-of-generic-types) |
+| `generic_args_missing` | 5:1 | `Pair` needs type arguments | [4.12.2](./types.mdx#4122-instances-of-generic-types) |
+| `generic_body` | 4:12 | cannot order bool and bool with `>` | [4.12.1](./types.mdx#4121-type-parameters) |
+| `generic_enum_infer` | 7:13 | cannot tell what `E` is in `Result.Ok` here | [4.12.3](./types.mdx#4123-type-argument-inference) |
+| `generic_infer` | 4:9 | cannot tell which type to use for `T` in this call to `first` | [4.12.3](./types.mdx#4123-type-argument-inference) |
+| `generic_interface_bare` | 5:20 | `Shows` needs type arguments, for example `Shows<int>` | [4.12.2](./types.mdx#4122-instances-of-generic-types) |
+| `generic_interface_mismatch` | 6:9 | method `show` does not match interface `Shows<int>` | [5.8.2](./declarations.mdx#582-inheritance-and-implementation) |
+| `unknown_generic_type` | 1:13 | unknown type `Box` | [5.3.4](./declarations.mdx#534-lookup-of-type-names) |
+
+### F.2.4 Declarations, modules and names
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `arity` | 5:7 | `add` expects 2 arguments but got 1 | [6.16](./expressions.mdx#616-calls) |
+| `const` | 2:1 | cannot assign to constant `LIMIT` | [5.4.1](./declarations.mdx#541-declarations) |
+| `extension` | 10:7 | Robot has no method `wave` | [6.10.3](./expressions.mdx#6103-method-calls) |
+| `import_alias_clash` | 1:8 | `Box` is declared in this file, so it cannot also name an imported module | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_alias_missing` | 3:25 | `M` (the module `std/math`) has no public name `sqrtt` | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_alias_private` | 3:7 | `hidden` is private to `S` (the module | [5.10](./declarations.mdx#510-visibility) |
+| `import_alias_twice` | 3:5 | `X` already names the module `std/math` | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_alias_type` | 3:1 | `M` (the module `std/math`) has no public type `Vec` | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_alias_unqualified` | 4:13 | cannot find `Memory` in this scope | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_local_alias_scope` | 7:9 | cannot find `Mem.Memory` in this scope | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `import_local_scope` | 6:12 | `sqrt` is in the standard library module `std/math` | [5.2.1](./declarations.mdx#521-import-declarations) |
+| `init_order` | 5:1 | `count` is used before it is initialized | [5.4.4](./declarations.mdx#544-initialization-order-of-globals) |
+| `native_body` | 1:5 | function `now` has no body | [5.5](./declarations.mdx#55-functions) |
+| `private` | 3:7 | `hidden` is private to its module | [5.10](./declarations.mdx#510-visibility) |
+| `std_import` | 2:16 | `sqrt` is in the standard library module `std/math` | [13.2.1](./library.mdx#1321-general) |
+| `std_type_import` | 1:14 | `Result` is in the standard library module `std/result` | [13.3](./library.mdx#133-standard-modules) |
+| `undefined` | 5:15 | cannot find `c` in this scope | [5.3.3](./declarations.mdx#533-lookup-of-simple-names) |
+
+### F.2.5 Structs, interfaces and enums
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `abstract_missing` | 5:12 | struct `Square` does not implement abstract method `Shape.area` | [5.8.2](./declarations.mdx#582-inheritance-and-implementation) |
+| `abstract_new` | 5:13 | cannot create an object of abstract struct `Shape` | [5.8.3](./declarations.mdx#583-object-creation) |
+| `enum_pattern_arity` | 9:9 | `Tok.Num` has 1 field but the pattern lists 2 | [6.12](./expressions.mdx#612-match-expressions) |
+| `enum_payload_exhaustive` | 8:12 | add arms for Tok.Num, or an `else` arm | [6.12](./expressions.mdx#612-match-expressions) |
+| `enum_payload_missing` | 8:13 | `Tok.Word` carries data, so it needs its fields | [6.9.5](./expressions.mdx#695-enum-values) |
+| `enum_payload_type` | 8:22 | expected string but found int | [6.9.5](./expressions.mdx#695-enum-values) |
+| `enum_payload_unknown` | 8:17 | enum Tok has no variant `Wrod` | [6.9.5](./expressions.mdx#695-enum-values) |
+| `enum_unit_args` | 8:13 | `Tok.End` carries no data, so it takes no arguments | [6.9.5](./expressions.mdx#695-enum-values) |
+| `interface` | 5:12 | struct `Square` does not implement `Shape.area` | [5.8.2](./declarations.mdx#582-inheritance-and-implementation) |
+| `operator` | 5:34 | `Shape` is an interface, so it is used with `::` | [5.8.2](./declarations.mdx#582-inheritance-and-implementation) |
+| `override_mismatch` | 10:9 | `B.f` does not match `A.f` | [5.6](./declarations.mdx#56-methods) |
+| `static_new` | 5:13 | `Config` is a static struct and has no objects | [5.8.1](./declarations.mdx#581-declaration) |
+| `struct_call` | 3:9 | `Point` is a struct, so its objects are created with `new` | [6.9.4](./expressions.mdx#694-new) |
+
+### F.2.6 Annotations
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `annotation_args` | 6:28 | `weight` of @Route must be int | [5.12.1](./declarations.mdx#5121-annotation-types-and-uses) |
+| `annotation_getter` | 1:1 | @Getter and @Setter generate methods | [5.12.2](./declarations.mdx#5122-built-in-annotations) |
+| `annotation_missing` | 5:1 | @Route needs a value for `path` | [5.12.1](./declarations.mdx#5121-annotation-types-and-uses) |
+| `annotation_unknown` | 5:2 | unknown annotation `@Rout` | [5.12.1](./declarations.mdx#5121-annotation-types-and-uses) |
+| `param_annotation_builtin` | 1:7 | @Getter can only be used on structs and their fields, not on a parameter | [5.12.2](./declarations.mdx#5122-built-in-annotations) |
+| `param_names_value` | 7:22 | `paramNames` needs a function, written by its name | [13.2.10](./library.mdx#13210-reflection) |
+
+### F.2.7 Expressions and statements
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `by_ref_not_values` | 3:10 | `&n` changes elements in place, which only works for an array of values | [7.4.3](./statements.mdx#743-for-in-loops) |
+| `loops` | 3:9 | `break` can only be used inside a loop | [7.4.4](./statements.mdx#744-break-and-continue) |
+| `match_arm_types` | 4:13 | this arm produces int but an earlier arm produces string | [6.12](./expressions.mdx#612-match-expressions) |
+| `match_missing` | 3:12 | this `match` produces a value, so it must handle every case | [6.12](./expressions.mdx#612-match-expressions) |
+| `match_pattern_type` | 3:5 | this pattern is string but the value being matched is int | [6.12](./expressions.mdx#612-match-expressions) |
+
+### F.2.8 Memory hazards and concurrency
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `async_given` | 9:15 | `xs` was given to the async call on line 8, which may still be changing it | [10.4](./concurrency.mdx#104-data-race-rules) |
+| `async_global_read` | 4:5 | async functions run on their own thread, so reading the global `log` here races with code that changes it | [10.4](./concurrency.mdx#104-data-race-rules) |
+| `async_global_write` | 4:5 | async functions run on their own thread, so changing the global `count` here races with the rest of the program | [10.4](./concurrency.mdx#104-data-race-rules) |
+| `destroyed` | 6:11 | `c` was destroyed on line 5 and can no longer be used | [8.5](./memory.mdx#85-hazards-a-conforming-implementation-rejects) |
+| `loop_resize` | 5:13 | `xs` changes size while the `for` loop on line 3 goes over it | [8.5](./memory.mdx#85-hazards-a-conforming-implementation-rejects) |
+| `map_loop_remove` | 4:9 | `seen` changes size while the `for` loop on line 3 goes over it | [8.5](./memory.mdx#85-hazards-a-conforming-implementation-rejects) |
+
+### F.2.9 Errors and exceptions
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `catch_not_exception` | 4:17 | `catch` takes exceptions, but string is not one | [9.3.3](./exceptions.mdx#933-the-try-statement) |
+| `throw_not_exception` | 2:11 | `throw` needs an exception, but this is string | [9.3.2](./exceptions.mdx#932-throwing) |
+| `try_error_type` | 8:22 | `?` cannot return the error: it is string, but the function's errors are bool | [9.2](./exceptions.mdx#92-result-and-the--operator) |
+| `try_needs_result` | 8:12 | `?` on Result<int, string> returns its error, but the function returns int | [9.2](./exceptions.mdx#92-result-and-the--operator) |
+| `try_plain_value` | 2:12 | `?` works on a Result or an optional value, not on int | [9.2](./exceptions.mdx#92-result-and-the--operator) |
+| `try_without_catch` | 2:5 | `try` needs a `catch` or a `finally` block after it | [9.3.3](./exceptions.mdx#933-the-try-statement) |
+
+### F.2.10 Unsafe code, assembly and FFI
+
+| Test | Position | Reference message | Rule |
+| --- | --- | --- | --- |
+| `asm_needs_unsafe` | 3:5 | inline assembly needs an `unsafe` block | [7.13](./statements.mdx#713-the-asm-statement) |
+| `asm_operand_type` | 6:30 | `s` has type string, but an asm operand must be an `int`, `uint64` or `float` | [7.13](./statements.mdx#713-the-asm-statement) |
+| `asm_stack` | 7:17 | `iadd` needs 2 values on the stack, but there are only 1 | [7.13](./statements.mdx#713-the-asm-statement) |
+| `cfun_not_extern` | 6:18 | `__cfun` needs the name of a function marked @Extern | [13.2.13](./library.mdx#13213-reserved-names) |
+| `extern_method` | 2:5 | @Extern can only be used on top-level functions and global variables | [11.2](./ffi.mdx#112-extern-functions) |
+| `extern_needs_unsafe` | 4:7 | `labs` is an unsafe function, so calling it needs an `unsafe` block | [11.2](./ffi.mdx#112-extern-functions) |
+| `extern_string_param` | 2:10 | `s` has type string, but C functions only take numbers and bools | [11.2](./ffi.mdx#112-extern-functions) |
+| `memory_needs_unsafe` | 3:16 | `Memory.alloc` is an unsafe function, so calling it needs an `unsafe` block | [5.9](./declarations.mdx#59-unsafe-code) |
+| `unsafe_call` | 5:7 | `danger` is an unsafe function, so calling it needs an `unsafe` block | [5.9](./declarations.mdx#59-unsafe-code) |
+## F.3 Recommended warnings
+
+A conforming implementation may issue warnings for any program ([1.4](./general.mdx#14-conformance)). The reference
+implementation warns in the following cases, which do not prevent the program from running:
+
+| Situation | Reference message | Rule |
+| --- | --- | --- |
+| a statement that can never run, after `return`, `throw`, `break` or `continue` | unreachable code | [7.1](./statements.mdx#71-general) |
+| a `catch` clause after one that takes a supertype | this `catch` is never reached: an earlier `catch` takes these exceptions | [9.3.3](./exceptions.mdx#933-the-try-statement) |
+| a `match` case that an earlier case already handles | this case is already handled on line 2 | [6.12](./expressions.mdx#612-match-expressions) |
+| a `match` statement that does not handle every case | `match` does not handle C.B | [6.12](./expressions.mdx#612-match-expressions) |
+| a local variable declared again in the same block | `x` shadows a variable declared on line 2 in the same block | [5.4.1](./declarations.mdx#541-declarations) |
+| use of a declaration marked `@Deprecated` | `f` is deprecated: use g | [5.12.2](./declarations.mdx#5122-built-in-annotations) |

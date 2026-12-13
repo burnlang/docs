@@ -1,0 +1,173 @@
+---
+title: 7 Statements
+description: Blocks, expression statements, declarations, if, while and for loops, break, continue, return, match, throw, try, unsafe blocks, destroy and inline assembly.
+order: 7
+group: Clauses
+---
+
+# 7 Statements
+
+## 7.1 General
+
+1. Statements are executed in order, one after another, unless a statement transfers control (`break`, `continue`,
+   `return`, `throw`, or a `?` that returns, [6.8.3](./expressions.mdx#683-the--operator)) or a runtime error ends
+   the program.
+2. A statement **completes normally** when control continues with the next statement. A statement **cannot complete
+   normally** when every path through it ends with `return`, `throw`, `break` or `continue`; this property is used
+   for narrowing ([6.5](./expressions.mdx#65-smart-casts)) and for reachability: a statement that follows, in the same
+   block, a statement that cannot complete normally is unreachable, and a conforming implementation should warn
+   ("unreachable code").
+3. The termination of statements is given in [2.9](./lexical.mdx#29-line-terminators-and-statement-termination) and
+   [3.5](./syntax.mdx#35-statements).
+
+## 7.2 Blocks and expression statements
+
+1. A block `{ ... }` executes its statements in order in a new scope ([5.3.2](./declarations.mdx#532-scopes)).
+   Variables declared in it cease to be in scope at its end.
+2. An **expression statement** evaluates the expression and discards its value. Any expression may be used.
+3. A declaration statement (`var`, `const`, typed declaration) evaluates its initializer, if any, and creates the
+   variable ([5.4](./declarations.mdx#54-variables-and-constants)). An `import` in a block is described in
+   [5.2.1](./declarations.mdx#521-import-declarations).
+
+## 7.3 The if statement
+
+1. `if c { A } else { B }` evaluates the condition `c`, which shall have type `bool` ("expected bool but found int");
+   if it is `true`, `A` is executed, otherwise `B` (if present). `else if` chains are nested `if` statements.
+2. Parentheses around the condition are optional; they are part of the expression.
+3. The facts of `c` narrow variables in `A` and `B` ([6.5](./expressions.mdx#65-smart-casts)).
+
+## 7.4 Loops
+
+### 7.4.1 The while statement
+
+`while c { B }` evaluates `c` (of type `bool`); if it is `true`, executes `B` and repeats; otherwise the loop ends.
+
+### 7.4.2 The C-style for statement
+
+`for init; cond; step { B }` (parentheses around the head are optional) executes `init` once, in a scope that
+encloses the loop, then repeatedly: evaluates `cond` (absent means `true`); if it is `false` the loop ends; executes
+`B`; evaluates `step`. `continue` in `B` proceeds to `step`.
+
+### 7.4.3 for-in loops
+
+1. `for x in a..b { B }` iterates over integers: `a` is evaluated, then `b`, both once; both shall have integer
+   types. `x` takes the values `a`, `a + 1`, ... while less than `b` (for `a..=b`, while less than or equal to `b`). If
+   `b <= a` (`b < a` for `..=`) the body is not executed. `x` has type `int`.
+2. `for x in e { B }` where `e` is an expression:
+
+   | `e` has type | `x` takes | `for i, x in e` gives `i` |
+   | --- | --- | --- |
+   | `[T]` | each element, in order, of type `T` | the index, `int` |
+   | `string` | each character, as a `string` of length 1 | the position, `int` |
+   | `{K: V}` | each key, in insertion order, of type `K` | (written `for k, v in m`) `k` the key, `v` the value |
+
+   `e` is evaluated once. For an array, the length is read again before each iteration and the element is read at
+   that point; for a string the characters are taken when the loop starts; for a map the keys are taken when the
+   loop starts and the value is looked up before each iteration.
+3. *Constraints.* `e` shall not have type `any` or an optional type ("cannot iterate over a value of type any"). Within
+   the body, the array or map being iterated, named by a variable, shall not be changed in size by a call of `push`,
+   `pop`, `insert`, `remove`, `clear` or similar on that variable ("`xs` changes size while the `for` loop on line 3
+   goes over it"). If the size changes in a way the implementation cannot detect, the elements visited are unspecified,
+   but every index is still checked.
+4. Each iteration has a fresh loop variable (and index variable). Assigning to it changes only that iteration's copy
+   and does not affect the iteration.
+5. `for &x in xs { B }` iterates over an array of a value type ([4.7.4](./types.mdx#474-value-types)) **by
+   reference**: `x` denotes the element itself, so assignments to `x` or its fields change the element in the array.
+   `&` is only allowed for arrays of value types ("`&n` changes elements in place, which only works for an array of
+   values").
+
+> **Example.**
+>
+> ```burn
+> def value P { x: int }
+> var ps = [P { x: 1 }, P { x: 2 }]
+> for &p in ps {
+>     p.x *= 10
+> }
+> for i, p in ps {
+>     print(i, p.x)  // 0 10, then 1 20
+> }
+> ```
+
+### 7.4.4 break and continue
+
+1. `break` ends the innermost enclosing loop; `continue` ends the current iteration of the innermost enclosing loop
+   (for a C-style `for`, continuing with `step`; for a `for-in`, with the next value).
+2. *Constraints.* `break` and `continue` shall appear inside a loop of the same function or lambda ("`break` can only
+   be used inside a loop"). There are no labels.
+3. Leaving a `try` block with `break` or `continue` runs its `finally` block ([9.3.4](./exceptions.mdx#934-finally)).
+
+## 7.5 The return statement
+
+1. `return e` ends the execution of the enclosing function or lambda and makes the value of `e` its result; `return`
+   without a value ends a function whose result type is `void`.
+2. *Constraints.* `return` shall appear in a function or lambda, not in top-level code ("`return` can only be used
+   inside a function"). The value shall be assignable to the declared result type ("expected int but found float"); a
+   function whose result type is `void` shall not return a value ("`v` does not declare a return type, but returns
+   int"); see [5.5](./declarations.mdx#55-functions) for inferred result types.
+3. `return` inside a `try` block runs the `finally` blocks of the enclosing `try` statements before the function
+   returns; the returned value is evaluated before the `finally` blocks run.
+
+## 7.6 The match statement
+
+A `match` used as an expression statement is a **match statement** ([6.12](./expressions.mdx#612-match-expressions),
+rule 7). Its arm bodies are blocks or expressions whose values are discarded.
+
+## 7.7 The throw statement
+
+`throw e` evaluates `e`, which shall have the type `Exception` or a struct that extends it ("`throw` needs an exception,
+but this is string"), and raises it as described in [9.3](./exceptions.mdx#93-exceptions).
+
+## 7.8 The try statement
+
+`try { A } catch (x: T) { B } ... finally { C }` is described in [9.3](./exceptions.mdx#93-exceptions).
+
+## 7.9 The unsafe block
+
+`unsafe { B }` executes `B`. The statements of `B` are unsafe code ([5.9](./declarations.mdx#59-unsafe-code)).
+Variables declared in `B` are local to it.
+
+## 7.10 Extension statements
+
+`x.name(params) { body }` adds a function to the object in `x`
+([5.11.2](./declarations.mdx#5112-functions-on-one-object)).
+
+## 7.11 Import statements
+
+`import` in a block makes the imported names visible to the rest of the block
+([5.2.1](./declarations.mdx#521-import-declarations)).
+
+## 7.12 The destroy statement
+
+1. `destroy x(args)`, where `x` is a variable holding a struct object, **destroys** the object:
+   - if the struct (or an ancestor) has a method `destroy`, it is called with `args` and `self` bound to the object;
+     otherwise `args` shall be empty ("`N` has no `destroy` function, so `destroy a()` takes no arguments");
+   - the object is then marked destroyed and the references it holds are released ([8.4](./memory.mdx#84-destroy)).
+2. *Constraints.* `x` shall be a variable ("only objects stored in variables can be destroyed") whose static type is
+   a struct ("only struct objects can be destroyed") and not optional ("`x` may be null"). After `destroy x(...)`,
+   reading `x` is a compile-time error until `x` is assigned again ("`c` was destroyed on line 5 and can no longer be
+   used").
+3. Using a destroyed object through another reference traps ("this object was destroyed and can no longer be used").
+4. `x.destroy(...)` is not a valid way to destroy an object.
+
+## 7.13 The asm statement
+
+1. `asm { target { code } ... else { statements } }` embeds code for specific targets. *Constraint.* It shall appear in
+   unsafe code ("inline assembly needs an `unsafe` block").
+2. The **targets** are `x86_64`, `arm64` (synonym `aarch64`), `bvm` and `js`. Each target shall appear at most once
+   ("this `asm` block already has a `x86_64` section"); an unknown target name is a compile-time error ("`mips` is not
+   an asm target"). The `else` section is ordinary Burn code, checked like any block, and is used for every target
+   without a section of its own. An `asm` block shall have at least one section ("this `asm` block has no code").
+3. In a target section, `{name}` where `name` is a variable in scope (a local, a parameter, a global or a captured
+   variable) is an **operand**. Operands shall have type `int`, `uint64` or `float` ("`s` has type string, but an asm
+   operand must be an `int`, `uint64` or `float`"). The section's code may read and write the operands; after the
+   block, the variables have the values the code left in them, except that writes to constants have no effect. Text in
+   braces that is not a single name is left unchanged.
+4. When the program is built for a target that has a section, the section's code is inserted at that point. Its
+   meaning is that of the target's assembly language (Intel syntax for x86-64, AArch64 assembly, bvm instructions,
+   JavaScript statements) with operands substituted; the rules a section must obey (preserved registers, stack
+   balance, labels) are implementation-defined, and violating them is undefined behaviour.
+5. When there is no section for the target and no `else` section: for the native and JavaScript targets the program is
+   ill-formed for that target; for the bvm target, reaching the block at runtime traps.
+6. The reference implementation verifies `bvm` sections (stack depth: "`iadd` needs 2 values on the stack, but there
+   are only 1") and does not check other sections.

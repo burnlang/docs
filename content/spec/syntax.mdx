@@ -1,0 +1,270 @@
+---
+title: 3 Syntax
+description: The grammar of Burn files, items, definitions, statements, expressions, types and patterns, with the rules that resolve its ambiguities.
+order: 3
+group: Clauses
+---
+
+# 3 Syntax
+
+## 3.1 General
+
+1. This clause gives the syntax of Burn in the notation of [1.5](./general.mdx#15-notation). The productions are
+   repeated without commentary in [Annex A](./annex-a.mdx). Token classes (`IDENT`, `INT_LIT`, `FLOAT_LIT`,
+   `STRING_LIT`, `ASM_TEXT`, `EOF`) are defined in [Clause 2](./lexical.mdx).
+2. A program whose text does not match the grammar is ill-formed; a conforming implementation shall issue a
+   diagnostic for it ([Annex F](./annex-f.mdx), group *Syntax*).
+3. The grammar is followed by the rules that choose between alternatives where the productions alone are ambiguous
+   ([3.8](#38-disambiguation)). The constraints and meaning of each construct are given in
+   [Clauses 4](./types.mdx) to [12](./execution.mdx).
+
+## 3.2 Files and items
+
+```text
+file          = { item | ";" } EOF ;
+item          = { annotation } [ visibility ] item_body ;
+visibility    = "pub" | "priv" ;
+item_body     = import_decl
+              | function_decl
+              | "def" ( function_decl | definition )
+              | statement ;
+annotation    = "@" IDENT [ NONL "(" [ ann_arg { "," ann_arg } [ "," ] ] ")" ] ;
+ann_arg       = [ IDENT ":" ] expression ;
+import_decl   = "import" ( import_path | "(" { import_path | "," | ";" } ")" ) ;
+import_path   = STRING_LIT [ "as" IDENT ] ;
+```
+
+1. A file is a sequence of **items**. An item is an import, a function declaration, a definition, or a statement
+   (top-level code, [12.2](./execution.mdx#122-module-initialization)).
+2. `pub` and `priv` shall only precede an import, a function, a definition, or a variable or constant declaration
+   ("`pub` and `priv` can only be used on declarations").
+3. Annotations shall only precede definitions, functions, global variable declarations and, inside definitions,
+   fields, constructor parameters, parameters and methods ("annotations can only be placed on definitions,
+   functions, global variables, fields and methods").
+4. The `STRING_LIT` of an `import_path` shall not contain a template part.
+5. The words `type`, `class`, `interface` and `enum` followed on the same line by an identifier at the start of an
+   item are the obsolete definition syntax; they are a compile-time error ("definitions use the `def` keyword").
+
+## 3.3 Functions
+
+```text
+function_decl = [ "unsafe" NONL ] [ "async" ] "fun" IDENT [ type_params ] signature [ block ] ;
+type_params   = NONL "<" IDENT { "," IDENT } ">" ;
+signature     = "(" [ param { "," param } [ "," ] ] ")" [ ( ":" | "->" ) type ] ;
+param         = { annotation } ( IDENT ":" type | type IDENT ) ;
+```
+
+1. The `block` of a function declaration is omitted (a **bodyless** declaration) exactly when the token after the
+   signature is not `{` and is on a new line, or is `;`, `}` or `EOF`. Bodyless declarations are only valid for
+   `@Native` and `@Extern` functions and for abstract methods ([5.5](./declarations.mdx#55-functions)).
+2. `:` and `->` before the result type are equivalent.
+3. A parameter is written either `name: Type` or `Type name`; both forms mean the same.
+
+## 3.4 Definitions
+
+```text
+definition     = struct_def | record_def | alias_def | annotation_def | interface_def | enum_def ;
+
+struct_def     = [ "abstract" | "static" ] ( "struct" | "class" ) IDENT [ type_params ] [ NONL ctor_params ]
+                 [ ":" super_ref { "," super_ref } ] [ "::" super_ref { "," super_ref } ]
+                 "{" { struct_member | "," | ";" } "}" ;
+ctor_params    = "(" [ param { "," param } [ "," ] ] ")" ;
+super_ref      = IDENT [ NONL type_args ] [ NONL call_args ] ;
+struct_member  = { annotation } [ visibility ]
+                 ( "abstract" function_decl | method_decl | static_member | field_decl ) ;
+method_decl    = [ "unsafe" NONL "static" | "static" ] function_decl ;
+static_member  = "static" static_value
+               | static_value ;                       (* the second form only in a static struct *)
+static_value   = ( "var" | "const" ) ( IDENT [ ":" type ] | type IDENT ) "=" expression
+               | ( IDENT ":" type | type IDENT ) "=" expression ;
+field_decl     = [ "var" | "const" ] field ;
+field          = ( IDENT ":" type | type IDENT ) [ "=" expression ] ;
+
+record_def     = ( "type" | "record" | "value" ) IDENT [ type_params ]
+                 "{" { { annotation } field | "," | ";" } "}" ;
+alias_def      = ( "type" | "record" ) IDENT "=" type ;
+annotation_def = "annotation" IDENT [ "{" { { annotation } field | "," | ";" } "}" ] ;
+interface_def  = ( "interface" | "trait" ) IDENT [ type_params ] "{" { interface_fun | "," | ";" } "}" ;
+interface_fun  = [ "async" ] "fun" IDENT signature ;
+enum_def       = "enum" IDENT [ type_params ] "{" { variant | "," | ";" } "}" ;
+variant        = IDENT [ "(" [ param { "," param } [ "," ] ] ")" ] ;
+```
+
+1. The first identifier after `def` (a contextual keyword) selects the kind of definition. Any other identifier is a
+   compile-time error ("unknown definition kind").
+2. `class` is accepted by the grammar and then rejected ("classes are now structs"). `record` is a synonym of `type`
+   and `trait` is a synonym of `interface`.
+3. `alias_def` is chosen when `=` follows the name. An alias shall not have type parameters ("type aliases cannot have
+   type parameters").
+4. In a struct body, a member is an abstract method when it starts with `abstract` followed by `fun` or `async`; a
+   method when it starts with `fun`, `async`, `unsafe fun`, `unsafe static fun`, `static fun`, `static async` or
+   `static unsafe`; a static value when it starts with `static`, or when the struct is a `static struct`; and a field
+   otherwise. An abstract method shall have no body ("abstract method `m` cannot have a body") and shall only be
+   declared in an `abstract struct`.
+5. A static value shall have an initializer ("static value `x` needs an initial value").
+6. Interface functions shall have no body ("interface methods cannot have a body").
+
+## 3.5 Statements
+
+```text
+statement      = var_decl | const_decl | typed_decl
+               | if_stmt | while_stmt | for_stmt
+               | return_stmt | "break" | "continue"
+               | block | unsafe_block
+               | throw_stmt | try_stmt
+               | asm_stmt | destroy_stmt | extension_stmt
+               | expression ;
+block          = "{" { statement | import_decl | ";" } "}" ;
+
+var_decl       = "var" IDENT [ ":" type ] [ "=" expression ] ;
+const_decl     = "const" ( type NONL IDENT | IDENT [ ":" type ] ) "=" expression ;
+typed_decl     = type NONL IDENT [ "=" expression ] ;
+
+if_stmt        = "if" condition block [ "else" ( if_stmt | block ) ] ;
+while_stmt     = "while" condition block ;
+condition      = expression ;                            (* without struct literals, see 3.8 *)
+for_stmt       = "for" ( for_in_head | "(" for_in_head ")" ) block
+               | "for" ( c_for_head | "(" c_for_head ")" ) block ;
+for_in_head    = [ "&" ] IDENT [ "," IDENT ] "in" expression [ ( ".." | "..=" ) expression ] ;
+c_for_head     = [ for_init ] ";" [ expression ] ";" [ expression ] ;
+for_init       = var_decl | typed_decl | expression ;
+
+return_stmt    = "return" [ expression ] ;
+unsafe_block   = "unsafe" NONL block ;
+throw_stmt     = "throw" NONL expression ;
+try_stmt       = "try" NONL block { catch_clause } [ "finally" block ] ;
+catch_clause   = "catch" [ "(" IDENT [ ":" type ] ")" ] block ;
+asm_stmt       = "asm" "{" { IDENT ASM_TEXT | "else" block } "}" ;
+destroy_stmt   = "destroy" NONL IDENT NONL call_args ;
+extension_stmt = IDENT "." IDENT NONL signature NONL block ;
+```
+
+1. Every statement other than a block-ending one (`if`, `while`, `for`, a block, `unsafe`, `try`, `asm`,
+   extension) shall be followed by `;`, a token on a new line, `}` or `EOF`
+   ([2.9](./lexical.mdx#29-line-terminators-and-statement-termination)).
+2. A `return` has no expression when the next token is on a new line, or is `;`, `}` or `EOF`.
+3. Inside a `block`, `pub`, `priv`, `def` and a `fun` that does not start a lambda are a compile-time error
+   ("declarations like this are only allowed at the top level"). Functions and definitions are only declared at the
+   top level of a file.
+4. `throw` starts a `throw_stmt` only when the next token is on the same line and is an identifier, a string or
+   template literal, an integer or floating-point literal, `null`, `true`, `false` or `await`. `try` starts a
+   `try_stmt` only when `{` follows on the same line. A `try_stmt` shall have at least one `catch_clause` or a
+   `finally` block ("`try` needs a `catch` or a `finally` block after it"). Otherwise `throw` and `try` are
+   identifiers.
+5. `destroy` starts a `destroy_stmt` only when it is followed on the same line by an identifier and `(`.
+6. A `const_decl` shall have an initializer ("constants must be initialized"). A `var_decl` shall have a type or an
+   initializer ("cannot infer the type of `x`: add a type or an initial value").
+7. In an `asm_stmt` an `else` section shall come last and appear at most once.
+
+## 3.6 Expressions
+
+```text
+expression     = assignment ;
+assignment     = or_expr [ assign_op assignment ] ;
+assign_op      = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" ;
+or_expr        = and_expr { "||" and_expr } ;
+and_expr       = eq_expr { "&&" eq_expr } ;
+eq_expr        = coalesce { ( "==" | "!=" ) coalesce } ;
+coalesce       = rel_expr [ "??" coalesce ] ;
+rel_expr       = bitor_expr { ( "<" | ">" | "<=" | ">=" ) bitor_expr
+                            | NONL "is" type
+                            | NONL "!" "is" type } ;
+bitor_expr     = bitxor_expr { "|" bitxor_expr } ;
+bitxor_expr    = bitand_expr { "^" bitand_expr } ;
+bitand_expr    = shift_expr { "&" shift_expr } ;
+shift_expr     = additive { ( "<<" | ">>" | ">>>" ) additive } ;
+additive       = multiplicative { ( "+" | NONL "-" ) multiplicative } ;
+multiplicative = cast_expr { ( "*" | "/" | "%" ) cast_expr } ;
+cast_expr      = unary { NONL "as" [ NONL "?" ] type } ;
+unary          = ( "-" | "!" | "~" | "await" ) unary
+               | postfix ;
+postfix        = primary { NONL call_args
+                         | NONL "[" expression "]"
+                         | "." ( IDENT | INT_LIT )
+                         | "?." IDENT [ NONL call_args ]
+                         | NONL "!" "!"
+                         | NONL "?" } ;
+call_args      = "(" [ expression { "," expression } [ "," ] ] ")" ;
+
+primary        = INT_LIT | FLOAT_LIT | STRING_LIT | "true" | "false" | "null"
+               | new_expr | match_expr | struct_lit | name
+               | "(" expression ")"
+               | array_lit | map_lit | anon_record_lit | lambda ;
+name           = IDENT [ "." IDENT ] ;                   (* the second part only after an import alias *)
+new_expr       = "new" NONL name [ NONL type_args ] NONL call_args ;
+type_args      = "<" type { "," type } ">" ;
+struct_lit     = name NONL field_inits ;
+anon_record_lit = field_inits ;
+field_inits    = "{" [ field_init { ( "," | ";" ) field_init } [ "," | ";" ] ] "}" ;
+field_init     = IDENT [ ":" expression ] ;
+array_lit      = "[" [ expression { "," expression } [ "," ] ] "]" ;
+map_lit        = "{" [ map_entry { "," map_entry } [ "," ] ] "}" ;
+map_entry      = expression ":" expression ;
+lambda         = [ "async" ] "fun" signature block ;
+
+match_expr     = "match" NONL [ expression ] "{" { match_arm arm_end } "}" ;
+match_arm      = ( "else" | pattern { "," pattern } ) [ "if" expression ] "=>" ( block | expression ) ;
+arm_end        = "," | ";" | (* the next token is "}" or on a new line *) ;
+```
+
+1. The productions encode the precedence of the operators. From lowest to highest: assignment; `||`; `&&`; `==` `!=`;
+   `??`; `<` `>` `<=` `>=` `is` `!is`; `|`; `^`; `&`; `<<` `>>` `>>>`; `+` `-`; `*` `/` `%`; `as` `as?`; prefix `-` `!`
+   `~` `await`; postfix call, index, `.`, `?.`, `!!`, `?`. [6.3](./expressions.mdx#63-precedence-and-associativity)
+   gives the table with associativity.
+2. In a `field_inits`, a field may also be separated from the next by a line terminator alone.
+3. The left operand of an assignment shall be a name, a member access (`a.b`) or an index (`a[i]`) ("invalid
+   assignment target").
+4. A template literal (a `STRING_LIT` with template parts) is a `primary`; its parts are parsed with `expression`.
+
+## 3.7 Types and patterns
+
+```text
+type           = base_type { NONL "?" } ;
+base_type      = type_name [ NONL type_args ]
+               | "null"
+               | "[" type "]"
+               | "{" type ":" type "}"
+               | "fun" "(" [ fun_param { "," fun_param } [ "," ] ] ")" [ ( ":" | "->" ) type ] ;
+type_name      = IDENT [ "." IDENT ] ;
+fun_param      = [ IDENT ":" ] type ;
+
+pattern        = "is" type [ NONL IDENT ]                 (* in a match with a subject *)
+               | bitor_expr [ ( ".." | "..=" ) bitor_expr ]
+               | or_expr ;                                (* in a match without a subject *)
+```
+
+1. A `type_name` has two parts when the first is an import alias (`M.Vec`), or when both parts start with an
+   uppercase letter (`Shape.Circle`, an enum variant used as a type, [4.8](./types.mdx#48-enums)).
+2. In a function type the parameters may be named (`fun(x: int): int`); the names have no meaning. A function type
+   without a result type has result `void`.
+3. A `match` with a subject uses the first two forms of `pattern`; a `match` without a subject uses the last form
+   only. In a `match` with a subject, `..` or `..=` after the first `bitor_expr` makes the pattern a range.
+
+## 3.8 Disambiguation
+
+1. **Typed declarations.** A statement starting with an identifier, `[`, `{` or `fun (` is a `typed_decl` when it
+   parses as a `type`, followed on the same line by an identifier, followed by `=`, `;`, `}`, `EOF` or a token on a
+   new line. A statement that starts with two identifiers on the same line is a typed declaration unless the first is
+   `new` and the third token is `(`. Otherwise the statement is an expression statement. For example `Point p = ...`,
+   `[int] xs = []`, `{string: int} m = {}` and `int? n` are declarations; `x = 1` and `{ ... }` (a block) are not.
+2. **Blocks and literals.** In statement position `{` starts a block unless rule 1 applies. In expression position,
+   `{` starts an `anon_record_lit` when it is followed by `}`, or by an identifier followed by `:`, `,` or `}`;
+   otherwise it starts a `map_lit`. So `{"a": 1}` is a map literal and `{x: 1}` is a record literal; a map literal
+   whose first key is a variable is written with parentheses, `{(k): 1}`. `{}` is typed by its context
+   ([6.9.3](./expressions.mdx#693-record-literals)): it is an empty map where a map is expected.
+3. **Conditions.** In the `condition` of `if` and `while`, in the iterable and bounds of a `for` without
+   parentheses, and in the subject of `match`, a `{` never starts a struct literal or an anonymous record literal;
+   it starts the following block. Parentheses re-enable literals: `if (p == Point { x: 1, y: 2 }) { ... }`.
+4. **Struct literals.** `name {` is a `struct_lit` only when the `{` is on the same line and rule 2 identifies it as
+   a record literal.
+5. **Lambdas.** At the start of an item or statement, `fun (` and `async fun (` start a lambda expression
+   statement, not a function declaration.
+6. **match.** The identifier `match` starts a `match_expr` when the next token is on the same line and either is
+   `{`, or starts an expression that is followed on the same line by `{`. Otherwise `match` is an identifier.
+7. **Generic calls.** There are no explicit type arguments in calls of generic functions: `f<int>(x)` is parsed as
+   comparisons. Type arguments appear only in types, after `new`, and in `super_ref`.
+8. **for.** After `for`, an optional `(` is part of the head when it is followed by a `for_in_head` or contains a
+   `;` at its nesting level; otherwise it belongs to the first expression. A `for_in_head` is recognized by an
+   optional `&`, an identifier and `in`, or two identifiers separated by `,` followed by `in`.
+9. **Annotations.** The `(` of an annotation's arguments shall be on the same line as its name; otherwise the
+   annotation has no arguments and the parenthesis begins what follows.

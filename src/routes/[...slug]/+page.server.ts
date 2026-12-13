@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import {
+  areaOf,
   guideGroups,
   installCommand,
-  isGuide,
   ordered,
   pageBySlug,
   pages,
@@ -28,8 +28,7 @@ export const load: PageServerLoad = ({ params }) => {
   if (!page) {
     error(404, 'This page does not exist');
   }
-  const guide = isGuide(page);
-  const list = ordered(guide);
+  const list = ordered(areaOf(page));
   const i = list.findIndex((l) => l.slug === page.slug);
   const home = page.slug === '' ? homeParts(page.html) : null;
   return {

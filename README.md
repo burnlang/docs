@@ -1,8 +1,8 @@
 # Burn
 
 The homepage of the [Burn programming language](https://github.com/burnlang/burn): its documentation of the language,
-the standard library, the toolchain, how Burn works in the background and the Burn Virtual Machine, the guides, and the
-playground.
+the standard library, the toolchain, how Burn works in the background and the Burn Virtual Machine, the guides, the
+language specification and the playground.
 
 It is live at **https://burn.opengl.tech/**.
 
@@ -20,6 +20,7 @@ content/
 ├── internals/           how Burn works in the background
 ├── bvm/                 the Burn Virtual Machine
 ├── guides/              step-by-step guides, generated from guides/*.mdx.in (see below)
+├── spec/                the Burn Language Specification (see below)
 └── images/              diagrams (SVG)
 ```
 
@@ -50,6 +51,14 @@ python3 guides/build.py errors       # one guide
 
 Edit the `.mdx.in` file, not the generated page. The script's comment lists the directives and the tools some guides
 need.
+
+## Specification
+
+The Burn Language Specification in `content/spec/` is the third area of the site (`/spec`), next to the documentation
+and the guides. It defines the language in numbered clauses (`group: Clauses`) and annexes (`group: Annexes`); the
+`order` of a clause is its number, and annexes start at 101. Headings carry their clause numbers (`## 6.5 Smart
+casts`), so links to them look like `[6.5](./expressions.mdx#65-smart-casts)`. The spec follows the compiler: when
+the language changes, change the clause that defines it, and record the change in Annex G.
 
 ## Writing
 

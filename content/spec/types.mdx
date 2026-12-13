@@ -1,0 +1,559 @@
+---
+title: 4 Types
+description: Primitive and sized numeric types, optionals, arrays, maps, records, structs, value types, enums, interfaces, function types, generics, type identity, assignability, conversions and numeric semantics.
+order: 4
+group: Clauses
+---
+
+# 4 Types
+
+## 4.1 General
+
+1. Burn is statically typed. Every expression has a **static type** determined at compile time, and every variable,
+   parameter, field and function result has a declared or inferred static type. A program in which an operation is
+   applied to operands of types it does not accept, or a value is used where its type is not assignable
+   ([4.14](#414-assignability)), violates a constraint.
+2. The types are:
+   - the primitive types `int`, the sized integer types, `float`, `float32`, `bool`, `string`, `void`, `any` and the
+     null type ([4.2](#42-primitive-types));
+   - optional types `T?` ([4.4](#44-optional-types));
+   - array types `[T]` ([4.5](#45-array-types)) and map types `{K: V}` ([4.6](#46-map-types));
+   - record types: types, value types, structs and anonymous records ([4.7](#47-records));
+   - enum types ([4.8](#48-enums)) and interface types ([4.9](#49-interfaces));
+   - function types `fun(P1, ..., Pn): R` ([4.10](#410-function-types));
+   - future types `Future<T>` ([4.11](#411-future-types));
+   - instances of generic types ([4.12](#412-generics)).
+3. A type is written with the `type` syntax of [3.7](./syntax.mdx#37-types-and-patterns). A `type_name` denotes a
+   primitive type ([4.2](#42-primitive-types)), a built-in generic name ([4.12.4](#4124-built-in-generic-names)), a type
+   parameter in scope, an alias ([5.7](./declarations.mdx#57-type-definitions)) or a type defined by `def`, looked up as
+   described in [5.3](./declarations.mdx#53-name-resolution). An unknown name is a compile-time error ("unknown type
+   `C`").
+
+## 4.2 Primitive types
+
+### 4.2.1 Names
+
+The primitive types have one canonical name and several accepted synonyms. Synonyms denote the same type; the
+canonical name is the one diagnostics and `typeOf` use.
+
+| Type | Canonical name | Synonyms |
+| --- | --- | --- |
+| 64-bit signed integer | `int` | `Int`, `int64`, `Int64`, `i64`, `long` |
+| 8-bit signed integer | `int8` | `Int8`, `i8` |
+| 16-bit signed integer | `int16` | `Int16`, `i16`, `short` |
+| 32-bit signed integer | `int32` | `Int32`, `i32` |
+| 8-bit unsigned integer | `uint8` | `UInt8`, `u8`, `byte`, `Byte` |
+| 16-bit unsigned integer | `uint16` | `UInt16`, `u16` |
+| 32-bit unsigned integer | `uint32` | `UInt32`, `u32` |
+| 64-bit unsigned integer | `uint64` | `UInt64`, `u64` |
+| binary64 floating point | `float` | `Float`, `float64`, `Float64`, `double`, `Double`, `f64`, `number` |
+| binary32 floating point | `float32` | `Float32`, `f32` |
+| boolean | `bool` | `Bool`, `boolean`, `Boolean` |
+| text | `string` | `String`, `str`, `Str` |
+| no value | `void` | `Void`, `Unit` |
+| any value | `any` | `Any`, `object` |
+| the type of `null` | `null` | |
+
+In addition, `array` and `Array` without type arguments denote `[any]`, and `map` and `Map` without type arguments
+denote `{string: any}`.
+
+*Constraints.* A definition ([5.7](./declarations.mdx#57-type-definitions)) shall not use any name of this table, or
+`array`, `Array`, `map` or `Map`, as its name ("`X` is a built-in type name").
+
+### 4.2.2 Integer types
+
+1. `int` holds the integers from −2⁶³ to 2⁶³−1. It is the type of integer literals unless the context gives them
+   another integer type ([4.3.4](#434-integer-literals)).
+2. The **sized integer types** hold these ranges:
+
+   | Type | Minimum | Maximum |
+   | --- | --- | --- |
+   | `int8` | −128 | 127 |
+   | `int16` | −32768 | 32767 |
+   | `int32` | −2147483648 | 2147483647 |
+   | `uint8` | 0 | 255 |
+   | `uint16` | 0 | 65535 |
+   | `uint32` | 0 | 4294967295 |
+   | `uint64` | 0 | 18446744073709551615 |
+
+3. The **integer types** are `int` and the sized integer types. The **numeric types** are the integer types,
+   `float` and `float32`. Arithmetic on integer types is defined in [4.3](#43-numeric-semantics). An operation whose
+   mathematical result does not fit in the result type traps, unless this specification says otherwise.
+
+### 4.2.3 float
+
+`float` is the IEEE 754 binary64 type. Its values are the binary64 values, including −0.0, positive and negative
+infinity, and NaN. Arithmetic follows IEEE 754 with rounding to nearest, ties to even
+([4.3.7](#437-floating-point-arithmetic)).
+
+### 4.2.4 float32
+
+`float32` is the IEEE 754 binary32 type. A `float32` value converts to `float` exactly. Arithmetic on `float32`
+operands produces a result rounded to binary32 ([4.3.7](#437-floating-point-arithmetic)).
+
+### 4.2.5 bool
+
+`bool` has the two values `true` and `false`. It is not a numeric type: arithmetic and bitwise operators do not
+apply to it, and conditions shall have type `bool` (there are no "truthy" values).
+
+### 4.2.6 string
+
+1. A `string` value is an immutable, finite sequence of Unicode scalar values (called **characters** in this
+   specification). There is no separate character type: a character is represented by a string of length 1.
+2. The **length** of a string is its number of characters. Indexing (`s[i]`) and every built-in function that takes
+   or returns a position in a string count characters, not bytes, unless the function says otherwise
+   ([13.2](./library.mdx#132-built-in-functions)).
+3. Strings are values: two strings are equal when they have the same characters. A string cannot be modified; an
+   assignment to `s[i]` is a compile-time error ("strings are immutable; build a new string instead"). Operations
+   such as `+` and `replace` produce new strings.
+4. When a string is converted to bytes (`bytes`, files, standard streams, C) it is encoded in UTF-8.
+
+### 4.2.7 void
+
+`void` is the result type of a function that returns no value. There are no values of type `void`.
+
+*Constraints.* No variable, parameter, field, array element, map key or value shall have type `void` and `void?` is
+not a type. A call of a function with result `void` shall not be used where a value is needed ("cannot assign the
+result of a function that returns nothing"; "cannot concatenate a value of type void").
+
+### 4.2.8 any
+
+1. `any` is the type of all values. Every type except `void` is assignable to `any`; the value keeps its dynamic
+   type ([4.14](#414-assignability)). `null` is a value of type `any`.
+2. A value of type `any` supports only the operations of
+   [6.6](./expressions.mdx#66-type-tests-casts-and-null-assertions) (`is`, `as`, `as?`), equality, the operations of the
+   built-in functions that accept `any`, member access and indexing with the rules of
+   [6.10](./expressions.mdx#610-member-access) and [6.11](./expressions.mdx#611-indexing), and conversion to text.
+   Arithmetic shall not be applied to `any` ("values of type `any` must be narrowed with `is` or cast with `as` before
+   doing math"); a smart cast ([6.5](./expressions.mdx#65-smart-casts)) narrows a variable of type `any` to a more
+   specific type.
+
+### 4.2.9 The null type
+
+The literal `null` has the **null type**, written `null` in types. Its only value is `null`. It is assignable to
+every optional type and to `any` ([4.4](#44-optional-types)). A variable shall not be declared with the null type by
+inference alone (`var x = null` is a compile-time error, "cannot infer the type of `x` from `null`"); `T? x = null`
+declares an optional.
+
+## 4.3 Numeric semantics
+
+### 4.3.1 Integer arithmetic
+
+1. The binary operators `+`, `-`, `*`, `/` and `%` on two operands of the same integer type `T` produce a result of
+   type `T`. If the mathematically exact result (for `/`, the quotient truncated toward zero) is outside the range of
+   `T`, the operation traps with "integer overflow" (for a sized type the reference message names the value and the
+   type, for example "integer overflow: 200 does not fit in int8").
+2. Unary `-` on an `int` or signed sized integer traps when the operand is the minimum of its type. Unary `-` shall
+   not be applied to an operand of an unsigned type ("cannot negate a value of type uint16"), and a negative constant
+   shall not be given an unsigned type ("`-1` does not fit in uint64").
+3. When the operands have different integer types, the operands are first brought to a common type
+   ([4.3.6](#436-binary-numeric-promotion)).
+
+### 4.3.2 Division and remainder
+
+1. Integer `/` truncates toward zero: `-7 / 2` is `-3`. Integer `%` gives the remainder of that division, which has the
+   sign of the dividend or is zero: `7 % -3` is `1`, `-7 % 3` is `-1`. For all `a` and nonzero `b` where `a / b` does
+   not overflow, `(a / b) * b + a % b == a`.
+2. An integer division or remainder by zero traps with "division by zero".
+3. The minimum of a signed type divided by −1 overflows and traps. The remainder of the minimum of a signed type
+   by −1 is 0.
+4. A constant division or remainder by the constant 0 is still a runtime trap, not a compile-time error, when the
+   expression is reached.
+
+> **Example.**
+>
+> ```burn
+> print(-7 / 2, -7 % 2, 7 % -3, 7.5 % 2.0)  // -3 -1 1 1.5
+> ```
+
+### 4.3.3 Shifts and bitwise operators
+
+1. `&`, `|`, `^` and `~` apply to integer types; for operands of different integer types the common type of
+   [4.3.6](#436-binary-numeric-promotion) is used. They operate on the two's complement representation of the value
+   in the width of the type. `~x` on an unsigned type inverts the bits of that width (`~(200 as uint8)` is `55`).
+   Applying them to `bool` is a compile-time error ("`&` works on the bits of ints; use `&&` to combine bools"; "`~`
+   flips the bits of an int"); applying them to floating-point types is a compile-time error ("cannot apply `|` to
+   float and float").
+2. `a << n`, `a >> n` and `a >>> n` have the type of `a`. The shift amount `n` shall be an integer from 0 to 63. A
+   constant amount outside that range is a compile-time error ("cannot shift by 64"); a computed amount outside it
+   traps with "cannot shift by n".
+3. `<<` shifts left and discards the bits shifted out of the width of the type; it never traps (`1 << 63` is the
+   minimum `int`; `(200 as uint8) << 1` is `144`).
+4. `>>` is an arithmetic shift for signed types (the sign is copied) and a logical shift for unsigned types.
+5. `>>>` is a logical shift within the width of the type: `(-1 as int8) >>> 1` is `127` and `-8 >>> 1` (an `int`)
+   is `9223372036854775804`.
+
+### 4.3.4 Integer literals
+
+1. An integer literal ([2.6.1](./lexical.mdx#261-integer-literals)) whose value fits in `int` has type `int`, unless it
+   is used where a value of another numeric type is expected (an initializer of a variable of that type, an argument
+   for a parameter of that type, an operand combined with an operand of that type, a `return` in a function with
+   that result type, and so on). There it takes the expected type, which is a compile-time error if the value does
+   not fit ("`256` does not fit in uint8"). Where `float` or `float32` is expected, the literal becomes that
+   floating-point value.
+2. A large integer literal (greater than 2⁶³−1) is valid only where `uint64` is expected, or written in hexadecimal,
+   binary or octal where `int` is expected. In the latter case its value is the `int` with the same 64-bit two's
+   complement representation (`0xFFFF_FFFF_FFFF_FFFF` used as an `int` is `-1`). A decimal large literal where `int`
+   is expected is a compile-time error ("`18446744073709551615` does not fit in int").
+3. The negation of a literal is folded: `-128` is a valid `int8` constant.
+
+### 4.3.5 Floating-point literals
+
+A floating-point literal has type `float`. Where `float32` is expected, or when it is combined with a `float32`
+operand, it is rounded to the nearest binary32 value and has type `float32`.
+
+### 4.3.6 Binary numeric promotion
+
+When a binary arithmetic, bitwise, comparison or equality operator is applied to two numeric operands, they are
+converted to a common type as follows. The result of an arithmetic operator has the common type.
+
+1. If either operand has type `float`, or one is `float32` and the other is not `float32` or an integer type, the
+   common type is `float`; the other operand is converted to `float`. If one operand is `float32` and the other is
+   `float32` or of an integer type, the common type is `float32`.
+2. Otherwise both operands are integers. If they have the same type, that is the common type.
+3. If one operand is an integer literal, it takes the type of the other operand (and shall fit in it).
+4. If the type of one operand can represent every value of the other's type (an unsigned type is widened to a wider
+   signed or unsigned type, a signed type to a wider signed type), the common type is the wider type.
+5. Otherwise one operand is signed and the other unsigned and neither contains the other. If the unsigned operand is
+   `uint64`, the operation is a compile-time error ("cannot apply `+` to uint64 and int"); the operand shall be
+   converted explicitly with `as`. Otherwise the common type is the smallest of `int16`, `int32` and `int` that holds
+   both ranges.
+
+> **Example.**
+>
+> ```burn
+> uint8 a = 200
+> int8 b = -3
+> uint32 u = 7
+> int32 i = -1
+> print(a + b, typeOf(a + b), typeOf(u + i), typeOf(a * 2.0))  // 197 int16 int float
+> ```
+
+### 4.3.7 Floating-point arithmetic
+
+1. `+`, `-`, `*`, `/` on floating-point operands are the IEEE 754 operations of the common type, rounded to nearest,
+   ties to even. Division by zero gives an infinity or NaN; it does not trap.
+2. `%` on floating-point operands is the remainder with the sign of the dividend, as C's `fmod`: `-7.5 % 2.0` is
+   `-1.5`. A zero divisor gives NaN.
+3. Comparisons follow IEEE 754: NaN is unordered and not equal to itself, and `-0.0 == 0.0` is `true`.
+4. The textual form of floating-point values is defined in [6.14](./expressions.mdx#614-string-templates).
+5. Whether an implementation evaluates `float32` operations in binary32 directly or in binary64 followed by rounding
+   to binary32 is implementation-defined; the result of each operation shall be the correctly rounded binary32 result
+   of the binary32 operands.
+
+### 4.3.8 Wrapping arithmetic
+
+The built-in functions `wrappingAdd`, `wrappingSub` and `wrappingMul` ([13.2.8](./library.mdx#1328-math)) compute the
+sum, difference or product modulo 2ʷ, where `w` is the width of the operand type, and never trap.
+
+### 4.3.9 Constant expressions
+
+An arithmetic operation whose operands are integer constants (literals, and operations on them) is evaluated at
+compile time. If its result does not fit in its type, the program violates a constraint ("`9223372036854775807 + 1`
+overflows `int`"). Division by a constant zero is not folded.
+
+## 4.4 Optional types
+
+1. For a type `T` other than `void`, `T?` is the **optional type** whose values are the values of `T` and `null`.
+   `T??` (written through an alias or a type parameter) is the same type as `T?`. `any?` is the same type as `any`, and
+   `null?` is the null type.
+2. A value of type `T` is assignable to `T?`; `null` is assignable to `T?`. A value of type `T?` is not assignable to
+   `T` ("the value may be null"); it shall first be narrowed by a null test ([6.5](./expressions.mdx#65-smart-casts)),
+   unwrapped with `!!`, `??` or `?`, or accessed with `?.` ([6.8](./expressions.mdx#68-null-safety)).
+3. A member of a value of type `T?` shall not be accessed with `.` ("cannot read `length` from a value that may be
+   null").
+4. The zero value of `T?` is `null`.
+
+## 4.5 Array types
+
+1. `[T]` is the type of arrays whose elements have type `T`. An array is a mutable, ordered, growable sequence of
+   elements indexed from 0. Arrays are reference values: assigning an array or passing it as an argument shares it;
+   changes made through one reference are seen through all others. `copy` makes a shallow copy.
+2. `[T]` and `[U]` are the same type only when `T` and `U` are the same type. There is no implicit conversion between
+   array types of different element types, except for array literals ([6.9.1](./expressions.mdx#691-array-literals)).
+3. Indexing outside `0` to `len - 1` traps ([6.11](./expressions.mdx#611-indexing)).
+4. The zero value of `[T]` is a new empty array.
+
+## 4.6 Map types
+
+1. `{K: V}` is the type of maps from keys of type `K` to values of type `V`. A map is a mutable collection of
+   entries with distinct keys. Maps are reference values, like arrays.
+2. *Constraints.* `K` shall be `string`, an integer type, `bool`, a plain enum type ([4.8](#48-enums)) or `any`
+   ("map keys must be string, int, bool, enum or any, not float").
+3. Keys are compared with the equality of [6.4.5](./expressions.mdx#645-equality).
+4. A map remembers the order in which keys were first inserted. Iteration (`for`, `keys`, `values`), conversion to
+   text and to JSON visit the entries in that order. Removing a key and inserting it again moves it to the end.
+5. Reading `m[k]` has type `V?` and gives `null` for a missing key ([6.11](./expressions.mdx#611-indexing)).
+6. The zero value of `{K: V}` is a new empty map.
+
+## 4.7 Records
+
+### 4.7.1 Kinds of records
+
+A **record type** has an ordered list of named, typed fields. Burn has four kinds of record types:
+
+| Kind | Declared with | Created with | Assignment and arguments | Methods, inheritance |
+| --- | --- | --- | --- | --- |
+| type | `def type`, `def record` | `Name { ... }`, `Name(...)`, `{ ... }` | share the record (reference) | no |
+| anonymous record | (none) | `{ f: e, ... }` | share the record (reference) | no |
+| value type | `def value` | `Name { ... }`, `Name(...)` | copy the value | no |
+| struct | `def struct` | `new Name(...)` | share the object (reference) | yes |
+
+Fields of every record are mutable unless the record is reached through a constant
+([5.4](./declarations.mdx#54-variables-and-constants)). Field types shall be written explicitly; a field declaration
+without a type is ill-formed.
+
+### 4.7.2 Types
+
+1. A `def type` (or `def record`) declares a named record type with the listed fields. Each field may have a default
+   value, an expression evaluated each time a record is created without that field.
+2. A type is a reference type: `var b = a` makes `b` refer to the same record as `a`.
+3. Two records are equal under `==` when they have the same type and equal fields
+   ([6.4.5](./expressions.mdx#645-equality)).
+4. A type may have type parameters ([4.12](#412-generics)).
+
+### 4.7.3 Anonymous records
+
+1. A record literal without a type name and without an expected record type
+   ([6.9.3](./expressions.mdx#693-record-literals)) has an **anonymous record type**, determined by its field names and
+   their types. Its type is written by `typeOf` as `{name: type, ...}`.
+2. An anonymous record value is assignable to a named type or value type that has exactly the same field names and
+   compatible field types ([4.14](#414-assignability)).
+
+### 4.7.4 Value types
+
+1. A `def value` declares a **value type**. *Constraints.* A value type shall have at least one field ("a value needs
+   at least one field"), and every field shall have a numeric type or `bool` ("a value can only hold numbers and
+   bools, but `name` is string").
+2. Values of a value type are copied: assignment, passing an argument, returning, storing into an array, map or field
+   and reading from them all produce an independent copy. Changing a field of one copy never changes another.
+3. `for &p in xs` ([7.4.3](./statements.mdx#743-for-in-loops)) is the only way to change the elements of an array of
+   values in place.
+
+> **Example.**
+>
+> ```burn
+> def value V { x: int, y: float }
+> var a = V { x: 1, y: 2.0 }
+> var b = a
+> b.x = 5
+> print(a.x, b.x)  // 1 5
+> ```
+
+### 4.7.5 Structs
+
+1. A `def struct` declares a **struct**, a record type whose values are **objects**. Objects have identity, are
+   created only by `new` ([6.9.4](./expressions.mdx#694-new)), are shared by reference, can have methods, can extend
+   one other struct and can implement interfaces and abstract structs. Declarations of structs are described in
+   [5.8](./declarations.mdx#58-structs).
+2. The fields of a struct are, in order: the fields of the struct it extends (recursively), the constructor
+   parameters that are not fields of an ancestor, and the fields declared in its body.
+3. A struct `S` that extends struct `P` (`: P(...)`) is a **subtype** of `P`; a struct that implements an interface or
+   abstract struct `I` (`:: I`) is a subtype of `I`. Subtyping is transitive. A value of a subtype is assignable to
+   the supertype ([4.14](#414-assignability)).
+4. An **abstract struct** has no objects of its own (`new` is a compile-time error, "cannot create an object of
+   abstract struct `Shape`"); it may declare abstract methods. A **static struct** has no objects and no fields,
+   only static members.
+5. `==` on objects compares them structurally, like records ([6.4.5](./expressions.mdx#645-equality)); two distinct
+   objects with equal fields are equal.
+
+## 4.8 Enums
+
+1. A `def enum` declares an **enum type** with a list of **variants**. An enum is **plain** when none of its variants
+   has a field list, and an **enum with data** otherwise.
+2. A value of a plain enum is one of its variants. Variants are ordered by declaration: the first has ordinal 0. Plain
+   enum values can be compared with `<`, `<=`, `>`, `>=` by ordinal, converted to and from integers with `as`
+   ([4.15](#415-explicit-conversions)), used as map keys and sorted. The zero value of a plain enum is its first
+   variant.
+3. In an enum with data, each variant with a field list `V(f1: T1, ..., fn: Tn)` carries values for its fields; a
+   variant without a field list carries none. Each variant `E.V` is also a type (the **variant type**), which is a
+   subtype of `E`; after `x is E.V` the fields of `V` can be read from `x` ([6.5](./expressions.mdx#65-smart-casts)).
+   An enum with data is not ordered and has no zero value.
+4. A variant is named `E.V`. A variant with fields is created by calling it, `E.V(e1, ..., en)`, with exactly one
+   argument per field ("`Tok.Word` carries data, so it needs its fields"); a variant without fields is written `E.V`
+   and shall not be called ("`Tok.End` carries no data, so it takes no arguments").
+5. An enum may have type parameters (`def enum Opt<T> { Some(v: T), None }`, [4.12](#412-generics)).
+6. Values of enums with data are references, like records: after `x is E.V`, assigning `x.f` changes the variant
+   value seen through every reference to it. They are compared structurally by `==`.
+
+## 4.9 Interfaces
+
+1. A `def interface` (or `def trait`) declares an **interface type** with a list of method signatures. An interface
+   value is a reference to an object of a struct that implements the interface.
+2. Implementation is **nominal**: a struct implements an interface only when its declaration lists the interface
+   after `::` (directly, or through a struct or abstract struct it extends or implements), and it shall then have a
+   method of the same name, parameter types and result type for every method of the interface ("struct `Square`
+   does not implement `Shape.area`"). A struct with matching methods that does not list the interface does not
+   implement it.
+3. An interface may have type parameters; it shall then be used with type arguments ("`Shows` needs type
+   arguments").
+4. Only the methods of the interface can be called on a value of an interface type
+   ([6.10](./expressions.mdx#610-member-access)). `is` and `as` test and convert to the dynamic type.
+5. Interfaces cannot extend other interfaces and cannot declare fields or static members.
+
+## 4.10 Function types
+
+1. `fun(T1, ..., Tn): R` is the type of functions that take `n` arguments of the types `T1` to `Tn` and return `R`;
+   without `: R` the result type is `void`.
+2. Values of function types are produced by lambdas ([6.13](./expressions.mdx#613-lambdas)) and by naming a
+   non-generic, non-async function or method that is not built in ([5.3](./declarations.mdx#53-name-resolution)).
+3. Two function types are the same type when their parameter types and result types are the same types. There is no
+   implicit conversion between different function types (no variance).
+4. A function value is called with `f(args)`. A function value is converted to text as `<fun>`. Two function values
+   are equal under `==` when they are the same function or the same closure; whether two separately created
+   closures with the same code are equal is unspecified ([Annex D](./annex-d.mdx)).
+
+## 4.11 Future types
+
+`Future<T>` (synonyms `Task<T>` and `Promise<T>`) is the type of the result of calling an `async` function whose
+result type is `T` ([Clause 10](./concurrency.mdx)). `await` applied to a `Future<T>` produces a `T`. A future is
+converted to text as `<future>`; `typeOf` gives `Future<T>`.
+
+## 4.12 Generics
+
+### 4.12.1 Type parameters
+
+1. Functions, methods, struct definitions, type and value definitions, interfaces and enums may declare **type
+   parameters** in angle brackets. Inside the declaration a type parameter is a type.
+2. There are no bounds on type parameters. A generic declaration is checked separately for each set of type arguments
+   it is used with (its **instances**); an operation that is not valid for some instance is a compile-time error
+   reported for that instance ("cannot order bool and bool with `>`").
+3. A generic function or method is not a value: it shall be called, not named as a value ("`id` has type
+   parameters, so it cannot be used as a value").
+4. A generic struct shall not be abstract or static and shall not have static members. Aliases shall not have type
+   parameters.
+5. A type parameter of a function that occurs in none of its parameter types can only be bound by the expected type
+   of the call (rule 4.12.3); the reference implementation warns about such parameters.
+6. An implementation may limit the number of instances of one generic declaration; the limit is
+   implementation-defined (256 in the reference implementation).
+
+### 4.12.2 Instances of generic types
+
+A generic type is used with type arguments: `Box<int>`, `Pair<string, float>`. The number of arguments shall equal
+the number of type parameters ("`Pair` takes 2 type argument(s) but 1 were given"), and a generic type shall not be
+used without type arguments ("`Pair` needs type arguments"), except in `new`, in record literals and in calls of a
+variant, where they are inferred (4.12.3). Two instances are the same type exactly when their arguments are the same
+types.
+
+### 4.12.3 Type argument inference
+
+Type arguments of a call of a generic function, of `new` without type arguments, of a record literal of a generic
+type and of a variant of a generic enum are inferred:
+
+1. For each argument whose parameter type mentions a type parameter, the static type of the argument is matched
+   against the parameter type structurally: through optional, array, map, function (parameters and result), future
+   and generic record and struct instances (including the instances a struct extends). A type parameter matched
+   against several types takes the type they have in common: `int` and `float` give `float`; `T` and `T?` give `T?`;
+   two structs give their nearest common supertype.
+2. Arguments whose static type is `null` do not bind a type parameter.
+3. If type parameters are still unbound, the result type is matched against the expected type of the call, if any.
+4. A type parameter that is still unbound is a compile-time error ("cannot tell which type to use for `T` in this
+   call to `first`"; "cannot tell what `E` is in `Result.Ok` here").
+
+> **Note.** In the reference implementation an argument whose parameter type is an instance of a generic *interface*
+> does not contribute to inference (see [D.4](./annex-d.mdx#d4-open-issues-and-known-deviations)).
+
+> **Example.**
+>
+> ```burn
+> import "std/result"
+>
+> fun first<T>(items: [T]): T? {
+>     if (len(items) == 0) {
+>         return null
+>     }
+>     return items[0]
+> }
+> print(first([3, 4]))             // 3
+> Result<int, string> r = Result.Ok(1)
+> print(r)                         // Result<int, string>.Ok(1)
+> ```
+
+### 4.12.4 Built-in generic names
+
+| Written | Means |
+| --- | --- |
+| `Array<T>`, `List<T>`, `array<T>` | `[T]` |
+| `Map<K, V>`, `map<K, V>`, `Dict<K, V>` | `{K: V}` |
+| `Optional<T>`, `Option<T>` | `T?` |
+| `Future<T>`, `Task<T>`, `Promise<T>` | the future type of `T` |
+
+## 4.13 Type identity
+
+Two types are the same type when:
+
+1. they are the same primitive type (synonyms included);
+2. they are optional types of the same type, array types of the same element type, map types with the same key and
+   value types, function types with the same parameter and result types, or future types of the same type;
+3. they are the same named definition (each `def` declares a distinct type, even if two definitions have the same
+   fields), with the same type arguments; an alias is the same type as the type it names;
+4. they are anonymous record types with the same field names in the same order and the same field types.
+
+## 4.14 Assignability
+
+A value of static type `S` is **assignable** to a type `T` when one of the following holds. Assignability applies
+to initializers, assignments, arguments, `return` values, elements of array and map literals with a known element
+type, and record fields. When a rule converts the value, the conversion happens at that point.
+
+1. `S` and `T` are the same type.
+2. `S` is an integer type and `T` is `float` or `float32`: the value is converted to the nearest representable value.
+   `S` is `float32` and `T` is `float`: the value is converted exactly.
+3. `S` and `T` are integer types and every value of `S` is a value of `T` (widening): unsigned to a wider unsigned or
+   signed type, signed to a wider signed type, any integer type to itself.
+4. The value is an integer literal (or a folded constant) that fits in the integer type `T`, or a floating-point
+   literal and `T` is `float32`.
+5. `S` is the null type and `T` is an optional type or `any`.
+6. `T` is `any` and `S` is not `void`.
+7. `T` is `U?` and `S` is assignable to `U`; or `S` is `R?`, `T` is `U?` and `R` is a subtype of `U` (rule 8).
+8. `S` is a struct, abstract struct or variant type and `T` is a supertype of it: a struct it extends, an interface
+   or abstract struct it implements, or the enum of the variant.
+9. `S` is an anonymous record type and `T` is a type or value type (not a struct) with the same field names, where
+   the value of each field is assignable to the field of `T`.
+10. The value is an array literal or map literal and each element (each key and value) is assignable to the element
+    (key and value) type of `T` ([6.9](./expressions.mdx#69-literals)).
+
+No other conversion is implicit. In particular `float` is not assignable to an integer type (a diagnostic should
+suggest `round`, `floor`, `ceil` or `as`), a narrower integer type is not assignable from a wider one (a diagnostic
+should suggest `as`), `T?` is not assignable to `T`, and arrays, maps and functions are invariant in their type
+arguments.
+
+## 4.15 Explicit conversions
+
+The cast `e as T` ([6.6.2](./expressions.mdx#662-as)) converts the value of `e` from its static type `S` to `T`:
+
+| From `S` | To `T` | Result |
+| --- | --- | --- |
+| `T` | `T` | the value |
+| integer type | integer type | the same integer; traps ("cannot convert 300 to uint8") if it is not in the range of `T`; a constant that does not fit is a compile-time error |
+| `float`, `float32` | sized integer type | the value truncated toward zero; traps if NaN or if the truncated value is not in the range of `T` |
+| `float`, `float32` | `int` | the value truncated toward zero; the result for NaN and out-of-range values is unspecified ([Annex D](./annex-d.mdx)) |
+| integer type | `float`, `float32` | the nearest representable value |
+| `float` | `float32` | rounded to nearest binary32 |
+| `bool` | `int` | `1` for `true`, `0` for `false` |
+| plain enum | `int` | the ordinal of the variant |
+| `int` | plain enum | the variant with that ordinal; if there is none the result is unspecified ([Annex D](./annex-d.mdx)) |
+| any type except `any`, optional types and `void` | `string` | the text of the value, as in a string template ([6.14](./expressions.mdx#614-string-templates)) |
+| any type for which `S` is assignable to `T` | `T` | as [4.14](#414-assignability) |
+| `any`, `U?`, an interface, a struct or a variant's enum | a type `T` that the value may have | a checked downcast: the value if its dynamic type is `T` or a subtype of `T`; otherwise the program traps ("cannot cast value of type int to string") |
+
+Any other cast is a compile-time error ("cannot cast `S` to `T`"). A cast of an optional `U?` to `U` traps when the
+value is `null`.
+
+## 4.16 Zero values
+
+Some declarations give a variable or field its **zero value** when no initial value is written:
+
+| Type | Zero value |
+| --- | --- |
+| integer types | `0` |
+| `float`, `float32` | `0.0` |
+| `bool` | `false` |
+| `string` | `""` |
+| optional types, `any`, the null type | `null` |
+| `[T]` | a new empty array |
+| `{K: V}` | a new empty map |
+| plain enum | its first variant |
+
+Other types (records, structs, enums with data, interfaces, function types, futures) have no zero value; a variable
+or field of such a type shall be initialized ("`x` of type T must be initialized"; "field `f` needs a default
+value").

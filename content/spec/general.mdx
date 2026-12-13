@@ -1,0 +1,162 @@
+---
+title: 1 General
+description: Scope of the Burn specification, conformance, normative references, terms and definitions, and the grammar notation.
+order: 1
+group: Clauses
+---
+
+# 1 General
+
+## 1.1 Scope
+
+1. This specification defines the form and the meaning of programs written in the Burn programming language,
+   version 26.1. It specifies:
+   - the representation of Burn source text ([Clause 2](./lexical.mdx));
+   - the syntax of Burn ([Clause 3](./syntax.mdx), [Annex A](./annex-a.mdx));
+   - the type system and the rules a program must satisfy to be accepted ([Clauses 4](./types.mdx) to
+     [7](./statements.mdx));
+   - the meaning of a program when it runs, including memory, errors, exceptions and concurrency
+     ([Clauses 6](./expressions.mdx) to [12](./execution.mdx));
+   - the interface to C ([Clause 11](./ffi.mdx));
+   - the library that every implementation provides ([Clause 13](./library.mdx)).
+2. This specification does not define:
+   - the command line of any tool, the format of project files (`burn.toml`), packages and their registry;
+   - the bytecode format and instruction set of the Burn virtual machine (bvm), which is documented separately
+     ([bvm](../bvm/overview.mdx));
+   - the mechanism by which a program is translated, linked or loaded, the size or complexity of a program an
+     implementation accepts, or the resources a running program may use;
+   - the representation of values in memory, except where [Clause 11](./ffi.mdx) and the `std/memory` module
+     ([13.4.16](./library.mdx#13416-stdmemory)) make it observable;
+   - the exact text of diagnostics.
+
+## 1.2 Normative references
+
+The following documents are referred to in such a way that some or all of their content is a requirement of this
+specification.
+
+| Reference | Used for |
+| --- | --- |
+| The Unicode Standard, version 15.0 or later | characters, code points, scalar values, `Alphabetic` and `White_Space` properties |
+| RFC 3629, *UTF-8, a transformation format of ISO 10646* | the encoding of source text and of strings as bytes |
+| IEEE 754-2019, *Standard for Floating-Point Arithmetic* | the `float` (binary64) and `float32` (binary32) types |
+| RFC 8259, *The JavaScript Object Notation (JSON) Data Interchange Format* | `parseJSON`, `toJSON`, `std/json` |
+| RFC 4648, *The Base16, Base32, and Base64 Data Encodings* | `std/encoding` |
+| RFC 3986, *Uniform Resource Identifier (URI): Generic Syntax* | `std/url`, `urlEncode`, `urlDecode` |
+| FIPS 180-4, *Secure Hash Standard* | `sha256` in `std/hash` |
+| RFC 4180, *Common Format and MIME Type for Comma-Separated Values (CSV) Files* | `std/csv` |
+| The C programming language, ISO/IEC 9899, and the platform's C ABI (System V AMD64, AAPCS64, Microsoft x64) | [Clause 11](./ffi.mdx) |
+
+## 1.3 Terms and definitions
+
+For the purposes of this specification the following terms apply. Other terms are defined where they are printed
+in *italic type* or on the left side of a grammar production.
+
+- **argument**: an expression in the parenthesized list of a call, or the value it produces.
+- **backend**: the part of an implementation that produces or runs code for one *target*. The reference implementation
+  has the targets *native* (x86-64 and arm64 machine code), *bvm* (the Burn virtual machine) and *js* (JavaScript).
+- **behaviour, implementation-defined**: behaviour, for a correct program and correct data, that depends on the
+  implementation and that each implementation documents. All of it is listed in [Annex C](./annex-c.mdx).
+- **behaviour, undefined**: behaviour of a program construct or of erroneous data for which this specification imposes
+  no requirements. Undefined behaviour is only possible in *unsafe code* ([5.9](./declarations.mdx#59-unsafe-code)) and
+  in the cases listed in [Annex D](./annex-d.mdx).
+- **behaviour, unspecified**: behaviour for which this specification allows two or more possibilities and imposes no
+  further requirement on which is chosen in any instance. Listed in [Annex D](./annex-d.mdx).
+- **compile time**: the translation of a program, before any of it runs. An error found at compile time is a
+  *compile-time error*.
+- **diagnostic**: a message an implementation issues about a program. A diagnostic is an *error* when the program is
+  rejected, a *warning* otherwise.
+- **module**: the unit of translation: one source file together with the names it declares
+  ([5.1](./declarations.mdx#51-modules)).
+- **object**: a value created by `new` from a struct ([4.7](./types.mdx#47-records)). Objects have identity and are
+  shared by reference.
+- **program**: a *root module* together with every module it imports, directly or indirectly.
+- **record**: a type declared with `def type`, `def record`, `def value` or `def struct`, or written as an anonymous
+  record literal; it has named fields.
+- **runtime error**: the termination of a program by the implementation because an operation cannot complete
+  ([9.1](./exceptions.mdx#91-runtime-errors)). A runtime error is not an exception and cannot be caught.
+- **exception**: an object of the struct `Exception` or of a struct that extends it, raised by `throw` and handled by
+  `catch` ([9.3](./exceptions.mdx#93-exceptions)).
+- **static type**: the type an expression has at compile time ([Clause 4](./types.mdx)).
+- **dynamic type** (runtime type): the type of the value an expression produces when it runs. For values of type `any`,
+  of interface types and of struct types it can be a more specific type than the static type.
+- **trap**: shorthand for "the operation ends the program with a runtime error".
+- **unsafe code**: code inside an `unsafe` block or the body of an `unsafe fun`
+  ([5.9](./declarations.mdx#59-unsafe-code)).
+- **value type**: a record declared with `def value`; values of such types are copied on assignment
+  ([4.7.4](./types.mdx#474-value-types)).
+
+## 1.4 Conformance
+
+1. In this specification, *shall* is to be interpreted as a requirement on an implementation or on a program;
+   *shall not* is to be interpreted as a prohibition. *May* expresses permission, *should* a recommendation.
+2. A rule that a **program** shall or shall not satisfy, stated in a *Constraints* paragraph or marked as a
+   compile-time error, is a **constraint**. A conforming implementation shall issue at least one error diagnostic
+   for a program that violates a constraint, and shall not run it. [Annex F](./annex-f.mdx) lists the constraints
+   together with the messages of the reference implementation.
+3. Where a rule states that an operation *traps* or *is a runtime error*, a conforming implementation shall end the
+   program at that operation as described in [9.1](./exceptions.mdx#91-runtime-errors). It shall not continue
+   running the program, and shall not let a `catch` clause handle the runtime error.
+4. A **conforming implementation** shall accept every program that satisfies all constraints and, apart from
+   implementation-defined, unspecified and undefined behaviour and from resource limits, shall produce the
+   observable behaviour this specification describes for it. Observable behaviour comprises the data written to the
+   standard output and standard error streams, to files and to other programs, the exit status, and the calls made
+   to C functions.
+5. A conforming implementation shall document its implementation-defined behaviour ([Annex C](./annex-c.mdx)).
+6. A conforming implementation may issue warnings for any program. It may provide extensions (additional built-in
+   functions, annotations, library modules or syntax) provided they do not change the meaning of any program that
+   satisfies the constraints of this specification and does not use a name the extension introduces.
+7. A **strictly conforming program** uses only the features described in this specification, satisfies every
+   constraint, and does not depend on implementation-defined, unspecified or undefined behaviour. A **conforming
+   program** is one that a conforming implementation accepts.
+8. An implementation may support only some of the targets of [Annex E](./annex-e.mdx). An implementation that does
+   not support C ([Clause 11](./ffi.mdx)) or inline assembly ([7.13](./statements.mdx#713-the-asm-statement)) for a
+   target shall nevertheless accept programs that use them, and shall make reaching such code a runtime error, as
+   this specification requires for the bvm and JavaScript targets.
+9. The diagnostics of the reference implementation name a position as `line:column` (both counted from 1, columns in
+   characters) and print a message, optional notes and optional suggested fixes. The exact text, positions, notes
+   and fixes are recommendations only.
+
+## 1.5 Notation
+
+### 1.5.1 Grammar
+
+The syntax is described with productions in a variant of Extended Backus–Naur Form:
+
+| Notation | Meaning |
+| --- | --- |
+| `name = ... ;` | defines the nonterminal `name` |
+| `"text"` | the terminal token whose spelling is `text` |
+| `NAME` (upper case) | a token class defined in [Clause 2](./lexical.mdx), for example `IDENT` or `INT_LIT` |
+| `a b` | `a` followed by `b` |
+| `a \| b` | `a` or `b` |
+| `[ a ]` | `a` or nothing |
+| `{ a }` | zero or more repetitions of `a` |
+| `( a )` | grouping |
+| `NONL` | matches nothing, and only when the next token is on the same line as the previous token ([2.9](./lexical.mdx#29-line-terminators-and-statement-termination)) |
+| `(* ... *)` | a comment; also used for conditions that the productions do not express |
+
+The grammar is *ordered*: when several alternatives can apply, the first one that matches, read from left to right
+with the disambiguation rules stated next to it, is chosen. Contextual keywords ([2.5](./lexical.mdx#25-keywords))
+are written as quoted terminals such as `"struct"`; they are `IDENT` tokens with that spelling.
+
+### 1.5.2 Other conventions
+
+- Code in running text is set in `monospace`. Types are written as they appear in source text: `int`, `[string]`,
+  `{string: int}`, `fun(int): bool`, `T?`.
+- Signatures of library functions are written as Burn declarations ([Clause 13](./library.mdx)). A parameter
+  written `name: T = default` has a default value; only built-in functions have such parameters
+  ([5.5](./declarations.mdx#55-functions)).
+- "The program traps with `message`" means a runtime error whose reference message is `runtime error: message`.
+- Text set apart as a quotation and headed **Note.** or **Example.** is informative. Examples are short programs or
+  fragments; a comment such as `// 3` after an expression states what it prints or evaluates to.
+- Text in quotation marks after a constraint, such as ("cannot find `c` in this scope"), is the message of the
+  reference implementation for a violation. Messages are recommended, not required ([Annex F](./annex-f.mdx)).
+- Rules are numbered within each subclause; "rule 3 of 6.10.3" refers to the third numbered paragraph of 6.10.3.
+
+## 1.6 Organization of this document
+
+[Clause 2](./lexical.mdx) defines how source text is divided into tokens. [Clause 3](./syntax.mdx) gives the
+grammar, and the clauses after it give the rules and the meaning of each construct. A construct's constraints are
+stated in the clause that describes it. The annexes collect information that is spread over the clauses
+(keywords, implementation-defined behaviour, diagnostics) and describe the portability of programs between the
+targets of the reference implementation.

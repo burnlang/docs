@@ -1,0 +1,71 @@
+---
+title: Burn Language Specification
+description: The normative definition of the Burn programming language, version 26.1, in numbered clauses and annexes.
+order: 0
+---
+
+# Burn Language Specification
+
+**Version 26.1.** This document describes the language implemented by Burn `26.1.0-experimental-10`.
+
+## Foreword
+
+This specification defines the Burn programming language: the form of Burn programs, the rules a program must
+follow, what a program means when it runs, and the library every implementation provides. It is written so that an
+implementation of Burn (a compiler, an interpreter or a virtual machine) can be built from it alone, and so that
+the authors of programs and tools can tell exactly what is required and what is left open.
+
+The specification is **normative**: its rules use the words *shall*, *shall not*, *implementation-defined*,
+*unspecified* and *undefined* in the sense given in [Clause 1](./general.mdx). It is not a tutorial. The
+[documentation](../language/syntax.mdx) explains the language with examples and the [guides](../guides/index.mdx)
+show how to solve practical problems; where they and this specification differ, the specification describes the
+language and the difference is a defect in one of them. The [Burn standards](../standards.mdx) describe naming,
+layout and style conventions; they are recommendations, not requirements of this specification.
+
+The reference implementation is the Burn toolchain, whose compiler is written in Burn. Every rule in this document
+was derived from that compiler and checked against it. Where the behaviour of the reference implementation is
+accidental, inconsistent between its backends or likely to change, this document says so and records it in
+[Annex C](./annex-c.mdx), [Annex D](./annex-d.mdx) or [Annex E](./annex-e.mdx) rather than presenting it as a
+guarantee.
+
+### How to read this document
+
+- Clauses are numbered (`4`, `4.2`, `4.2.3`). A reference such as "6.5.2" names a subclause.
+- Text marked **Note** is informative: it explains or points out consequences, and adds no requirements.
+- Text marked **Example** is informative. Examples are short, complete where possible, and show the result a
+  conforming implementation produces in comments (`// 42`).
+- Grammar productions use the notation of [1.5](./general.mdx#15-notation). The complete grammar is collected in
+  [Annex A](./annex-a.mdx).
+- Messages of diagnostics are quoted as the reference implementation prints them. Only the *existence* of a
+  diagnostic is required; its wording is a recommendation (see [1.4](./general.mdx#14-conformance)).
+
+## Contents
+
+| Clause | Title | Covers |
+| --- | --- | --- |
+| [1](./general.mdx) | General | scope, conformance, normative references, terms and definitions, notation |
+| [2](./lexical.mdx) | Lexical structure | source text, line terminators, comments, identifiers, keywords, literals, operators, statement termination |
+| [3](./syntax.mdx) | Syntax | the structure of files and the grammar of items, definitions, statements, expressions, types and patterns |
+| [4](./types.mdx) | Types | primitive, optional, array, map and function types, records, enums, interfaces, generics, identity, assignability, conversions, arithmetic |
+| [5](./declarations.mdx) | Declarations and scopes | modules and imports, visibility, name resolution, variables, constants, functions, structs, methods, statics, annotations, extensions |
+| [6](./expressions.mdx) | Expressions | every expression form, precedence, evaluation order, smart casts, null safety, `match`, lambdas, templates, indexing |
+| [7](./statements.mdx) | Statements | blocks, `if`, loops, jumps, `return`, `match`, `throw`, `try`, `unsafe`, `destroy`, `asm` |
+| [8](./memory.mdx) | Memory | object lifetime, reference counting, cycles, `destroy`, value types, the memory hazards a compiler rejects |
+| [9](./exceptions.mdx) | Errors and exceptions | runtime errors, `Result` and `?`, exceptions, `finally`, uncaught exceptions |
+| [10](./concurrency.mdx) | Concurrency | `async` functions, futures, `await`, ordering and data-race rules |
+| [11](./ffi.mdx) | Foreign function interface | `@Extern`, C types, calling conventions, dynamic loading, C calling Burn, raw memory |
+| [12](./execution.mdx) | Program execution | start-up, module initialization order, `main`, arguments, standard streams, exit status |
+| [13](./library.mdx) | Standard library | the built-in functions and every module under `std/`, with signatures and required behaviour |
+| [A](./annex-a.mdx) | Grammar (normative) | the complete grammar in one place |
+| [B](./annex-b.mdx) | Keywords and reserved words (normative) | reserved keywords, contextual keywords, built-in type names and annotation names |
+| [C](./annex-c.mdx) | Implementation-defined behaviour (normative) | everything an implementation chooses and documents |
+| [D](./annex-d.mdx) | Undefined and unspecified behaviour (normative) | everything this specification does not constrain, and open issues |
+| [E](./annex-e.mdx) | Portability (informative) | native x86-64 and arm64, bvm and JavaScript |
+| [F](./annex-f.mdx) | Required diagnostics (normative) | the errors a conforming implementation must report, with reference messages |
+| [G](./annex-g.mdx) | Version and changes (informative) | the version this document describes and the language changes it records |
+
+## Status
+
+This is the first edition of the specification. Burn `26.1` is published as *experimental*: later versions may
+change the language, and each version of this specification describes one version of the language. Annex G lists
+the changes.
