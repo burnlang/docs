@@ -65,6 +65,8 @@ print(total)
 - Every task runs on its own operating system thread, so tasks use several processor cores at once.
 - A task that is never awaited still runs to the end: the program waits for all running tasks before it exits.
 - A runtime error in a task stops the whole program with the error and exit code `1`, as in the main program.
+- An exception thrown in a task goes to whoever awaits its future. If nothing does, the program stops with
+  `uncaught exception ... in an async task that nothing awaited` when it ends.
 
 ```burn
 import "std/time"

@@ -20,12 +20,31 @@ print(toJSON(reply))
 
 | Function | Result |
 | --- | --- |
-| `parseJSON(text)`, `JSON.parse(text)` | the parsed value as `any`; stops with `invalid JSON` when the text is not JSON |
+| `JSON.parse(text)` | the parsed value as `any`; throws `JsonError` when the text is not JSON |
+| `parseJSON(text)` | the same, but stops the program with `invalid JSON` instead of throwing |
 | `toJSON(value)`, `JSON.stringify(value)` | compact JSON text for any value |
 | `JSON.get(value, key)` | the value under `key` of an object, `null` when the key is missing |
 | `JSON.at(value, index)` | the element at `index` of an array; stops when the index is out of bounds |
 | `JSON.isObject(value)` | whether `value` is an object, a `{string: any}` map |
 | `JSON.isArray(value)` | whether `value` is an array, an `[any]` list |
+
+## Invalid JSON
+
+`JSON.parse` throws a `JsonError` with a `message` and the byte `offset` where the text stops being JSON, so a
+program can handle bad input:
+
+```burn
+import "std/json"
+
+try {
+    JSON.parse("{\"a\": }")
+} catch (e: JsonError) {
+    print(e.offset, e.message)  // 6 invalid JSON: unexpected character at offset 6
+}
+```
+
+Both functions follow RFC 8259 strictly: control characters inside strings, unknown escapes such as `\q`, unpaired
+surrogate escapes, and numbers like `01`, `1.`, `.5` or `+1` are errors. Every target agrees on what is valid.
 
 ## How JSON maps to Burn
 
