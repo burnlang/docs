@@ -40,9 +40,9 @@
 </script>
 
 <svelte:head>
-  <title>{data.home ? 'Burn documentation' : `${data.page.title} · Burn`}</title>
+  <title>{data.home ? 'Burn' : `${data.page.title} · Burn`}</title>
   <meta name="description" content={data.page.description} />
-  <meta property="og:title" content={data.home ? 'Burn documentation' : data.page.title} />
+  <meta property="og:title" content={data.home ? 'Burn' : data.page.title} />
   <meta property="og:description" content={data.page.description} />
 </svelte:head>
 

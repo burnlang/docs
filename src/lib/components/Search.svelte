@@ -129,7 +129,7 @@
       class="dialog"
       role="dialog"
       aria-modal="true"
-      aria-label="Search the documentation"
+      aria-label="Search the site"
       tabindex="-1"
       onclick={(e) => e.stopPropagation()}
       onkeydown={onkeydown}
@@ -143,8 +143,8 @@
           bind:this={input}
           bind:value={query}
           type="search"
-          placeholder="Search the docs"
-          aria-label="Search the docs"
+          placeholder="Search Burn"
+          aria-label="Search Burn"
           autocomplete="off"
           spellcheck="false"
         />
