@@ -406,6 +406,39 @@ print(size(5))
 
 More: [match](../language/match.mdx)
 
+## `throw`
+
+*keyword*: stops the function with an exception, which goes up through the callers to the nearest `try` that catches
+it. The value is an `Exception` or a struct that extends it.
+
+```burn
+fun half(n: int): int {
+    if (n % 2 != 0) {
+        throw new Exception("${n} is odd")
+    }
+    return n / 2
+}
+```
+
+More: [exceptions](../language/errors.mdx#exceptions)
+
+## `try`, `catch`, `finally`
+
+*keyword*: `try` runs a block; `catch (e: T)` runs when the block throws an exception of type `T`, `catch (e)` for any
+exception; `finally` runs afterwards however the block ended.
+
+```burn
+try {
+    print(half(3))
+} catch (e) {
+    print("error:", e.message)
+} finally {
+    print("done")
+}
+```
+
+More: [exceptions](../language/errors.mdx#exceptions)
+
 ## `true`
 
 *keyword*: the `bool` value true.

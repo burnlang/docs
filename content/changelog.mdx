@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- Exceptions: `throw`, `try`, `catch` and `finally`, with `Exception` and your own structs that extend it.
+  Exceptions travel through calls, interface methods, function values and `await`, and an uncaught one stops the
+  program with its type, message and the line of the `throw` ([errors](./language/errors.mdx#exceptions)).
 - `lines` no longer gives an empty last line when the text ends with a line break, and `words` splits at tabs and line
   breaks as well as spaces ([std/strings](./stdlib/strings.mdx)).
 - New standard library modules: [`std/csv`](./stdlib/csv.mdx) (RFC 4180 with quoted fields and header rows),
