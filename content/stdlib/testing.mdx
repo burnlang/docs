@@ -118,8 +118,10 @@ FAIL expected 4 but got 3
 - `expectNear` fails when either number is `NaN`. Use it rather than `expectEqual` for results of `float` arithmetic.
 - Runtime errors are not exceptions: an index out of bounds, a failed `assert` or a `panic` inside a test stops the
   whole program, and the tests after it do not run.
-- Call `test` at the top level of the file. A `test` inside another test resets the outer test's state, so failures
-  before it are not counted for the outer test.
+- A `test` can run other tests inside it to group them. Each inner test prints its own result, and when one fails,
+  the outer test fails too.
+- An exception a test does not catch is reported with the type of the thrown object, for example
+  `uncaught exception ParseError: ...` for a struct that extends `Exception`.
 
 ## `finish` and the exit code
 

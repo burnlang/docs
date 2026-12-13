@@ -35,10 +35,10 @@ print(randomString(6, "abcdef0123456789"))
 ```
 
 ```text
-["10", "Q", "J", "K", "A"]
-Q ["J", "A"]
-2 false
-276971
+["J", "Q", "K", "10", "A"]
+J ["J", "Q"]
+1 false
+4b53be
 ```
 
 ## Numbers
@@ -90,7 +90,7 @@ print(randomString(4, "") == "", len(randomString(4, "xyz")))  // true 4
 
 - The generator is fast and good enough for games, simulations, sampling and tests, but its numbers can be predicted
   from earlier ones. Do not use it for passwords, tokens, keys or anything else that must stay secret.
-- A seeded sequence is the same on bvm and in native executables. The [JavaScript](../tooling/javascript.mdx)
-  build has a generator of its own, so the same seed gives other numbers there.
+- A seeded sequence is the same on bvm, in native executables and in the [JavaScript](../tooling/javascript.mdx)
+  build. The seed is mixed before use, so seeds that are close together (`1`, `2`, `3`) give unrelated sequences.
 - To test code that uses randomness, call `seed` at the start of the test, or check properties that hold for any
   result (the length of a shuffled array, that a picked item is in the array) instead of exact values.
