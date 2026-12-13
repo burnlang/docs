@@ -1,7 +1,8 @@
+import { deflateRawSync } from 'node:zlib';
 import GithubSlugger from 'github-slugger';
 import { Marked, type Tokens } from 'marked';
 import { createHighlighter, type LanguageRegistration } from 'shiki';
-import burnGrammar from './burn.tmLanguage.json';
+import burnGrammar from '../burn.tmLanguage.json';
 import bvmGrammar from './bvm.tmLanguage.json';
 import type { Heading, NavSection, Page, PageLink, SearchEntry } from '#lib/types.ts';
 
@@ -14,8 +15,14 @@ const SECTIONS: Record<string, string> = {
   stdlib: 'Standard library',
   tooling: 'Tools',
   internals: 'How Burn works',
-  bvm: 'The Burn VM'
+  bvm: 'The Burn VM',
+  guides: 'Guides'
 };
+
+/** The area of the site a section belongs to: the documentation, or the guides with their own navigation. */
+const GUIDES = 'guides';
+/** The groups of the guides, in the order the navigation and the start page show them. */
+const GUIDE_GROUPS = ['Programs', 'Writing Burn', 'Projects and tools', 'Native code'];
 
 const BLURBS: Record<string, string> = {
   language: 'The language itself: variables and types, functions and closures, match, structs and enums, generics, null safety, modules, async and inline assembly.',
@@ -69,7 +76,11 @@ const LANGS: Record<string, string> = {
   js: 'javascript',
   javascript: 'javascript',
   rust: 'rust',
-  rs: 'rust'
+  rs: 'rust',
+  c: 'c',
+  h: 'c',
+  python: 'python',
+  py: 'python'
 };
 
 const highlighter = await createHighlighter({
@@ -83,7 +94,9 @@ const highlighter = await createHighlighter({
     'yaml',
     'lua',
     'javascript',
-    'rust'
+    'rust',
+    'c',
+    'python'
   ]
 });
 
@@ -118,7 +131,7 @@ function parseFrontMatter(src: string): { meta: Record<string, string>; body: st
 
 function routeOf(file: string): string {
   const slug = file.replace(/^\/content\//, '').replace(/\.mdx$/, '');
-  return slug === 'index' ? '' : slug;
+  return slug === 'index' ? '' : slug.replace(/\/index$/, '');
 }
 
 export function href(slug: string, hash = ''): string {
@@ -126,6 +139,9 @@ export function href(slug: string, hash = ''): string {
 }
 
 function resolveLink(target: string, file: string): string {
+  if (/^\/(?!\/)/.test(target)) {
+    return `${base}${target}`;
+  }
   if (/^([a-z]+:|#|\/)/i.test(target)) {
     return target;
   }
@@ -150,9 +166,17 @@ function resolveLink(target: string, file: string): string {
   return target;
 }
 
-function highlight(code: string, lang: string): string {
+/** A link that opens `code` in the playground, with the program compressed into the hash like `share.ts` reads it. */
+export function playgroundLink(code: string): string {
+  return href('playground', `#code=${deflateRawSync(Buffer.from(code, 'utf8')).toString('base64url')}`);
+}
+
+function highlight(code: string, lang: string, play = false): string {
   const name = LANGS[lang];
   const label = lang || 'text';
+  const actions = play
+    ? `<div class="code-actions"><a class="open-play" href="${playgroundLink(code)}">Open in the playground</a></div>`
+    : '';
   const body = name
     ? highlighter.codeToHtml(code, {
         lang: name,
@@ -160,7 +184,7 @@ function highlight(code: string, lang: string): string {
         defaultColor: 'light'
       })
     : `<pre class="shiki plain"><code>${escapeHtml(code)}</code></pre>`;
-  return `<div class="code-block" data-lang="${escapeHtml(label)}"><button type="button" class="copy" aria-label="Copy code">Copy</button>${body}</div>`;
+  return `<div class="code-block" data-lang="${escapeHtml(label)}"><button type="button" class="copy" aria-label="Copy code">Copy</button>${body}${actions}</div>`;
 }
 
 function render(file: string, body: string): { html: string; headings: Heading[] } {
@@ -179,7 +203,8 @@ function render(file: string, body: string): { html: string; headings: Heading[]
         return `<h${token.depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${inner}</h${token.depth}>\n`;
       },
       code(token: Tokens.Code) {
-        return highlight(token.text, (token.lang ?? '').trim().split(/\s+/)[0]);
+        const info = (token.lang ?? '').trim().split(/\s+/);
+        return highlight(token.text, info[0], LANGS[info[0]] === 'burn' && info.includes('play'));
       },
       image(token: Tokens.Image) {
         const m = /\/images\/([^/?#]+\.svg)$/.exec(token.href);
@@ -207,7 +232,8 @@ function build(): Page[] {
   for (const [file, src] of Object.entries(sources)) {
     const { meta, body } = parseFrontMatter(src);
     const slug = routeOf(file);
-    const section = slug.includes('/') ? slug.slice(0, slug.indexOf('/')) : '';
+    const rel = file.replace(/^\/content\//, '');
+    const section = rel.includes('/') ? rel.slice(0, rel.indexOf('/')) : '';
     const { html, headings } = render(file, body);
     pages.push({
       slug,
@@ -216,6 +242,7 @@ function build(): Page[] {
       title: meta.title ?? slug,
       description: meta.description ?? '',
       order: Number(meta.order ?? 999),
+      group: meta.group ?? '',
       html,
       headings,
       text: stripTags(
@@ -238,9 +265,13 @@ export function sectionTitle(section: string): string {
   return SECTIONS[section] ?? section;
 }
 
+/** The navigation of the documentation, by section; the guides have their own. */
 export function navigation(): NavSection[] {
   const sections: NavSection[] = [];
   for (const p of pages) {
+    if (p.section === GUIDES) {
+      continue;
+    }
     let s = sections.find((x) => x.id === p.section);
     if (!s) {
       s = { id: p.section, title: sectionTitle(p.section), pages: [] };
@@ -251,8 +282,46 @@ export function navigation(): NavSection[] {
   return sections;
 }
 
-export function ordered(): PageLink[] {
-  return navigation().flatMap((s) => s.pages);
+/** The navigation of the guides: the start page, then the guides by their `group`. */
+export function guidesNavigation(): NavSection[] {
+  const sections: NavSection[] = [];
+  for (const p of pages) {
+    if (p.section !== GUIDES) {
+      continue;
+    }
+    const id = p.slug === GUIDES ? '' : p.group;
+    let s = sections.find((x) => x.id === id);
+    if (!s) {
+      s = { id, title: id === '' ? 'Guides' : id, pages: [] };
+      sections.push(s);
+    }
+    s.pages.push({ slug: p.slug, title: p.slug === GUIDES ? 'All guides' : p.title, href: href(p.slug) });
+  }
+  const rank = (id: string) => (id === '' ? -1 : GUIDE_GROUPS.indexOf(id) < 0 ? GUIDE_GROUPS.length : GUIDE_GROUPS.indexOf(id));
+  return sections.sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/** Whether a page belongs to the guides. */
+export function isGuide(p: Page): boolean {
+  return p.section === GUIDES;
+}
+
+/** The pages of the guides, with their descriptions, by group, for the start page of the guides. */
+export function guideGroups(): { title: string; guides: { title: string; description: string; href: string }[] }[] {
+  return guidesNavigation()
+    .filter((s) => s.id !== '')
+    .map((s) => ({
+      title: s.title,
+      guides: s.pages.map((l) => {
+        const p = pageBySlug(l.slug)!;
+        return { title: p.title, description: p.description, href: l.href };
+      })
+    }));
+}
+
+/** The pages in reading order, within the documentation or within the guides. */
+export function ordered(guides = false): PageLink[] {
+  return (guides ? guidesNavigation() : navigation()).flatMap((s) => s.pages);
 }
 
 export function pageBySlug(slug: string): Page | undefined {

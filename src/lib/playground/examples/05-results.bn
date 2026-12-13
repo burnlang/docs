@@ -1,0 +1,27 @@
+/** Errors a program expects: Result, ? and match. */
+import "std/result"
+
+fun parseAge(text: string): Result<int, string> {
+    if (!isInt(text)) {
+        return Result.Err("`${text}` is not a number")
+    }
+    var age = toInt(text)
+    if (age < 0 || age > 150) {
+        return Result.Err("${age} is not a believable age")
+    }
+    return Result.Ok(age)
+}
+
+fun ageNextYear(text: string): Result<int, string> {
+    var age = parseAge(text)?
+    return Result.Ok(age + 1)
+}
+
+fun main() {
+    for input in ["41", "abc", "200"] {
+        match ageNextYear(input) {
+            Result.Ok(n) => print("${input}: next year ${n}")
+            Result.Err(message) => print("${input}: ${message}")
+        }
+    }
+}

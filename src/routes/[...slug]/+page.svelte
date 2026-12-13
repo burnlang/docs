@@ -93,6 +93,23 @@
     <article class="prose">
       <p class="crumb">{data.section}</p>
       {@html data.page.html}
+      {#if data.guides}
+        {#each data.guides as group (group.title)}
+          <section class="guide-group">
+            <h2 id={group.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}>{group.title}</h2>
+            <ul class="guide-list">
+              {#each group.guides as g (g.href)}
+                <li>
+                  <a href={g.href}>
+                    <span class="guide-title">{g.title}</span>
+                    <span class="guide-text">{g.description}</span>
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      {/if}
       <footer>
         <nav class="pager" aria-label="Previous and next page">
           {#if data.prev}
@@ -181,6 +198,53 @@
 
   .toc li a.active {
     color: var(--accent-ink);
+  }
+
+  .guide-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+
+  .guide-list li {
+    padding: 0;
+    margin: 0;
+  }
+
+  .guide-list a {
+    display: block;
+    height: 100%;
+    padding: 0.9rem 1.05rem 1rem;
+    text-decoration: none;
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    transition: border-color 0.12s;
+  }
+
+  .guide-list a:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  .guide-title {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .guide-text {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--muted);
   }
 
   footer {
@@ -474,6 +538,10 @@
     .pager {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.2rem;
+    }
+
+    .guide-list {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .pager .next {

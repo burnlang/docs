@@ -1,0 +1,22 @@
+/** JSON: parse a document, read it safely and write a record back. */
+import "std/json"
+
+def type Book {
+    string title
+    int year
+}
+
+fun main() {
+    var doc = parseJSON("{\"books\": [{\"title\": \"Dune\", \"year\": 1965}, {\"title\": \"Neuromancer\", \"year\": 1984}]}")
+    var books = doc["books"]
+    if (books is [any]) {
+        for b in books {
+            var title = b["title"]
+            var year = b["year"]
+            if (title is string && year is int) {
+                print("${title} (${year})")
+            }
+        }
+    }
+    print(toJSON(Book { title: "Hyperion", year: 1989 }))
+}

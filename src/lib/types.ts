@@ -11,6 +11,8 @@ export interface Page {
   title: string;
   description: string;
   order: number;
+  /** Which group of the guides navigation the page is in. */
+  group: string;
   html: string;
   headings: Heading[];
   text: string;

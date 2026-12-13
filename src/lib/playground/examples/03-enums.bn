@@ -1,0 +1,31 @@
+/** Enums with data and match: a tiny calculator for expressions. */
+
+def enum Expr {
+    Num(value: int),
+    Add(left: Expr, right: Expr),
+    Mul(left: Expr, right: Expr),
+    Neg(inner: Expr)
+}
+
+fun eval(e: Expr): int {
+    return match e {
+        Expr.Num(v) => v
+        Expr.Add(a, b) => eval(a) + eval(b)
+        Expr.Mul(a, b) => eval(a) * eval(b)
+        Expr.Neg(x) => -eval(x)
+    }
+}
+
+fun show(e: Expr): string {
+    return match e {
+        Expr.Num(v) => "${v}"
+        Expr.Add(a, b) => "(${show(a)} + ${show(b)})"
+        Expr.Mul(a, b) => "${show(a)} * ${show(b)}"
+        Expr.Neg(x) => "-${show(x)}"
+    }
+}
+
+fun main() {
+    var e = Expr.Mul(Expr.Add(Expr.Num(2), Expr.Num(3)), Expr.Neg(Expr.Num(4)))
+    print("${show(e)} = ${eval(e)}")
+}

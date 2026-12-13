@@ -1,0 +1,258 @@
+---
+title: Async tasks
+description: Run HTTP requests at the same time, spread a computation over all processor cores, limit how many tasks run at once, and report errors from tasks.
+order: 4
+group: Writing Burn
+---
+
+# Async tasks
+
+Calling an [`async fun`](../language/async.mdx) starts it on a thread of its own and returns a `Future` at once;
+`await` waits for its result. This guide uses that for the two usual reasons: waiting for several slow things at the
+same time, and using every processor core for one computation.
+
+## Waiting for several requests at once
+
+Most of the time of an HTTP request is spent waiting for the server. Five requests one after another wait five times;
+five tasks wait once. This program looks up when five Burn releases were published:
+
+```burn
+import "std/http"
+import "std/json"
+
+async fun published(tag: string): string {
+    var r = HTTP.get("https://api.github.com/repos/burnlang/burn/releases/tags/${tag}")
+    if (r.statusCode != 200) {
+        return "${tag}: status ${r.statusCode}"
+    }
+    return "${tag}: ${JSON.get(parseJSON(r.body), "published_at")}"
+}
+
+fun main() {
+    [Future<string>] pending = []
+    for i in 2..7 {
+        pending.push(published("v26.1.0-experimental-${i}"))
+    }
+    for f in pending {
+        print(await f)
+    }
+}
+```
+
+```sh
+burn run releases.bn
+```
+
+```text
+v26.1.0-experimental-2: 2026-10-08T06:35:01Z
+v26.1.0-experimental-3: 2026-10-09T12:45:10Z
+v26.1.0-experimental-4: 2026-10-09T16:49:10Z
+v26.1.0-experimental-5: 2026-10-13T06:53:56Z
+v26.1.0-experimental-6: 2026-10-13T10:21:02Z
+```
+
+The first loop starts all five requests and the second waits for them in order, so the output is in the order the
+tasks were started, whichever finished first. On the computer this guide was written on, the five requests took
+0.7 seconds together; awaiting each one right after starting it (`print(await published(...))`) took 2.1 seconds.
+
+- The function is written like any other. Only `async` in front and `await` at the caller make it run in the
+  background.
+- `[Future<string>]` is an array of results still to come. Futures can be kept in variables, arrays and fields, and
+  awaited later.
+
+## Using every core
+
+A computation that can be split into independent parts can run on all cores. Counting the prime numbers below twenty
+million splits into ranges, one task per range:
+
+```burn
+import "std/process"
+
+fun isPrime(n: int): bool {
+    if (n < 2) {
+        return false
+    }
+    if (n % 2 == 0) {
+        return n == 2
+    }
+    var d = 3
+    while (d * d <= n) {
+        if (n % d == 0) {
+            return false
+        }
+        d += 2
+    }
+    return true
+}
+
+async fun countPrimes(from: int, to: int): int {
+    var count = 0
+    for n in from..to {
+        if (isPrime(n)) {
+            count += 1
+        }
+    }
+    return count
+}
+
+fun main() {
+    var limit = 20000000
+    var parts = 1
+    if (len(args()) > 0) {
+        parts = toInt(args()[0])
+    }
+    var size = limit / parts
+    [Future<int>] counts = []
+    for i in 0..parts {
+        var to = (i + 1) * size
+        if (i == parts - 1) {
+            to = limit
+        }
+        counts.push(countPrimes(i * size, to))
+    }
+    var total = 0
+    for c in counts {
+        total += await c
+    }
+    print("${total} primes below ${limit}, in ${parts} parts")
+}
+```
+
+```sh
+burn build primes.bn -o primes && ./primes 1 && ./primes 4 && ./primes 16
+```
+
+```text
+built primes
+1270607 primes below 20000000, in 1 parts
+1270607 primes below 20000000, in 4 parts
+1270607 primes below 20000000, in 16 parts
+```
+
+The answer is the same however the work is split. The time is not: on a computer with four cores, one part took
+6.8 seconds, four parts 2.4 seconds and sixteen parts 1.8 seconds. Small numbers are quicker to test than large ones,
+so with four equal ranges the last one takes longest while the other cores wait; more, smaller parts keep every core
+busy until the end.
+
+- Each task gets its own range and returns its own count, and `main` adds the counts after `await`. Tasks that share
+  nothing need no locks.
+- The compiler stops tasks from changing the same data at once: an array passed to an `async fun` cannot be used again
+  until the call is awaited, and an `async fun` cannot change global variables
+  ([sharing data](../language/async.mdx#sharing-data)).
+- Every task is an operating system thread. A few hundred are fine; for a million pieces of work, give each task a
+  range or a batch, as here.
+
+## A limited number at a time
+
+Servers do not like a client that opens a hundred connections at once. To keep at most a few requests running, start
+them in batches with `chunk` from [`std/list`](../stdlib/collections.mdx), and await each batch before starting the
+next:
+
+```burn
+import "std/list"
+import "std/math"
+import "std/time"
+
+async fun fetch(id: int): string {
+    sleep(100)
+    return "item ${id}"
+}
+
+fun main() {
+    var ids = range(1, 11)
+    [string] results = []
+    var start = nowMs()
+    for batch in chunk(ids, 4) {
+        [Future<string>] running = []
+        for id in batch {
+            running.push(fetch(id))
+        }
+        for f in running {
+            results.push(await f)
+        }
+        print("batch of ${len(batch)} done, ${len(results)} results")
+    }
+    var seconds = toFloat(nowMs() - start) / 1000.0
+    print("took about ${round(seconds * 10.0) / 10.0} s")
+}
+```
+
+```sh
+burn run batches.bn
+```
+
+```text
+batch of 4 done, 4 results
+batch of 4 done, 8 results
+batch of 2 done, 10 results
+took about 0.3 s
+```
+
+`fetch` stands in for a request that takes 0.1 s. Ten of them in batches of four take three rounds: about 0.3 seconds
+instead of one second.
+
+## Errors in tasks
+
+A runtime error in a task stops the whole program, as it would in `main`. For failures a program expects, return a
+[`Result`](../stdlib/result.mdx) from the task and handle it after `await`, like any other result:
+
+```burn
+import "std/http"
+import "std/result"
+
+async fun check(tag: string): Result<string, string> {
+    var r = HTTP.get("https://api.github.com/repos/burnlang/burn/releases/tags/${tag}")
+    if (r.statusCode == 0) {
+        return Result.Err("${tag}: no connection")
+    }
+    if (r.statusCode != 200) {
+        return Result.Err("${tag}: status ${r.statusCode}")
+    }
+    return Result.Ok(tag)
+}
+
+fun main() {
+    var tags = ["v26.1.0-experimental-2", "v26.1.0-nope", "v26.1.0-experimental-3"]
+    [Future<Result<string, string>>] pending = []
+    for t in tags {
+        pending.push(check(t))
+    }
+    var failed = 0
+    for f in pending {
+        match await f {
+            Result.Ok(tag) => print("ok    ${tag}")
+            Result.Err(e) => {
+                print("error ${e}")
+                failed += 1
+            }
+        }
+    }
+    print("${failed} of ${len(tags)} failed")
+}
+```
+
+```sh
+burn run checks.bn
+```
+
+```text
+ok    v26.1.0-experimental-2
+error v26.1.0-nope: status 404
+ok    v26.1.0-experimental-3
+1 of 3 failed
+```
+
+All tasks run to the end whether or not one of them fails, and the program decides afterwards what a failure means.
+
+## On each backend
+
+Native executables and `burn run` run each task on its own thread. The JavaScript backend, and so the
+[playground](/playground), runs an `async fun` to the end when it is called: programs give the same results there,
+but nothing runs at the same time ([on each backend](../language/async.mdx#on-each-backend)).
+
+## Where to go next
+
+- [Async](../language/async.mdx): the rules for futures and shared data.
+- [Making HTTP requests](./http.mdx): headers, tokens and errors.
+- [Fast data with def value](./values.mdx): the other half of making a computation fast.
+

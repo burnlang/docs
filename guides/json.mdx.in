@@ -1,0 +1,257 @@
+---
+title: Working with JSON
+description: Parse JSON into typed records with clear error messages, and write records, arrays and maps back out as JSON.
+order: 3
+group: Programs
+---
+
+# Working with JSON
+
+[`std/json`](../stdlib/json.mdx) has two functions that matter: `parseJSON(text)` turns JSON text into Burn values,
+and `toJSON(value)` turns Burn values into JSON text. This guide shows how to get from the loosely typed result of
+`parseJSON` to records with real types, with an error message that says exactly what is wrong when the input does not
+fit, and how to write JSON back out.
+
+## Reading values
+
+`parseJSON` returns `any`: an object becomes a `{string: any}` map, an array an `[any]`, and numbers, strings, booleans
+and `null` become `int` or `float`, `string`, `bool` and `null`. Check the type with `is` before using a value, and the
+compiler treats it as that type inside the `if` ([smart casts](../language/smart-casts.mdx)):
+
+@@file reply.bn play
+import "std/json"
+
+var text = "{\"city\": \"Lisbon\", \"temps\": [18, 21.5, 19], \"rain\": false}"
+var data = parseJSON(text)
+
+var city = JSON.get(data, "city")
+if (city is string) {
+    print("weather for", upper(city))
+}
+
+var temps = JSON.get(data, "temps")
+if (temps is [any]) {
+    var sum = 0.0
+    for t in temps {
+        if (t is int) {
+            sum += toFloat(t)
+        } else if (t is float) {
+            sum += t
+        }
+    }
+    print("average", sum / toFloat(len(temps)))
+}
+
+print("missing key:", JSON.get(data, "wind"))
+@@end
+
+@@run burn run reply.bn
+
+- `JSON.get(value, key)` gives `null` for a missing key, or when the value is not an object at all.
+- `18` is an `int` and `21.5` a `float`, so code that wants a number has to accept both.
+- Escaped quotes make JSON in a string literal hard to read. Real programs read it from a file or an HTTP response,
+  as the rest of this guide does.
+
+## From JSON to records
+
+Checking every value by hand gets long. For data with a known shape, write the shape down as a
+[`def type`](../language/types.mdx#def-type) and a function that converts the parsed value into it. Here is a stock
+list:
+
+@@file stock.json
+{
+  "warehouse": "Porto",
+  "items": [
+    {"sku": "LMP-1", "name": "Desk lamp", "qty": 4, "min": 10, "price": 24.9},
+    {"sku": "CHR-2", "name": "Chair", "qty": 31, "min": 12, "price": 59.5},
+    {"sku": "DSK-3", "name": "Oak desk", "qty": 2, "min": 3, "price": 189, "tags": ["oak", "large"]}
+  ]
+}
+@@end
+
+The program reads it into `[Item]` and prints what needs to be ordered. Each helper returns a
+[`Result`](../stdlib/result.mdx): the value, or an error message that names where in the file the problem is. `?`
+passes an error up to the caller, so `item` reads like a list of fields:
+
+@@file stock.bn
+import "std/fs"
+import "std/json"
+import "std/process"
+import "std/result"
+
+def type Item {
+    sku: string,
+    name: string,
+    qty: int,
+    min: int,
+    price: float,
+    tags: [string]
+}
+
+fun field(obj: any, key: string, at: string): Result<any, string> {
+    if (!JSON.isObject(obj)) {
+        return Result.Err("${at}: expected an object")
+    }
+    var v = JSON.get(obj, key)
+    if (v == null) {
+        return Result.Err("${at}: `${key}` is missing")
+    }
+    return Result.Ok(v)
+}
+
+fun text(obj: any, key: string, at: string): Result<string, string> {
+    var v = field(obj, key, at)?
+    if (v is string) {
+        return Result.Ok(v)
+    }
+    return Result.Err("${at}.${key}: expected a string, found ${toJSON(v)}")
+}
+
+fun whole(obj: any, key: string, at: string): Result<int, string> {
+    var v = field(obj, key, at)?
+    if (v is int) {
+        return Result.Ok(v)
+    }
+    return Result.Err("${at}.${key}: expected a whole number, found ${toJSON(v)}")
+}
+
+fun number(obj: any, key: string, at: string): Result<float, string> {
+    var v = field(obj, key, at)?
+    if (v is int) {
+        return Result.Ok(toFloat(v))
+    }
+    if (v is float) {
+        return Result.Ok(v)
+    }
+    return Result.Err("${at}.${key}: expected a number, found ${toJSON(v)}")
+}
+
+/** An optional list of strings: a missing key is an empty list. */
+fun texts(obj: any, key: string, at: string): Result<[string], string> {
+    var v = JSON.get(obj, key)
+    [string] out = []
+    if (v == null) {
+        return Result.Ok(out)
+    }
+    if (!(v is [any])) {
+        return Result.Err("${at}.${key}: expected a list")
+    }
+    for i, t in v as [any] {
+        if (!(t is string)) {
+            return Result.Err("${at}.${key}[${i}]: expected a string, found ${toJSON(t)}")
+        }
+        out.push(t as string)
+    }
+    return Result.Ok(out)
+}
+
+fun item(v: any, at: string): Result<Item, string> {
+    return Result.Ok(Item {
+        sku: text(v, "sku", at)?,
+        name: text(v, "name", at)?,
+        qty: whole(v, "qty", at)?,
+        min: whole(v, "min", at)?,
+        price: number(v, "price", at)?,
+        tags: texts(v, "tags", at)?
+    })
+}
+
+fun items(data: any): Result<[Item], string> {
+    var list = field(data, "items", "stock")?
+    if (!(list is [any])) {
+        return Result.Err("stock.items: expected a list")
+    }
+    [Item] out = []
+    for i, v in list as [any] {
+        out.push(item(v, "stock.items[${i}]")?)
+    }
+    return Result.Ok(out)
+}
+
+fun main() {
+    var path = "stock.json"
+    if (len(args()) > 0) {
+        path = args()[0]
+    }
+    match items(parseJSON(readFile(path))) {
+        Result.Ok(list) => {
+            for it in list {
+                if (it.qty < it.min) {
+                    var line = "order ${it.min - it.qty} x ${it.name} (${it.sku})"
+                    if (len(it.tags) > 0) {
+                        line += ", tags: ${join(it.tags, ", ")}"
+                    }
+                    print(line)
+                }
+            }
+        }
+        Result.Err(e) => {
+            eprint("${path}: ${e}")
+            exit(1)
+        }
+    }
+}
+@@end
+
+@@run burn run stock.bn
+
+Now break the file the way people do: a number written as a string.
+
+@@hidden sed 's/"qty": 31/"qty": "31"/' stock.json > broken.json
+
+@@run grep CHR broken.json; burn run stock.bn broken.json; echo "exit code $?"
+
+The message says which file, which item and which field, and what was there instead. That is the whole point of
+converting at the edge of the program: everything after `items` works with `Item`, and never has to check a type again.
+
+- `v as [any]` converts `v` to a list. After the `is` check above it cannot fail; on a value of another type, `as`
+  would stop the program ([smart casts](../language/smart-casts.mdx)).
+- A record literal like `Item { sku: ..., ... }` can use `?` in its fields; the first error returns from `item`.
+- Text that is not JSON at all stops `parseJSON` with a runtime error and exit code 1:
+
+@@hidden printf '{"items": [\n' > cut.json
+
+@@run burn run stock.bn cut.json; echo "exit code $?"
+
+## Writing JSON
+
+`toJSON` writes records, structs, arrays, maps, numbers, strings, booleans and `null`. Records become objects with
+their field names in the order they are declared:
+
+@@file order.bn play
+import "std/json"
+
+def type Line {
+    sku: string,
+    count: int
+}
+
+def type Order {
+    supplier: string,
+    lines: [Line],
+    urgent: bool,
+    note: string?
+}
+
+var order = Order {
+    supplier: "Nordic Wood",
+    lines: [Line { sku: "LMP-1", count: 6 }, Line { sku: "DSK-3", count: 1 }],
+    urgent: true,
+    note: null
+}
+print(toJSON(order))
+
+{string: any} summary = {"orders": 1, "items": 7, "suppliers": ["Nordic Wood"]}
+print(toJSON(summary))
+@@end
+
+@@run burn run order.bn
+
+`toJSON` writes compact JSON on one line, which is what programs want. To store it, pass it to `writeFile`; to read it
+back, `parseJSON` and the same kind of conversion as above.
+
+## Where to go next
+
+- [Making HTTP requests](./http.mdx): JSON from a web API.
+- [Error handling](./errors.mdx): more about `Result`, `?` and when to stop the program instead.
+- [std/json](../stdlib/json.mdx): every function and how each JSON type maps to Burn.

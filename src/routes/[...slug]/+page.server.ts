@@ -1,5 +1,14 @@
 import { error } from '@sveltejs/kit';
-import { installCommand, ordered, pageBySlug, pages, sectionSummaries, sectionTitle } from '#lib/server/content.ts';
+import {
+  guideGroups,
+  installCommand,
+  isGuide,
+  ordered,
+  pageBySlug,
+  pages,
+  sectionSummaries,
+  sectionTitle
+} from '#lib/server/content.ts';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
 export const entries: EntryGenerator = () => pages.map((p) => ({ slug: p.slug }));
@@ -19,7 +28,8 @@ export const load: PageServerLoad = ({ params }) => {
   if (!page) {
     error(404, 'This page does not exist');
   }
-  const list = ordered();
+  const guide = isGuide(page);
+  const list = ordered(guide);
   const i = list.findIndex((l) => l.slug === page.slug);
   const home = page.slug === '' ? homeParts(page.html) : null;
   return {
@@ -33,6 +43,7 @@ export const load: PageServerLoad = ({ params }) => {
     },
     home: home ? { intro: home.intro, sample: home.sample, install: installCommand(), sections: sectionSummaries() } : null,
     section: sectionTitle(page.section),
+    guides: page.slug === 'guides' ? guideGroups() : null,
     prev: i > 0 ? list[i - 1] : null,
     next: i >= 0 && i < list.length - 1 ? list[i + 1] : null
   };

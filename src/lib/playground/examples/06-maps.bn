@@ -1,0 +1,19 @@
+/** Maps and sorting: the most frequent words of a text. */
+import "std/strings"
+
+fun main() {
+    var text = "the quick brown fox jumps over the lazy dog the fox"
+    {string: int} counts = {}
+    for word in split(text, " ") {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    var words = keys(counts)
+    sort(words)
+    for word in words {
+        var n = counts[word] ?? 0
+        if (n > 1) {
+            print("${padRight(word, 6, " ")} ${repeat("*", n)}")
+        }
+    }
+    print("${len(words)} different words")
+}

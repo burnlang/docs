@@ -1,0 +1,17 @@
+/** Hello, Burn: variables, functions, loops and string templates. */
+import "std/list"
+
+fun greet(name: string): string {
+    return "Hello, ${name}!"
+}
+
+fun main() {
+    var language = "Burn"
+    for i in 1..=3 {
+        print("${i}. ${greet(language)}")
+    }
+    var squares = map([1, 2, 3, 4, 5], fun(n: int): int {
+        return n * n
+    })
+    print("squares: ${squares}")
+}

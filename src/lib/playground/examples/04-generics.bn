@@ -1,0 +1,50 @@
+/** Generics: a stack that holds any type, and a function that works on any array. */
+
+def struct Stack<T>() {
+    [T] items = []
+
+    fun push(item: T) {
+        items.push(item)
+    }
+
+    fun pop(): T? {
+        if (len(items) == 0) {
+            return null
+        }
+        return items.pop()
+    }
+
+    fun size(): int {
+        return len(items)
+    }
+}
+
+fun largest<T>(items: [T], bigger: fun(T, T): bool): T? {
+    if (len(items) == 0) {
+        return null
+    }
+    var best = items[0]
+    for item in items {
+        if (bigger(item, best)) {
+            best = item
+        }
+    }
+    return best
+}
+
+fun main() {
+    var words = new Stack<string>()
+    for w in ["one", "two", "three"] {
+        words.push(w)
+    }
+    print("${words.size()} words, the last is ${words.pop() ?? "none"}")
+
+    var longest = largest(["pear", "banana", "fig"], fun(a: string, b: string): bool {
+        return len(a) > len(b)
+    })
+    print("longest: ${longest ?? "none"}")
+    var biggest = largest([3, 9, 4], fun(a: int, b: int): bool {
+        return a > b
+    })
+    print("largest: ${biggest ?? 0}")
+}

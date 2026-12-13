@@ -1,0 +1,159 @@
+---
+title: Fast data with def value
+description: Store a million particles in one block of memory with def value, change them in place with for &p, and measure the difference against structs in a native build.
+order: 3
+group: Writing Burn
+---
+
+# Fast data with `def value`
+
+A program that works on many small pieces of data, such as particles, pixels, points or the rows of a table, spends
+much of its time on memory: allocating objects, following pointers to them and counting references. A
+[`def value`](../language/types.mdx#def-value) type avoids all three. A value is a record of numbers and bools that is
+copied instead of shared, and an array of values keeps them inline, one after another, like an array of structs in C.
+
+This guide simulates a million bouncing particles with values, then measures the same program written with a struct.
+
+## Values are copies
+
+The one thing to learn about values is that assigning one makes a copy. Everything else follows from it:
+
+@@file copies.bn play
+def value Point {
+    float32 x
+    float32 y
+}
+
+var a = Point { x: 1.0, y: 2.0 }
+var b = a
+b.x = 10.0
+print(a, b)
+
+[Point] points = [a, a, a]
+points[1].x = 5.0
+print(points)
+
+for p in points {
+    p.y = 0.0
+}
+print("for p:", points)
+
+for &p in points {
+    p.y = 0.0
+}
+print("for &p:", points)
+@@end
+
+@@run burn run copies.bn
+
+- `b = a` copies, so changing `b` leaves `a` alone. With a struct, both names would point to the same object.
+- `points[1].x = 5.0` writes into the array: an element of an array of values can be changed through its index.
+- `for p in points` gives each element as a copy, so changing `p` changes nothing. `for &p in points` makes `p` the
+  element itself ([changing elements in place](../language/control-flow.mdx#changing-elements-in-place)).
+
+## A million particles
+
+Each particle has a position and a velocity, four `float32` numbers, 16 bytes. Every step, gravity pulls the particles
+down, and those that reach the floor bounce back up with a little less speed:
+
+@@file particles.bn
+import "std/math"
+import "std/process"
+
+def value Particle {
+    float32 x
+    float32 y
+    float32 vx
+    float32 vy
+}
+
+fun start(n: int): [Particle] {
+    [Particle] ps = repeat([Particle { x: 0.0, y: 0.0, vx: 0.0, vy: 0.0 }], n)
+    for i in 0..n {
+        ps[i].vx = (i % 100) as float32 / 100.0
+        ps[i].vy = (i % 37) as float32 / 37.0
+    }
+    return ps
+}
+
+fun step(ps: [Particle]) {
+    for &p in ps {
+        p.vy -= 0.01
+        p.x += p.vx
+        p.y += p.vy
+        if (p.y < 0.0) {
+            p.y = -p.y
+            p.vy = -p.vy * 0.9
+        }
+    }
+}
+
+fun main() {
+    var n = 1000000
+    if (len(args()) > 0) {
+        n = toInt(args()[0])
+    }
+    var ps = start(n)
+    for s in 0..100 {
+        step(ps)
+    }
+    var highest = ps[0]
+    var sumY = 0.0
+    for &p in ps {
+        sumY += p.y
+        if (p.y > highest.y) {
+            highest = p
+        }
+    }
+    print("${n} particles after 100 steps")
+    print("average height", round(sumY / toFloat(n)))
+    print("highest", highest)
+}
+@@end
+
+@@run burn build particles.bn -o particles && ./particles
+
+- `repeat([value], n)` makes an array of `n` copies in one allocation. It is the fast way to make a large array of
+  values; pushing a million elements one by one would grow the array twenty times on the way.
+- `step` takes the array and changes its elements: arrays are shared, so the caller sees the changes, even though
+  each element is a value.
+- `highest = p` copies the particle. Later changes to the array would not change `highest`.
+
+## How much faster
+
+The same program written with a struct, `def struct Particle(x: float32, y: float32, vx: float32, vy: float32) {}`
+and a `for p in ps` loop, does the same work with an object per particle. Built with `burn build` and run with a
+million particles on a Linux x86-64 computer:
+
+| `Particle` is a | time | memory |
+| --- | --- | --- |
+| `def value` | 0.19 s | 18 MB |
+| `def struct` | 0.43 s | 59 MB |
+| `def type` (a record, replaced as a whole each step) | 0.58 s | 45 MB |
+
+The values take 16 MB for a million particles, exactly their fields; each struct object adds a 16-byte header, takes
+8 bytes per field and needs an 8-byte pointer in the array. Less memory also means fewer cache misses, which is most
+of the difference in time.
+
+## Native builds only
+
+The layout above is what native executables do. [bvm](../bvm/overview.mdx) (`burn run`) and the JavaScript backend
+keep values in their own way, and there a loop over values is slower than the same loop over structs: in the
+measurement above, `burn run` took two to three times as long with values as with structs, and JavaScript several times as
+long. Use `def value` for data that a native build works on in bulk, and measure.
+
+## When to use a value
+
+- The data is a few numbers or bools, and there is a lot of it: points, colors, particles, samples, matrix cells.
+- Each piece is independent: nothing needs to point at a particular particle and see its changes. For that, use a
+  struct.
+- Fields are numbers and `bool` only. Strings, arrays and other objects make it a [`def type`](../language/types.mdx#def-type)
+  or a struct.
+- Use the smallest number type that fits: `float32` instead of `float`, `uint8` for a color channel. In a native
+  build a value takes the size of its fields, so `def value Rgb { uint8 r uint8 g uint8 b }` is 3 bytes.
+
+## Where to go next
+
+- [Structs, interfaces and generics](./types.mdx): when data has behavior and identity.
+- [Native builds and cross-compiling](./native-builds.mdx): building and shipping the executable.
+- [Values in memory](../internals/values.mdx): how every kind of value is laid out.
