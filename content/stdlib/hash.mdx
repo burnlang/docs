@@ -1,0 +1,35 @@
+---
+title: std/hash
+description: SHA-256, CRC-32 and FNV-1a hashes.
+order: 29.7
+---
+
+# `std/hash`
+
+```burn
+import "std/hash"
+
+print(sha256("abc"))
+print(crc32(bytes("123456789")))
+print(fnv1a("burn"))
+```
+
+```text
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+3421780262
+18406711524864993944
+```
+
+| Function | Result |
+| --- | --- |
+| `sha256(text)` | the SHA-256 digest of the text's UTF-8 bytes, as 64 lowercase hex digits |
+| `sha256Bytes(data)` | the SHA-256 digest of `[uint8]`, as 32 bytes |
+| `crc32(data)` | the CRC-32 checksum (as in zip, gzip and PNG), a `uint32` |
+| `fnv1a(text)` | the 64-bit FNV-1a hash, a `uint64`: fast, for hash tables and fingerprints |
+
+## Details
+
+- The results are the same on bvm, in native executables and in JavaScript.
+- None of these is meant for storing passwords: SHA-256 is fast by design. Use a slow password hash from a C
+  library through [`@Extern`](../language/calling-c.mdx) for that.
+- To show `sha256Bytes` or other bytes as text, use `hexEncode` or `base64Encode` from [`std/encoding`](./encoding.mdx).

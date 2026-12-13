@@ -1,0 +1,39 @@
+---
+title: std/log
+description: Leveled log messages on standard error.
+order: 28.6
+---
+
+# `std/log`
+
+```burn
+import "std/log"
+
+Log.info("listening on port 8080")
+Log.debug("not shown: the level starts at info")
+Log.setLevel("debug")
+Log.debug("now shown")
+Log.warn("disk is 91% full")
+```
+
+The messages go to standard error:
+
+```text
+[INFO] listening on port 8080
+[DEBUG] now shown
+[WARN] disk is 91% full
+```
+
+| Function | Does |
+| --- | --- |
+| `Log.debug(message)`, `Log.info(message)`, `Log.warn(message)`, `Log.error(message)` | write the message if its level is on |
+| `Log.setLevel(name)` | sets the lowest level written: `debug`, `info`, `warn`, `error` or `off`; returns `false` for another name |
+| `Log.enabled(name)` | whether messages of that level are written, to skip building expensive messages |
+| `Log.showTimes(on)` | puts a millisecond timestamp in front of every message |
+
+## Details
+
+- The level starts at `info`, or at the level in the `BURN_LOG` environment variable: `BURN_LOG=debug ./server`.
+  `Log.setLevel` overrides it.
+- `Log.error` only writes; it doesn't stop the program. Use `panic` or `exit` for that.
+- Standard output stays free for the program's real output, so `./tool > out.txt` still shows the log.

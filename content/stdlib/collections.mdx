@@ -46,6 +46,15 @@ var byLength = ["pear", "fig", "apple"].sortBy(fun(s: string): int {
 | `zipWith(a, b, f)` | `f` applied to pairs of items |
 | `maxBy(items, key)`, `minBy(items, key)` | the item with the largest / smallest key |
 | `range(start, end)`, `fill(value, n)` | `[start, ..., end - 1]` / `n` copies of a value |
+| `flatMap(items, f)` | the arrays `f` returns, joined into one |
+| `takeWhile(items, test)`, `dropWhile(items, test)` | the items before the first that fails / from it on |
+| `findLast(items, test)` | the last match, or `null` |
+| `windows(items, size)` | every run of `size` neighbouring items: `windows([1, 2, 3], 2)` is `[[1, 2], [2, 3]]` |
+| `distinctBy(items, key)` | the first item for each key |
+| `associateBy(items, key)` | a map from each key to its (last) item |
+| `sumBy(items, f)` | the sum of the `int`s `f` returns |
+| `binarySearch(items, value)` | the index of `value` in a sorted `[int]`, or `-1` |
+| `rotate(items, n)` | the items shifted left by `n`: `rotate([1, 2, 3, 4], 1)` is `[2, 3, 4, 1]` |
 
 # `std/collections`
 
@@ -74,6 +83,7 @@ print(words.count("a"), words.mostCommon(1))
 | `Queue<T>` | `enqueue`, `dequeue`, `peek`, `size`, `isEmpty` (first in, first out) |
 | `Stack<T>` | `push`, `pop`, `peek`, `size`, `isEmpty` (last in, first out) |
 | `Counter<T>` | `add`, `addAll`, `count`, `mostCommon(n)`, `size` |
+| `PriorityQueue<T>(less)` | `push`, `pop`, `peek`, `size`, `isEmpty`; `pop` gives the item that `less` puts first (a binary heap) |
 
 `Set` and `Counter` keep values as map keys, so their values must be strings, ints, bools or enums.
 

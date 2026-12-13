@@ -1,0 +1,44 @@
+---
+title: std/url
+description: Splitting URLs into their parts, and reading and building query strings.
+order: 32.5
+---
+
+# `std/url`
+
+```burn
+import "std/url"
+
+var u = parseUrl("https://user@Example.com:8080/docs/intro?q=burn+lang&page=2#top")!!
+print(u.scheme, u.user, u.host, u.port, u.path, u.fragment)
+print(parseQuery(u.query))
+print(buildQuery({"q": "burn lang", "x": "a&b"}))
+u.port = -1
+print(formatUrl(u))
+```
+
+```text
+https user example.com 8080 /docs/intro top
+{"q": "burn lang", "page": "2"}
+q=burn%20lang&x=a%26b
+https://user@example.com/docs/intro?q=burn+lang&page=2#top
+```
+
+| Function | Result |
+| --- | --- |
+| `parseUrl(text)` | a `Url`, or `null` if the port is not a number |
+| `formatUrl(u)` | the URL text put back together |
+| `parseQuery(query)` | `{string: string}` with keys and values decoded; a leading `?` is skipped |
+| `buildQuery(params)` | `key=value` pairs joined with `&`, encoded |
+
+`Url` has the fields `scheme`, `user`, `host`, `port`, `path`, `query` and `fragment`. Parts a URL doesn't have are
+`""`, and `port` is `-1`.
+
+## Details
+
+- The scheme and host are lowercased; nothing else is changed or decoded. Decode a path with `urlDecode(path, false)`
+  from [`std/encoding`](./encoding.mdx).
+- IPv6 hosts keep their brackets: `parseUrl("http://[::1]:80/")!!.host` is `"[::1]"`.
+- Text without `://` is read as a path with an optional query and fragment, and `//host/path` as a URL without a
+  scheme.
+- In `parseQuery`, `+` is a space, a key without `=` gets `""`, and when a key repeats the last value wins.

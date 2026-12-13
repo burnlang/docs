@@ -1,0 +1,36 @@
+---
+title: std/maps
+description: Transforming, filtering, merging and counting with maps.
+order: 24.5
+---
+
+# `std/maps`
+
+```burn
+import "std/maps"
+
+var stock = {"apple": 3, "pear": 0, "plum": 7}
+print(mapValues(stock, fun(n: int): string { return n + " left" }))
+print(filterMap(stock, fun(k: string, n: int): bool { return n > 0 }))
+print(merge(stock, {"pear": 5, "fig": 2}))
+print(invert({"a": 1, "b": 2}), countBy(["x", "y", "x"]), sortedKeys({"b": 1, "a": 2}))
+```
+
+```text
+{"apple": "3 left", "pear": "0 left", "plum": "7 left"}
+{"apple": 3, "plum": 7}
+{"apple": 3, "pear": 5, "plum": 7, "fig": 2}
+{1: "a", 2: "b"} {"x": 2, "y": 1} ["a", "b"]
+```
+
+| Function | Result |
+| --- | --- |
+| `mapValues(m, f)` | the same keys, with `f` applied to every value |
+| `filterMap(m, keep)` | the entries for which `keep(key, value)` is true |
+| `merge(a, b)` | the entries of both; where both have a key, `b`'s value wins |
+| `invert(m)` | values and keys swapped; for repeated values the last key wins |
+| `countBy(items)` | how often each item of an array appears |
+| `sortedKeys(m)` | the keys in sorted order |
+
+Every function returns a new map and keeps insertion order. To group the items of an array by a key, use
+`groupBy` from [`std/list`](./collections.mdx).

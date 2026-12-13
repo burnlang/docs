@@ -1,0 +1,39 @@
+---
+title: std/encoding
+description: Base64, hexadecimal and URL percent-encoding.
+order: 29.6
+---
+
+# `std/encoding`
+
+```burn
+import "std/encoding"
+
+var e = base64Encode(bytes("héllo"))
+print(e, fromBytes(base64Decode(e)!!))
+print(hexEncode(bytes("hi\n")), hexDecode("6869"))
+print(urlEncode("a b&c=é"), urlDecode("a%20b+c", true))
+```
+
+```text
+aMOpbGxv héllo
+68690a [104, 105]
+a%20b%26c%3D%C3%A9 a b c
+```
+
+| Function | Result |
+| --- | --- |
+| `base64Encode(data)` | Base64 text with `=` padding (RFC 4648) |
+| `base64UrlEncode(data)` | URL-safe Base64: `-` and `_` instead of `+` and `/`, no padding |
+| `base64Decode(text)` | the bytes, or `null` if the text is not Base64 |
+| `hexEncode(data)` | two lowercase hex digits per byte |
+| `hexDecode(text)` | the bytes, or `null` for an odd length or a character that isn't hex |
+| `urlEncode(text)` | the text with every byte except letters, digits and `-_.~` as `%XX` |
+| `urlDecode(text, plusIsSpace)` | the decoded text, or `null` for a broken `%` escape; `plusIsSpace` reads `+` as a space, as in form data |
+
+## Details
+
+- The encoders take `[uint8]`; use `bytes(text)` for text, and `fromBytes(data)` to turn decoded bytes back into text.
+- `base64Decode` accepts both alphabets, with or without padding, and skips whitespace, so it reads MIME-style
+  Base64 split over several lines.
+- For whole URLs and query strings, see [`std/url`](./url.mdx).
