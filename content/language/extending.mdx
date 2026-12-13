@@ -107,7 +107,8 @@ for s in shapes {
 }
 ```
 
-- Interfaces only declare methods: no fields, no bodies, no type parameters, and an interface cannot extend another.
+- Interfaces only declare methods: no fields and no bodies, and an interface cannot extend another. They can take
+  type parameters, as in `def interface Source<T>`.
   Shared code goes into a function that takes the interface, or into an
   [abstract struct](./structs-and-interfaces.mdx#abstract-structs).
 - A struct can implement any number of interfaces: `def struct Doc(text: string) :: Printable, Saveable { ... }`.
