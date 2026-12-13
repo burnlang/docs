@@ -33,6 +33,26 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
   type-checked nor compiled, which keeps build times and executables small as the library grows.
 - `toInt` and `toFloat` accept the sized integer types (`uint8`, `int32` and the others).
 - `burn run file.bn -- args` no longer passes the `--` to the program, the same as `burn run -p name -- args`.
+- `JSON.parse` throws a `JsonError` with the offset of the problem, which `catch` can handle; `parseJSON` still stops
+  the program. Both now reject control characters in strings, unknown escapes, unpaired surrogates and malformed
+  numbers, and JSON floats like `1.0` stay floats on JavaScript ([std/json](./stdlib/json.mdx#invalid-json)).
+- Converting a float to an integer (`as int`, `toInt`, `floor`, `ceil`, `round`) is checked: NaN, infinities and
+  values out of range stop the program instead of giving a wrong number. Math functions accept sized numbers.
+- An exception in an `async` task that nothing awaits stops the program when it ends instead of disappearing.
+- `finally` runs when `?` returns from inside a `try`, `try` with only `finally` is allowed, and `throw e` in a
+  `catch` keeps the line where `e` was first thrown. A test in `std/testing` that throws fails instead of stopping
+  the whole run.
+- `x is I` works between two interfaces and narrows `x`; an abstract struct can call the methods of an interface it
+  leaves to its subclasses.
+- Import aliases work in more places: struct headers (`: L.Shape(...)`) and generic enum variants (`m is L.Maybe.Some`,
+  `match` arms).
+- A closure that changes a field of a captured `def value` variable changes the variable itself.
+- Standard library fixes: `padLeft`/`padRight` are linear, `parseUrl` rejects bad ports, `formatBytes` never prints
+  `1024.0 KB`, `Math.powInt` rejects negative exponents, `Math.gcd` handles negative numbers, `Date.format` pads
+  years to four digits, `Time.parse` reads long fractions, `formatFloat` and `Math.roundTo` handle huge values, and
+  `expectNear` fails on NaN. On JavaScript, `min`/`max` ignore NaN as on the other targets.
+- Formatter: keeps `/* */` comments in the middle of a line and strings inside `${}`, and leaves files with syntax
+  errors alone. `burn test <filter>` fails when no test matches, and `burn fix` no longer rewrites `==` to `=`.
 
 ## 26.1.0-experimental-10
 

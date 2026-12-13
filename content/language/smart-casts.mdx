@@ -47,6 +47,17 @@ fun play(a: Animal): string {
 }
 ```
 
+and between two interfaces, when the object behind one may also implement the other:
+
+```burn
+fun describe(n: Named): string {
+    if (n is Loud) {
+        return n.shout()
+    }
+    return n.name()
+}
+```
+
 ## Nullable types
 
 A plain `string` can never be `null`. Add `?` to allow it:

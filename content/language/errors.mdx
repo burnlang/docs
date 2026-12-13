@@ -241,9 +241,11 @@ done
 - `finally` runs however the `try` ends: normally, by an exception, or by `return`, `break` or `continue`. An
   exception that no `catch` took goes on after it.
 - `throw e` inside a `catch` passes the exception on; it keeps the place it was first thrown.
-- An exception thrown in an `async` function is thrown again at the `await` of its future.
+- An exception thrown in an `async` function is thrown again at the `await` of its future. If nothing awaits that
+  future, the program stops when it ends with `uncaught exception ... in an async task that nothing awaited`.
 - An exception that nothing catches stops the program with `uncaught exception ConfigError: ...` and the line of the
-  `throw`, and exit code `1`.
+  `throw`, and exit code `1`. A test in `std/testing` that throws fails with that exception instead.
+- Some standard library functions throw their own exceptions, such as `JSON.parse`, which throws `JsonError`.
 
 Exceptions work on every target: bvm, native code and JavaScript. A program that never uses `throw` pays nothing for
 them; in one that does, each call to a function that can throw is followed by one check.

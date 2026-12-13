@@ -69,6 +69,11 @@ float32 f = 3.75
 int8 whole = f as int8         // 3, the fraction is dropped
 ```
 
+Converting a float to an integer type drops the fraction and is checked like every narrowing: `NaN`, the infinities
+and values outside the target type stop the program with `cannot convert ... to int`. The same holds for `toInt`,
+`floor`, `ceil` and `round` on floats. These math functions also take the sized number types directly, so
+`sqrt(x)` works when `x` is an `int32` or a `float32`.
+
 For hashes and checksums, where wrapping around is the point, use `wrappingAdd`, `wrappingSub` and `wrappingMul`:
 
 ```burn
