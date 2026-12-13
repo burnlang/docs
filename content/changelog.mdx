@@ -71,6 +71,9 @@ The first stable release. Code written for 26.1.0 keeps compiling and working wi
 - A `test` in `std/testing` can run tests inside it; `maxBy` and `minBy` call the key function once per item; and
   using a standard library function without its import (`joinPath`, `items.map`) names the module and offers the
   import.
+- An empty `[]` or `{}` inside an array or map literal takes its type from the other items, so
+  `flatten([[1], [], [3]])` and `{"x": [1, 2], "y": []}` compile. An error inside a standard library generic made
+  for a call (such as `groupBy` with a `float` key) is reported at that call instead of inside the standard library.
 - New reference pages for [`std/list`](./stdlib/list.mdx), [`std/path`](./stdlib/path.mdx),
   [`std/random`](./stdlib/random.mdx), [`std/testing`](./stdlib/testing.mdx) and
   [`std/exception`](./stdlib/exception.mdx).
