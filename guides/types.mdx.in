@@ -1,0 +1,347 @@
+---
+title: Structs, interfaces and generics
+description: Model a shop checkout with an abstract struct, an interface with several implementations, a generic catalog and a generic function, and see how the pieces fit.
+order: 2
+group: Writing Burn
+---
+
+# Structs, interfaces and generics
+
+This guide builds the checkout of a small shop, one piece at a time: products that are taxed differently, a cart,
+discounts that each work their own way, and a catalog to look things up in. Each piece uses a different tool:
+
+| Piece | Tool |
+| --- | --- |
+| products | an abstract struct with two structs that extend it |
+| cart lines | a record (`def type`) |
+| discounts | an interface with three implementations |
+| catalog | a generic struct |
+| choosing the best discount | a generic function |
+
+The reference pages explain each tool in full: [structs and interfaces](../language/structs-and-interfaces.mdx),
+[types](../language/types.mdx) and [generics](../language/generics.mdx). All the pieces go into one file, `shop.bn`,
+and the whole program runs in the playground.
+
+## Products
+
+Every product has a name and a price, and food is taxed at 7% while everything else is taxed at 19%. An abstract
+struct holds what all products share and leaves `taxRate` to the structs that extend it. Prices are in cents, so that
+money adds up exactly:
+
+@@append shop.bn
+import "std/math"
+import "std/strings"
+
+fun money(cents: int): string {
+    return "${cents / 100}.${padLeft(toString(cents % 100), 2, "0")}"
+}
+
+def abstract struct Product(name: string, price: int) {
+    abstract fun taxRate(): int
+
+    fun tax(): int {
+        return (price * taxRate() + 50) / 100
+    }
+}
+
+def struct Food(name: string, price: int) :: Product(name, price) {
+    fun taxRate(): int {
+        return 7
+    }
+}
+
+def struct Gadget(name: string, price: int) :: Product(name, price) {
+    fun taxRate(): int {
+        return 19
+    }
+}
+@@end
+
+- `::` after a struct names an abstract struct or an interface it builds on; `Product(name, price)` passes the
+  constructor arguments on.
+- `tax` is written once in `Product` and calls `taxRate`, which each product type answers for itself. `+ 50` before
+  dividing by 100 rounds to the nearest cent.
+- A `Product` cannot be created with `new`, only a `Food` or a `Gadget`, and both can be used wherever a `Product`
+  is expected.
+
+## The cart
+
+A cart line is plain data, a product and a count, so it is a record. The cart itself has behavior, so it is a struct:
+
+@@append shop.bn
+def type Line {
+    product: Product,
+    count: int
+}
+
+def struct Cart {
+    [Line] lines = []
+
+    fun add(product: Product, count: int) {
+        lines.push(Line { product: product, count: count })
+    }
+
+    fun subtotal(): int {
+        var sum = 0
+        for l in lines {
+            sum += l.product.price * l.count
+        }
+        return sum
+    }
+
+    fun tax(): int {
+        var sum = 0
+        for l in lines {
+            sum += l.product.tax() * l.count
+        }
+        return sum
+    }
+
+    fun countOf(name: string): int {
+        var n = 0
+        for l in lines {
+            if (l.product.name == name) {
+                n += l.count
+            }
+        }
+        return n
+    }
+}
+@@end
+
+`Cart` has no constructor parameters, so it is written without parentheses and created with `new Cart()`. Its field
+`lines` starts as an empty array.
+
+## Discounts
+
+A shop has several kinds of discount, and the checkout should not care which one it applies. An interface says what
+every discount can do, and each kind is a struct that implements it:
+
+@@append shop.bn
+def interface Discount {
+    fun label(): string
+    fun amount(cart: Cart): int
+}
+
+/** A percentage off the whole order, from a minimum order value on. */
+def struct PercentOff(percent: int, minimum: int) :: Discount {
+    fun label(): string {
+        return "${percent}% off orders over ${money(minimum)}"
+    }
+
+    fun amount(cart: Cart): int {
+        if (cart.subtotal() < minimum) {
+            return 0
+        }
+        return cart.subtotal() * percent / 100
+    }
+}
+
+/** Every third item of one product is free. */
+def struct ThreeForTwo(product: Product) :: Discount {
+    fun label(): string {
+        return "3 for 2 on ${product.name}"
+    }
+
+    fun amount(cart: Cart): int {
+        return cart.countOf(product.name) / 3 * product.price
+    }
+}
+
+/** A fixed amount off, with a code. */
+def struct Coupon(code: string, value: int) :: Discount {
+    fun label(): string {
+        return "coupon ${code}"
+    }
+
+    fun amount(cart: Cart): int {
+        return min(value, cart.subtotal())
+    }
+}
+@@end
+
+The three have nothing in common but the two methods, and that is all the interface asks for. The compiler checks that
+each struct has both, with the same parameter and result types.
+
+## A catalog
+
+The shop looks up products by name and discounts by code. Instead of writing the same lookup twice, write it once for
+any type `T`:
+
+@@append shop.bn
+def struct Catalog<T>() {
+    {string: T} items = {}
+
+    fun add(key: string, item: T) {
+        items[key] = item
+    }
+
+    fun find(key: string): T? {
+        return items[key]
+    }
+
+    fun names(): [string] {
+        var names = keys(items)
+        sort(names)
+        return names
+    }
+}
+@@end
+
+`new Catalog<Product>()` and `new Catalog<Discount>()` are two separate types, each with the methods above for its own
+`T`. The compiler makes a copy of the code for each, so a generic struct is as fast as one written for a single type.
+
+## Choosing the best discount
+
+The checkout applies the one discount that saves the most. Finding the item with the highest score is a job for a
+generic function: it does not care whether the items are discounts, products or numbers, as long as the caller says
+how to score one:
+
+@@append shop.bn
+fun best<T>(items: [T], score: fun(T): int): T? {
+    T? top = null
+    var topScore = 0
+    for item in items {
+        var s = score(item)
+        if (s > topScore) {
+            top = item
+            topScore = s
+        }
+    }
+    return top
+}
+@@end
+
+`best` returns `null` when no item scores above zero, so the result type is `T?`. (`maxBy` from
+[`std/list`](../stdlib/collections.mdx) does nearly the same; writing it shows how little a generic function needs.)
+
+## The checkout
+
+Now `main` puts it together:
+
+@@append shop.bn
+fun receipt(cart: Cart, offers: [Discount]) {
+    for l in cart.lines {
+        var cost = l.product.price * l.count
+        print("${padRight(l.product.name, 14, " ")} ${l.count} x ${padLeft(money(l.product.price), 6, " ")} ${padLeft(money(cost), 8, " ")}")
+    }
+    print("${padRight("subtotal", 32, " ")}${padLeft(money(cart.subtotal()), 8, " ")}")
+    var saved = 0
+    var chosen = best(offers, fun(d: Discount): int { return d.amount(cart) })
+    if (chosen != null) {
+        saved = chosen.amount(cart)
+        print("${padRight(chosen.label(), 32, " ")}${padLeft("-" + money(saved), 8, " ")}")
+    }
+    print("${padRight("tax in the prices", 32, " ")}${padLeft(money(cart.tax()), 8, " ")}")
+    print("${padRight("total", 32, " ")}${padLeft(money(cart.subtotal() - saved), 8, " ")}")
+}
+
+fun main() {
+    var products = new Catalog<Product>()
+    products.add("coffee", new Food("Coffee beans", 1290))
+    products.add("mug", new Gadget("Mug", 850))
+    products.add("grinder", new Gadget("Hand grinder", 4900))
+
+    var codes = new Catalog<Discount>()
+    codes.add("WELCOME5", new Coupon("WELCOME5", 500))
+
+    var cart = new Cart()
+    cart.add(products.find("coffee")!!, 3)
+    cart.add(products.find("mug")!!, 2)
+
+    [Discount] offers = [new PercentOff(15, 10000), new ThreeForTwo(products.find("coffee")!!)]
+    var code = codes.find("WELCOME5")
+    if (code != null) {
+        offers.push(code)
+    }
+    receipt(cart, offers)
+
+    print("")
+    cart.add(products.find("grinder")!!, 1)
+    receipt(cart, offers)
+
+    print("")
+    var small = new Cart()
+    small.add(products.find("grinder")!!, 1)
+    small.add(products.find("mug")!!, 1)
+    receipt(small, offers)
+
+    print("")
+    print("products:", join(products.names(), ", "))
+}
+@@end
+
+@@run burn run shop.bn
+
+@@playlink shop.bn Open the whole program in the playground
+
+- After `if (chosen != null)`, `chosen` is a `Discount`, not a `Discount?`, so its methods can be called directly
+  ([smart casts](../language/smart-casts.mdx)).
+- The lambda passed to `best` reads `cart` from the function around it ([closures](../language/functions.mdx)).
+- `products.find("coffee")!!` says the product is there; if it were not, the program would stop with a runtime error
+  at that line, which is right for a name written in the program itself. For a name typed by a user, check for `null`
+  instead.
+- The first order gets the 3 for 2 offer (one bag of coffee free). After the grinder is added, the order is over
+  100.00 and 15% off saves more. The small order is under 100.00 and has no coffee, so the coupon is the best it
+  gets.
+
+## Adding a kind of discount
+
+The checkout never names a discount type, so a new kind needs no change anywhere else: write a struct that implements
+`Discount` and add it to the offers. A free mug with every grinder:
+
+
+@@replace shop.bn /** A fixed amount off, with a code. */
+/** A product for free when another one is bought. */
+def struct FreeWith(bought: Product, gift: Product) :: Discount {
+    fun label(): string {
+        return "free ${gift.name} with ${bought.name}"
+    }
+
+    fun amount(cart: Cart): int {
+        return min(cart.countOf(bought.name), cart.countOf(gift.name)) * gift.price
+    }
+}
+
+/** A fixed amount off, with a code. */
+def struct Coupon(code: string, value: int) :: Discount {
+    fun label(): string {
+        return "coupon ${code}"
+    }
+
+    fun amount(cart: Cart): int {
+        return min(value, cart.subtotal())
+    }
+}
+@@end
+
+@@hidden sed -i 's|^    \[Discount\] offers = \[new PercentOff(15, 10000), new ThreeForTwo(products.find("coffee")!!)\]|    [Discount] offers = [new PercentOff(15, 10000), new ThreeForTwo(products.find("coffee")!!), new FreeWith(products.find("grinder")!!, products.find("mug")!!)]|' shop.bn && grep -q FreeWith\(products shop.bn
+
+and in `main`:
+
+```burn
+    [Discount] offers = [new PercentOff(15, 10000), new ThreeForTwo(products.find("coffee")!!), new FreeWith(products.find("grinder")!!, products.find("mug")!!)]
+```
+
+The small order now gets the free mug, which is worth more than the coupon:
+
+@@output burn run shop.bn | tail -8
+
+## When to use which
+
+- A **record** (`def type`) for data without behavior of its own: it is compared by value and printed with its fields.
+- A **struct** when the data has methods, or identity: two carts with the same lines are still two carts.
+- An **abstract struct** when related types share fields and code, and differ in a few methods.
+- An **interface** when unrelated types should be usable in the same place. Code that takes the interface works with
+  types written later.
+- **Generics** when the same code works for many types. Prefer them to `any`: the compiler checks every use, and the
+  code runs as fast as if it were written for one type.
+
+For many small values of numbers, such as points or pixels, `def value` types are faster still; see
+[fast data with def value](./values.mdx).
+
+## Where to go next
+
+- [Error handling](./errors.mdx): a `Result` from `find` instead of `!!`.
+- [Testing](./testing.mdx): tests for each discount.
+- [Enums](../language/enums.mdx): when the kinds are fixed, an enum with a `match` is an alternative to an interface.

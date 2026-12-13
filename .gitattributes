@@ -10,3 +10,4 @@
 *.css text eol=lf
 
 *.png binary
+static/playground/burn-compiler.js linguist-generated=true

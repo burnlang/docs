@@ -1,0 +1,305 @@
+---
+title: Calling C and shared libraries
+description: Call your own C code from a native Burn program, pass strings and arrays through memory, load a shared library like zlib while the program runs, and handle a library that is missing.
+order: 1
+group: Native code
+---
+
+# Calling C and shared libraries
+
+Native Burn programs can call C functions: your own C code, the C library, and any shared library on the system.
+[Calling C](../language/calling-c.mdx) is the reference for `@Extern`; this guide walks through the cases that come up
+in practice, from linking an object file to loading a library that may not be installed.
+
+Everything here needs a native build (`burn build`, or `burn run --native`), a C compiler for your own C code, and
+[unsafe code](../language/unsafe.mdx): nothing checks what a C function does with memory, so every call is inside an
+`unsafe` block.
+
+## A C function of your own
+
+Here is some C code to call:
+
+```c
+#include <stddef.h>
+
+double mean(const double *xs, long n) {
+    if (n == 0) return 0.0;
+    double sum = 0.0;
+    for (long i = 0; i < n; i++) sum += xs[i];
+    return sum / n;
+}
+
+long count_vowels(const char *s) {
+    long n = 0;
+    for (; *s; s++) {
+        switch (*s | 0x20) {
+            case 'a': case 'e': case 'i': case 'o': case 'u': n++;
+        }
+    }
+    return n;
+}
+```
+
+`@Extern("name")` on a function without a body declares a C function. Parameters are `int` (a 64-bit integer, also
+used for addresses), `float` (a C `double`), sized integers like `Int32`, and `bool`:
+
+```burn
+import "std/memory"
+
+@Extern("mean")
+fun cMean(xs: int, n: int): float
+
+@Extern("count_vowels")
+fun cCountVowels(s: int): int
+
+/** The average of the numbers, computed in C. */
+fun mean(xs: [float]): float {
+    unsafe {
+        var block = Memory.alloc(8 * len(xs))
+        for i, x in xs {
+            Memory.storeFloat(block + 8 * i, x)
+        }
+        var result = cMean(block, len(xs))
+        Memory.free(block)
+        return result
+    }
+}
+
+/** The number of vowels, counted in C. */
+fun countVowels(text: string): int {
+    unsafe {
+        var b = bytes(text)
+        var s = Memory.alloc(len(b) + 1)
+        for i, byte in b {
+            Memory.store8(s + i, byte as int)
+        }
+        var n = cCountVowels(s)
+        Memory.free(s)
+        return n
+    }
+}
+
+fun main() {
+    print(mean([2.0, 4.0, 9.0]))
+    print(countVowels("Burn calls C"))
+}
+```
+
+Compile the C file to an object file and link it into the program with `--link`:
+
+```sh
+cc -c stats.c -o stats.o && burn build app.bn --link stats.o -o app && ./app
+```
+
+```text
+built app
+5.0
+2
+```
+
+- C knows nothing about Burn's strings and arrays, so the Burn side copies them into a block from
+  [`std/memory`](../stdlib/memory.mdx) in the layout C expects: eight bytes per `double`, and the UTF-8 bytes of the
+  string followed by a zero byte. `Memory.alloc` returns zeroed memory, so the zero at the end is already there.
+- `mean` and `countVowels` are ordinary safe functions with all the `unsafe` code inside. The rest of the program
+  calls them like any other function and never sees an address. Keep it that way: one small layer that talks to C.
+- In a project, put the object file in `burn.toml` instead of passing `--link` each time:
+  `link = ["vendor/stats.o"]` under `[package]`.
+
+## Without a native build
+
+bvm and the JavaScript backend cannot call C. The program still compiles there, and calling a C function is a runtime
+error that names it:
+
+```sh
+burn run app.bn; echo "exit code $?"
+```
+
+```text
+runtime error: `cMean` is the C function `mean` (@Extern), which only exists in native executables
+ --> app.bn:4:5
+  |
+4 | fun cMean(xs: int, n: int): float
+  |     ^
+exit code 1
+```
+
+Most programs that call C are only ever built natively. [On each target](../language/calling-c.mdx#on-each-target)
+lists what every backend does with `@Extern`.
+
+## A shared library you build
+
+A shared library is loaded when the program runs instead of being linked into it. Build the same C file as one:
+
+```sh
+cc -shared -fPIC stats.c -o libstats.so && ls *.so
+```
+
+```text
+libstats.so
+```
+
+and say where each function comes from with `lib:`. Nothing is linked, so the build needs no `--link`:
+
+```burn
+import "std/memory"
+
+@Extern("mean", lib: "./libstats.so")
+fun cMean(xs: int, n: int): float
+
+fun main() {
+    unsafe {
+        var xs = Memory.alloc(16)
+        Memory.storeFloat(xs, 1.5)
+        Memory.storeFloat(xs + 8, 2.5)
+        print(cMean(xs, 2))
+        Memory.free(xs)
+    }
+}
+```
+
+```sh
+burn build shared.bn -o shared && ./shared
+```
+
+```text
+built shared
+2.0
+```
+
+A relative path like `./libstats.so` is relative to the folder the program runs in, not to the folder of the
+program, so `./shared` works here but not from another folder. A library installed on the system is found by its short
+name instead, as in the next section.
+
+## A system library: zlib
+
+Libraries installed on the system are loaded by their short name: `lib: "z"` finds `libz.so` on Linux and
+`libz.dylib` on macOS. zlib's `crc32` computes the checksum used by zip files and PNG images:
+
+```burn
+import "std/memory"
+
+@Extern("crc32", lib: "z")
+fun zlibCrc32(crc: int, buf: int, n: Int32): int
+
+@Extern("zlibVersion", lib: "z")
+fun zlibVersion(): int
+
+fun crc32(text: string): int {
+    unsafe {
+        var b = bytes(text)
+        var buf = Memory.alloc(len(b) + 1)
+        for i, byte in b {
+            Memory.store8(buf + i, byte as int)
+        }
+        var crc = zlibCrc32(0, buf, len(b) as Int32)
+        Memory.free(buf)
+        return crc
+    }
+}
+
+/** Reads a zero-terminated C string at `address` into a Burn string. */
+fun fromC(address: int): string {
+    [uint8] out = []
+    unsafe {
+        var i = 0
+        while (Memory.load8(address + i) != 0) {
+            out.push(Memory.load8(address + i) as uint8)
+            i += 1
+        }
+    }
+    return fromBytes(out)
+}
+
+fun main() {
+    unsafe {
+        print("zlib", fromC(zlibVersion()))
+    }
+    print(toString(crc32("hello"), 16))
+    print(toString(crc32("The quick brown fox jumps over the lazy dog"), 16))
+}
+```
+
+```sh
+burn build crc.bn -o crc && ./crc
+```
+
+```text
+built crc
+zlib 1.3
+3610a686
+414fa339
+```
+
+- A C function that returns a string returns its address. `fromC` reads the bytes up to the zero and turns them into
+  a Burn string with `fromBytes`. The string belongs to zlib, so the program does not free it.
+- `n: Int32` matches the C type `uInt`; passing a 64-bit `int` where C expects 32 bits works on x86-64 and arm64, but
+  saying the real size is clearer.
+- The program starts without zlib, and loads it at the first call. On a computer without the library, that call stops
+  the program with a runtime error that lists the files it tried.
+
+## When the library may be missing
+
+To do without a library instead of stopping, open it with [`std/dynlib`](../stdlib/dynlib.mdx), which returns a
+[`Result`](../stdlib/result.mdx), and call the function through its address:
+
+```burn
+import "std/dynlib"
+import "std/result"
+
+@Extern(pointer: true)
+fun callVersion(f: int): Int32
+
+fun sqliteVersion(): Result<int, string> {
+    unsafe {
+        var lib = Library.open("sqlite3")?
+        var f = lib.symbol("sqlite3_libversion_number")?
+        return Result.Ok(callVersion(f) as int)
+    }
+}
+
+fun pluginVersion(): Result<int, string> {
+    unsafe {
+        var lib = Library.open("./plugins/libreport.so")?
+        var f = lib.symbol("report_version")?
+        return Result.Ok(callVersion(f) as int)
+    }
+}
+
+fun main() {
+    match sqliteVersion() {
+        Result.Ok(v) => print("sqlite", v)
+        Result.Err(e) => print("no sqlite:", e)
+    }
+    match pluginVersion() {
+        Result.Ok(v) => print("report plugin", v)
+        Result.Err(e) => print("no plugin:", e)
+    }
+}
+```
+
+```sh
+burn build optional.bn -o optional && ./optional
+```
+
+```text
+built optional
+sqlite 3045001
+no plugin: cannot load the library `./plugins/libreport.so`: ./plugins/libreport.so: cannot open shared object file: No such file or directory
+```
+
+`@Extern(pointer: true)` declares a call through an address: the first parameter is the function to call, the others
+are its arguments. One declaration serves every C function with the same parameters and result.
+
+## C calling back into Burn
+
+C libraries sometimes take a function to call, such as the comparison of `qsort`. `@Extern("name")` on a Burn function
+with a body makes it callable from C under that name. [Letting C call Burn](../language/calling-c.mdx#letting-c-call-burn)
+shows the whole `qsort` example, including how to get the function's address.
+
+## Where to go next
+
+- [Calling C](../language/calling-c.mdx): every rule for types, symbols per system, and linking.
+- [std/memory](../stdlib/memory.mdx): reading and writing memory, and a safe struct around a block.
+- [Native builds and cross-compiling](./native-builds.mdx): building for other systems, where C code must be
+  compiled for the target too.
+

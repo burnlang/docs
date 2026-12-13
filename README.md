@@ -18,6 +18,7 @@ content/
 ├── tooling/             the command line, projects, editors and the other tools
 ├── internals/           how Burn works in the background
 ├── bvm/                 the Burn Virtual Machine
+├── guides/              step-by-step guides, generated from guides/*.mdx.in (see below)
 └── images/              diagrams (SVG)
 ```
 
@@ -32,7 +33,22 @@ order: 13
 ```
 
 `order` sets the position of the page in the navigation. Links between pages are relative and point at the `.mdx`
-file, like `[enums](../language/enums.mdx#variants-with-data)`, so they work on GitHub as well.
+file, like `[enums](../language/enums.mdx#variants-with-data)`, so they work on GitHub as well. A code block written
+as ` ```burn play ` gets an "Open in the playground" link.
+
+## Guides
+
+The guides in `content/guides/` have their own area of the site (`/guides`), with a `group` in the front matter that
+sorts them into sections. They are generated: each is written as `guides/<name>.mdx.in`, a page with directives such as
+`@@file` and `@@run`, and `guides/build.py` runs every program and command in it and puts the real output in the page:
+
+```sh
+python3 guides/build.py              # every guide
+python3 guides/build.py errors       # one guide
+```
+
+Edit the `.mdx.in` file, not the generated page. The script's comment lists the directives and the tools some guides
+need.
 
 ## Writing
 
@@ -47,11 +63,15 @@ file, like `[enums](../language/enums.mdx#variants-with-data)`, so they work on 
 The site is a [SvelteKit](https://svelte.dev/docs/kit) app in `src/` that turns `content/` into static pages:
 
 - every page is prerendered, so the result in `build/` is plain HTML that any static host serves;
-- Burn code is highlighted with the TextMate grammar of the VS Code extension (`src/lib/server/burn.tmLanguage.json`),
+- Burn code is highlighted with the TextMate grammar of the VS Code extension (`src/lib/burn.tmLanguage.json`),
   bvm assembly with a small grammar of its own;
 - links between pages and to headings are checked while building: a broken link or a missing `#anchor` fails the
   build;
-- search runs in the browser over `search.json`, built from the pages (press `/` or Ctrl+K).
+- search runs in the browser over `search.json`, built from the pages (press `/` or Ctrl+K);
+- the playground (`/playground`, `src/routes/playground` and `src/lib/playground`) compiles and runs Burn in the
+  browser, in a Web Worker, with Burn's own compiler built to JavaScript in `static/playground/burn-compiler.js`.
+  `scripts/playground.sh <burn-checkout>` rebuilds it from `compiler/src/bin/playground.bn` of a Burn checkout; run
+  it with the `burn` of the release the site documents, and commit both files it writes.
 
 ```sh
 npm install

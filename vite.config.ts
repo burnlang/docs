@@ -11,7 +11,11 @@ export default defineConfig({
       paths: { base, relative: false },
       prerender: {
         handleHttpError: 'fail',
-        handleMissingId: 'fail',
+        handleMissingId: ({ path, message }) => {
+          if (path !== `${base}/playground`) {
+            throw new Error(message);
+          }
+        },
         handleUnseenRoutes: 'fail'
       }
     })

@@ -1,0 +1,258 @@
+---
+title: A command line tool
+description: Build todo, a small command line program with subcommands, options, an environment variable, error messages and exit codes, and install it as a native executable.
+order: 1
+group: Programs
+---
+
+# A command line tool
+
+This guide builds `todo`, a to-do list for the terminal:
+
+```text
+todo add "buy milk"     add an item
+todo list               show the items, numbered
+todo done 1             remove item 1
+```
+
+On the way it covers what every command line program needs: reading its arguments, subcommands, options with values,
+an environment variable, messages on standard error, exit codes, and a native executable you can put on your `PATH`.
+
+## Create the project
+
+@@run burn init github.com/you/todo
+
+`burn init` makes a folder with `burn.toml` and `src/main.bn` ([projects](../tooling/packages.mdx)). Everything below
+happens inside it.
+
+@@hidden rm -rf todo/.git
+@@cd todo
+
+## Read the arguments
+
+`args()` from `std/process` gives the arguments the program was started with, without the program's own name.
+Replace `src/main.bn` with:
+
+@@file src/main.bn
+import "std/process"
+
+fun main() {
+    var given = args()
+    print("${len(given)} arguments: ${given}")
+}
+@@end
+
+@@run burn run -- add "buy milk"
+
+Everything after `--` goes to the program. The shell splits the line into arguments, so `"buy milk"` arrives as one
+argument with a space in it.
+
+## Subcommands
+
+The first argument says what to do. `match` on a string reads like a table of commands, and several names can share
+an arm:
+
+@@file src/main.bn
+import "std/fs"
+import "std/process"
+import "std/strings"
+
+const HELP = [
+    "usage: todo [--file <path>] <command>",
+    "",
+    "commands:",
+    "  add <text>    add an item",
+    "  list          show the items",
+    "  done <n>      remove item n",
+    "  help          show this help"
+]
+
+/** Stops with a message about a wrong command line: it goes to standard error, and the exit code is 2. */
+fun usageError(message: string) {
+    eprint("todo: ${message}")
+    eprint("run `todo help` for the commands")
+    exit(2)
+}
+
+fun load(path: string): [string] {
+    if (!fileExists(path)) {
+        return []
+    }
+    [string] items = []
+    for line in lines(readFile(path)) {
+        if (trim(line) != "") {
+            items.push(line)
+        }
+    }
+    return items
+}
+
+fun save(path: string, items: [string]) {
+    var text = ""
+    for item in items {
+        text += item + "\n"
+    }
+    if (!writeFile(path, text)) {
+        eprint("todo: cannot write ${path}")
+        exit(1)
+    }
+}
+
+fun add(path: string, words: [string]) {
+    if (len(words) == 0) {
+        usageError("`add` needs the text of the item")
+    }
+    var items = load(path)
+    items.push(join(words, " "))
+    save(path, items)
+    print("added #${len(items)}")
+}
+
+fun list(path: string) {
+    var items = load(path)
+    if (len(items) == 0) {
+        print("nothing to do")
+        return
+    }
+    for i, item in items {
+        print("${padLeft(toString(i + 1), 3, " ")}. ${item}")
+    }
+}
+
+fun done(path: string, words: [string]) {
+    if (len(words) != 1 || !isInt(words[0])) {
+        usageError("`done` needs the number of an item, like `todo done 2`")
+    }
+    var items = load(path)
+    var n = toInt(words[0])
+    if (n < 1 || n > len(items)) {
+        eprint("todo: there is no item ${n}; `todo list` shows the numbers")
+        exit(1)
+    }
+    var item = remove(items, n - 1)
+    save(path, items)
+    print("done: ${item}")
+}
+
+fun main() {
+    var given = args()
+    if (len(given) == 0) {
+        usageError("no command given")
+    }
+    var path = "todo.txt"
+    var command = given[0]
+    var rest = slice(given, 1, len(given))
+    match command {
+        "add" => add(path, rest)
+        "list", "ls" => list(path)
+        "done" => done(path, rest)
+        "help", "--help", "-h" => print(join(HELP, "\n"))
+        else => usageError("unknown command `${command}`")
+    }
+}
+@@end
+
+@@run burn run -- add buy milk && burn run -- add "call the bank" && burn run -- list
+
+A few things worth noticing:
+
+- `lines`, `padLeft` and `trim` come from [`std/strings`](../stdlib/strings.mdx); `readFile`, `writeFile` and
+  `fileExists` from [`std/fs`](../stdlib/fs.mdx).
+- `for i, item in items` gives the index and the element ([loops](../language/control-flow.mdx)).
+- `remove(items, n - 1)` takes the element out of the array and returns it.
+- The help text is an array of lines, joined with `join(HELP, "\n")` when it is printed.
+
+## Errors and exit codes
+
+A program tells the shell how it went with its exit code: `0` when it worked, something else when it did not. The
+convention is `1` for a failure and `2` for a command line the program does not understand. `exit(code)` ends the
+program with a code, and `eprint` writes to standard error, so error messages do not mix with output that is piped
+somewhere else.
+
+@@run burn run -- done 7; echo "exit code $?"
+
+@@run burn run -- finish; echo "exit code $?"
+
+Use `exit` for problems the user can fix. For bugs, a runtime error is better: it stops the program with exit code
+`1` and points at the line ([errors](../language/errors.mdx)).
+
+## Options
+
+Options start with `--` and can appear before the command. `--file <path>` chooses another list, which also works as
+`--file=<path>`. Walk the arguments once, take the options out, and leave the rest for the command. Replace `main`:
+
+@@replace src/main.bn fun main() {
+fun main() {
+    var path = env("TODO_FILE")
+    if (path == "") {
+        path = "todo.txt"
+    }
+    [string] rest = []
+    var given = args()
+    var i = 0
+    while (i < len(given)) {
+        var a = given[i]
+        if (a == "--file") {
+            if (i + 1 == len(given)) {
+                usageError("`--file` needs a path")
+            }
+            path = given[i + 1]
+            i += 2
+            continue
+        }
+        if (startsWith(a, "--file=")) {
+            path = substring(a, len("--file="), len(a))
+        } else {
+            rest.push(a)
+        }
+        i += 1
+    }
+    if (len(rest) == 0) {
+        usageError("no command given")
+    }
+    var command = rest[0]
+    var words = slice(rest, 1, len(rest))
+    match command {
+        "add" => add(path, words)
+        "list", "ls" => list(path)
+        "done" => done(path, words)
+        "help", "--help", "-h" => print(join(HELP, "\n"))
+        else => usageError("unknown command `${command}`")
+    }
+}
+@@end
+
+The list now comes from, in this order: `--file`, the `TODO_FILE` environment variable (`env` gives `""` when it is
+not set), or `todo.txt` in the working directory.
+
+@@run burn run -- --file work.txt add "review the pull request" && burn run -- list --file=work.txt && TODO_FILE=work.txt burn run -- done 1
+
+Arguments that are not options stay in order, so `todo add --file x.txt milk` and `todo --file x.txt add milk` mean
+the same. For a program with many options, keep this loop in a function that returns a record of the settings, as the
+[tutorial](../tutorial.mdx#3-the-program-and-errors-it-expects) does with `Result`.
+
+## Build and install it
+
+`burn run` compiles to bytecode and starts at once, which is what you want while working on the program. For daily
+use, build a native executable:
+
+@@run burn build && ./build/todo list
+
+The executable needs nothing installed, not even Burn, so you can copy it to any computer with the same system and
+processor ([native builds](./native-builds.mdx) shows how to build for others). To call it as `todo` from anywhere,
+put it in a folder on your `PATH`:
+
+```sh
+cp build/todo ~/.local/bin/
+```
+
+or install it with [ash](../tooling/ash.mdx), which builds it and puts it in `~/.burn/bin`:
+
+@@run ash install -g . && todo list
+
+## Where to go next
+
+- [std/process](../stdlib/process.mdx): running other programs, the working directory and the environment.
+- [Reading and processing files](./files.mdx): a word count and a CSV report.
+- [Error handling](./errors.mdx): `Result` and `?` instead of `exit` deep inside the program.
+- [Testing](./testing.mdx): tests for the functions behind the commands.

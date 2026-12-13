@@ -313,6 +313,39 @@ kbd {
   background: transparent !important;
 }
 
+.code-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.35rem 0.6rem;
+  border-top: 1px solid var(--rule);
+}
+
+.prose .code-actions a.open-play,
+.code-actions a.open-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: 500 0.78rem var(--font);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.code-actions a.open-play::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.3rem 0 0.3rem 0.5rem;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.prose .code-actions a.open-play:hover,
+.code-actions a.open-play:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
 :root[data-theme='dark'] .shiki,
 :root[data-theme='dark'] .shiki span {
   color: var(--shiki-dark) !important;

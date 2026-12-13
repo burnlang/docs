@@ -1,0 +1,250 @@
+---
+title: Testing
+description: Test a small library with burn test, group checks with test and expectEqual, write table tests and round-trip tests, test errors, and run the tests on every backend.
+order: 2
+group: Projects and tools
+---
+
+# Testing
+
+A test in Burn is a program that exits with `0` when everything is right. [Testing](../tooling/testing.mdx) has the
+reference; this guide writes the tests for a small library, from the first `assert` to tests that run in CI on every
+backend.
+
+## The library
+
+`durations` reads and writes lengths of time like `1h30m` or `45s`:
+
+@@run burn init github.com/you/durations --lib --no-git
+
+@@cd durations
+
+@@file src/lib.bn
+import "std/result"
+
+/** Reads a duration like `1h30m`, `90s` or `2d`: numbers, each followed by `d`, `h`, `m` or `s`. */
+pub fun parseDuration(text: string): Result<int, string> {
+    if (text == "") {
+        return Result.Err("empty duration")
+    }
+    var total = 0
+    var digits = ""
+    for ch in text {
+        if (isInt(ch)) {
+            digits += ch
+            continue
+        }
+        if (digits == "") {
+            return Result.Err("expected a number before `${ch}` in `${text}`")
+        }
+        var n = toInt(digits)
+        match ch {
+            "d" => total += n * 86400
+            "h" => total += n * 3600
+            "m" => total += n * 60
+            "s" => total += n
+            else => {
+                return Result.Err("unknown unit `${ch}` in `${text}`")
+            }
+        }
+        digits = ""
+    }
+    if (digits != "") {
+        return Result.Err("`${digits}` needs a unit, like `${digits}s`")
+    }
+    return Result.Ok(total)
+}
+
+/** Writes a number of seconds the way `parseDuration` reads it, largest unit first. */
+pub fun formatDuration(seconds: int): string {
+    if (seconds == 0) {
+        return "0s"
+    }
+    var out = ""
+    var rest = seconds
+    for unit in [86400, 3600, 60, 1] {
+        if (rest >= unit) {
+            out += "${rest / unit}${unitName(unit)}"
+            rest = rest % unit
+        }
+    }
+    return out
+}
+
+fun unitName(seconds: int): string {
+    return match seconds {
+        86400 => "d"
+        3600 => "h"
+        60 => "m"
+        else => "s"
+    }
+}
+@@end
+
+## A first test
+
+Tests live in `tests/`, one program per file, and import the library by its package name. `burn init` made
+`tests/main.bn`; replace it with a test of its own:
+
+@@hidden rm tests/main.bn
+
+@@file tests/parse.bn
+import "std/result"
+import "std/testing"
+import "github.com/you/durations"
+
+assert(parseDuration("90s") == Result.Ok(90), "seconds")
+assert(parseDuration("1h30m") == Result.Ok(5400), "hours and minutes")
+print("parse: all good")
+@@end
+
+@@run burn test
+
+`burn test` runs every file in `tests/` in its own process. `assert(condition, message)` stops the test with the
+message when the condition is false. `Result` values compare with `==`, so a test can compare a whole result.
+
+## Many checks in one file
+
+`assert` stops at the first failure. `test` and the `expect` functions from `std/testing` keep going, so one run shows
+every broken check, and each test has a name:
+
+@@file tests/format.bn
+import "std/testing"
+import "github.com/you/durations"
+
+test("whole units", fun() {
+    expectEqual(formatDuration(45), "45s")
+    expectEqual(formatDuration(3600), "1h")
+    expectEqual(formatDuration(2 * 86400), "2d")
+})
+
+test("mixed units", fun() {
+    expectEqual(formatDuration(5400), "1h30m")
+    expectEqual(formatDuration(90061), "1d1h1m1s")
+})
+
+test("zero", fun() {
+    expectEqual(formatDuration(0), "0")
+})
+
+finish()
+@@end
+
+@@run burn test format; echo "exit code $?"
+
+The test for zero is wrong, not the library: `formatDuration(0)` returns `"0s"`, which is what `parseDuration` reads.
+`expectEqual` shows both values, so the mistake is plain to see. Fix the test:
+
+@@replace tests/format.bn test("zero", fun() {
+test("zero", fun() {
+    expectEqual(formatDuration(0), "0s")
+})
+@@end
+
+@@run burn test format
+
+`finish()` prints the totals and makes the program exit with `1` when a test failed. Without it, a failed `expect`
+would be printed but the test file would still pass.
+
+## Tables of cases
+
+When many inputs need the same check, a table of cases is shorter than a line of code each, and adding a case is
+adding a row. A record names the columns:
+
+@@file tests/table.bn
+import "std/result"
+import "std/testing"
+import "github.com/you/durations"
+
+def type Case {
+    input: string,
+    seconds: int
+}
+
+var good = [
+    Case { input: "0s", seconds: 0 },
+    Case { input: "45s", seconds: 45 },
+    Case { input: "2m", seconds: 120 },
+    Case { input: "1h30m", seconds: 5400 },
+    Case { input: "1d2h", seconds: 93600 },
+    Case { input: "90m", seconds: 5400 }
+]
+
+test("valid durations", fun() {
+    for c in good {
+        expect(parseDuration(c.input) == Result.Ok(c.seconds), "`${c.input}` is ${c.seconds} seconds")
+    }
+})
+
+test("invalid durations", fun() {
+    for input in ["", "h", "10", "5x", "1h30"] {
+        expect(isErr(parseDuration(input)), "`${input}` is rejected")
+    }
+})
+
+test("error messages", fun() {
+    expectEqual(parseDuration("10"), Result.Err("`10` needs a unit, like `10s`"))
+    expectEqual(parseDuration("5x"), Result.Err("unknown unit `x` in `5x`"))
+})
+
+finish()
+@@end
+
+@@run burn test table
+
+- `expect(condition, message)` with a message that names the case says which row failed.
+- The invalid inputs are checked with `isErr`, and a few error messages are checked exactly: enough to notice when a
+  message breaks, without repeating every message in the tests.
+
+## Round trips
+
+`formatDuration` and `parseDuration` are opposites: formatting a number of seconds and parsing the text should give
+the number back. That can be checked for many numbers at once, including ones nobody would think to write down:
+
+@@file tests/roundtrip.bn
+import "std/result"
+import "std/testing"
+import "github.com/you/durations"
+
+test("format then parse gives the seconds back", fun() {
+    var n = 0
+    while (n < 200000) {
+        var text = formatDuration(n)
+        expect(parseDuration(text) == Result.Ok(n), "${n} -> ${text}")
+        n = n * 3 + 1
+    }
+})
+
+finish()
+@@end
+
+@@run burn test
+
+`burn test` with no name runs every file. With a name, like `burn test table`, it runs the files whose name contains
+it.
+
+## On every backend
+
+A test is an ordinary program, so it can run on each backend the library is used with. `burn test` uses bvm; to run a
+test as a native executable or in Node, build it like any program:
+
+@@run burn build tests/table.bn -o build/table && ./build/table
+
+@@run burn build --target js tests/table.bn -o build/table.js && node build/table.js
+
+The same tests passing on every backend is the best check that a library does not depend on something only one of
+them does.
+
+## In CI
+
+Three commands check a project: formatting, types, and tests. They are what a CI job runs:
+
+@@run burn fmt --check src/lib.bn tests/*.bn && burn check && burn test > /dev/null && echo "all checks passed"
+
+[CI and GitHub Actions](../tooling/ci.mdx) has a ready workflow for GitHub Actions and notes for other CI services.
+
+## Where to go next
+
+- [Testing](../tooling/testing.mdx): every function of `std/testing`.
+- [Error handling](./errors.mdx): designing the `Result` values that tests compare.
+- [Using and publishing packages](./packages.mdx): sharing the library once its tests pass.

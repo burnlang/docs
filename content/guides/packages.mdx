@@ -1,0 +1,308 @@
+---
+title: Using and publishing packages
+description: Write a library, use it from an app while you work on both, give it versions with git tags, update to a new version, and publish it with ash.
+order: 1
+group: Projects and tools
+---
+
+# Using and publishing packages
+
+A Burn package is a git repository with a `burn.toml` at the top, named after where it lives, such as
+`github.com/you/slugs`. [ash](../tooling/ash.mdx), the package manager, installs packages by cloning them; there is no
+upload and no account. This guide writes a small library and an app that uses it, and takes the library from a folder
+next to the app to a published, versioned package.
+
+Everything here runs on one computer: the library's "server" is a git repository in a folder. With a real host the
+commands are the same, without the `--git` option shown below.
+
+## The library
+
+```sh
+burn init github.com/you/slugs --lib
+```
+
+```text
+created github.com/you/slugs in slugs (library)
+
+  cd slugs
+  ash test             run tests/main.bn
+  ash install <name>   add a package
+```
+
+```burn
+/**
+ * Turns a title into the part of a URL that names a page: lower case, with dashes between the words.
+ *
+ * @param title the title, like `Hello, World!`
+ * @return the slug, like `hello-world`
+ * @since 0.1.0
+ * @example
+ *     slug("Hello, World!")  // "hello-world"
+ */
+pub fun slug(title: string): string {
+    var out = ""
+    var dash = false
+    for ch in lower(title) {
+        if (isLetterOrDigit(ch)) {
+            if (dash && out != "") {
+                out += "-"
+            }
+            out += ch
+            dash = false
+        } else {
+            dash = true
+        }
+    }
+    return out
+}
+
+fun isLetterOrDigit(ch: string): bool {
+    return (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9")
+}
+```
+
+```burn
+import "std/testing"
+import "github.com/you/slugs"
+
+test("slugs", fun() {
+    expectEqual(slug("Hello, World!"), "hello-world")
+    expectEqual(slug("  Burn 26.1 is out  "), "burn-26-1-is-out")
+    expectEqual(slug("---"), "")
+})
+
+finish()
+```
+
+```sh
+cd slugs && burn test
+```
+
+```text
+testing github.com/you/slugs (1 file)
+test tests/main.bn ... ok
+
+1 passed, 0 failed
+```
+
+- `pub` marks what other packages can use; `isLetterOrDigit` stays private to the library.
+- The doc comment is what `burn doc` and editors show ([Burndoc](../tooling/burndoc.mdx)). Every `pub` declaration of a
+  published package should have one.
+
+## Using it while you work on it
+
+The app is a second project next to the library:
+
+```sh
+burn init github.com/you/blog --no-git
+```
+
+```text
+created github.com/you/blog in blog (native app)
+
+  cd blog
+  burn run             run it
+  burn build           build it into build/
+  ash install <name>   add a package
+```
+
+`ash install` with a folder links the library into the app. Changes to the library are seen by the app at once, with
+nothing to publish or reinstall, which is how to work on both together:
+
+```sh
+ash install ../slugs
+```
+
+```text
+       Added github.com/you/slugs 0.1.0
+    Finished 1 package ready in 1ms
+```
+
+```burn
+import "github.com/you/slugs"
+
+fun main() {
+    for title in ["Hello, World!", "Why Burn has no null pointer errors", "Release notes: 26.1"] {
+        print("/posts/${slug(title)}")
+    }
+}
+```
+
+```sh
+burn run
+```
+
+```text
+/posts/hello-world
+/posts/why-burn-has-no-null-pointer-errors
+/posts/release-notes-26-1
+```
+
+`import "github.com/you/slugs"` uses the package's name, not the folder it is in, so the code does not change when the
+library moves from a folder to a server. `burn.toml` records where it comes from for now:
+
+```text
+[dependencies]
+"github.com/you/slugs" = { path = "../slugs" }
+```
+
+## A first version
+
+Versions are git tags like `v0.1.0`. Commit the library and tag it:
+
+```sh
+cd slugs && git add -A && git commit -qm "slug" && git tag v0.1.0 && git log --oneline --decorate
+```
+
+```text
+70ef869 (HEAD -> main, tag: v0.1.0) slug
+```
+
+Now the app can use the tagged version instead of the folder. On a real host this is
+`ash install github.com/you/slugs`; here, `--git` says where to clone it from:
+
+```sh
+ash install github.com/you/slugs --git ../slugs && burn run
+```
+
+```text
+ Downloading github.com/you/slugs v0.1.0
+       Added github.com/you/slugs v0.1.0
+    Finished 1 package ready in 21ms
+/posts/hello-world
+/posts/why-burn-has-no-null-pointer-errors
+/posts/release-notes-26-1
+```
+
+```text
+[dependencies]
+"github.com/you/slugs" = { version = "^0.1.0", git = "../slugs" }
+version = 1
+
+[[package]]
+name = "github.com/you/slugs"
+version = "v0.1.0"
+rev = "70ef869f0ed517b3909247526c60125059a3275b"
+source = "git+../slugs"
+dependencies = []
+```
+
+- `burn.toml` says what the app accepts: `^0.1.0`, any version from 0.1.0 up to, not including, 0.2.0 (for versions
+  below 1.0, the second number counts as the major one; see [versions](../tooling/ash.mdx#versions)).
+- `burn.lock` says exactly what it got: the commit of the tag. Commit both files with the app, so everyone who builds
+  it gets the same code.
+- The clone is kept in `~/.burn/packages` and shared by every project on the computer.
+
+## A new version
+
+The library gets a second function. Add it, raise `version` in `burn.toml`, commit and tag:
+
+```burn
+/**
+ * Makes a slug that is not in `taken` yet, by adding `-2`, `-3` and so on.
+ *
+ * @param title the title
+ * @param taken the slugs already in use
+ * @return a slug that is not in `taken`
+ * @since 0.2.0
+ * @example
+ *     uniqueSlug("Hi", ["hi"])  // "hi-2"
+ */
+pub fun uniqueSlug(title: string, taken: [string]): string {
+    var base = slug(title)
+    var candidate = base
+    var n = 2
+    while (contains(taken, candidate)) {
+        candidate = "${base}-${n}"
+        n += 1
+    }
+    return candidate
+}
+```
+
+```sh
+cd slugs && sed -i 's/^version = "0.1.0"/version = "0.2.0"/' burn.toml && burn test > /dev/null && git commit -qam "uniqueSlug" && git tag v0.2.0 && git tag
+```
+
+```text
+v0.1.0
+v0.2.0
+```
+
+`^0.1.0` does not allow 0.2.0, because a new minor version below 1.0 may change things. Ask for it explicitly:
+
+```sh
+ash install github.com/you/slugs@^0.2 --git ../slugs
+```
+
+```text
+ Downloading github.com/you/slugs v0.2.0
+       Added github.com/you/slugs v0.2.0
+    Finished 1 package ready in 29ms
+```
+
+```burn
+import "github.com/you/slugs"
+
+fun main() {
+    [string] taken = []
+    for title in ["Hello, World!", "Hello world", "HELLO WORLD?"] {
+        var s = uniqueSlug(title, taken)
+        taken.push(s)
+        print("/posts/${s}")
+    }
+}
+```
+
+```sh
+burn run && ash list
+```
+
+```text
+/posts/hello-world
+/posts/hello-world-2
+/posts/hello-world-3
+github.com/you/blog 0.1.0
+└── github.com/you/slugs v0.2.0
+```
+
+Within the allowed range, `ash update` moves to the newest version. A 0.2.1 with a bug fix would arrive that way,
+and `burn.lock` would change to its commit.
+
+## Publishing
+
+Publishing is pushing the repository to where its name says it lives, and tagging versions. `ash publish` checks that
+everything is in order before it tags anything: that the code type-checks, that nothing is uncommitted, and that git's
+`origin` is the address in the package name, since that is where people will install it from:
+
+```sh
+git remote add origin ../server.git && ash publish; echo "exit code $?"
+```
+
+```text
+    Checking github.com/you/slugs 0.2.0
+warning: origin is ../server.git, but the package is named github.com/you/slugs; people install it from https://github.com/you/slugs
+warning: v0.2.0 is not pushed yet: `git push origin v0.2.0`
+
+fix the warnings above, then run `ash publish` again
+exit code 1
+```
+
+Here `origin` is a folder, so `ash publish` refuses. With the repository on GitHub, the steps are:
+
+```sh
+git remote add origin https://github.com/you/slugs.git
+git push -u origin main
+ash publish --tag
+```
+
+`--tag` creates and pushes the tag for the version in `burn.toml`. After that, anyone can run
+`ash install github.com/you/slugs`. [Publishing packages](../tooling/publishing.mdx) explains the checks, how to list
+the package in `ash search`, and private packages.
+
+## Where to go next
+
+- [ash](../tooling/ash.mdx): every command, version ranges and workspaces.
+- [Projects and packages](../tooling/packages.mdx): the project layout and `burn.toml`.
+- [Burn standards](../standards.mdx): what a good package has before its first version.
+

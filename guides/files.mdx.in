@@ -1,0 +1,287 @@
+---
+title: Reading and processing files
+description: Count lines and words like wc, find the most common words, and turn a CSV file into a report, with std/fs, std/strings and std/list.
+order: 2
+group: Programs
+---
+
+# Reading and processing files
+
+Two small programs that read text files and print what they find: `count`, which works like `wc`, and `report`,
+which reads a CSV file of sales and writes a summary. They use [`std/fs`](../stdlib/fs.mdx) for the files,
+[`std/strings`](../stdlib/strings.mdx) for the text and [`std/list`](../stdlib/collections.mdx) for sorting and
+grouping.
+
+## Count lines, words and characters
+
+`readFile(path)` returns the whole file as a string. That is the simplest way to read a file, and fine for anything
+that fits in memory. Make a file to count:
+
+@@file poem.txt
+The fire burns low,
+the fire burns bright,
+and we sit by the fire
+all through the night.
+@@end
+
+and `count.bn`:
+
+@@file count.bn
+import "std/fs"
+import "std/process"
+import "std/strings"
+
+def struct Counts(lines: int, words: int, chars: int) {}
+
+/** Counts like `wc`: line breaks, runs of non-space characters, and characters. */
+fun count(text: string): Counts {
+    var lineCount = 0
+    var wordCount = 0
+    var inWord = false
+    for ch in text {
+        if (ch == "\n") {
+            lineCount += 1
+        }
+        if (isWhitespace(ch)) {
+            inWord = false
+        } else if (!inWord) {
+            inWord = true
+            wordCount += 1
+        }
+    }
+    return new Counts(lineCount, wordCount, len(text))
+}
+
+fun show(c: Counts, name: string) {
+    print("${padLeft(toString(c.lines), 6, " ")} ${padLeft(toString(c.words), 6, " ")} ${padLeft(toString(c.chars), 6, " ")} ${name}")
+}
+
+fun main() {
+    var files = args()
+    if (len(files) == 0) {
+        show(count(readStdin()), "")
+        return
+    }
+    var total = new Counts(0, 0, 0)
+    for path in files {
+        if (!fileExists(path)) {
+            eprint("count: ${path}: no such file")
+            exit(1)
+        }
+        var c = count(readFile(path))
+        show(c, path)
+        total = new Counts(total.lines + c.lines, total.words + c.words, total.chars + c.chars)
+    }
+    if (len(files) > 1) {
+        show(total, "total")
+    }
+}
+@@end
+
+@@run burn run count.bn poem.txt && burn run count.bn poem.txt count.bn
+
+With no file names it reads standard input, so it also works at the end of a pipe:
+
+@@run cat poem.txt poem.txt | burn run count.bn
+
+- `for ch in text` goes over the characters of a string, each a one-character string, and `isWhitespace` from
+  [std/strings](../stdlib/strings.mdx) is true for spaces, tabs and line breaks. `std/strings` also has `lines(text)`
+  and `words(text)`, but they split only at `\n` and at spaces, and `lines` of a file that ends in a line break has an
+  empty last element, so `count` follows `wc` by hand.
+- `len` of a string counts characters, not bytes. `len(bytes(text))` gives the size in bytes.
+- `Counts` is a [struct](../language/structs-and-interfaces.mdx) whose constructor parameters are its fields.
+- The program checks `fileExists` first, because `readFile` stops the program with a runtime error when it cannot
+  read the file.
+
+## The most common words
+
+A map from each word to how often it appears is all it takes. `sortBy` from `std/list` sorts by a key, and a negative
+count puts the largest first:
+
+@@file common.bn
+import "std/fs"
+import "std/list"
+import "std/process"
+import "std/strings"
+
+/** The words of the text in lower case: runs of letters, with `'` kept inside words like `don't`. */
+fun wordsOf(text: string): [string] {
+    [string] out = []
+    var word = ""
+    for ch in lower(text) {
+        if (isLetter(ch) || (ch == "'" && word != "")) {
+            word += ch
+        } else if (word != "") {
+            out.push(word)
+            word = ""
+        }
+    }
+    if (word != "") {
+        out.push(word)
+    }
+    return out
+}
+
+fun main() {
+    {string: int} seen = {}
+    for path in args() {
+        for w in wordsOf(readFile(path)) {
+            seen[w] = get(seen, w, 0) + 1
+        }
+    }
+    var top = take(sortBy(keys(seen), fun(w: string): int { return -seen[w]!! }), 3)
+    for w in top {
+        print("${padRight(w, 8, " ")} ${seen[w]!!}")
+    }
+}
+@@end
+
+@@run burn run common.bn poem.txt
+
+`get(map, key, default)` reads a key that may be missing. Indexing a map gives an optional, `int?`, because the key
+might not be there; `seen[w]!!` says it is, and stops the program if that is ever wrong
+([optionals](../language/types.mdx)). `sortBy` keeps words with the same count in the order they
+came in, which here is the order of `keys(seen)`: the order they were first seen.
+
+## A CSV report
+
+The second program reads sales from a CSV file and prints the total per region, largest first, then writes the same
+summary to another CSV file. Here is the input:
+
+@@file sales.csv
+date,region,product,amount
+2026-03-01,North,Lamp,24.90
+2026-03-01,South,"Desk, oak",189.00
+2026-03-02,North,Chair,59.50
+2026-03-02,West,Lamp,24.90
+2026-03-03,South,Lamp,24.90
+2026-03-03,North,"Desk, oak",189.00
+@@end
+
+Most of a CSV file can be split at commas, but a field in double quotes can contain commas too (`"Desk, oak"`), and
+`""` inside quotes stands for one quote. `fields` handles both by walking the line one character at a time.
+
+Money is kept in cents, as an `int`: floats cannot store `24.90` exactly, and sums of floats drift. `cents` reads
+`"24.90"` as `2490`, and `money` writes it back.
+
+@@file report.bn
+import "std/fs"
+import "std/list"
+import "std/process"
+import "std/strings"
+
+def struct Sale(region: string, product: string, cents: int) {}
+
+/** Splits one CSV line into its fields. Quoted fields may contain commas, and `""` inside them is one quote. */
+fun fields(line: string): [string] {
+    [string] out = []
+    var field = ""
+    var quoted = false
+    var i = 0
+    while (i < len(line)) {
+        var ch = line[i]
+        if (quoted) {
+            if (ch == "\"" && i + 1 < len(line) && line[i + 1] == "\"") {
+                field += "\""
+                i += 1
+            } else if (ch == "\"") {
+                quoted = false
+            } else {
+                field += ch
+            }
+        } else if (ch == "\"") {
+            quoted = true
+        } else if (ch == ",") {
+            out.push(field)
+            field = ""
+        } else {
+            field += ch
+        }
+        i += 1
+    }
+    out.push(field)
+    return out
+}
+
+/** Reads an amount like `24.90` or `7` as a number of cents. */
+fun cents(amount: string): int {
+    var parts = split(amount, ".")
+    var whole = toInt(parts[0]) * 100
+    if (len(parts) == 1) {
+        return whole
+    }
+    var fraction = padRight(substring(parts[1], 0, 2), 2, "0")
+    return whole + toInt(fraction)
+}
+
+fun money(c: int): string {
+    return "${c / 100}.${padLeft(toString(c % 100), 2, "0")}"
+}
+
+fun load(path: string): [Sale] {
+    [Sale] sales = []
+    var rows = lines(readFile(path))
+    var header = fields(rows[0])
+    var region = indexOf(header, "region")
+    var product = indexOf(header, "product")
+    var amount = indexOf(header, "amount")
+    for n, row in slice(rows, 1, len(rows)) {
+        if (trim(row) == "") {
+            continue
+        }
+        var f = fields(row)
+        if (len(f) != len(header)) {
+            eprint("${path}:${n + 2}: expected ${len(header)} fields, found ${len(f)}")
+            exit(1)
+        }
+        sales.push(new Sale(f[region], f[product], cents(f[amount])))
+    }
+    return sales
+}
+
+fun main() {
+    var given = args()
+    if (len(given) != 2) {
+        eprint("usage: report <sales.csv> <summary.csv>")
+        exit(2)
+    }
+    var sales = load(given[0])
+    var byRegion = groupBy(sales, fun(s: Sale): string { return s.region })
+    {string: int} totals = {}
+    for region, list in byRegion {
+        totals[region] = reduce(list, 0, fun(sum: int, s: Sale): int { return sum + s.cents })
+    }
+    var order = sortBy(keys(totals), fun(r: string): int { return -totals[r]!! })
+
+    var out = "region,sales,total\n"
+    for region in order {
+        var count = len(byRegion[region]!!)
+        print("${padRight(region, 6, " ")} ${count} sales ${padLeft(money(totals[region]!!), 8, " ")}")
+        out += "${region},${count},${money(totals[region]!!)}\n"
+    }
+    var all = reduce(sales, 0, fun(sum: int, s: Sale): int { return sum + s.cents })
+    print("total  ${len(sales)} sales ${padLeft(money(all), 8, " ")}")
+    writeFile(given[1], out)
+}
+@@end
+
+@@run burn run report.bn sales.csv summary.csv && cat summary.csv
+
+- `indexOf(header, "region")` finds the columns by name, so the program keeps working when the columns move.
+- `groupBy(sales, key)` returns a map from each key to the items with that key, and `reduce` folds a list into one
+  value ([std/list](../stdlib/collections.mdx)).
+- The error for a broken row names the file and the line, counting the header as line 1, like a compiler would.
+- `writeFile` returns `false` when it cannot write; for anything you cannot afford to lose, check it as the
+  [command line tool guide](./cli-tool.mdx) does.
+
+## Large files
+
+`readFile` reads the whole file at once, which is right for most files: a file of a hundred megabytes is read in a
+fraction of a second. A program that reads a stream which never ends, like the output of another program, can take it
+one line at a time from standard input with `input()`.
+
+## Where to go next
+
+- [JSON](./json.mdx): reading and writing structured data instead of CSV.
+- [Error handling](./errors.mdx): report bad rows with `Result` instead of stopping the program.
+- [std/path](../stdlib/collections.mdx): `baseName`, `extension` and `joinPath` for working with file names.

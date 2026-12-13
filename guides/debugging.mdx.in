@@ -1,0 +1,124 @@
+---
+title: Debugging with burn debug
+description: Find a bug from its runtime error, stop the program at a line with burn debug, look at its variables and calls, step through the code, and replay a session from a file.
+order: 3
+group: Projects and tools
+---
+
+# Debugging with `burn debug`
+
+This guide finds two bugs in a short program: one that crashes it and one that only gives a wrong answer. The first
+is found from the runtime error alone; the second with [`burn debug`](../tooling/debugger.mdx), which stops the program
+at a line so you can look at its variables, the calls that led there, and what each next line does.
+
+## The program
+
+`scores.bn` prints the median score of each subject: the middle score, or the average of the two middle ones when
+there is an even number of scores.
+
+@@file scores.bn play
+fun median(xs: [int]): float {
+    var sorted = copy(xs)
+    sort(sorted)
+    var mid = len(sorted) / 2
+    if (len(sorted) % 2 == 0) {
+        return toFloat(sorted[mid] + sorted[mid + 1]) / 2.0
+    }
+    return toFloat(sorted[mid])
+}
+
+fun main() {
+    {string: [int]} scores = {"music": [75, 95, 85], "math": [90, 70, 100, 85], "art": [60, 80]}
+    for subject, xs in scores {
+        print(subject, median(xs))
+    }
+}
+@@end
+
+@@run burn run scores.bn; echo "exit code $?"
+
+## Start from the error
+
+A runtime error says what went wrong, at which line and column, and often what to check. Here an index is 2 in an
+array of length 2, on line 6, and the arrow points at `sorted[mid + 1]`. With two scores, `mid` is 1, so `mid + 1` is
+past the end.
+
+That explains the crash, but not yet the fix, and there is a second problem: the median of math, 70, 85, 90 and 100,
+should be 87.5, the average of 85 and 90, not 95. Both come from the same line. To see what that line works with,
+stop the program there.
+
+## Stop at a line
+
+`-b 6` runs the program until it reaches line 6 and stops before running it. `vars` shows the variables at that
+point, and `bt` (backtrace) the calls that led there:
+
+@@debug vars ; bt ; quit :: -b 6 scores.bn
+
+`music` has three scores, so it never reaches line 6, and its line of output comes first. Then `median` stops for
+math with `sorted` as `[70, 85, 90, 100]` and `mid` as `2`. `sorted[mid]` is 90 and `sorted[mid + 1]` is 100: the two
+numbers after the middle, not the two around it. The middle pair is `sorted[mid - 1]` and `sorted[mid]`, which is also
+inside the array when there are only two scores.
+
+## Step through the code
+
+Breakpoints are good when you know where to look. When you do not, start at the top and go one line at a time:
+`next` runs the current line and stops at the next one in the same function, `step` goes into the functions the line
+calls, and `finish` runs until the current function returns. An empty line repeats the last command.
+
+@@debug next ; next ; step ; next ; next ; next ; print mid ; finish ; quit :: scores.bn
+
+- Without `-b`, the debugger stops before the first line of `main`.
+- `step` on line 14 goes into `median`; the standard library (`copy`, `sort`, `print`) is never stepped into, so a
+  `step` on a line that only calls those acts like `next`.
+- `finish` ran the rest of `median` and stopped back in `main`. The program printed `music 85.0` on the way.
+- `print` shows one variable. It takes a name, not an expression: `print mid` works, `print mid + 1` does not.
+
+## Fix it and check
+
+Change line 6 to take the two middle numbers:
+
+@@replace scores.bn fun median(xs: [int]): float {
+fun median(xs: [int]): float {
+    var sorted = copy(xs)
+    sort(sorted)
+    var mid = len(sorted) / 2
+    if (len(sorted) % 2 == 0) {
+        return toFloat(sorted[mid - 1] + sorted[mid]) / 2.0
+    }
+    return toFloat(sorted[mid])
+}
+@@end
+
+@@run burn run scores.bn
+
+A test keeps the bug from coming back: one case for an odd number of scores, one for an even number, and the
+smallest even case, two scores, which is the one that crashed ([testing](./testing.mdx)).
+
+## A session from a file
+
+The debugger reads its commands from standard input, so a session that takes many steps to reach a bug can be saved
+in a file and replayed after each change:
+
+@@file session.txt
+break 6
+continue
+vars
+quit
+@@end
+
+@@run burn debug scores.bn < session.txt
+
+Without a terminal, the commands are not echoed, so the output is the program's own lines and what each command
+printed, after each `(debug)` prompt.
+
+## In an editor
+
+The editor extensions for VS Code, Zed and JetBrains IDEs use the same debugger through `burn debug --dap`: click in
+the margin to set a breakpoint, press F5, and step with the editor's buttons. [In an editor](../tooling/debugger.mdx#in-an-editor)
+has the setup for each.
+
+## Where to go next
+
+- [The debugger](../tooling/debugger.mdx): every command and what the debugger shows.
+- [Errors](../language/errors.mdx): runtime errors, `panic` and `assert`.
+- [Testing](./testing.mdx): a test for every bug you fix.

@@ -14,6 +14,19 @@
   let mac = $state(false);
 
   let home = $derived(page.params.slug === '');
+  let area = $derived<'docs' | 'guides' | 'playground'>(
+    page.route.id === '/playground'
+      ? 'playground'
+      : page.params.slug === 'guides' || page.params.slug?.startsWith('guides/')
+        ? 'guides'
+        : 'docs'
+  );
+  let sideNav = $derived(area === 'guides' ? data.guides : data.nav);
+  const areas = [
+    { id: 'docs', title: 'Docs', href: resolve('/[...slug]', { slug: 'getting-started' }) },
+    { id: 'guides', title: 'Guides', href: resolve('/[...slug]', { slug: 'guides' }) },
+    { id: 'playground', title: 'Playground', href: resolve('/playground') }
+  ] as const;
 
   $effect(() => {
     theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -74,8 +87,13 @@
       <img src={asset('logo.svg')} alt="" width="22" height="22" />
       <span class="word">burn</span>
       <span class="slash">/</span>
-      <span class="docs">docs</span>
+      <span class="docs">{area === 'docs' ? 'docs' : area}</span>
     </a>
+    <nav class="areas" aria-label="Areas of the site">
+      {#each areas as a (a.id)}
+        <a href={a.href} aria-current={area === a.id && !home ? 'true' : undefined}>{a.title}</a>
+      {/each}
+    </nav>
     <button class="search" onclick={() => (searchOpen = true)}>
       <span>Search the docs</span>
       <kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>
@@ -103,10 +121,15 @@
   </div>
 </header>
 
-<div class="shell" class:home>
+<div class="shell" class:home class:wide={area === 'playground'}>
   <aside class:open={menuOpen}>
-    <nav aria-label="Documentation">
-      {#each data.nav as section (section.id)}
+    <nav class="drawer-areas" aria-label="Areas of the site">
+      {#each areas as a (a.id)}
+        <a href={a.href} aria-current={area === a.id && !home ? 'true' : undefined}>{a.title}</a>
+      {/each}
+    </nav>
+    <nav aria-label={area === 'guides' ? 'Guides' : 'Documentation'}>
+      {#each sideNav as section (section.id)}
         <section>
           <h2>{section.title}</h2>
           <ul>
@@ -173,6 +196,36 @@
   .docs {
     color: var(--muted);
     font-size: 0.95rem;
+  }
+
+  .areas {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-left: 0.6rem;
+    font-size: 0.92rem;
+  }
+
+  .areas a {
+    padding: 0.3rem 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 6px;
+  }
+
+  .areas a:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .areas a[aria-current='true'] {
+    color: var(--ink);
+    font-weight: 500;
+    background: var(--surface);
+  }
+
+  .drawer-areas {
+    display: none;
   }
 
   .search {
@@ -253,8 +306,13 @@
     scrollbar-width: thin;
   }
 
-  .shell.home aside {
+  .shell.home aside,
+  .shell.wide aside {
     display: none;
+  }
+
+  .shell.wide {
+    max-width: none;
   }
 
   aside section + section {
@@ -327,12 +385,39 @@
       display: none;
     }
 
-    .links a {
+    .links a,
+    .areas {
       display: none;
     }
 
+    .drawer-areas {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .drawer-areas a {
+      flex: 1;
+      padding: 0.35rem 0;
+      font-size: 0.9rem;
+      text-align: center;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--rule);
+      border-left-width: 1px;
+      border-radius: 6px;
+    }
+
+    .drawer-areas a[aria-current='true'] {
+      color: var(--ink);
+      font-weight: 500;
+      background: var(--surface);
+      border-color: var(--surface);
+    }
+
     aside,
-    .shell.home aside {
+    .shell.home aside,
+    .shell.wide aside {
       display: block;
       position: fixed;
       z-index: 25;

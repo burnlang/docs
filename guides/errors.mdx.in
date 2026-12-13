@@ -1,0 +1,341 @@
+---
+title: Error handling
+description: Use Result and ? to read a settings file into a typed record, report problems with their line number, keep going to collect every error, and decide what stops the program.
+order: 1
+group: Writing Burn
+---
+
+# Error handling
+
+The [errors page](../language/errors.mdx) explains the three kinds of problems in Burn: compile errors, runtime errors
+for bugs, and expected failures that a function reports in its result. This guide puts the last kind to work in a
+program that reads a settings file like this one:
+
+@@file server.conf
+# where the server listens
+host = 0.0.0.0
+port = 8080
+workers = 4
+log = info
+@@end
+
+into a typed record, with an error message that points at the line when something is wrong.
+
+## Small functions that can fail
+
+Start with the pieces. Each returns a [`Result`](../stdlib/result.mdx): `Result.Ok(value)` when it worked, or
+`Result.Err(message)` with a message for a person. None of them knows about files or lines yet, which keeps them easy
+to test:
+
+@@file step1.bn play
+import "std/result"
+
+fun number(text: string, low: int, high: int): Result<int, string> {
+    if (!isInt(text)) {
+        return Result.Err("`${text}` is not a number")
+    }
+    var n = toInt(text)
+    if (n < low || n > high) {
+        return Result.Err("${n} is not between ${low} and ${high}")
+    }
+    return Result.Ok(n)
+}
+
+fun level(text: string): Result<string, string> {
+    if (contains(["debug", "info", "warn", "error"], text)) {
+        return Result.Ok(text)
+    }
+    return Result.Err("`${text}` is not a log level (debug, info, warn or error)")
+}
+
+for text in ["8080", "http", "99999"] {
+    print(number(text, 1, 65535))
+}
+print(level("info"), level("loud"))
+@@end
+
+@@run burn run step1.bn
+
+## Errors with a place
+
+A message is more useful with the line it is about. A record for the error keeps the two apart, so the caller can
+format them however it likes:
+
+```burn
+def type ConfigError {
+    line: int,
+    message: string
+}
+```
+
+`at` takes a `Result` with a `string` error and adds the line. It is generic, so one function works for `int`,
+`string` and anything else ([generics](../language/generics.mdx)):
+
+```burn
+fun at<T>(line: int, r: Result<T, string>): Result<T, ConfigError> {
+    match r {
+        Result.Ok(v) => {
+            return Result.Ok(v)
+        }
+        Result.Err(e) => {
+            return Result.Err(ConfigError { line: line, message: e })
+        }
+    }
+}
+```
+
+## `?` passes the error on
+
+Now the parser. `?` after a `Result` gives the value when it is `Ok`, and otherwise returns the `Err` from the
+function at once. Every line that can fail ends in `?`, and the code reads like the happy path:
+
+@@file config.bn play
+import "std/result"
+import "std/strings"
+
+def type ConfigError {
+    line: int,
+    message: string
+}
+
+def type Config {
+    host: string,
+    port: int,
+    workers: int,
+    log: string
+}
+
+fun number(text: string, low: int, high: int): Result<int, string> {
+    if (!isInt(text)) {
+        return Result.Err("`${text}` is not a number")
+    }
+    var n = toInt(text)
+    if (n < low || n > high) {
+        return Result.Err("${n} is not between ${low} and ${high}")
+    }
+    return Result.Ok(n)
+}
+
+fun level(text: string): Result<string, string> {
+    if (contains(["debug", "info", "warn", "error"], text)) {
+        return Result.Ok(text)
+    }
+    return Result.Err("`${text}` is not a log level (debug, info, warn or error)")
+}
+
+fun at<T>(line: int, r: Result<T, string>): Result<T, ConfigError> {
+    match r {
+        Result.Ok(v) => {
+            return Result.Ok(v)
+        }
+        Result.Err(e) => {
+            return Result.Err(ConfigError { line: line, message: e })
+        }
+    }
+}
+
+fun parse(text: string): Result<Config, ConfigError> {
+    var config = Config { host: "localhost", port: 80, workers: 1, log: "info" }
+    for i, raw in lines(text) {
+        var line = trim(raw)
+        if (line == "" || startsWith(line, "#")) {
+            continue
+        }
+        var eq = indexOf(line, "=")
+        if (eq < 0) {
+            return Result.Err(ConfigError { line: i + 1, message: "expected `name = value`" })
+        }
+        var name = trim(substring(line, 0, eq))
+        var value = trim(substring(line, eq + 1, len(line)))
+        match name {
+            "host" => config.host = value
+            "port" => config.port = at(i + 1, number(value, 1, 65535))?
+            "workers" => config.workers = at(i + 1, number(value, 1, 64))?
+            "log" => config.log = at(i + 1, level(value))?
+            else => {
+                return Result.Err(ConfigError { line: i + 1, message: "unknown setting `${name}`" })
+            }
+        }
+    }
+    return Result.Ok(config)
+}
+
+fun main() {
+    var good = "host = 0.0.0.0\nport = 8080\nworkers = 4"
+    var bad = "host = 0.0.0.0\n\nport = 80800\nlog = loud"
+    for text in [good, bad] {
+        match parse(text) {
+            Result.Ok(c) => print("listening on ${c.host}:${c.port} with ${c.workers} workers")
+            Result.Err(e) => print("line ${e.line}: ${e.message}")
+        }
+    }
+}
+@@end
+
+@@run burn run config.bn
+
+The second text has two problems, but `?` stops at the first. That is right for most code: once a step fails, the
+steps after it usually make no sense.
+
+- Changing a field of a record variable, `config.port = ...`, is allowed; the record is a value, and `config` holds
+  the changed copy ([records](../language/types.mdx#def-type)).
+- A `match` arm can be an expression or an assignment; a `return` goes in braces.
+- `?` needs the function's own error type to accept the error: `parse` returns `Result<Config, ConfigError>`, so it
+  can use `?` on `at(...)`, but not directly on `number(...)`, whose error is a `string`. The compiler says so if you
+  try.
+
+## Collecting every error
+
+For a settings file, a person fixing it wants every problem at once, not one per run. Keep going and collect the
+errors in a list instead of returning at the first. Replace `parse` and `main` with:
+
+@@replace config.bn fun parse(text: string): Result<Config, ConfigError> {
+fun parse(text: string): Result<Config, [ConfigError]> {
+    var config = Config { host: "localhost", port: 80, workers: 1, log: "info" }
+    [ConfigError] errors = []
+    for i, raw in lines(text) {
+        var line = trim(raw)
+        if (line == "" || startsWith(line, "#")) {
+            continue
+        }
+        var eq = indexOf(line, "=")
+        if (eq < 0) {
+            errors.push(ConfigError { line: i + 1, message: "expected `name = value`" })
+            continue
+        }
+        var name = trim(substring(line, 0, eq))
+        var value = trim(substring(line, eq + 1, len(line)))
+        var r = at(i + 1, setting(config, name, value))
+        match r {
+            Result.Ok(c) => config = c
+            Result.Err(e) => errors.push(e)
+        }
+    }
+    if (len(errors) > 0) {
+        return Result.Err(errors)
+    }
+    return Result.Ok(config)
+}
+
+/** The config with one setting changed, or what is wrong with it. */
+fun setting(config: Config, name: string, value: string): Result<Config, string> {
+    var c = config
+    match name {
+        "host" => c.host = value
+        "port" => c.port = number(value, 1, 65535)?
+        "workers" => c.workers = number(value, 1, 64)?
+        "log" => c.log = level(value)?
+        else => {
+            return Result.Err("unknown setting `${name}`")
+        }
+    }
+    return Result.Ok(c)
+}
+@@end
+
+@@replace config.bn fun main() {
+fun main() {
+    var bad = "host = 0.0.0.0\n\nport = 80800\nlog = loud\nthreads = 8\nverbose"
+    match parse(bad) {
+        Result.Ok(c) => print("listening on ${c.host}:${c.port}")
+        Result.Err(errors) => {
+            for e in errors {
+                print("line ${e.line}: ${e.message}")
+            }
+            print("${len(errors)} problems")
+        }
+    }
+}
+@@end
+
+@@run burn run config.bn
+
+`setting` is again a small function that uses `?`, and `parse` is the one place that decides to keep going. That split
+is the usual shape: low-level code returns at the first error, and the code at the top decides what to do with it.
+
+## At the top of the program
+
+`main` is where errors meet the user. Read the file, report each problem in the form `file:line: message` that editors
+and terminals turn into links, and exit with `1`. The parser above is unchanged; only `main` knows about files and
+exit codes:
+
+@@replace config.bn fun main() {
+fun main() {
+    var path = "server.conf"
+    if (len(args()) > 0) {
+        path = args()[0]
+    }
+    if (!fileExists(path)) {
+        eprint("error: ${path} does not exist")
+        exit(1)
+    }
+    match parse(readFile(path)) {
+        Result.Ok(c) => print("listening on ${c.host}:${c.port} with ${c.workers} workers, log level ${c.log}")
+        Result.Err(errors) => {
+            for e in errors {
+                eprint("${path}:${e.line}: ${e.message}")
+            }
+            exit(1)
+        }
+    }
+}
+@@end
+
+@@hidden sed -i 's|^import "std/result"|import "std/fs"\nimport "std/process"\nimport "std/result"|' config.bn
+
+It needs two more imports at the top: `import "std/fs"` and `import "std/process"`.
+
+@@run burn run config.bn
+
+@@file broken.conf
+host = 0.0.0.0
+port = 8o80
+workers = 100
+@@end
+
+@@run burn run config.bn broken.conf; echo "exit code $?"
+
+## Bugs are different
+
+Not every problem is an expected failure. An index that cannot be out of range, a key that must be in a map, a state
+the program never reaches: if one of these is wrong, the program has a bug, and the right thing is to stop with a
+runtime error that says where. Use `!!` on a value that cannot be `null`, `panic(message)` for a state that cannot
+happen, and `assert` for a condition that must hold. Returning a `Result` for those only moves the bug somewhere
+harder to find. [Stopping on purpose](../language/errors.mdx#stopping-on-purpose) has the details.
+
+A rule of thumb: if the person running the program can cause it (a typo in a file, a server that is down), return a
+`Result`. If only the programmer can cause it, stop.
+
+## Optionals and `?`
+
+A function that only needs to say "there is nothing" returns an optional instead of a `Result`, and `?` works on
+those too: it returns `null` from a function that returns an optional. `okOr` from `std/result` turns an optional into
+a `Result` when a message is needed:
+
+@@file lookup.bn play
+import "std/result"
+
+{string: string} owners = {"web": "ada", "db": "grace"}
+{string: string} emails = {"ada": "ada@example.com"}
+
+fun contact(service: string): string? {
+    var owner = owners[service]?
+    return emails[owner]
+}
+
+fun contactOrError(service: string): Result<string, string> {
+    return okOr(contact(service), "nobody to contact for `${service}`")
+}
+
+print(contact("web"), contact("db"), contact("mail"))
+print(contactOrError("web"))
+print(contactOrError("db"))
+@@end
+
+@@run burn run lookup.bn
+
+## Where to go next
+
+- [std/result](../stdlib/result.mdx): `unwrapOr`, `okValue`, `isErr` and the other helpers.
+- [Testing](./testing.mdx): test `number`, `level` and `parse` with good and bad input.
+- [Working with JSON](./json.mdx): the same approach for JSON input.
