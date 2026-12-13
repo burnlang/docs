@@ -166,7 +166,7 @@ print(labels, scores.reduce(0, fun(sum: int, s: int): int { return sum + s }))
 print(scores.sortBy(fun(s: int): int { return -s }), scores.any(fun(s: int): bool { return s > 25 }))
 ```
 
-See [lists and collections](../stdlib/collections.mdx) for `find`, `groupBy`, `partition`, `zipWith` and the others.
+See [`std/list`](../stdlib/list.mdx) for `find`, `groupBy`, `partition`, `zipWith` and the others.
 
 ## Async functions
 

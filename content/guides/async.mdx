@@ -145,7 +145,7 @@ busy until the end.
 ## A limited number at a time
 
 Servers do not like a client that opens a hundred connections at once. To keep at most a few requests running, start
-them in batches with `chunk` from [`std/list`](../stdlib/collections.mdx), and await each batch before starting the
+them in batches with `chunk` from [`std/list`](../stdlib/list.mdx), and await each batch before starting the
 next:
 
 ```burn

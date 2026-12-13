@@ -197,7 +197,8 @@ fun cityOf(users: {string: string}, cities: {string: string}, name: string): str
 ## Exceptions
 
 `throw` stops the current function and every caller in turn, until a `try` whose `catch` takes the exception.
-An exception is an `Exception`, or a struct that extends it; `Exception` has a `message` and needs no import:
+An exception is an [`Exception`](../stdlib/exception.mdx), or a struct that extends it; `Exception` has a `message` and
+needs no import:
 
 ```burn
 def struct ConfigError(message: string, line: int) : Exception(message) {}
@@ -244,7 +245,8 @@ done
 - An exception thrown in an `async` function is thrown again at the `await` of its future. If nothing awaits that
   future, the program stops when it ends with `uncaught exception ... in an async task that nothing awaited`.
 - An exception that nothing catches stops the program with `uncaught exception ConfigError: ...` and the line of the
-  `throw`, and exit code `1`. A test in `std/testing` that throws fails with that exception instead.
+  `throw`, and exit code `1`. A test in [`std/testing`](../stdlib/testing.mdx) that throws fails with that exception
+  instead.
 - Some standard library functions throw their own exceptions, such as `JSON.parse`, which throws `JsonError`.
 
 Exceptions work on every target: bvm, native code and JavaScript. A program that never uses `throw` pays nothing for
