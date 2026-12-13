@@ -26,11 +26,9 @@
   <text class="t" x="30" y="207" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">string</text>
   <rect class="f-surface s-rule" x="140" y="185" width="120" height="34" rx="3" stroke-width="1.5"/>
   <text class="t mono" x="200.0" y="204.5" font-size="12" text-anchor="middle" xml:space="preserve">header</text>
-  <rect class="f-bg s-line" x="260" y="185" width="90" height="34" rx="3" stroke-width="1.5"/>
-  <text class="t mono" x="305.0" y="204.5" font-size="12" text-anchor="middle" xml:space="preserve">length</text>
-  <rect class="f-yellow-tint s-yellow" x="350" y="185" width="180" height="34" rx="3" stroke-width="1.5"/>
-  <text class="t mono" x="440.0" y="204.5" font-size="12" text-anchor="middle" xml:space="preserve">UTF-8 bytes ...</text>
-  <text class="tm" x="542" y="207" font-size="11" text-anchor="start" xml:space="preserve">+16 length in bytes, +24 the bytes</text>
+  <rect class="f-yellow-tint s-yellow" x="260" y="185" width="270" height="34" rx="3" stroke-width="1.5"/>
+  <text class="t mono" x="395.0" y="204.5" font-size="12" text-anchor="middle" xml:space="preserve">UTF-8 bytes ...</text>
+  <text class="tm" x="542" y="207" font-size="11" text-anchor="start" xml:space="preserve">length in bytes at +8 instead of the size, the bytes from +16</text>
   <text class="t" x="30" y="262" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">array</text>
   <rect class="f-surface s-rule" x="140" y="240" width="120" height="34" rx="3" stroke-width="1.5"/>
   <text class="t mono" x="200.0" y="259.5" font-size="12" text-anchor="middle" xml:space="preserve">header</text>
