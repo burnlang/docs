@@ -92,8 +92,8 @@ bf_1:
 
 ## Functions with loops: register allocation
 
-On x86-64 for Linux and macOS, a function with a loop or a recursive call goes through a second generator,
-`compiler/src/native/rx.bn`, that keeps values in registers instead of the stack frame:
+On every target (x86-64 and arm64, on Linux, macOS and Windows), a function with a loop or a recursive call goes
+through a second generator, `compiler/src/native/rx.bn`, that keeps values in registers instead of the stack frame:
 
 ```burn
 fun sum(a: [int]): int {
@@ -170,13 +170,18 @@ A function that uses something this generator does not handle yet goes through `
 - indirect and interface calls, and calls with more than six arguments;
 - `try` and inline assembly;
 - loops that add up an `int32` array, which `x86.bn` vectorizes;
-- every function on Windows.
+- on arm64, a function whose frame or code is too large for ARM's offset and branch ranges.
 
 Raw memory reads and writes (`__mem`, as the runtime uses them) are handled, so the runtime's own loops go through this
 generator as well; a raw store ends everything it knows about element addresses.
 
-So does a function without loops or recursion, which `x86.bn` compiles faster. `BURN_RX=0` turns the generator
-off; `BURN_RX_WHY=1` prints, for every function it was given, why it left it to `x86.bn`.
+So does a function without loops or recursion, which `x86.bn` compiles faster. On arm64 these functions go through
+`arm64.bn` instead. `BURN_RX=0` turns the generator off; `BURN_RX_WHY=1` prints, for every function it was given, why
+it left it to the other generator.
+
+On arm64 the same allocator works with ARM registers: arguments arrive in `x0`–`x7`, values that live across calls
+go to `x19`–`x28` (saved in the frame), the rest to `x0`–`x13`, and floats to `d2`–`d7` and `d16`–`d31`; `x14`–`x17`
+and `d0`/`d1` are scratch. On Windows it keeps `xmm6`–`xmm15` intact for C callers, as the Win64 convention requires.
 
 The ARM generator (`arm64.bn`) produces the same structure with ARM instructions: results in `x0`, the second operand
 in `x1`, locals relative to the frame pointer `x29`, addresses formed with `adrp`/`add`, constants built with
