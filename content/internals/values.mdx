@@ -38,7 +38,7 @@ Every heap object starts with a 16-byte header:
 | 2 | 1 | flags: static (never freed), ASCII-only string, may be part of a cycle, buffered, freed by another thread |
 | 3 | 1 | element kind of a packed array |
 | 4 | 4 | type id |
-| 8 | 4 | size in bytes |
+| 8 | 4 | size in bytes (length for strings) |
 | 12 | 4 | reference count |
 
 ![The 16-byte object header and the layouts of strings, arrays and structs](../images/object-header.svg)
@@ -49,13 +49,16 @@ use to understand an object.
 
 ## Strings
 
-A string object holds its length in bytes at +16 and the UTF-8 bytes from +24. String literals are created once (by
+A string object keeps its length in bytes at +8, where other objects keep their size, and its UTF-8 bytes follow the
+header from +16, ended by a zero byte. Its size follows from its length (the length plus 17 bytes, rounded up to 16),
+so a string of up to 15 bytes is a 32-byte object. A string that grew in place (below) has a power-of-two size instead,
+and header byte 3 holds that power. String literals are created once (by
 bvm when it loads the module; in native executables they are ready-made objects in the read-only data) and marked
 static, so using them never touches a reference count.
 
 The header flag for ASCII-only text makes `len(s)` and `s[i]` constant-time for such strings; for text with other
 characters they walk the UTF-8 bytes. `s += piece` checks the reference count first: when it is 1, nobody else can
-see the string, so the bytes are appended in place (growing the object like a vector) instead of copying.
+see the string, so the bytes are appended in place (growing the object to the next power of two, like a vector) instead of copying.
 
 ## Arrays
 
