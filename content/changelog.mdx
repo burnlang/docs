@@ -9,7 +9,9 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
-## Unreleased
+## 26.1.0
+
+The first stable release. Code written for 26.1.0 keeps compiling and working with every `26.1.x` fix release.
 
 - Exceptions: `throw`, `try`, `catch` and `finally`, with `Exception` and your own structs that extend it.
   Exceptions travel through calls, interface methods, function values and `await`, and an uncaught one stops the
@@ -50,7 +52,13 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 - Standard library fixes: `padLeft`/`padRight` are linear, `parseUrl` rejects bad ports, `formatBytes` never prints
   `1024.0 KB`, `Math.powInt` rejects negative exponents, `Math.gcd` handles negative numbers, `Date.format` pads
   years to four digits, `Time.parse` reads long fractions, `formatFloat` and `Math.roundTo` handle huge values, and
-  `expectNear` fails on NaN. On JavaScript, `min`/`max` ignore NaN as on the other targets.
+  `expectNear` fails on NaN. On JavaScript, `min`/`max` ignore NaN as on the other targets. `std/cli` lets a flag
+  use `-h` (help is then only `--help`), `Log.enabled("off")` is `false`, and `Files.makeDir("")` and
+  `Files.remove("")` return `false`.
+- `upper("ı")` is `I` and `lower("İ")` is `i`; the native runtime had the dotted and dotless i swapped.
+- JavaScript output now matches bvm and native for `isNumber`, `isInt`, `toFloat` and `toInt` (`inf` and `nan` are
+  numbers, `0x10` is not, and `isInt` checks the 64-bit range), string comparison and `sort` (by code point), and
+  `isLetter`, `isDigit`, `isAlphanumeric`, `isWhitespace` and `trim`.
 - Formatter: keeps `/* */` comments in the middle of a line and strings inside `${}`, and leaves files with syntax
   errors alone. `burn test <filter>` fails when no test matches, and `burn fix` no longer rewrites `==` to `=`.
 
