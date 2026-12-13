@@ -63,6 +63,17 @@ The first stable release. Code written for 26.1.0 keeps compiling and working wi
   stops the program at run time.
 - Returning a value from a `void` function suggests the right return type, and the check that globals are set before
   use no longer complains about a global used only inside a function value that is created after it.
+- `typeOf` on a struct value names the object's own type (`ParseError`, not the declared `Exception`), so `std/testing`
+  reports a thrown exception by its real type.
+- `seed` mixes its value, so seeds close together give unrelated sequences and the first number after a small seed
+  is no longer near `0`. The JavaScript build uses the same generator, so a seeded program gives the same numbers on
+  every target. Seeded sequences differ from the earlier experimental releases.
+- A `test` in `std/testing` can run tests inside it; `maxBy` and `minBy` call the key function once per item; and
+  using a standard library function without its import (`joinPath`, `items.map`) names the module and offers the
+  import.
+- New reference pages for [`std/list`](./stdlib/list.mdx), [`std/path`](./stdlib/path.mdx),
+  [`std/random`](./stdlib/random.mdx), [`std/testing`](./stdlib/testing.mdx) and
+  [`std/exception`](./stdlib/exception.mdx).
 - `upper("ı")` is `I` and `lower("İ")` is `i`; the native runtime had the dotted and dotless i swapped.
 - JavaScript output now matches bvm and native for `isNumber`, `isInt`, `toFloat` and `toInt` (`inf` and `nan` are
   numbers, `0x10` is not, and `isInt` checks the 64-bit range), string comparison and `sort` (by code point), and
