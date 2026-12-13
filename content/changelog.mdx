@@ -9,7 +9,12 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
-## Unreleased
+## 26.1.0-experimental-10
+
+Burn runs on Windows, and its native code is many times faster: a register-allocating code generator on every target,
+smaller strings and objects, and twelve benchmarks against Go, Rust and Goose. The language gained `def value` types,
+generic enums, `Result` and `?`, generic methods and interfaces, reflection and parameter annotations; the toolchain
+gained a debugger (also in editors), shared libraries with `@Extern(lib: ...)` and a Windows installer.
 
 - Smaller strings: a string keeps its length in the object header, so strings of up to 15 bytes take 32 bytes instead of 48. Splitting a large text into words uses 8 to 11% less memory and causes fewer cache misses ([values](./internals/values.mdx#strings)).
 - The register-allocating code generator now runs on arm64 (Linux and macOS, including Apple silicon) and on Windows too, so every native target gets its speed. On arm64 under emulation, `tree` runs 19 times faster than with the previous ARM generator, `interp` 10 times and `nbody` 23 times.
