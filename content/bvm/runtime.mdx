@@ -30,7 +30,7 @@ size in bytes (4 bytes) and reference count (4 bytes). After the header:
 
 | Kind | Layout |
 | --- | --- |
-| string | length at +16, UTF-8 bytes at +24 |
+| string | length in the header at +8 (in place of the size), UTF-8 bytes at +16 |
 | array | length at +16, capacity at +24, pointer to the elements at +32 (8 bytes each, or packed, see below) |
 | record | field `i` at +16 + 8·i |
 | box | the boxed value at +16, with the type id of the value in the header |
