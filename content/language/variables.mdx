@@ -93,7 +93,9 @@ print(x)            // 1; `y` is not visible here
 
 - A block can declare a name that already exists outside it. The inner name hides the outer one until the block ends.
   The same goes for a local variable with the name of a parameter.
-- Declaring the same name twice in the same block is an error ("`x` is already defined on line 1").
+- Declaring the same name twice at the top level of a file is an error ("`y` is already defined on line 1"). Inside a
+  function, declaring it again in the same block is allowed but gives a warning ("`x` shadows a variable declared on
+  line 2 in the same block"); the new variable replaces the old one from that line on.
 - The variables of a `for` loop (`for i in ...`, `for (var i = 0; ...)`) only exist inside the loop.
 - Each iteration of a loop has its own copy of the variables declared in the loop body, so a
   [closure](./functions.mdx#closures) created in one iteration keeps that iteration's values.

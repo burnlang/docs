@@ -138,13 +138,18 @@ are the C function's arguments, with the same types as any `@Extern` function:
 
 ```burn
 import "std/dynlib"
+import "std/result"
 
 @Extern(pointer: true)
 fun callCos(f: int, x: float): float
 
-unsafe {
+unsafe fun cosOfZero(): Result<float, string> {
     var m = Library.open("m")?
-    print(callCos(m.symbol("cos")?, 0.0))  // 1.0
+    return Result.Ok(callCos(m.symbol("cos")?, 0.0))
+}
+
+unsafe {
+    print(unwrapOr(cosOfZero(), 0.0))  // 1.0
 }
 ```
 

@@ -40,7 +40,8 @@ The first stable release. Code written for 26.1.0 keeps compiling and working wi
   numbers, and JSON floats like `1.0` stay floats on JavaScript ([std/json](./stdlib/json.mdx#invalid-json)).
 - Converting a float to an integer (`as int`, `toInt`, `floor`, `ceil`, `round`) is checked: NaN, infinities and
   values out of range stop the program instead of giving a wrong number. Math functions accept sized numbers.
-- An exception in an `async` task that nothing awaits stops the program when it ends instead of disappearing.
+- An exception in an `async` task that nothing awaits stops the program when it ends instead of disappearing, also
+  when the task's future is still kept, for example in a global variable.
 - `finally` runs when `?` returns from inside a `try`, `try` with only `finally` is allowed, and `throw e` in a
   `catch` keeps the line where `e` was first thrown. A test in `std/testing` that throws fails instead of stopping
   the whole run.
@@ -55,6 +56,13 @@ The first stable release. Code written for 26.1.0 keeps compiling and working wi
   `expectNear` fails on NaN. On JavaScript, `min`/`max` ignore NaN as on the other targets. `std/cli` lets a flag
   use `-h` (help is then only `--help`), `Log.enabled("off")` is `false`, and `Files.makeDir("")` and
   `Files.remove("")` return `false`.
+- Method syntax works on enums with data (`x.show()` calls `show(x)`), and a generic function that takes an
+  interface like `Source<T>` works out `T` from a struct that implements it.
+- `for i in a..=b` stops at `b` when `b` is the largest `int` instead of looping forever.
+- `n as Color` checks that `n` is one of the enum's cases: a literal that isn't is a compile error, any other value
+  stops the program at run time.
+- Returning a value from a `void` function suggests the right return type, and the check that globals are set before
+  use no longer complains about a global used only inside a function value that is created after it.
 - `upper("ı")` is `I` and `lower("İ")` is `i`; the native runtime had the dotted and dotless i swapped.
 - JavaScript output now matches bvm and native for `isNumber`, `isInt`, `toFloat` and `toInt` (`inf` and `nan` are
   numbers, `0x10` is not, and `isInt` checks the 64-bit range), string comparison and `sort` (by code point), and

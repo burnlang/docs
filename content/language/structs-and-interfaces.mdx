@@ -135,8 +135,9 @@ normal indirect call.
 
 ![An interface call reads the type id and calls the function from the method's table](../images/dispatch.svg)
 
-- An interface only declares methods: it has no fields and no method bodies, and it cannot extend another interface
-  or take type parameters.
+- An interface only declares methods: it has no fields and no method bodies, and it cannot extend another interface.
+  It can take type parameters (`def interface Source<T> { fun next(): T }`); a struct implements it for a type with
+  `:: Source<int>`, and a generic function that takes a `Source<T>` works out `T` from the struct it is given.
 - Only structs implement interfaces. To give records, enums or built-in types shared operations, write functions and
   use [method syntax](./extending.mdx#functions-as-methods).
 - `s is Rect` checks which struct an interface value holds and narrows it; `s as Rect` casts and fails at runtime
