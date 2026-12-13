@@ -147,8 +147,18 @@ bf_1:
 - **Floats:** `float32` values are kept and computed in single precision where that gives the same result as
   computing in double precision and rounding (`p.x + p.vx` is one `addss`).
 - **Arrays in loops:** before a loop that calls nothing and pushes nothing, the address of the elements and the
-  length of every array local it reads are loaded once.
-- **Repeated accesses:** reading `pool[n].l` after `pool[n].v` checks the index once.
+  length of every array local it reads are loaded once. An array local the loop pushes onto keeps its element
+  address, length and capacity in registers, and its length goes back to memory when the loop ends; that needs every
+  other array of the same type in the loop to be a local that, like it, only holds an array made in the function.
+- **Fields kept through a loop:** in a loop that calls nothing, `a[i].f` of an array of values, with `a` and `i` not
+  changed in the loop, is loaded before the first pass and stored after the last, when every other access to that
+  field reaches another element (`a[j]` with `j` set to `i` plus a constant and only counted up).
+- **Repeated accesses:** reading `pool[n].l` after `pool[n].v` checks the index once, also after an `if`, after a
+  branch that only one jump reaches and across calls to functions that only read memory (which the compiler finds
+  for the whole program first). The same integer arithmetic on the same values is done once, and `len(a)` right
+  after `a.push(...)` takes the length the push stored.
+- **Constants:** a local set once to arithmetic on constants is a constant, so dividing or taking a remainder by it
+  multiplies, and its remainders are known to fit smaller types.
 - **Fields and memory:** a field that was just stored or loaded is not read again. A value loaded and used once
   folds into the instruction that uses it.
 - **Shrink-wrapping:** when a function can return on a path from its start that calls nothing (the leaf case of a
@@ -159,9 +169,11 @@ A function that uses something this generator does not handle yet goes through `
 
 - indirect and interface calls, and calls with more than six arguments;
 - `try` and inline assembly;
-- `def value` literals pushed through a temporary;
 - loops that add up an `int32` array, which `x86.bn` vectorizes;
 - every function on Windows.
+
+Raw memory reads and writes (`__mem`, as the runtime uses them) are handled, so the runtime's own loops go through this
+generator as well; a raw store ends everything it knows about element addresses.
 
 So does a function without loops or recursion, which `x86.bn` compiles faster. `BURN_RX=0` turns the generator
 off; `BURN_RX_WHY=1` prints, for every function it was given, why it left it to `x86.bn`.
