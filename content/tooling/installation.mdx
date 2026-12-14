@@ -47,8 +47,8 @@ See [the toolchain](./toolchain.mdx) for what each command does.
 - For native executables (`burn build`), a C compiler: `cc`, or `gcc` from MinGW-w64 on Windows. Burn writes the
   machine code itself; the C compiler's assembler and linker turn it into an executable. `burn run` and everything
   on bvm work without it.
-- A C compiler (`cc`), `tar` and `xz` for versions built from source (branches such as `master`, and any version
-  without a prebuilt release): the C compiler assembles the seed that comes with the sources, which builds the rest.
+- A C compiler (`cc`), `tar` and `xz` only for versions built from source (a branch such as `master` or a commit,
+  when you ask for one by name): the C compiler assembles the seed that comes with the sources, which builds the rest.
   Nothing else is needed, no Burn and no Rust.
 - A C toolchain (`cc`) to build native executables with `burnc`. Everything else works without it.
 
@@ -60,7 +60,7 @@ burnup install master        # the newest commit, built from source
 burnup default 26.1          # the version used everywhere
 burnup list                  # installed versions
 burnup list --remote         # versions that can be installed
-burnup update                # rebuild branch versions that moved, and update ash
+burnup update                # download the newest release, make it the default, update ash
 burnup uninstall master
 ```
 
@@ -90,8 +90,8 @@ burnup run master burn check # one command with another version
 ## Updating and uninstalling
 
 ```sh
-burnup update                # branch versions and ash
-burnup self update           # burnup itself
+burnup update                # the newest release, made the default, and ash
+burnup self update           # burnup itself, from its latest release
 burnup self uninstall        # everything: versions, packages, commands and the PATH lines
 ```
 
