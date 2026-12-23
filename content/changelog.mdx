@@ -9,6 +9,11 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
+## Unreleased
+
+- On Windows, `burn test` failed every test with "No such file or directory" when `burn` was started by its full
+  path, as in GitHub Actions: the path was taken for a relative one.
+
 ## 26.1.1
 
 A fix release of 26.1.0.
