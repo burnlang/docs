@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- `std/http` has an HTTP server: `Server` with routes per method, `:name` and `*` path parts, `Request` (headers,
+  query values, JSON bodies) and `Response` (text, JSON, HTML, status codes, redirects). It runs in native executables
+  and on bvm, on Linux, macOS and Windows. See [writing a web server](./guides/web-server.mdx).
 - `burn app.bn` and `burn run` build a program that declares C functions (`@Extern`, or `std/dynlib`) natively and
   run that, instead of stopping with "only exists in native executables". `burni` still runs everything on bvm.
 - `burn run --native` passes on `--link` and the project's `link` libraries, which it dropped.

@@ -1,0 +1,220 @@
+---
+title: Writing a web server
+description: Build a small JSON API with std/http's Server, with routes, path parameters, JSON bodies, status codes and errors, and ship it as one executable.
+order: 5
+group: Programs
+---
+
+# Writing a web server
+
+[`std/http`](../stdlib/http.mdx) has an HTTP server, `Server`, next to its client. This guide builds a small JSON API
+that keeps notes in memory: list them, read one, add one and delete one. It needs nothing but Burn: no framework and no
+C library.
+
+## A first server
+
+```burn
+import "std/http"
+
+fun main() {
+    var server = new Server()
+    server.get("/", fun(req: Request): Response {
+        return Response.text("hello")
+    })
+    server.listen(8080)
+}
+```
+
+`server.get` adds a route: a method, a path and a function that gets the `Request` and returns the `Response`.
+`listen` then answers requests until the program is stopped. Run it with `burn run server.bn` and open
+`http://localhost:8080` in a browser, or ask with `curl`:
+
+```sh
+curl http://localhost:8080
+```
+
+```text
+hello
+```
+
+## The notes API
+
+```burn
+import "std/http"
+import "std/json"
+import "std/process"
+
+def type Note {
+    int id
+    string text
+}
+
+fun main() {
+    [Note] notes = []
+    var nextId = 1
+    var server = new Server()
+
+    server.get("/notes", fun(req: Request): Response {
+        return Response.json(notes)
+    })
+
+    server.get("/notes/:id", fun(req: Request): Response {
+        for n in notes {
+            if ("${n.id}" == req.param("id")) {
+                return Response.json(n)
+            }
+        }
+        return Response.status(404, "no note ${req.param("id")}")
+    })
+
+    server.post("/notes", fun(req: Request): Response {
+        any body = null
+        try {
+            body = req.json()
+        } catch (e: JsonError) {
+            return Response.status(400, "the body is not JSON: ${e.message}")
+        }
+        var text = JSON.get(body, "text")
+        if (!(text is string) || text == "") {
+            return Response.status(400, "send {\"text\": \"...\"}")
+        }
+        var note = Note { id: nextId, text: text }
+        nextId += 1
+        notes.push(note)
+        return Response.json(note).withHeader("Location", "/notes/${note.id}")
+    })
+
+    server.delete("/notes/:id", fun(req: Request): Response {
+        for i in 0..len(notes) {
+            if ("${notes[i].id}" == req.param("id")) {
+                notes.remove(i)
+                return Response.status(204, "")
+            }
+        }
+        return Response.status(404, "no note ${req.param("id")}")
+    })
+
+    var port = env("PORT")
+    if (port == "") {
+        port = "8080"
+    }
+    server.open(toInt(port))
+    print("listening on http://localhost:${server.port()}")
+    server.serve()
+}
+```
+
+What each part does:
+
+- **Shared state.** The handlers are lambdas, so they can read and change `notes` and `nextId`, the variables of `main`
+  around them. The server answers one request at a time, so two handlers never run at once and the list needs no
+  locking.
+- **Path parameters.** `"/notes/:id"` matches `/notes/2`, and `req.param("id")` gives `"2"`. A route can also end in
+  `*`, which matches the rest of the path (`"/files/*"` matches `/files/css/site.css`, and `req.param("*")` gives
+  `"css/site.css"`).
+- **JSON in and out.** `Response.json` turns any value into JSON, a record or an array of them included. `req.json()`
+  parses the body, and [`JSON.get`](../stdlib/json.mdx) reads a key from it.
+- **Status codes.** `Response.status(404, "...")` answers with a code and a text, and `Response.status(204, "")` with no
+  body at all. `withHeader` adds a header, here `Location` for the new note.
+- **Errors.** `req.json()` throws a `JsonError` for a body that is not JSON. The handler catches it and answers `400`.
+  Without the `try`, the server would answer `500 Internal Server Error` and print the error, and keep running.
+
+`server.open` starts listening, and `serve()` answers requests. Splitting `listen` into the two lets the program
+print the address once the port is open. The port comes from the `PORT` environment variable, which most hosting
+services set, or is 8080. `open(0)` lets the system pick a free port, which `server.port()` then gives.
+
+## Trying it
+
+```sh
+burn run notes.bn
+```
+
+```text
+listening on http://localhost:8080
+```
+
+In a second terminal:
+
+```sh
+curl -X POST -d '{"text": "buy milk"}' http://localhost:8080/notes
+curl -X POST -d '{"text": "call Ada"}' http://localhost:8080/notes
+curl http://localhost:8080/notes
+```
+
+```text
+{"id":1,"text":"buy milk"}
+{"id":2,"text":"call Ada"}
+[{"id":1,"text":"buy milk"},{"id":2,"text":"call Ada"}]
+```
+
+```sh
+curl http://localhost:8080/notes/2
+curl -i -X DELETE http://localhost:8080/notes/1
+curl http://localhost:8080/notes
+```
+
+```text
+{"id":2,"text":"call Ada"}
+HTTP/1.1 204 No Content
+Connection: close
+
+[{"id":2,"text":"call Ada"}]
+```
+
+Requests the API does not accept:
+
+```sh
+curl http://localhost:8080/notes/9
+curl -X POST -d '{}' http://localhost:8080/notes
+curl -X POST -d 'nope' http://localhost:8080/notes
+curl -i -X PUT http://localhost:8080/notes
+```
+
+```text
+no note 9
+send {"text": "..."}
+the body is not JSON: invalid JSON: unexpected character at offset 0
+HTTP/1.1 405 Method Not Allowed
+Content-Type: text/plain; charset=utf-8
+Content-Length: 18
+Connection: close
+
+method not allowed
+```
+
+The server answers `404 Not Found` by itself for a path no route has, and `405 Method Not Allowed` for a path that a
+route has with another method, as for `PUT /notes` here. Every `GET` route also answers `HEAD`.
+
+## Shipping it
+
+```sh
+burn build notes.bn
+./notes
+```
+
+`burn build` makes one native executable of about 340 KB, in under a tenth of a second here. It needs no Burn
+installation, no runtime and no `node_modules` on the machine it runs on: copy it to a server or into a container and
+start it.
+
+On a server, listen on every address (the default) so that other machines can connect. To accept only connections
+from the same machine, for example behind a reverse proxy, set `server.host = "127.0.0.1"` before `open`.
+
+## Limits
+
+- The server answers one request at a time and closes each connection after the response. That suits APIs, webhooks,
+  bots and internal tools; for heavy traffic, run several copies behind a load balancer.
+- Bodies are text. A request body is read as UTF-8, so binary uploads do not arrive unchanged.
+- Request bodies need a `Content-Length` header; chunked uploads get `501`. Bodies over 16 MiB get `413`; raise
+  `server.maxBodyBytes` for more.
+- A connection that sends nothing for 10 seconds is closed (`server.timeoutMs`).
+- `https://` is not served directly: put the server behind a proxy such as Caddy or nginx that handles TLS.
+- Programs built for JavaScript, and the [playground](/playground), cannot listen for connections: `listen` throws a
+  `ServerError` there.
+
+## Where to go next
+
+- [Making HTTP requests](./http.mdx): call other APIs from a handler.
+- [Working with JSON](./json.mdx): typed records instead of `JSON.get`.
+- [Native builds](./native-builds.mdx): cross-compiling for other systems.
+- [`examples/apps/notes_api.bn`](https://github.com/burnlang/burn/blob/master/examples/apps/notes_api.bn): this
+  program in the repository, next to other complete examples.
