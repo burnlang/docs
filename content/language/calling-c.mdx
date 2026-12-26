@@ -221,11 +221,12 @@ cannot tell Linux from macOS, a program that has to build on both can let a line
 | Target | `@Extern` without a body | `@Extern` with a body |
 | --- | --- | --- |
 | native executables | calls the C function (linked, or loaded with `lib:`) | also visible to C under its symbol |
-| bvm (`burn app.bn`, `burni`, `.bvmc`) | calling it is a runtime error that names the C function | an ordinary function |
+| bvm (`burni`, `.bvmc`) | calling it is a runtime error that names the C function | an ordinary function |
 | JavaScript | calling it is a runtime error | an ordinary function |
 
-So a program that only calls C on native targets still runs everywhere, like an [`asm` block](./inline-assembly.mdx)
-without a section for the target.
+`burn app.bn` and `burn run` build a program that declares C functions natively and run that, so it just works; only
+`burni` and compiled bytecode run it on bvm. A program that calls C only on native targets still runs everywhere,
+like an [`asm` block](./inline-assembly.mdx) without a section for the target.
 
 ## Under the hood
 
