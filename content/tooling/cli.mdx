@@ -12,13 +12,13 @@ This page lists every subcommand of `burn`. The shorter toolchain commands map o
 
 | Command | Description |
 | --- | --- |
-| `burn <file.bn> [args...]` | type-check and run on bvm |
+| `burn <file.bn> [args...]` | type-check and run on bvm; a program that declares C functions (`@Extern`) is built natively and run instead |
 | `burn <file.bvm\|file.bvmc\|file.bar> [args...]` | run a bvm module or archive |
 | `burn run <file.bn> [args...]` | the same |
 | `burn run <file.bn> -- [args...]` | the same; the `--` is not passed on, so `burn run tool.bn -- --help` gives the program `--help` |
 | `burn init <name> [--lib] [--target native\|js\|bvm\|bar] [--workspace]` | create a project ([details](./packages.mdx)) |
 | `burn run`, `burn build`, `burn check` | without a file, work on the project in the current folder |
-| `burn run --native <file.bn> [args...]` | compile to machine code and run it |
+| `burn run --native <file.bn> [args...]` | compile to machine code and run it, with `--link` and the project's `link` libraries |
 | `burn run --bin <name>`, `burn run --example <name>` | run a program of the project's `src/bin/` or `examples/` |
 | `burn debug [-b <line>]... <file.bn> [args...]` | run on bvm under the [debugger](./debugger.mdx), stopping at the first line or at the breakpoints |
 | `burn build <file.bn>` | build a native executable next to the source file |

@@ -11,7 +11,8 @@ Native Burn programs can call C functions: your own C code, the C library, and a
 [Calling C](../language/calling-c.mdx) is the reference for `@Extern`; this guide walks through the cases that come up
 in practice, from linking an object file to loading a library that may not be installed.
 
-Everything here needs a native build (`burn build`, or `burn run --native`), a C compiler for your own C code, and
+Everything here needs a native build: `burn build`, or `burn run`, which builds a program that declares C functions
+natively by itself. You also need a C compiler for your own C code, and
 [unsafe code](../language/unsafe.mdx): nothing checks what a C function does with memory, so every call is inside an
 `unsafe` block.
 
@@ -107,11 +108,11 @@ built app
 
 ## Without a native build
 
-bvm and the JavaScript backend cannot call C. The program still compiles there, and calling a C function is a runtime
-error that names it:
+bvm and the JavaScript backend cannot call C. `burn run` avoids bvm for such programs, but `burni` and the JavaScript
+backend still compile them, and calling a C function is a runtime error that names it:
 
 ```sh
-burn run app.bn; echo "exit code $?"
+burni app.bn; echo "exit code $?"
 ```
 
 ```text

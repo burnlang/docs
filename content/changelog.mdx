@@ -11,6 +11,9 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- `burn app.bn` and `burn run` build a program that declares C functions (`@Extern`, or `std/dynlib`) natively and
+  run that, instead of stopping with "only exists in native executables". `burni` still runs everything on bvm.
+- `burn run --native` passes on `--link` and the project's `link` libraries, which it dropped.
 - On Windows, `burn test` failed every test with "No such file or directory" when `burn` was started by its full
   path, as in GitHub Actions: the path was taken for a relative one.
 
