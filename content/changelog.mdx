@@ -9,6 +9,11 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
+## Unreleased
+
+- `std/strings` has `trimChars(text, chars)`, which removes any of the characters in `chars` from both ends of the
+  text: `trimChars("(hello!)", "()!")` is `"hello"`.
+
 ## 26.1.2
 
 A fix release of 26.1.0 that also adds an HTTP server to the standard library.
