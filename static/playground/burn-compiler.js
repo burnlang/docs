@@ -504,6 +504,7 @@ const $R = {
     } catch (e) { return false; }
   },
   Mem: (op, a, b, c) => $mem(op, a, b, c),
+  NetOp: () => ["-1", "an HTTP server needs a native or bvm program; JavaScript output cannot listen for connections"],
   ListDir: p => { try { return $fs.readdirSync(p).sort(); } catch (e) { return []; } },
   Cwd: () => process.cwd(),
   ExitNow: c => { $R.Unawaited(); $flush(); throw new BurnExit(c); },
@@ -541,7 +542,7 @@ const $R = {
 let $exc = null;
 let $excLoc = -1;
 const $T = [["err"],["void"],["null"],["int"],["float"],["bool"],["str"],["any"],["arr",7],["map",6,7],["arr",6],["arr",3],["num","int8"],["num","uint8"],["num","int16"],["num","uint16"],["num","int32"],["num","uint32"],["num","uint64"],["num","float32"],["rec","HGlobal",[["name",6],["ty",3],["module",6]],false,[]],["rec","HInit",[["key",6],["func",3]],false,[]],["rec","HProgram",[["name",6],["entry",3],["main",505],["noStd",5],["funcs",506],["globals",507],["inits",508]],false,[]],["rec","CheckResult",[["checker",231],["program",509],["diags",510]],false,[]],["enum","Severity",["Error","Warning"]],["rec","Edit",[["start",3],["end",3],["text",6]],false,[]],["rec","Suggestion",[["message",6],["edits",511],["applicable",5]],false,[]],["rec","Diag",[["severity",24],["start",3],["end",3],["message",6],["notes",10],["helps",10],["suggestions",512]],false,[]],["rec","SourceFile",[["name",6],["src",6],["path",513],["bytes",514],["lineStarts",11]],true,[]],["rec","Patch",[["line",3],["text",6],["marks",6]],false,[]],["rec","Paint",[["red",6],["yellow",6],["blue",6],["cyan",6],["green",6],["bold",6],["reset",6]],false,[]],["rec","ImportRef",[["target",3],["start",3],["end",3],["alias",513],["local",5],["implicit",5]],false,[]],["rec","LoadedModule",[["file",3],["ast",44],["imports",515],["libs",515],["key",6],["isStd",5]],false,[]],["rec","LoadedLib",[["name",6],["path",6],["info",513]],false,[]],["rec","LoadDiag",[["file",3],["diag",27]],false,[]],["rec","Loaded",[["files",516],["modules",517],["libs",518],["order",11],["diags",510],["root",3],["noStd",5]],false,[]],["iface","PackageBuilder"],["rec","Loader",[["files",516],["modules",517],["libs",518],["diags",510],["byKey",519],["overrides",520],["std",521],["projectTried",5],["project",522],["projectError",6],["builder",523]],true,[]],["rec","Span",[["start",3],["end",3]],false,[]],["rec","Ident",[["name",6],["span",38]],false,[]],["enum","Vis",["Default","Pub","Priv"]],["enum","StructKind",["Normal","Abstract","Static"]],["enum","UnOp",["Neg","Not","BitNot"]],["enum","BinOp",["Add","Sub","Mul","Div","Mod","Eq","Ne","Lt","Gt","Le","Ge","And","Or","BitAnd","BitOr","BitXor","Shl","Shr","UShr"]],["rec","Module",[["items",524],["hasDestroy",5],["nested",525],["usesExceptions",5]],false,[]],["rec","AnnArg",[["key",526],["value",103]],false,[]],["rec","Annotation",[["name",39],["args",527],["span",38]],false,[]],["rec","Item",[["kind",49],["vis",40],["span",38],["annotations",528]],false,[]],["rec","ImportPath",[["path",6],["span",38],["alias",526]],false,[]],["iface","ItemKind"],["rec","ItemKind.Import",[["paths",525]],false,[49]],["rec","ItemKind.Fun",[["decl",55]],false,[49]],["rec","ItemKind.Definition",[["d",63]],false,[49]],["rec","ItemKind.Statement",[["stmt",78]],false,[49]],["rec","Param",[["name",39],["ty",70],["annotations",528]],false,[]],["rec","FunDecl",[["name",39],["params",529],["ret",530],["body",77],["isAsync",5],["isStatic",5],["span",38],["annotations",528],["bodyless",5],["isAbstract",5],["tparams",531],["isUnsafe",5]],false,[]],["rec","FunSig",[["name",39],["params",529],["ret",530],["isAsync",5]],false,[]],["rec","Field",[["name",39],["ty",70],["value",532],["vis",40],["annotations",528]],false,[]],["rec","SuperRef",[["name",39],["args",534],["targs",535]],false,[]],["rec","StaticVal",[["name",39],["ty",530],["init",103],["isConst",5],["vis",40]],false,[]],["rec","Method",[["vis",40],["decl",55]],false,[]],["rec","StructDef",[["name",39],["kind",41],["params",529],["paramAnns",536],["extends",537],["supers",538],["colonExtra",3],["fields",539],["methods",540],["statics",541],["tparams",531]],false,[]],["rec","Variant",[["name",39],["fields",542]],false,[]],["iface","Def"],["rec","Def.Type",[["name",39],["fields",539],["tparams",531],["isValue",5]],false,[63]],["rec","Def.Alias",[["name",39],["ty",70]],false,[63]],["rec","Def.Interface",[["name",39],["methods",543],["tparams",531]],false,[63]],["rec","Def.Struct",[["s",61]],false,[63]],["rec","Def.Enum",[["name",39],["variants",544],["tparams",531]],false,[63]],["rec","Def.Annotation",[["name",39],["fields",539]],false,[63]],["rec","TypeExpr",[["kind",71],["span",38]],false,[]],["iface","TypeKind"],["rec","TypeKind.Named",[["name",6],["args",535]],false,[71]],["rec","TypeKind.Array",[["elem",70]],false,[71]],["rec","TypeKind.Optional",[["inner",70]],false,[71]],["rec","TypeKind.Map",[["key",70],["value",70]],false,[71]],["rec","TypeKind.Func",[["params",535],["ret",530]],false,[71]],["rec","Block",[["stmts",545],["span",38]],false,[]],["rec","Stmt",[["kind",82],["span",38]],false,[]],["iface","ForIter"],["rec","ForIter.Range",[["from",103],["to",103],["inclusive",5]],false,[79]],["rec","ForIter.Over",[["value",103]],false,[79]],["iface","StmtKind"],["rec","StmtKind.Var",[["name",39],["ty",530],["init",532],["isConst",5]],false,[82]],["rec","StmtKind.Eval",[["value",103]],false,[82]],["rec","StmtKind.If",[["cond",103],["then",77],["els",546]],false,[82]],["rec","StmtKind.While",[["cond",103],["body",77]],false,[82]],["rec","StmtKind.For",[["init",547],["cond",532],["step",532],["body",77]],false,[82]],["rec","StmtKind.ForIn",[["binding",39],["index",526],["iter",79],["body",77],["byRef",5]],false,[82]],["rec","StmtKind.Return",[["value",532]],false,[82]],["rec","StmtKind.Break",[],false,[82]],["rec","StmtKind.Continue",[],false,[82]],["rec","StmtKind.Nested",[["block",77]],false,[82]],["rec","StmtKind.Extend",[["target",39],["decl",55]],false,[82]],["rec","StmtKind.Destroy",[["target",39],["args",533]],false,[82]],["rec","StmtKind.Unsafe",[["block",77]],false,[82]],["rec","StmtKind.Asm",[["sections",548],["fallback",546]],false,[82]],["rec","StmtKind.Import",[["paths",525]],false,[82]],["rec","StmtKind.Throw",[["value",103]],false,[82]],["rec","StmtKind.Try",[["body",77],["catches",549],["fin",546]],false,[82]],["rec","CatchClause",[["name",526],["ty",530],["body",77],["span",38]],false,[]],["rec","AsmSection",[["target",39],["code",6],["span",38]],false,[]],["rec","AsmOperand",[["name",6],["offset",3]],false,[]],["rec","Expr",[["kind",117],["span",38]],false,[]],["rec","FieldInit",[["name",39],["value",103]],false,[]],["rec","MapPair",[["key",103],["value",103]],false,[]],["iface","TplExpr"],["rec","TplExpr.Lit",[["text",6]],false,[106]],["rec","TplExpr.Code",[["value",103]],false,[106]],["iface","Pattern"],["rec","Pattern.Value",[["value",103]],false,[109]],["rec","Pattern.Range",[["from",103],["to",103],["inclusive",5]],false,[109]],["rec","Pattern.Is",[["ty",70],["bind",526]],false,[109]],["iface","ArmBody"],["rec","ArmBody.Value",[["value",103]],false,[113]],["rec","ArmBody.Body",[["block",77]],false,[113]],["rec","MatchArm",[["patterns",550],["guard",532],["body",113],["span",38]],false,[]],["iface","ExprKind"],["rec","ExprKind.Int",[["value",3]],false,[117]],["rec","ExprKind.BigInt",[["digits",6],["hex",5]],false,[117]],["rec","ExprKind.Float",[["value",4]],false,[117]],["rec","ExprKind.Str",[["value",6]],false,[117]],["rec","ExprKind.Template",[["parts",551]],false,[117]],["rec","ExprKind.Bool",[["value",5]],false,[117]],["rec","ExprKind.Null",[],false,[117]],["rec","ExprKind.Ident",[["name",6]],false,[117]],["rec","ExprKind.Unary",[["op",42],["operand",103]],false,[117]],["rec","ExprKind.Binary",[["op",43],["left",103],["right",103]],false,[117]],["rec","ExprKind.Assign",[["target",103],["op",552],["value",103]],false,[117]],["rec","ExprKind.Call",[["callee",103],["args",533]],false,[117]],["rec","ExprKind.Field",[["obj",103],["name",39]],false,[117]],["rec","ExprKind.Index",[["obj",103],["index",103]],false,[117]],["rec","ExprKind.Array",[["items",533]],false,[117]],["rec","ExprKind.StructLit",[["ty",526],["fields",553]],false,[117]],["rec","ExprKind.MapLit",[["pairs",554]],false,[117]],["rec","ExprKind.Is",[["value",103],["ty",70]],false,[117]],["rec","ExprKind.As",[["value",103],["ty",70]],false,[117]],["rec","ExprKind.Await",[["value",103]],false,[117]],["rec","ExprKind.Lambda",[["decl",55]],false,[117]],["rec","ExprKind.NotNull",[["value",103]],false,[117]],["rec","ExprKind.Try",[["value",103]],false,[117]],["rec","ExprKind.New",[["ty",39],["targs",535],["args",533]],false,[117]],["rec","ExprKind.SafeGet",[["obj",103],["name",39],["args",534]],false,[117]],["rec","ExprKind.Coalesce",[["left",103],["right",103]],false,[117]],["rec","ExprKind.SafeAs",[["value",103],["ty",70]],false,[117]],["rec","ExprKind.Match",[["subject",532],["arms",555]],false,[117]],["rec","Parser",[["toks",556],["pos",3],["diags",557],["speculative",3],["noStruct",5],["hasDestroy",5],["usesExceptions",5],["splits",11],["aliases",558],["nested",525]],true,[]],["rec","Parsed",[["module",44],["diags",557]],false,[]],["enum","Kind",["Ident","Int","BigInt","Float","Str","Template","Fun","Var","Const","Def","If","Else","While","For","In","Return","Break","Continue","True","False","Null","Import","Pub","Priv","Async","Await","Is","As","Plus","Minus","Star","Slash","Percent","Assign","PlusEq","MinusEq","StarEq","SlashEq","PercentEq","EqEq","NotEq","Lt","Gt","Le","Ge","AndAnd","OrOr","Bang","LParen","RParen","LBrace","RBrace","LBracket","RBracket","Comma","Semi","Colon","ColonColon","Dot","DotDot","DotDotEq","Question","QuestionDot","QuestionQuestion","Arrow","At","Amp","Pipe","Caret","Tilde","Shl","Shr","UShr","AmpEq","PipeEq","CaretEq","ShlEq","ShrEq","UShrEq","FatArrow","AsmText","Eof"]],["rec","Token",[["kind",148],["start",3],["end",3],["nl",5],["text",6],["value",3],["number",4],["parts",559]],false,[]],["iface","Part"],["rec","Part.Lit",[["text",6]],false,[150]],["rec","Part.Code",[["tokens",556],["start",3],["end",3]],false,[150]],["rec","Lexed",[["tokens",556],["diags",557]],false,[]],["rec","Lexer",[["src",6],["bytes",514],["pos",3],["stop",3],["tokens",556],["diags",557],["nl",5]],true,[]],["rec","Parts",[["rooted",5],["names",10]],false,[]],["rec","Files",[],true,[]],["rec","ProcessOutput",[["code",3],["out",6],["err",6]],false,[]],["rec","Process",[],true,[]],["rec","Problem",[["message",6]],true,[]],["enum","ProjectKind",["App","Lib"]],["rec","Dependency",[["name",6],["path",513]],false,[]],["rec","Manifest",[["name",6],["version",6],["kind",160],["target",6],["main",6],["output",513],["std",5],["dependencies",560],["link",10]],false,[]],["rec","Locked",[["name",6],["rev",6],["source",6]],false,[]],["rec","Member",[["dir",6],["path",6],["name",513]],false,[]],["rec","Workspace",[["root",6],["name",513],["members",561]],false,[]],["rec","WorkspaceManifest",[["name",513],["members",10]],false,[]],["rec","Project",[["root",6],["manifest",162],["lock",562],["lockRoot",6],["workspace",563]],false,[]],["rec","PackagePath",[["name",6],["sub",6]],false,[]],["iface","TomlValue"],["rec","TomlValue.Str",[["text",6]],false,[169]],["rec","TomlValue.Int",[["value",3]],false,[169]],["rec","TomlValue.Float",[["value",4]],false,[169]],["rec","TomlValue.Bool",[["value",5]],false,[169]],["rec","TomlValue.Array",[["items",564]],false,[169]],["rec","TomlValue.Table",[["entries",565]],false,[169]],["rec","TomlEntry",[["key",6],["value",169]],false,[]],["rec","TomlDoc",[["table",565],["error",6]],false,[]],["rec","TomlParser",[["s",514],["i",3],["line",3],["error",6]],true,[]],["rec","StdModule",[["name",6],["src",6]],false,[]],["rec","Hook",[["func",3],["ann",241]],false,[]],["rec","Want",[["params",11],["ret",505],["what",6]],false,[]],["iface","Reflect"],["rec","Reflect.Names",[],false,[182]],["rec","Reflect.Get",[["name",3]],false,[182]],["rec","Reflect.Set",[["name",3],["value",3]],false,[182]],["rec","Reflect.Anns",[["name",3]],false,[182]],["iface","ValSym"],["rec","ValSym.Func",[["id",3]],false,[187]],["rec","ValSym.Global",[["id",3]],false,[187]],["rec","ValEntry",[["sym",187],["vis",40],["span",325]],false,[]],["rec","TypeEntry",[["sym",3],["vis",40],["span",325]],false,[]],["rec","ModScope",[["file",3],["values",566],["types",567],["gfuncs",567],["gtypes",567],["imports",11],["aliases",519],["init",3],["stdName",513],["snippet",5],["importAt",3],["importSeen",5],["importPaths",10],["importStarts",11]],false,[]],["enum","FnState",["Pending","InProgress","Done"]],["rec","Qualified",[["module",3],["name",6]],false,[]],["rec","FuncParam",[["name",6],["ty",3],["span",325],["annotations",568]],false,[]],["rec","FuncInfo",[["name",6],["params",569],["ret",505],["isAsync",5],["decl",570],["module",3],["selfTy",505],["state",193],["span",325],["private",5],["isStatic",5],["annotations",568],["deprecated",513],["external",571],["tenv",572],["hir",573]],false,[]],["rec","GlobalInfo",[["name",6],["ty",505],["isConst",5],["module",3],["span",325],["value",574]],false,[]],["rec","StructDecl",[["module",3],["params",569],["superArgs",534],["superSpan",325],["ownStart",3],["paramFields",575],["statics",541]],false,[]],["rec","AbstractSig",[["record",3],["name",6],["params",11],["ret",3],["isAsync",5],["span",325]],false,[]],["rec","GenericInstance",[["targs",11],["target",3]],false,[]],["rec","GenericFn",[["decl",55],["module",3],["private",5],["instances",576],["selfTy",505],["outer",519],["owner",6]],false,[]],["rec","GenericType",[["d",63],["module",3],["instances",576]],false,[]],["rec","PendingInstance",[["gid",3],["record",3],["targs",11],["span",325]],false,[]],["rec","TypeAlias",[["module",3],["name",6],["ty",70]],false,[]],["rec","IndexHover",[["span",325],["text",6]],false,[]],["rec","IndexDef",[["use",325],["target",325]],false,[]],["rec","LocalInfo",[["name",6],["ty",3],["decl",325],["scope",325]],false,[]],["rec","IndexType",[["span",325],["ty",3]],false,[]],["rec","LocalSym",[["slot",3],["isConst",5],["span",325],["aliasArr",3],["aliasIdx",3],["aliasLoc",3]],false,[]],["rec","Capture",[["outer",3],["inner",3],["byCell",5]],false,[]],["rec","FnCtx",[["func",3],["module",3],["locals",11],["scopes",578],["narrow",579],["ret",505],["returns",11],["loops",3],["selfTy",505],["isInit",5],["dry",5],["lambda",5],["cellNames",558],["cells",579],["captures",580],["unsafeDepth",3],["unsafeUses",3],["debugSlot",3],["rethrowSlot",3]],false,[]],["rec","AsmUse",[["targets",10],["hasFallback",5],["span",325]],false,[]],["iface","Fact"],["rec","Fact.Ext",[["target",3],["name",6],["fid",3]],false,[213]],["rec","Fact.Dead",[["target",3],["span",325]],false,[213]],["rec","Fact.Given",[["target",3],["span",325],["future",3]],false,[213]],["rec","LoopGuard",[["path",6],["name",6],["fix",6],["func",3],["span",325]],false,[]],["rec","ClosureInfo",[["ty",3],["captures",581]],false,[]],["rec","ClosureCapture",[["outer",3],["byCell",5],["ty",3]],false,[]],["rec","InitSpan",[["module",3],["start",3],["end",3],["span",325]],false,[]],["rec","StdUse",[["span",325],["what",6]],false,[]],["rec","InstanceSite",[["name",6],["span",325]],false,[]],["rec","InstanceOf",[["gid",3],["targs",11]],false,[]],["iface","Site"],["rec","Site.Func",[["method",5],["bodyless",5]],false,[224]],["rec","Site.Type",[["isClass",5]],false,[224]],["rec","Site.Field",[],false,[224]],["rec","Site.Global",[],false,[224]],["rec","Site.Param",[],false,[224]],["rec","Override",[["rec",3],["parent",3],["name",6],["func",3]],false,[]],["rec","Checker",[["loaded",35],["types",351],["localImports",3],["libPaths",10],["overrides",582],["wantIndex",5],["builtinDocList",584],["hovers",585],["defs",586],["localInfos",587],["exprTypes",588],["skipFile",3],["skipBefore",3],["replEcho",5],["diags",510],["mods",589],["funcs",590],["globals",591],["slots",592],["ifaceSlotBase",579],["annotationTypes",593],["typeAnns",594],["fieldAnns",596],["deprecatedTypes",597],["structDecls",598],["abstractSigs",599],["staticPrivate",593],["genericFns",600],["genericMethods",601],["extendedRecords",593],["extendedGenerics",593],["structsLinked",5],["genericTypes",602],["tenv",603],["pendingInstances",604],["structsReady",5],["ctorsReady",5],["fx",605],["strings",10],["stringIds",519],["locs",10],["debug",5],["debugFns",11],["locIds",519],["lambdas",519],["anon",519],["closures",606],["adapters",579],["cellTypes",579],["vslots",519],["valueRefs",579],["vslotSet",593],["facts",607],["anyDead",5],["loopGuards",608],["hasDestroy",5],["extFuncs",593],["initSpans",609],["inferring",3],["instanceOf",610],["instSites",611],["declSite",612],["stdUses",613],["gated",558],["asmUses",614],["cGlobals",597]],true,[]],["rec","Builtin",[["name",6],["sig",6],["doc",390]],false,[]],["rec","BArg",[["h",574],["e",532],["span",325]],false,[]],["iface","Const"],["rec","Const.Int",[["value",3]],false,[234]],["rec","Const.Float",[["value",4]],false,[234]],["rec","Const.Bool",[["value",5]],false,[234]],["rec","Const.Str",[["text",6]],false,[234]],["rec","Const.Null",[],false,[234]],["rec","ConstArg",[["key",6],["value",234]],false,[]],["rec","HirAnnotation",[["name",6],["ty",505],["args",615],["span",325]],false,[]],["iface","External"],["rec","External.Lib",[["lib",3],["name",6]],false,[242]],["rec","External.Native",[["name",6]],false,[242]],["rec","External.C",[["symbol",6],["macos",6],["windows",6],["lib",6],["macosLib",6],["windowsLib",6],["pointer",5]],false,[242]],["rec","SlotImpl",[["ty",3],["func",3]],false,[]],["rec","IfaceSlot",[["name",6],["argc",3],["impls",616]],false,[]],["enum","Cmp",["Eq","Ne","Lt","Le","Gt","Ge"]],["iface","HBinOp"],["rec","HBinOp.IAdd",[["loc",3]],false,[249]],["rec","HBinOp.ISub",[["loc",3]],false,[249]],["rec","HBinOp.IMul",[["loc",3]],false,[249]],["rec","HBinOp.IDiv",[["loc",3]],false,[249]],["rec","HBinOp.IMod",[["loc",3]],false,[249]],["rec","HBinOp.FAdd",[],false,[249]],["rec","HBinOp.FSub",[],false,[249]],["rec","HBinOp.FMul",[],false,[249]],["rec","HBinOp.FDiv",[],false,[249]],["rec","HBinOp.ICmp",[["cmp",248]],false,[249]],["rec","HBinOp.UCmp",[["cmp",248]],false,[249]],["rec","HBinOp.FCmp",[["cmp",248]],false,[249]],["rec","HBinOp.WAdd",[],false,[249]],["rec","HBinOp.WSub",[],false,[249]],["rec","HBinOp.WMul",[],false,[249]],["rec","HBinOp.BitAnd",[],false,[249]],["rec","HBinOp.BitOr",[],false,[249]],["rec","HBinOp.BitXor",[],false,[249]],["rec","HBinOp.Shl",[["loc",3]],false,[249]],["rec","HBinOp.Shr",[["loc",3]],false,[249]],["rec","HBinOp.UShr",[["loc",3]],false,[249]],["iface","HUnOp"],["rec","HUnOp.INeg",[["loc",3]],false,[271]],["rec","HUnOp.FNeg",[],false,[271]],["rec","HUnOp.Not",[],false,[271]],["rec","HUnOp.BitNot",[],false,[271]],["enum","Conv",["IntToFloat","FloatToInt"]],["iface","HKind"],["rec","HKind.Int",[["value",3]],false,[277]],["rec","HKind.TypeId",[["id",3]],false,[277]],["rec","HKind.LocId",[["id",3]],false,[277]],["rec","HKind.Float",[["value",4]],false,[277]],["rec","HKind.Bool",[["value",5]],false,[277]],["rec","HKind.Str",[["id",3]],false,[277]],["rec","HKind.Null",[],false,[277]],["rec","HKind.Local",[["slot",3]],false,[277]],["rec","HKind.Global",[["id",3]],false,[277]],["rec","HKind.SetLocal",[["slot",3],["value",311]],false,[277]],["rec","HKind.SetGlobal",[["id",3],["value",311]],false,[277]],["rec","HKind.Unary",[["op",271],["value",311]],false,[277]],["rec","HKind.Binary",[["op",249],["left",311],["right",311]],false,[277]],["rec","HKind.And",[["left",311],["right",311]],false,[277]],["rec","HKind.Or",[["left",311],["right",311]],false,[277]],["rec","HKind.Conv",[["conv",276],["value",311]],false,[277]],["rec","HKind.Call",[["func",3],["args",617]],false,[277]],["rec","HKind.CallIndirect",[["callee",311],["args",617]],false,[277]],["rec","HKind.CallIface",[["slot",3],["args",617]],false,[277]],["rec","HKind.Rt",[["name",6],["args",617]],false,[277]],["rec","HKind.Spawn",[["func",3],["args",617]],false,[277]],["rec","HKind.FuncRef",[["func",3]],false,[277]],["rec","HKind.NewStruct",[["ty",3],["args",617]],false,[277]],["rec","HKind.GetField",[["obj",311],["index",3]],false,[277]],["rec","HKind.SetField",[["obj",311],["index",3],["value",311]],false,[277]],["rec","HKind.NewArray",[["ty",3],["items",617]],false,[277]],["rec","HKind.Index",[["obj",311],["index",311],["loc",3]],false,[277]],["rec","HKind.SetIndex",[["obj",311],["index",311],["value",311],["loc",3]],false,[277]],["rec","HKind.ArrLen",[["value",311]],false,[277]],["rec","HKind.BoxVal",[["value",311]],false,[277]],["rec","HKind.Seq",[["stmts",618],["value",311]],false,[277]],["rec","HKind.Retain",[["value",311]],false,[277]],["rec","HKind.Release",[["value",311]],false,[277]],["rec","HExpr",[["kind",277],["ty",3]],false,[]],["iface","HStmt"],["rec","HStmt.Eval",[["value",311]],false,[312]],["rec","HStmt.If",[["cond",311],["then",618],["els",618]],false,[312]],["rec","HStmt.Loop",[["cond",574],["body",618],["step",618]],false,[312]],["rec","HStmt.Return",[["value",574]],false,[312]],["rec","HStmt.Break",[],false,[312]],["rec","HStmt.Continue",[],false,[312]],["rec","HStmt.Asm",[["code",619],["pre",618],["post",618],["fallback",618],["hasFallback",5]],false,[312]],["iface","AsmPiece"],["rec","AsmPiece.Text",[["text",6]],false,[320]],["rec","AsmPiece.Slot",[["slot",3]],false,[320]],["rec","AsmCode",[["target",6],["pieces",620],["span",325],["loc",3]],false,[]],["rec","HFunc",[["name",6],["params",3],["locals",11],["ret",3],["body",618],["isAsync",5],["span",325],["endLoc",3],["annotations",568],["external",571]],false,[]],["rec","SrcSpan",[["file",3],["start",3],["end",3]],false,[]],["iface","Ty"],["rec","Ty.Error",[],false,[326]],["rec","Ty.Void",[],false,[326]],["rec","Ty.Null",[],false,[326]],["rec","Ty.Int",[],false,[326]],["rec","Ty.Float",[],false,[326]],["rec","Ty.Bool",[],false,[326]],["rec","Ty.Str",[],false,[326]],["rec","Ty.Any",[],false,[326]],["rec","Ty.Num",[["code",3]],false,[326]],["rec","Ty.Array",[["elem",3]],false,[326]],["rec","Ty.Map",[["key",3],["value",3]],false,[326]],["rec","Ty.Optional",[["inner",3]],false,[326]],["rec","Ty.Func",[["params",11],["ret",3]],false,[326]],["rec","Ty.Future",[["inner",3]],false,[326]],["rec","Ty.Record",[["index",3]],false,[326]],["rec","Ty.Interface",[["index",3]],false,[326]],["rec","Ty.Enum",[["index",3]],false,[326]],["rec","FieldDef",[["name",6],["ty",3],["value",532],["private",5],["span",325]],false,[]],["rec","RecordDef",[["name",6],["fields",621],["isClass",5],["isAbstract",5],["isStatic",5],["parent",505],["ctor",505],["staticVals",519],["anon",5],["isValue",5],["implements",11],["methods",519],["statics",519],["init",505],["module",3],["span",325],["ty",3]],false,[]],["rec","IfaceMethod",[["name",6],["params",11],["ret",3],["isAsync",5],["span",325],["slot",3]],false,[]],["rec","EnumVariant",[["name",6],["span",325],["record",3]],false,[]],["rec","IfaceDef",[["name",6],["methods",622],["module",3],["span",325],["ty",3],["variants",623]],false,[]],["rec","EnumCase",[["name",6],["span",325]],false,[]],["rec","EnumDef",[["name",6],["variants",624],["module",3],["span",325],["ty",3]],false,[]],["rec","Types",[["kinds",625],["ids",519],["records",626],["ifaces",627],["enums",628]],true,[]],["rec","MethodSig",[["params",11],["ret",3],["isAsync",5],["span",325]],false,[]],["rec","SlotName",[["name",6],["value",3]],false,[]],["rec","CtorShape",[["ty",3],["vals",617]],false,[]],["rec","Devirt",[["slots",579],["ctors",629]],false,[]],["rec","Names",[["inLambda",558],["assigned",558],["fieldAssigned",558]],false,[]],["iface","Place"],["rec","Place.Local",[["slot",3],["ty",3]],false,[357]],["rec","Place.Global",[["id",3],["ty",3]],false,[357]],["rec","Place.Field",[["obj",311],["index",3],["ty",3]],false,[357]],["rec","Place.Index",[["obj",311],["index",311],["ty",3],["loc",3]],false,[357]],["rec","Place.MapKey",[["obj",311],["key",311],["ty",3]],false,[357]],["rec","Place.ValueField",[["base",357],["index",3],["ty",3],["rec",3]],false,[357]],["rec","Place.Error",[],false,[357]],["rec","Temp",[["set",630],["value",311]],false,[]],["rec","MapEntry",[["key",311],["value",311]],false,[]],["rec","GenericShape",[["gid",3],["d",63],["names",10],["fields",539],["params",529]],false,[]],["rec","Arm",[["cond",574],["body",618],["value",574],["valueSpan",325]],false,[]],["rec","Bind",[["name",39],["ty",3],["field",574]],false,[]],["rec","Facts",[["t",631],["f",631]],false,[]],["rec","PatResult",[["cond",311],["facts",370],["key",513],["binds",632]],false,[]],["rec","Seen",[["key",6],["span",325]],false,[]],["rec","Prepared",[["pre",618],["arms",633],["exhaustive",5],["missing",10]],false,[]],["rec","Subject",[["value",311],["key",505],["tmp",505]],false,[]],["rec","VariantNames",[["name",6],["variants",10]],false,[]],["rec","VariantPat",[["index",3],["name",39],["args",534]],false,[]],["rec","IntPair",[["left",311],["right",311],["ty",3]],false,[]],["rec","Wide",[["neg",5],["limbs",11]],false,[]],["rec","Narrow",[["slot",3],["ty",3]],false,[]],["rec","Cond",[["value",311],["whenTrue",631],["whenFalse",631]],false,[]],["rec","BvmLine",[["label",6],["op",6],["arg",6],["at",3],["end",3]],false,[]],["rec","BvmIssue",[["message",6],["at",3],["end",3]],false,[]],["rec","BvmCode",[["lines",634],["issues",635]],false,[]],["rec","TempBinding",[["slot",3],["read",103],["set",312]],false,[]],["iface","DocBlock"],["rec","DocBlock.Para",[["text",6]],false,[385]],["rec","DocBlock.Code",[["text",6]],false,[385]],["rec","DocBlock.List",[["items",10]],false,[385]],["rec","DocParam",[["name",6],["text",6]],false,[]],["rec","DocComment",[["summary",6],["body",636],["params",637],["ret",513],["throws",10],["see",10],["since",513],["deprecated",513],["examples",10],["authors",10],["group",513],["aliases",10]],false,[]],["rec","Math",[],true,[]],["rec","Uses",[["reads",11],["calls",11],["indirect",11],["takes",11]],false,[]],["rec","Work",[["func",3],["path",11]],false,[]],["rec","Cand",[["ok",5],["roots",11],["deep",5],["from",3],["to",3]],false,[]],["rec","Walk",[["types",351],["mayFree",575],["track",575],["sets",638],["paths",640],["setAt",639],["deepAt",11],["byId",618],["ends",11],["frames",11],["cur",3],["asm",5]],false,[]],["rec","Region",[["code",3],["fin",5],["loops",3],["seen",575]],false,[]],["rec","Summary",[["direct",5],["calls",11],["slots",11],["indirect",5],["awaits",5]],false,[]],["rec","ExcPass",[["c",231],["prog",22],["throws",575],["refThrows",5],["spawnThrows",5],["slotThrows",575],["fn",324],["entry",5],["retSlot",3],["excTy",3],["leaves",3],["inside",3]],true,[]],["rec","Labels",[["brk",6],["cont",6]],false,[]],["rec","Gen",[["c",231],["p",22],["out",6],["label",3],["loops",641],["indent",3],["inSeq",3],["needsRet",5]],true,[]],["rec","Fixup",[["at",3],["label",3]],false,[]],["rec","Builder",[["params",3],["locals",3],["code",642],["labels",11],["fixups",643],["loops",644]],false,[]],["rec","Loop",[["brk",3],["cont",3]],false,[]],["iface","Op"],["rec","Op.Const",[["value",3]],false,[404]],["rec","Op.TypeConst",[["ty",3]],false,[404]],["rec","Op.LocConst",[["loc",3]],false,[404]],["rec","Op.Str",[["id",3]],false,[404]],["rec","Op.FuncRef",[["func",3]],false,[404]],["rec","Op.Load",[["slot",3]],false,[404]],["rec","Op.Store",[["slot",3]],false,[404]],["rec","Op.Tee",[["slot",3]],false,[404]],["rec","Op.GLoad",[["id",3]],false,[404]],["rec","Op.GStore",[["id",3]],false,[404]],["rec","Op.GTee",[["id",3]],false,[404]],["rec","Op.Pop",[],false,[404]],["rec","Op.Dup",[],false,[404]],["rec","Op.Swap",[],false,[404]],["rec","Op.IAdd",[],false,[404]],["rec","Op.ISub",[],false,[404]],["rec","Op.IMul",[],false,[404]],["rec","Op.IDiv",[["loc",3]],false,[404]],["rec","Op.IAddOv",[["loc",3]],false,[404]],["rec","Op.ISubOv",[["loc",3]],false,[404]],["rec","Op.IMulOv",[["loc",3]],false,[404]],["rec","Op.INegOv",[["loc",3]],false,[404]],["rec","Op.IRem",[["loc",3]],false,[404]],["rec","Op.INeg",[],false,[404]],["rec","Op.And",[],false,[404]],["rec","Op.Or",[],false,[404]],["rec","Op.Xor",[],false,[404]],["rec","Op.Shl",[],false,[404]],["rec","Op.Shr",[],false,[404]],["rec","Op.UShr",[],false,[404]],["rec","Op.FAdd",[],false,[404]],["rec","Op.FSub",[],false,[404]],["rec","Op.FMul",[],false,[404]],["rec","Op.FDiv",[],false,[404]],["rec","Op.FRem",[],false,[404]],["rec","Op.FNeg",[],false,[404]],["rec","Op.ICmp",[["cmp",248]],false,[404]],["rec","Op.UCmp",[["cmp",248]],false,[404]],["rec","Op.FCmp",[["cmp",248]],false,[404]],["rec","Op.Not",[],false,[404]],["rec","Op.I2F",[],false,[404]],["rec","Op.F2I",[],false,[404]],["rec","Op.Jmp",[["target",3]],false,[404]],["rec","Op.Jz",[["target",3]],false,[404]],["rec","Op.Jnz",[["target",3]],false,[404]],["rec","Op.JzKeep",[["target",3]],false,[404]],["rec","Op.JnzKeep",[["target",3]],false,[404]],["rec","Op.Call",[["func",3]],false,[404]],["rec","Op.CallInd",[["argc",3]],false,[404]],["rec","Op.Dispatch",[["table",3],["argc",3]],false,[404]],["rec","Op.Ret",[],false,[404]],["rec","Op.RetVoid",[],false,[404]],["rec","Op.Rt",[["name",6]],false,[404]],["rec","Op.Host",[["id",3]],false,[404]],["rec","Op.Spawn",[["func",3],["argc",3],["ty",3]],false,[404]],["rec","Op.NewRecord",[["ty",3],["argc",3]],false,[404]],["rec","Op.GetField",[["index",3]],false,[404]],["rec","Op.SetField",[["index",3]],false,[404]],["rec","Op.NewArray",[["ty",3],["count",3]],false,[404]],["rec","Op.Index",[["loc",3]],false,[404]],["rec","Op.SetIndex",[["loc",3]],false,[404]],["rec","Op.Len",[],false,[404]],["rec","Op.Unbox",[],false,[404]],["iface","Desc"],["rec","Desc.Error",[],false,[468]],["rec","Desc.Void",[],false,[468]],["rec","Desc.Null",[],false,[468]],["rec","Desc.Int",[],false,[468]],["rec","Desc.Float",[],false,[468]],["rec","Desc.Bool",[],false,[468]],["rec","Desc.Str",[],false,[468]],["rec","Desc.Any",[],false,[468]],["rec","Desc.Num",[["code",3]],false,[468]],["rec","Desc.Array",[["elem",3]],false,[468]],["rec","Desc.Map",[["key",3],["value",3]],false,[468]],["rec","Desc.Optional",[["inner",3]],false,[468]],["rec","Desc.Func",[],false,[468]],["rec","Desc.Future",[["inner",3]],false,[468]],["rec","Desc.Record",[["name",6],["fields",645],["isClass",5],["implements",11],["isValue",5]],false,[468]],["rec","Desc.Interface",[["name",6]],false,[468]],["rec","Desc.Enum",[["name",6],["variants",10]],false,[468]],["rec","DescField",[["name",6],["ty",3]],false,[]],["rec","Sig",[["params",11],["ret",3]],false,[]],["rec","VFunc",[["name",6],["params",3],["locals",3],["names",10],["code",642],["external",5],["sig",646]],false,[]],["rec","Import",[["name",6],["argc",3]],false,[]],["rec","TableEntry",[["ty",3],["func",3]],false,[]],["rec","Table",[["name",6],["argc",3],["entries",647]],false,[]],["iface","Target"],["rec","Target.Module",[],false,[492]],["rec","Target.Func",[["id",3]],false,[492]],["rec","Target.Type",[["id",3]],false,[492]],["rec","Target.Global",[["id",3]],false,[492]],["iface","Value"],["rec","Value.Int",[["value",3]],false,[497]],["rec","Value.Float",[["value",4]],false,[497]],["rec","Value.Bool",[["value",5]],false,[497]],["rec","Value.Str",[["text",6]],false,[497]],["rec","ValueArg",[["key",6],["value",497]],false,[]],["rec","VAnnotation",[["target",492],["name",6],["args",648]],false,[]],["rec","VModule",[["name",6],["types",649],["strings",10],["locs",10],["globals",10],["imports",650],["funcs",651],["tables",652],["annotations",653],["entry",505]],false,[]],["opt",3],["arr",324],["arr",20],["arr",21],["opt",22],["arr",34],["arr",25],["arr",26],["opt",6],["arr",13],["arr",31],["arr",28],["arr",32],["arr",33],["map",6,3],["map",6,6],["arr",179],["opt",167],["opt",36],["arr",47],["arr",48],["opt",39],["arr",45],["arr",46],["arr",54],["opt",70],["arr",39],["opt",103],["arr",103],["opt",533],["arr",70],["arr",528],["opt",58],["arr",58],["arr",57],["arr",60],["arr",59],["opt",529],["arr",56],["arr",62],["arr",78],["opt",77],["opt",78],["arr",101],["arr",100],["arr",109],["arr",106],["opt",43],["arr",104],["arr",105],["arr",116],["arr",149],["arr",27],["map",6,5],["arr",150],["arr",161],["arr",164],["arr",163],["opt",165],["arr",169],["arr",176],["map",6,190],["map",6,191],["arr",241],["arr",195],["opt",55],["opt",242],["opt",519],["opt",324],["opt",311],["arr",5],["arr",200],["map",6,209],["arr",577],["map",3,3],["arr",210],["arr",219],["arr",230],["arr",232],["opt",583],["arr",205],["arr",206],["arr",207],["arr",208],["arr",192],["arr",196],["arr",197],["arr",247],["map",3,5],["map",3,568],["map",6,568],["map",3,595],["map",3,6],["map",3,198],["arr",199],["arr",201],["map",3,519],["arr",202],["arr",519],["arr",203],["arr",211],["map",3,218],["arr",213],["arr",217],["arr",220],["map",3,223],["map",3,222],["opt",222],["arr",221],["arr",212],["arr",240],["arr",246],["arr",311],["arr",312],["arr",323],["arr",320],["arr",344],["arr",346],["arr",347],["arr",349],["arr",326],["arr",345],["arr",348],["arr",350],["map",3,354],["opt",312],["arr",379],["arr",369],["arr",368],["arr",381],["arr",382],["arr",385],["arr",389],["arr",617],["arr",11],["arr",639],["arr",399],["arr",404],["arr",401],["arr",403],["arr",486],["opt",487],["arr",490],["arr",502],["arr",468],["arr",489],["arr",488],["arr",491],["arr",503],["opt",190],["opt",29],["opt",179],["opt",168],["arr",102],["opt",38],["opt",528],["opt",47],["arr",38],["opt",525],["opt",531],["opt",56],["opt",54],["opt",63],["opt",57],["opt",59],["opt",82],["opt",555],["opt",109],["opt",553],["opt",10],["opt",166],["opt",164],["opt",162],["opt",562],["opt",163],["opt",161],["opt",169],["opt",565],["opt",181],["opt",325],["opt",209],["opt",187],["opt",194],["opt",191],["opt",41],["arr",204],["opt",234],["opt",241],["opt",199],["arr",10],["opt",232],["opt",5],["opt",323],["opt",348],["opt",345],["opt",11],["opt",352],["arr",353],["opt",617],["opt",277],["opt",357],["arr",325],["arr",366],["opt",367],["opt",375],["arr",372],["opt",376],["opt",377],["opt",378],["arr",4],["arr",392],["arr",618],["arr",394],["map",6,148],["opt",198],["arr",180],["arr",393],["arr",655],["opt",49],["opt",79],["opt",117],["opt",113],["opt",148],["opt",568],["opt",595],["arr",691],["arr",233],["opt",223],["opt",354],["opt",62],["arr",574],["opt",347],["opt",218],["arr",191],["opt",374],["arr",579],["arr",505],["arr",397]];
-const $LOCS = ["compiler/src/diag/diag.bn:1:1","compiler/src/syntax/ast.bn:1:1","std/strings.bn:1:1","compiler/src/syntax/lexer.bn:1:1","compiler/src/syntax/parser.bn:1:1","std/fs.bn:1:1","std/process.bn:1:1","compiler/src/project/paths.bn:1:1","compiler/src/project/toml.bn:1:1","compiler/src/project/project.bn:1:1","compiler/src/project/stdlib.bn:1:1","compiler/src/project/loader.bn:1:1","compiler/src/check/types.bn:1:1","compiler/src/check/hir.bn:1:1","compiler/src/check/debug.bn:1:1","compiler/src/check/generics.bn:1:1","compiler/src/check/wide.bn:1:1","compiler/src/check/numeric.bn:1:1","compiler/src/check/asm.bn:1:1","compiler/src/check/stmt.bn:1:1","compiler/src/check/matching.bn:1:1","compiler/src/check/nullsafe.bn:1:1","compiler/src/check/expr.bn:1:1","compiler/src/check/closures.bn:1:1","compiler/src/check/calls.bn:1:1","compiler/src/check/structs.bn:1:1","compiler/src/check/hazards.bn:1:1","compiler/src/check/builtins.bn:1:1","compiler/src/doc/assets.bn:1:1","std/math.bn:1:1","compiler/src/doc/text.bn:1:1","compiler/src/doc/comment.bn:1:1","compiler/src/doc/builtin_docs.bn:1:1","compiler/src/check/check.bn:1:1","compiler/src/check/annotations.bn:1:1","compiler/src/check/init_order.bn:1:1","compiler/src/lower/borrow.bn:1:1","compiler/src/lower/exceptions.bn:1:1","compiler/src/check/body.bn:1:1","compiler/src/lower/prune.bn:1:1","compiler/src/vm/bits.bn:1:1","compiler/src/vm/module.bn:1:1","compiler/src/vm/compile.bn:1:1","compiler/src/js/prelude.bn:1:1","compiler/src/js/js.bn:1:1","compiler/src/bin/playground.bn:1:1","compiler/src/diag/diag.bn:41:16","compiler/src/project/loader.bn:91:16","compiler/src/syntax/parser.bn:204:12","compiler/src/syntax/lexer.bn:204:12","compiler/src/project/project.bn:10:16","compiler/src/project/toml.bn:86:12","compiler/src/check/check.bn:560:16","compiler/src/check/types.bn:205:16","compiler/src/lower/exceptions.bn:48:16","compiler/src/lower/exceptions.bn:43:12","compiler/src/js/js.bn:135:17","compiler/src/bin/playground.bn:30:21","compiler/src/bin/playground.bn:31:20","compiler/src/bin/playground.bn:32:24","compiler/src/bin/playground.bn:33:23","compiler/src/bin/playground.bn:20:6","compiler/src/bin/playground.bn:39:6","compiler/src/bin/playground.bn:52:6","compiler/src/bin/playground.bn:60:6","compiler/src/bin/playground.bn:84:5","compiler/src/bin/playground.bn:87:5","compiler/src/bin/playground.bn:91:5","compiler/src/bin/playground.bn:93:40","compiler/src/bin/playground.bn:93:36","compiler/src/bin/playground.bn:94:13","compiler/src/bin/playground.bn:96:9","compiler/src/bin/playground.bn:100:5","compiler/src/bin/playground.bn:104:29","compiler/src/bin/playground.bn:79:5","compiler/src/bin/playground.bn:124:49","compiler/src/bin/playground.bn:124:40","compiler/src/bin/playground.bn:118:1","compiler/src/check/body.bn:47:13","compiler/src/check/body.bn:51:17","compiler/src/check/body.bn:117:25","compiler/src/check/body.bn:144:17","compiler/src/check/body.bn:150:20","compiler/src/check/body.bn:169:5","compiler/src/check/body.bn:170:18","compiler/src/check/body.bn:172:9","compiler/src/check/body.bn:124:18","compiler/src/check/body.bn:126:23","compiler/src/check/body.bn:127:9","compiler/src/check/body.bn:127:21","compiler/src/check/body.bn:127:81","compiler/src/check/body.bn:128:36","compiler/src/check/body.bn:129:49","compiler/src/check/body.bn:129:69","compiler/src/check/body.bn:129:89","compiler/src/check/body.bn:130:46","compiler/src/check/body.bn:130:71","compiler/src/check/body.bn:130:97","compiler/src/check/body.bn:123:1","compiler/src/check/body.bn:182:9","compiler/src/check/body.bn:190:23","compiler/src/check/body.bn:193:31","compiler/src/check/body.bn:198:21","compiler/src/check/body.bn:199:52","compiler/src/check/body.bn:200:22","compiler/src/check/body.bn:207:15","compiler/src/check/body.bn:210:59","compiler/src/check/body.bn:219:5","compiler/src/check/body.bn:226:9","compiler/src/check/body.bn:227:22","compiler/src/check/body.bn:232:9","compiler/src/check/body.bn:235:22","compiler/src/check/body.bn:236:65","compiler/src/check/body.bn:237:44","compiler/src/check/body.bn:239:9","compiler/src/check/body.bn:246:16","compiler/src/check/body.bn:249:9","compiler/src/check/body.bn:255:9","compiler/src/check/check.bn:873:5","compiler/src/check/body.bn:143:1","compiler/src/check/body.bn:120:31","compiler/src/check/body.bn:116:5","compiler/src/check/body.bn:54:16","compiler/src/check/body.bn:58:24","compiler/src/check/check.bn:655:21","compiler/src/check/check.bn:656:139","compiler/src/check/check.bn:657:13","compiler/src/check/check.bn:661:13","compiler/src/check/check.bn:671:25","compiler/src/check/check.bn:672:92","compiler/src/check/check.bn:649:5","compiler/src/check/check.bn:1049:5","compiler/src/check/body.bn:59:25","compiler/src/check/body.bn:46:5","compiler/src/check/body.bn:68:14","compiler/src/check/body.bn:68:5","compiler/src/check/body.bn:71:9","compiler/src/check/body.bn:65:5","compiler/src/check/body.bn:78:16","compiler/src/check/body.bn:77:5","compiler/src/check/body.bn:111:18","compiler/src/check/body.bn:111:13","compiler/src/check/body.bn:112:27","compiler/src/check/body.bn:110:1","compiler/src/check/body.bn:137:5","compiler/src/check/body.bn:135:1","compiler/src/check/body.bn:276:5","compiler/src/diag/diag.bn:36:5","compiler/src/check/body.bn:273:5","compiler/src/check/body.bn:330:5","compiler/src/check/body.bn:328:5","compiler/src/check/body.bn:349:13","compiler/src/check/body.bn:349:21","compiler/src/check/body.bn:344:5","compiler/src/check/body.bn:357:15","compiler/src/check/body.bn:361:5","compiler/src/check/body.bn:362:21","compiler/src/check/body.bn:363:9","compiler/src/check/body.bn:368:28","compiler/src/check/body.bn:371:29","compiler/src/check/check.bn:1055:5","compiler/src/check/body.bn:378:17","compiler/src/check/body.bn:384:85","compiler/src/check/body.bn:356:5","compiler/src/check/body.bn:394:17","compiler/src/check/body.bn:392:5","compiler/src/check/body.bn:403:17","compiler/src/check/body.bn:408:31","compiler/src/check/body.bn:401:5","compiler/src/check/body.bn:421:17","compiler/src/check/check.bn:1084:5","compiler/src/check/body.bn:419:1","compiler/src/check/body.bn:448:13","compiler/src/check/body.bn:450:13","compiler/src/check/body.bn:455:17","compiler/src/check/body.bn:455:34","compiler/src/check/body.bn:459:25","compiler/src/check/check.bn:1995:13","compiler/src/check/check.bn:2121:24","compiler/src/check/check.bn:2126:21","compiler/src/check/check.bn:2127:24","compiler/src/check/check.bn:2129:16","compiler/src/check/check.bn:2134:84","compiler/src/check/check.bn:2140:44","compiler/src/check/check.bn:2150:36","compiler/src/check/check.bn:2153:46","compiler/src/check/check.bn:2162:20","compiler/src/check/check.bn:2093:5","compiler/src/check/check.bn:2173:28","compiler/src/check/check.bn:1045:5","compiler/src/check/check.bn:2188:21","compiler/src/check/check.bn:2191:21","compiler/src/check/check.bn:2193:29","compiler/src/check/check.bn:2194:82","compiler/src/check/check.bn:2203:30","compiler/src/check/check.bn:2218:38","compiler/src/check/check.bn:2225:9","compiler/src/check/check.bn:2226:9","compiler/src/check/check.bn:2228:9","compiler/src/check/check.bn:2103:5","compiler/src/check/check.bn:1960:19","compiler/src/check/check.bn:1966:22","compiler/src/check/check.bn:1969:26","compiler/src/check/check.bn:1970:89","compiler/src/check/check.bn:1956:5","compiler/src/check/check.bn:2013:26","compiler/src/check/check.bn:2015:17","compiler/src/check/check.bn:2026:31","compiler/src/check/check.bn:2026:17","compiler/src/check/check.bn:2036:13","compiler/src/check/check.bn:2038:17","compiler/src/check/check.bn:2048:17","compiler/src/check/check.bn:2057:49","compiler/src/check/check.bn:2057:95","compiler/src/check/check.bn:2061:13","compiler/src/check/check.bn:1977:5","compiler/src/check/body.bn:463:22","compiler/src/check/body.bn:472:35","compiler/src/check/check.bn:2830:17","compiler/src/check/check.bn:2831:9","compiler/src/check/check.bn:2834:23","compiler/src/check/check.bn:2842:17","compiler/src/check/check.bn:2855:25","compiler/src/check/check.bn:2869:36","compiler/src/check/check.bn:2869:31","compiler/src/check/check.bn:2870:21","compiler/src/check/check.bn:2882:13","compiler/src/check/check.bn:2883:13","compiler/src/check/check.bn:2885:17","compiler/src/check/check.bn:2887:17","compiler/src/check/check.bn:2888:17","compiler/src/check/check.bn:2890:17","compiler/src/check/check.bn:2893:9","compiler/src/check/check.bn:2895:23","compiler/src/check/check.bn:2912:13","compiler/src/check/check.bn:2914:19","compiler/src/check/check.bn:2940:13","compiler/src/check/check.bn:2829:5","compiler/src/check/body.bn:474:19","compiler/src/check/body.bn:476:9","compiler/src/check/body.bn:487:9","compiler/src/check/structs.bn:455:13","compiler/src/check/structs.bn:295:16","compiler/src/check/structs.bn:296:15","compiler/src/check/structs.bn:297:5","compiler/src/check/structs.bn:303:5","compiler/src/check/structs.bn:308:5","compiler/src/check/structs.bn:313:5","compiler/src/check/structs.bn:318:5","compiler/src/check/structs.bn:294:1","compiler/src/check/structs.bn:363:15","compiler/src/check/structs.bn:365:5","compiler/src/check/structs.bn:366:51","compiler/src/check/structs.bn:368:5","compiler/src/check/structs.bn:370:56","compiler/src/check/structs.bn:373:5","compiler/src/check/structs.bn:362:1","compiler/src/check/structs.bn:386:15","compiler/src/check/structs.bn:389:9","compiler/src/check/structs.bn:392:9","compiler/src/check/structs.bn:394:13","compiler/src/check/structs.bn:400:13","compiler/src/check/structs.bn:403:21","compiler/src/check/structs.bn:413:5","compiler/src/check/structs.bn:415:13","compiler/src/check/structs.bn:419:5","compiler/src/check/structs.bn:425:5","compiler/src/check/structs.bn:432:17","compiler/src/check/structs.bn:434:31","compiler/src/check/structs.bn:435:41","compiler/src/check/structs.bn:435:25","compiler/src/check/structs.bn:438:13","compiler/src/check/structs.bn:444:72","compiler/src/check/structs.bn:385:1","compiler/src/check/structs.bn:454:5","compiler/src/check/structs.bn:496:15","compiler/src/check/structs.bn:505:5","compiler/src/check/structs.bn:519:5","compiler/src/check/structs.bn:522:13","compiler/src/check/structs.bn:524:33","compiler/src/check/structs.bn:524:17","compiler/src/check/structs.bn:529:9","compiler/src/check/structs.bn:532:21","compiler/src/check/structs.bn:532:16","compiler/src/check/structs.bn:533:27","compiler/src/check/structs.bn:535:16","compiler/src/check/structs.bn:495:5","compiler/src/check/body.bn:501:31","compiler/src/check/body.bn:447:1","compiler/src/check/body.bn:505:15","compiler/src/check/body.bn:509:17","compiler/src/check/body.bn:511:5","compiler/src/check/body.bn:520:48","compiler/src/check/body.bn:527:20","compiler/src/check/body.bn:534:26","compiler/src/check/body.bn:534:21","compiler/src/check/body.bn:538:26","compiler/src/check/body.bn:538:21","compiler/src/check/body.bn:541:21","compiler/src/check/body.bn:549:38","compiler/src/check/body.bn:551:22","compiler/src/check/body.bn:551:17","compiler/src/check/body.bn:562:17","compiler/src/check/body.bn:567:22","compiler/src/check/body.bn:567:17","compiler/src/check/body.bn:570:17","compiler/src/check/body.bn:585:16","compiler/src/check/body.bn:504:1","compiler/src/check/body.bn:590:1","compiler/src/check/body.bn:599:13","compiler/src/check/body.bn:598:1","compiler/src/check/annotations.bn:235:18","compiler/src/check/annotations.bn:235:9","compiler/src/check/annotations.bn:241:5","compiler/src/check/annotations.bn:260:21","compiler/src/check/annotations.bn:232:5","compiler/src/check/body.bn:613:5","compiler/src/check/structs.bn:488:5","compiler/src/check/structs.bn:489:13","compiler/src/check/structs.bn:487:5","compiler/src/check/body.bn:620:13","compiler/src/check/body.bn:623:9","compiler/src/check/body.bn:690:18","compiler/src/check/body.bn:691:25","compiler/src/check/body.bn:693:21","compiler/src/check/body.bn:695:28","compiler/src/check/body.bn:699:13","compiler/src/check/body.bn:701:9","compiler/src/check/body.bn:702:13","compiler/src/check/body.bn:707:21","compiler/src/check/body.bn:708:17","compiler/src/check/body.bn:679:1","compiler/src/check/init_order.bn:177:5","compiler/src/check/init_order.bn:191:5","compiler/src/check/init_order.bn:192:20","compiler/src/check/init_order.bn:193:17","compiler/src/check/init_order.bn:200:22","compiler/src/check/init_order.bn:204:13","compiler/src/check/init_order.bn:149:5","compiler/src/check/init_order.bn:153:5","compiler/src/check/init_order.bn:157:22","compiler/src/check/init_order.bn:157:17","compiler/src/check/init_order.bn:158:31","compiler/src/check/init_order.bn:163:18","compiler/src/check/init_order.bn:163:9","compiler/src/check/init_order.bn:167:19","compiler/src/check/init_order.bn:167:9","compiler/src/check/init_order.bn:146:1","compiler/src/check/init_order.bn:222:24","compiler/src/check/init_order.bn:226:13","compiler/src/check/init_order.bn:229:13","compiler/src/check/init_order.bn:230:17","compiler/src/check/init_order.bn:231:25","compiler/src/check/init_order.bn:239:30","compiler/src/check/init_order.bn:239:25","compiler/src/check/init_order.bn:240:39","compiler/src/check/init_order.bn:245:26","compiler/src/check/init_order.bn:252:17","compiler/src/check/init_order.bn:255:17","compiler/src/check/init_order.bn:256:21","compiler/src/check/init_order.bn:257:29","compiler/src/check/init_order.bn:274:22","compiler/src/check/init_order.bn:276:13","compiler/src/check/init_order.bn:284:13","compiler/src/check/init_order.bn:285:32","compiler/src/check/init_order.bn:173:5","compiler/src/check/body.bn:630:39","compiler/src/check/body.bn:606:1","compiler/src/check/body.bn:638:13","compiler/src/check/body.bn:637:1","compiler/src/check/body.bn:642:1","compiler/src/check/body.bn:658:5","compiler/src/check/body.bn:657:1","compiler/src/check/body.bn:669:43","compiler/src/check/body.bn:668:1","compiler/src/check/body.bn:720:5","compiler/src/check/body.bn:728:5","compiler/src/check/body.bn:730:9","compiler/src/check/body.bn:747:5","compiler/src/check/body.bn:751:9","compiler/src/check/body.bn:752:26","compiler/src/check/body.bn:759:9","compiler/src/check/body.bn:716:1","compiler/src/check/body.bn:769:13","compiler/src/check/body.bn:771:37","compiler/src/check/body.bn:773:36","compiler/src/check/body.bn:776:9","compiler/src/check/body.bn:778:13","compiler/src/check/body.bn:780:32","compiler/src/check/body.bn:783:9","compiler/src/check/body.bn:767:1","compiler/src/check/structs.bn:1012:5","compiler/src/check/structs.bn:1013:21","compiler/src/check/structs.bn:1017:17","compiler/src/check/structs.bn:1019:9","compiler/src/check/structs.bn:1024:22","compiler/src/check/structs.bn:1029:5","compiler/src/check/structs.bn:1034:17","compiler/src/check/structs.bn:1047:5","compiler/src/check/structs.bn:1010:5","compiler/src/check/body.bn:792:5","compiler/src/check/body.bn:793:47","compiler/src/check/body.bn:802:21","compiler/src/check/body.bn:803:27","compiler/src/check/body.bn:804:21","compiler/src/check/body.bn:814:5","compiler/src/check/body.bn:824:5","compiler/src/check/body.bn:825:75","compiler/src/check/body.bn:828:5","compiler/src/check/body.bn:829:33","compiler/src/check/body.bn:829:65","compiler/src/check/body.bn:831:16","compiler/src/check/body.bn:832:38","compiler/src/check/body.bn:788:1","compiler/src/check/body.bn:835:1","compiler/src/check/body.bn:843:15","compiler/src/check/body.bn:850:24","compiler/src/check/body.bn:850:30","compiler/src/check/body.bn:851:22","compiler/src/check/body.bn:852:13","compiler/src/check/body.bn:854:22","compiler/src/check/body.bn:855:13","compiler/src/check/body.bn:859:18","compiler/src/check/body.bn:860:9","compiler/src/check/body.bn:863:18","compiler/src/check/body.bn:864:9","compiler/src/check/body.bn:839:1","compiler/src/check/body.bn:871:5","compiler/src/check/body.bn:873:25","compiler/src/check/body.bn:873:21","compiler/src/check/body.bn:869:1","compiler/src/check/body.bn:884:5","compiler/src/check/body.bn:883:1","compiler/src/check/body.bn:893:5","compiler/src/check/body.bn:898:5","compiler/src/check/body.bn:905:5","compiler/src/check/body.bn:915:5","compiler/src/check/body.bn:925:5","compiler/src/check/check.bn:3177:9","compiler/src/check/check.bn:3180:32","compiler/src/check/check.bn:3199:13","compiler/src/check/check.bn:3212:43","compiler/src/check/check.bn:3212:30","compiler/src/check/check.bn:3214:47","compiler/src/check/check.bn:3225:13","compiler/src/check/check.bn:3231:42","compiler/src/check/check.bn:3259:25","compiler/src/check/check.bn:3259:13","compiler/src/check/check.bn:1754:17","compiler/src/check/check.bn:1740:20","compiler/src/check/check.bn:1745:9","compiler/src/check/check.bn:1735:5","compiler/src/check/check.bn:1748:5","compiler/src/check/check.bn:1779:33","compiler/src/check/check.bn:1795:9","compiler/src/check/check.bn:1807:13","compiler/src/check/check.bn:1814:13","compiler/src/check/check.bn:1815:31","compiler/src/check/check.bn:1819:9","compiler/src/check/check.bn:1823:27","compiler/src/check/check.bn:1792:5","compiler/src/check/check.bn:1764:5","compiler/src/check/check.bn:1832:24","compiler/src/check/check.bn:1833:27","compiler/src/check/check.bn:1843:9","compiler/src/check/check.bn:1854:34","compiler/src/check/check.bn:1859:9","compiler/src/check/check.bn:1826:5","compiler/src/check/check.bn:3272:13","compiler/src/check/check.bn:3273:29","compiler/src/check/check.bn:3290:9","compiler/src/check/check.bn:3294:25","compiler/src/check/check.bn:3294:13","compiler/src/check/check.bn:1911:17","compiler/src/check/check.bn:1909:5","compiler/src/check/check.bn:2234:5","compiler/src/check/check.bn:3303:25","compiler/src/check/check.bn:3303:13","compiler/src/check/check.bn:2639:17","compiler/src/check/check.bn:2661:9","compiler/src/check/check.bn:2671:25","compiler/src/check/check.bn:2675:33","compiler/src/check/check.bn:2637:5","compiler/src/check/check.bn:2946:21","compiler/src/check/check.bn:2947:13","compiler/src/check/check.bn:2949:27","compiler/src/check/check.bn:2953:27","compiler/src/check/check.bn:2976:9","compiler/src/check/check.bn:2978:17","compiler/src/check/check.bn:2980:24","compiler/src/check/check.bn:2986:9","compiler/src/check/check.bn:2987:24","compiler/src/check/check.bn:2988:17","compiler/src/check/check.bn:1080:5","compiler/src/check/check.bn:2994:27","compiler/src/check/check.bn:2994:21","compiler/src/check/check.bn:2996:68","compiler/src/check/check.bn:2996:64","compiler/src/check/check.bn:2996:62","compiler/src/check/check.bn:2996:56","compiler/src/check/check.bn:3000:57","compiler/src/check/check.bn:3000:53","compiler/src/check/check.bn:3000:51","compiler/src/check/check.bn:3003:59","compiler/src/check/check.bn:3003:53","compiler/src/check/check.bn:3011:13","compiler/src/check/check.bn:3032:24","compiler/src/check/check.bn:3037:13","compiler/src/check/check.bn:3038:13","compiler/src/check/check.bn:2973:5","compiler/src/check/check.bn:2944:5","compiler/src/check/check.bn:3312:25","compiler/src/check/check.bn:3312:13","compiler/src/check/check.bn:1864:25","compiler/src/check/check.bn:1865:27","compiler/src/check/check.bn:1878:9","compiler/src/check/check.bn:1882:9","compiler/src/check/check.bn:1889:31","compiler/src/check/check.bn:1890:9","compiler/src/check/check.bn:1892:13","compiler/src/check/check.bn:1906:9","compiler/src/check/check.bn:1862:5","compiler/src/check/check.bn:3338:26","compiler/src/check/check.bn:3338:17","compiler/src/check/check.bn:3344:21","compiler/src/check/check.bn:1727:20","compiler/src/check/check.bn:1732:9","compiler/src/check/check.bn:1726:5","compiler/src/check/check.bn:3353:25","compiler/src/check/check.bn:3359:49","compiler/src/check/check.bn:3372:21","compiler/src/check/check.bn:3327:5","compiler/src/check/check.bn:3317:21","compiler/src/check/check.bn:3318:13","compiler/src/check/check.bn:3320:51","compiler/src/check/check.bn:3320:78","compiler/src/check/check.bn:3320:104","compiler/src/check/check.bn:3320:131","compiler/src/check/check.bn:3176:5","compiler/src/check/structs.bn:468:5","compiler/src/check/structs.bn:469:17","compiler/src/check/structs.bn:475:5","compiler/src/check/structs.bn:476:19","compiler/src/check/structs.bn:481:5","compiler/src/check/structs.bn:465:5","compiler/src/check/structs.bn:331:5","compiler/src/check/structs.bn:337:20","compiler/src/check/structs.bn:340:21","compiler/src/check/structs.bn:345:25","compiler/src/check/structs.bn:346:25","compiler/src/check/structs.bn:330:5","compiler/src/check/body.bn:923:1","compiler/src/diag/diag.bn:28:5","compiler/src/diag/diag.bn:32:5","compiler/src/diag/diag.bn:53:17","compiler/src/diag/diag.bn:54:33","compiler/src/diag/diag.bn:46:5","compiler/src/diag/diag.bn:59:5","compiler/src/diag/diag.bn:66:18","compiler/src/diag/diag.bn:68:24","compiler/src/diag/diag.bn:68:23","compiler/src/diag/diag.bn:69:17","compiler/src/diag/diag.bn:72:22","compiler/src/diag/diag.bn:63:5","compiler/src/diag/diag.bn:86:28","compiler/src/diag/diag.bn:87:17","compiler/src/diag/diag.bn:87:27","compiler/src/diag/diag.bn:79:5","compiler/src/diag/diag.bn:90:5","compiler/src/diag/diag.bn:97:26","compiler/src/diag/diag.bn:98:31","compiler/src/diag/diag.bn:98:20","compiler/src/diag/diag.bn:101:20","compiler/src/diag/diag.bn:95:5","compiler/src/diag/diag.bn:109:32","compiler/src/diag/diag.bn:109:21","compiler/src/diag/diag.bn:112:19","compiler/src/diag/diag.bn:117:37","compiler/src/diag/diag.bn:117:31","compiler/src/diag/diag.bn:118:13","compiler/src/diag/diag.bn:107:5","compiler/src/diag/diag.bn:132:24","compiler/src/diag/diag.bn:130:1","compiler/src/diag/diag.bn:135:1","compiler/src/diag/diag.bn:143:26","compiler/src/diag/diag.bn:143:16","compiler/src/diag/diag.bn:146:15","compiler/src/diag/diag.bn:148:5","compiler/src/diag/diag.bn:150:32","compiler/src/diag/diag.bn:150:26","compiler/src/diag/diag.bn:151:13","compiler/src/diag/diag.bn:153:9","compiler/src/diag/diag.bn:158:5","compiler/src/diag/diag.bn:179:37","compiler/src/diag/diag.bn:139:1","compiler/src/diag/diag.bn:195:1","compiler/src/diag/diag.bn:211:5","compiler/src/diag/diag.bn:226:16","compiler/src/diag/diag.bn:227:15","compiler/src/diag/diag.bn:231:5","compiler/src/diag/diag.bn:246:13","compiler/src/diag/diag.bn:247:21","compiler/src/diag/diag.bn:249:21","compiler/src/diag/diag.bn:256:9","compiler/src/diag/diag.bn:257:22","compiler/src/diag/diag.bn:265:13","compiler/src/diag/diag.bn:269:5","compiler/src/diag/diag.bn:272:5","compiler/src/diag/diag.bn:276:53","compiler/src/diag/diag.bn:277:18","compiler/src/diag/diag.bn:216:5","compiler/src/project/loader.bn:52:5","compiler/src/project/loader.bn:59:33","compiler/src/project/loader.bn:56:1","compiler/src/project/loader.bn:64:1","compiler/src/project/loader.bn:73:9","compiler/src/project/loader.bn:76:5","compiler/src/project/loader.bn:77:14","compiler/src/project/loader.bn:77:5","compiler/src/project/loader.bn:80:5","compiler/src/project/loader.bn:72:1","compiler/src/project/loader.bn:104:5","compiler/src/project/project.bn:13:5","compiler/src/project/loader.bn:111:5","compiler/src/project/loader.bn:130:9","compiler/src/project/loader.bn:129:5","compiler/src/project/loader.bn:138:5","compiler/src/project/loader.bn:163:9","compiler/src/project/loader.bn:161:5","compiler/src/project/loader.bn:171:5","compiler/src/project/loader.bn:175:5","compiler/src/project/loader.bn:228:5","compiler/src/project/loader.bn:261:48","compiler/src/project/loader.bn:279:13","compiler/src/project/loader.bn:291:17","compiler/src/project/loader.bn:296:16","compiler/src/project/loader.bn:258:5","compiler/src/project/loader.bn:299:5","compiler/src/project/loader.bn:307:5","compiler/src/project/loader.bn:332:5","compiler/src/project/loader.bn:347:9","compiler/src/project/loader.bn:362:9","compiler/src/project/loader.bn:365:17","compiler/src/project/loader.bn:371:9","compiler/src/project/loader.bn:384:22","compiler/src/project/loader.bn:341:5","compiler/src/project/loader.bn:422:9","compiler/src/project/loader.bn:421:5","compiler/src/project/loader.bn:430:5","compiler/src/project/loader.bn:459:43","compiler/src/project/loader.bn:441:5","compiler/src/project/loader.bn:502:9","compiler/src/project/loader.bn:511:9","compiler/src/project/loader.bn:467:5","compiler/src/project/loader.bn:521:5","compiler/src/project/loader.bn:530:5","compiler/src/syntax/ast.bn:8:5","compiler/src/syntax/ast.bn:34:5","compiler/src/syntax/ast.bn:248:1","compiler/src/syntax/ast.bn:260:17","compiler/src/syntax/ast.bn:262:21","compiler/src/syntax/ast.bn:263:43","compiler/src/syntax/ast.bn:263:61","compiler/src/syntax/ast.bn:264:17","compiler/src/syntax/ast.bn:266:21","compiler/src/syntax/ast.bn:266:39","compiler/src/syntax/ast.bn:267:64","compiler/src/syntax/ast.bn:267:84","compiler/src/syntax/ast.bn:268:21","compiler/src/syntax/ast.bn:272:9","compiler/src/syntax/ast.bn:254:5","compiler/src/syntax/parser.bn:6:5","compiler/src/syntax/parser.bn:105:33","compiler/src/syntax/parser.bn:109:38","compiler/src/syntax/parser.bn:109:19","compiler/src/syntax/parser.bn:115:18","compiler/src/syntax/parser.bn:117:38","compiler/src/syntax/parser.bn:119:36","compiler/src/syntax/parser.bn:87:1","compiler/src/syntax/parser.bn:131:5","compiler/src/syntax/parser.bn:143:1","compiler/src/syntax/parser.bn:147:1","compiler/src/syntax/parser.bn:151:1","compiler/src/syntax/parser.bn:155:1","compiler/src/syntax/parser.bn:159:1","compiler/src/syntax/parser.bn:163:1","compiler/src/syntax/parser.bn:171:5","compiler/src/syntax/parser.bn:170:1","compiler/src/syntax/parser.bn:179:1","compiler/src/syntax/parser.bn:187:1","compiler/src/syntax/parser.bn:218:16","compiler/src/syntax/parser.bn:219:21","compiler/src/syntax/parser.bn:225:51","compiler/src/syntax/parser.bn:225:46","compiler/src/syntax/parser.bn:225:82","compiler/src/syntax/parser.bn:225:77","compiler/src/syntax/parser.bn:226:30","compiler/src/syntax/parser.bn:226:25","compiler/src/syntax/parser.bn:227:17","compiler/src/syntax/parser.bn:233:13","compiler/src/syntax/parser.bn:215:5","compiler/src/syntax/parser.bn:237:5","compiler/src/syntax/parser.bn:241:5","compiler/src/syntax/parser.bn:254:16","compiler/src/syntax/parser.bn:253:5","compiler/src/syntax/parser.bn:259:20","compiler/src/syntax/parser.bn:261:16","compiler/src/syntax/parser.bn:257:5","compiler/src/syntax/parser.bn:265:13","compiler/src/syntax/parser.bn:266:25","compiler/src/syntax/parser.bn:266:20","compiler/src/syntax/parser.bn:268:16","compiler/src/syntax/parser.bn:264:5","compiler/src/syntax/parser.bn:271:5","compiler/src/syntax/parser.bn:275:5","compiler/src/syntax/parser.bn:286:13","compiler/src/syntax/parser.bn:280:5","compiler/src/syntax/parser.bn:291:5","compiler/src/syntax/parser.bn:303:28","compiler/src/syntax/parser.bn:303:23","compiler/src/syntax/parser.bn:299:5","compiler/src/syntax/parser.bn:310:5","compiler/src/syntax/parser.bn:306:5","compiler/src/syntax/parser.bn:316:5","compiler/src/syntax/parser.bn:357:9","compiler/src/syntax/parser.bn:357:41","compiler/src/syntax/parser.bn:358:22","compiler/src/syntax/parser.bn:358:39","compiler/src/syntax/parser.bn:358:9","compiler/src/syntax/parser.bn:340:5","compiler/src/syntax/parser.bn:365:21","compiler/src/syntax/parser.bn:366:37","compiler/src/syntax/parser.bn:366:24","compiler/src/syntax/parser.bn:374:21","compiler/src/syntax/parser.bn:375:13","compiler/src/syntax/parser.bn:363:5","compiler/src/syntax/parser.bn:379:5","compiler/src/syntax/parser.bn:409:17","compiler/src/syntax/parser.bn:417:17","compiler/src/syntax/parser.bn:397:5","compiler/src/syntax/parser.bn:389:5","compiler/src/syntax/parser.bn:393:5","compiler/src/syntax/parser.bn:426:5","compiler/src/syntax/parser.bn:438:5","compiler/src/syntax/parser.bn:458:5","compiler/src/syntax/parser.bn:600:29","compiler/src/syntax/parser.bn:601:106","compiler/src/syntax/parser.bn:603:17","compiler/src/syntax/parser.bn:606:17","compiler/src/syntax/parser.bn:641:17","compiler/src/syntax/parser.bn:587:9","compiler/src/syntax/parser.bn:586:5","compiler/src/syntax/parser.bn:648:17","compiler/src/syntax/parser.bn:649:21","compiler/src/syntax/parser.bn:592:5","compiler/src/syntax/parser.bn:572:25","compiler/src/syntax/parser.bn:578:25","compiler/src/syntax/parser.bn:496:5","compiler/src/syntax/parser.bn:661:9","compiler/src/syntax/parser.bn:659:5","compiler/src/syntax/parser.bn:670:9","compiler/src/syntax/parser.bn:669:5","compiler/src/syntax/parser.bn:683:53","compiler/src/syntax/parser.bn:678:5","compiler/src/syntax/parser.bn:686:5","compiler/src/syntax/parser.bn:694:5","compiler/src/syntax/parser.bn:731:5","compiler/src/syntax/parser.bn:791:5","compiler/src/syntax/parser.bn:797:5","compiler/src/syntax/parser.bn:802:5","compiler/src/syntax/parser.bn:824:5","compiler/src/syntax/parser.bn:852:5","compiler/src/syntax/parser.bn:884:5","compiler/src/syntax/parser.bn:930:25","compiler/src/syntax/parser.bn:1326:17","compiler/src/syntax/parser.bn:1328:17","compiler/src/syntax/parser.bn:1314:5","compiler/src/syntax/parser.bn:889:5","compiler/src/syntax/parser.bn:1028:5","compiler/src/syntax/parser.bn:1041:5","compiler/src/syntax/parser.bn:1063:5","compiler/src/syntax/parser.bn:1070:5","compiler/src/syntax/parser.bn:1108:5","compiler/src/syntax/parser.bn:1262:5","compiler/src/syntax/parser.bn:1334:5","compiler/src/syntax/parser.bn:1367:5","compiler/src/syntax/parser.bn:1497:17","compiler/src/syntax/parser.bn:1476:5","compiler/src/syntax/parser.bn:1552:9","compiler/src/syntax/parser.bn:1558:9","compiler/src/syntax/parser.bn:1525:5","compiler/src/syntax/parser.bn:1565:5","compiler/src/syntax/parser.bn:1574:5","compiler/src/syntax/parser.bn:1716:5","compiler/src/syntax/parser.bn:1763:5","compiler/src/syntax/parser.bn:1810:9","compiler/src/syntax/parser.bn:1815:9","compiler/src/syntax/parser.bn:1805:5","compiler/src/syntax/parser.bn:1820:5","compiler/src/syntax/parser.bn:1842:5","compiler/src/syntax/parser.bn:1870:5","compiler/src/syntax/parser.bn:1878:5","compiler/src/syntax/parser.bn:1911:13","compiler/src/syntax/parser.bn:1917:24","compiler/src/syntax/parser.bn:1918:59","compiler/src/syntax/parser.bn:1918:97","compiler/src/syntax/parser.bn:1908:5","compiler/src/syntax/parser.bn:1921:5","compiler/src/syntax/parser.bn:2031:21","compiler/src/syntax/parser.bn:2033:17","compiler/src/syntax/parser.bn:2035:17","compiler/src/syntax/parser.bn:2044:13","compiler/src/syntax/parser.bn:2027:5","compiler/src/syntax/parser.bn:2049:5","compiler/src/syntax/parser.bn:2053:5","compiler/src/syntax/parser.bn:2103:5","compiler/src/syntax/parser.bn:2107:5","compiler/src/syntax/parser.bn:2124:5","compiler/src/syntax/parser.bn:2141:5","compiler/src/syntax/parser.bn:2166:5","compiler/src/syntax/parser.bn:2182:5","compiler/src/syntax/parser.bn:2230:5","compiler/src/syntax/parser.bn:2247:5","compiler/src/syntax/parser.bn:2264:5","compiler/src/syntax/parser.bn:2281:5","compiler/src/syntax/parser.bn:2308:5","compiler/src/syntax/parser.bn:2333:5","compiler/src/syntax/parser.bn:2360:5","compiler/src/syntax/parser.bn:2386:5","compiler/src/syntax/parser.bn:2430:5","compiler/src/syntax/parser.bn:2455:5","compiler/src/syntax/parser.bn:2525:9","compiler/src/syntax/parser.bn:2537:25","compiler/src/syntax/parser.bn:2523:5","compiler/src/syntax/parser.bn:2552:5","compiler/src/syntax/parser.bn:2731:9","compiler/src/syntax/parser.bn:2736:9","compiler/src/syntax/parser.bn:2724:5","compiler/src/syntax/parser.bn:2742:5","compiler/src/syntax/parser.bn:2770:5","compiler/src/syntax/parser.bn:2829:5","compiler/src/syntax/parser.bn:2870:5","compiler/src/syntax/parser.bn:2882:5","compiler/src/syntax/parser.bn:2921:1","compiler/src/syntax/parser.bn:2941:5","compiler/src/syntax/parser.bn:2944:5","compiler/src/syntax/parser.bn:2935:5","compiler/src/syntax/lexer.bn:111:1","compiler/src/syntax/lexer.bn:115:1","compiler/src/syntax/lexer.bn:119:1","compiler/src/syntax/lexer.bn:135:1","compiler/src/syntax/lexer.bn:145:16","compiler/src/syntax/lexer.bn:148:16","compiler/src/syntax/lexer.bn:142:1","compiler/src/syntax/lexer.bn:159:5","compiler/src/syntax/lexer.bn:165:21","compiler/src/syntax/lexer.bn:166:13","compiler/src/syntax/lexer.bn:166:22","compiler/src/syntax/lexer.bn:167:21","compiler/src/syntax/lexer.bn:170:22","compiler/src/syntax/lexer.bn:171:21","compiler/src/syntax/lexer.bn:178:13","compiler/src/syntax/lexer.bn:180:25","compiler/src/syntax/lexer.bn:181:9","compiler/src/syntax/lexer.bn:154:1","compiler/src/syntax/lexer.bn:194:84","compiler/src/syntax/lexer.bn:197:16","compiler/src/syntax/lexer.bn:189:1","compiler/src/syntax/lexer.bn:210:13","compiler/src/syntax/lexer.bn:211:26","compiler/src/syntax/lexer.bn:211:20","compiler/src/syntax/lexer.bn:209:5","compiler/src/syntax/lexer.bn:218:20","compiler/src/syntax/lexer.bn:216:5","compiler/src/syntax/lexer.bn:223:5","compiler/src/syntax/lexer.bn:227:5","compiler/src/syntax/lexer.bn:233:5","compiler/src/syntax/lexer.bn:239:19","compiler/src/syntax/lexer.bn:240:19","compiler/src/syntax/lexer.bn:237:5","compiler/src/syntax/lexer.bn:253:25","compiler/src/syntax/lexer.bn:254:28","compiler/src/syntax/lexer.bn:255:9","compiler/src/syntax/lexer.bn:252:5","compiler/src/syntax/lexer.bn:261:34","compiler/src/syntax/lexer.bn:262:17","compiler/src/syntax/lexer.bn:424:21","compiler/src/syntax/lexer.bn:427:17","compiler/src/syntax/lexer.bn:429:17","compiler/src/syntax/lexer.bn:431:38","compiler/src/syntax/lexer.bn:432:21","compiler/src/syntax/lexer.bn:436:17","compiler/src/syntax/lexer.bn:439:29","compiler/src/syntax/lexer.bn:441:25","compiler/src/syntax/lexer.bn:442:25","compiler/src/syntax/lexer.bn:444:25","compiler/src/syntax/lexer.bn:445:25","compiler/src/syntax/lexer.bn:450:25","compiler/src/syntax/lexer.bn:422:5","compiler/src/syntax/lexer.bn:272:21","compiler/src/syntax/lexer.bn:483:13","compiler/src/syntax/lexer.bn:523:31","compiler/src/syntax/lexer.bn:523:54","compiler/src/syntax/lexer.bn:524:13","compiler/src/syntax/lexer.bn:522:5","compiler/src/syntax/lexer.bn:571:9","compiler/src/syntax/lexer.bn:580:21","compiler/src/syntax/lexer.bn:582:17","compiler/src/syntax/lexer.bn:590:49","compiler/src/syntax/lexer.bn:590:84","compiler/src/syntax/lexer.bn:590:106","compiler/src/syntax/lexer.bn:591:17","compiler/src/syntax/lexer.bn:602:32","compiler/src/syntax/lexer.bn:614:23","compiler/src/syntax/lexer.bn:616:51","compiler/src/syntax/lexer.bn:618:29","compiler/src/syntax/lexer.bn:619:33","compiler/src/syntax/lexer.bn:621:17","compiler/src/syntax/lexer.bn:624:23","compiler/src/syntax/lexer.bn:628:23","compiler/src/syntax/lexer.bn:630:31","compiler/src/syntax/lexer.bn:568:5","compiler/src/syntax/lexer.bn:477:5","compiler/src/syntax/lexer.bn:649:13","compiler/src/syntax/lexer.bn:656:13","compiler/src/syntax/lexer.bn:638:21","compiler/src/syntax/lexer.bn:640:17","compiler/src/syntax/lexer.bn:636:5","compiler/src/syntax/lexer.bn:660:16","compiler/src/syntax/lexer.bn:662:27","compiler/src/syntax/lexer.bn:682:13","compiler/src/syntax/lexer.bn:689:13","compiler/src/syntax/lexer.bn:690:47","compiler/src/syntax/lexer.bn:691:17","compiler/src/syntax/lexer.bn:697:24","compiler/src/syntax/lexer.bn:703:23","compiler/src/syntax/lexer.bn:716:20","compiler/src/syntax/lexer.bn:647:5","compiler/src/syntax/lexer.bn:808:9","compiler/src/syntax/lexer.bn:813:21","compiler/src/syntax/lexer.bn:815:17","compiler/src/syntax/lexer.bn:827:33","compiler/src/syntax/lexer.bn:830:27","compiler/src/syntax/lexer.bn:840:17","compiler/src/syntax/lexer.bn:844:21","compiler/src/syntax/lexer.bn:847:23","compiler/src/syntax/lexer.bn:852:25","compiler/src/syntax/lexer.bn:856:17","compiler/src/syntax/lexer.bn:807:5","compiler/src/syntax/lexer.bn:288:17","compiler/src/syntax/lexer.bn:293:17","compiler/src/syntax/lexer.bn:298:17","compiler/src/syntax/lexer.bn:303:17","compiler/src/syntax/lexer.bn:308:17","compiler/src/syntax/lexer.bn:313:17","compiler/src/syntax/lexer.bn:319:17","compiler/src/syntax/lexer.bn:325:21","compiler/src/syntax/lexer.bn:328:21","compiler/src/syntax/lexer.bn:333:35","compiler/src/syntax/lexer.bn:334:17","compiler/src/syntax/lexer.bn:338:38","compiler/src/syntax/lexer.bn:339:17","compiler/src/syntax/lexer.bn:343:38","compiler/src/syntax/lexer.bn:344:17","compiler/src/syntax/lexer.bn:353:13","compiler/src/syntax/lexer.bn:259:5","compiler/src/syntax/lexer.bn:358:5","compiler/src/syntax/lexer.bn:391:5","compiler/src/syntax/lexer.bn:463:17","compiler/src/syntax/lexer.bn:471:38","compiler/src/syntax/lexer.bn:462:5","compiler/src/syntax/lexer.bn:510:24","compiler/src/syntax/lexer.bn:510:17","compiler/src/syntax/lexer.bn:506:5","compiler/src/syntax/lexer.bn:516:29","compiler/src/syntax/lexer.bn:516:50","compiler/src/syntax/lexer.bn:517:13","compiler/src/syntax/lexer.bn:519:28","compiler/src/syntax/lexer.bn:514:5","compiler/src/syntax/lexer.bn:529:17","compiler/src/syntax/lexer.bn:530:17","compiler/src/syntax/lexer.bn:531:28","compiler/src/syntax/lexer.bn:531:45","compiler/src/syntax/lexer.bn:532:17","compiler/src/syntax/lexer.bn:533:17","compiler/src/syntax/lexer.bn:535:13","compiler/src/syntax/lexer.bn:537:16","compiler/src/syntax/lexer.bn:528:5","compiler/src/syntax/lexer.bn:544:21","compiler/src/syntax/lexer.bn:549:39","compiler/src/syntax/lexer.bn:549:61","compiler/src/syntax/lexer.bn:549:55","compiler/src/syntax/lexer.bn:550:36","compiler/src/syntax/lexer.bn:551:21","compiler/src/syntax/lexer.bn:556:17","compiler/src/syntax/lexer.bn:558:17","compiler/src/syntax/lexer.bn:563:13","compiler/src/syntax/lexer.bn:540:5","compiler/src/syntax/lexer.bn:722:9","compiler/src/syntax/lexer.bn:724:9","compiler/src/syntax/lexer.bn:754:22","compiler/src/syntax/lexer.bn:756:33","compiler/src/syntax/lexer.bn:757:17","compiler/src/syntax/lexer.bn:760:19","compiler/src/syntax/lexer.bn:770:30","compiler/src/syntax/lexer.bn:770:51","compiler/src/syntax/lexer.bn:771:13","compiler/src/syntax/lexer.bn:721:5","compiler/src/syntax/lexer.bn:781:21","compiler/src/syntax/lexer.bn:783:17","compiler/src/syntax/lexer.bn:785:17","compiler/src/syntax/lexer.bn:787:17","compiler/src/syntax/lexer.bn:788:36","compiler/src/syntax/lexer.bn:788:53","compiler/src/syntax/lexer.bn:789:25","compiler/src/syntax/lexer.bn:790:25","compiler/src/syntax/lexer.bn:792:21","compiler/src/syntax/lexer.bn:798:17","compiler/src/syntax/lexer.bn:802:20","compiler/src/syntax/lexer.bn:777:5","compiler/src/syntax/lexer.bn:879:5","compiler/src/project/paths.bn:14:5","compiler/src/project/paths.bn:23:5","compiler/src/project/paths.bn:38:5","compiler/src/project/paths.bn:30:1","compiler/src/project/paths.bn:51:35","compiler/src/project/paths.bn:49:1","compiler/src/project/paths.bn:64:5","compiler/src/project/paths.bn:80:55","compiler/src/project/paths.bn:75:5","compiler/src/project/paths.bn:89:28","compiler/src/project/paths.bn:89:16","compiler/src/project/paths.bn:84:5","compiler/src/project/paths.bn:101:13","compiler/src/project/paths.bn:103:13","compiler/src/project/paths.bn:106:9","compiler/src/project/paths.bn:96:1","compiler/src/project/paths.bn:122:35","compiler/src/project/paths.bn:112:5","compiler/src/project/paths.bn:126:5","compiler/src/project/paths.bn:138:5","compiler/src/project/paths.bn:142:5","compiler/src/project/paths.bn:146:5","compiler/src/project/paths.bn:158:5","compiler/src/project/paths.bn:161:37","compiler/src/project/paths.bn:151:5","compiler/src/project/paths.bn:178:13","compiler/src/project/paths.bn:178:27","compiler/src/project/paths.bn:171:5","compiler/src/project/project.bn:17:5","compiler/src/project/project.bn:72:5","compiler/src/project/project.bn:78:18","compiler/src/project/project.bn:78:12","compiler/src/project/project.bn:76:5","compiler/src/project/project.bn:81:1","compiler/src/project/project.bn:89:5","compiler/src/project/project.bn:85:1","compiler/src/project/project.bn:101:5","compiler/src/project/project.bn:97:1","compiler/src/project/project.bn:115:24","compiler/src/project/project.bn:119:5","compiler/src/project/project.bn:124:21","compiler/src/project/project.bn:124:14","compiler/src/project/project.bn:124:5","compiler/src/project/project.bn:130:24","compiler/src/project/project.bn:110:5","compiler/src/project/project.bn:143:5","compiler/src/project/project.bn:163:9","compiler/src/project/project.bn:155:5","compiler/src/project/project.bn:168:1","compiler/src/project/project.bn:177:1","compiler/src/project/project.bn:211:9","compiler/src/project/project.bn:181:5","compiler/src/project/project.bn:223:5","compiler/src/project/project.bn:234:12","compiler/src/project/project.bn:230:5","compiler/src/project/project.bn:253:5","compiler/src/project/project.bn:237:5","compiler/src/project/project.bn:268:5","compiler/src/project/project.bn:289:5","compiler/src/project/project.bn:302:5","compiler/src/project/project.bn:301:5","compiler/src/project/project.bn:313:5","compiler/src/project/project.bn:311:5","compiler/src/project/project.bn:389:9","compiler/src/project/project.bn:406:9","compiler/src/project/project.bn:432:9","compiler/src/project/project.bn:321:5","compiler/src/project/project.bn:464:9","compiler/src/project/project.bn:455:5","compiler/src/project/project.bn:480:5","compiler/src/project/project.bn:502:5","compiler/src/project/project.bn:548:5","compiler/src/project/project.bn:575:18","compiler/src/project/project.bn:576:36","compiler/src/project/project.bn:578:33","compiler/src/project/project.bn:582:29","compiler/src/project/project.bn:560:5","compiler/src/project/project.bn:588:5","compiler/src/project/project.bn:587:5","compiler/src/project/project.bn:596:5","compiler/src/project/project.bn:601:5","compiler/src/project/project.bn:600:1","compiler/src/project/project.bn:609:5","compiler/src/project/project.bn:617:5","compiler/src/project/project.bn:621:5","compiler/src/project/project.bn:625:5","compiler/src/project/project.bn:629:5","compiler/src/project/project.bn:637:5","compiler/src/project/project.bn:642:5","compiler/src/project/project.bn:680:1","compiler/src/project/project.bn:694:5","compiler/src/project/project.bn:702:5","compiler/src/project/project.bn:714:29","compiler/src/project/project.bn:723:5","compiler/src/project/project.bn:711:5","compiler/src/project/toml.bn:24:5","compiler/src/project/toml.bn:23:5","compiler/src/project/toml.bn:32:5","compiler/src/project/toml.bn:39:5","compiler/src/project/toml.bn:65:1","compiler/src/project/toml.bn:69:1","compiler/src/project/toml.bn:75:16","compiler/src/project/toml.bn:78:16","compiler/src/project/toml.bn:81:16","compiler/src/project/toml.bn:73:1","compiler/src/project/toml.bn:93:20","compiler/src/project/toml.bn:91:5","compiler/src/project/toml.bn:99:13","compiler/src/project/toml.bn:100:22","compiler/src/project/toml.bn:100:20","compiler/src/project/toml.bn:98:5","compiler/src/project/toml.bn:105:5","compiler/src/project/toml.bn:109:5","compiler/src/project/toml.bn:115:13","compiler/src/project/toml.bn:113:5","compiler/src/project/toml.bn:122:17","compiler/src/project/toml.bn:119:5","compiler/src/project/toml.bn:133:17","compiler/src/project/toml.bn:134:17","compiler/src/project/toml.bn:136:17","compiler/src/project/toml.bn:127:5","compiler/src/project/toml.bn:143:5","compiler/src/project/toml.bn:156:13","compiler/src/project/toml.bn:154:5","compiler/src/project/toml.bn:174:13","compiler/src/project/toml.bn:163:5","compiler/src/project/toml.bn:194:13","compiler/src/project/toml.bn:184:5","compiler/src/project/toml.bn:216:20","compiler/src/project/toml.bn:217:13","compiler/src/project/toml.bn:223:9","compiler/src/project/toml.bn:203:5","compiler/src/project/toml.bn:228:9","compiler/src/project/toml.bn:234:17","compiler/src/project/toml.bn:240:17","compiler/src/project/toml.bn:244:17","compiler/src/project/toml.bn:248:13","compiler/src/project/toml.bn:250:13","compiler/src/project/toml.bn:227:5","compiler/src/project/toml.bn:276:9","compiler/src/project/toml.bn:279:13","compiler/src/project/toml.bn:286:9","compiler/src/project/toml.bn:275:5","compiler/src/project/toml.bn:307:13","compiler/src/project/toml.bn:312:21","compiler/src/project/toml.bn:322:21","compiler/src/project/toml.bn:330:13","compiler/src/project/toml.bn:335:21","compiler/src/project/toml.bn:354:21","compiler/src/project/toml.bn:363:13","compiler/src/project/toml.bn:378:34","compiler/src/project/toml.bn:381:36","compiler/src/project/toml.bn:290:5","compiler/src/project/toml.bn:389:9","compiler/src/project/toml.bn:399:44","compiler/src/project/toml.bn:399:32","compiler/src/project/toml.bn:387:5","compiler/src/project/toml.bn:411:1","compiler/src/project/toml.bn:428:17","compiler/src/project/toml.bn:430:17","compiler/src/project/toml.bn:442:33","compiler/src/project/toml.bn:442:28","compiler/src/project/toml.bn:443:61","compiler/src/project/toml.bn:475:25","compiler/src/project/toml.bn:475:20","compiler/src/project/toml.bn:477:33","compiler/src/project/toml.bn:477:9","compiler/src/project/toml.bn:416:5","compiler/src/project/stdlib.bn:7:5","compiler/src/check/annotations.bn:7:1","compiler/src/check/annotations.bn:33:5","compiler/src/check/annotations.bn:23:1","compiler/src/check/annotations.bn:43:5","compiler/src/check/annotations.bn:41:1","compiler/src/check/annotations.bn:59:21","compiler/src/check/annotations.bn:67:5","compiler/src/check/annotations.bn:72:20","compiler/src/check/annotations.bn:53:5","compiler/src/check/annotations.bn:80:5","compiler/src/check/annotations.bn:78:1","compiler/src/check/annotations.bn:92:14","compiler/src/check/annotations.bn:92:5","compiler/src/check/annotations.bn:90:5","compiler/src/check/annotations.bn:105:14","compiler/src/check/annotations.bn:105:5","compiler/src/check/annotations.bn:101:5","compiler/src/check/annotations.bn:119:29","compiler/src/check/annotations.bn:127:5","compiler/src/check/annotations.bn:128:9","compiler/src/check/annotations.bn:142:9","compiler/src/check/annotations.bn:116:5","compiler/src/check/annotations.bn:168:13","compiler/src/check/annotations.bn:166:1","compiler/src/check/annotations.bn:177:14","compiler/src/check/annotations.bn:177:5","compiler/src/check/annotations.bn:175:1","compiler/src/check/annotations.bn:185:5","compiler/src/check/annotations.bn:183:1","compiler/src/check/annotations.bn:213:17","compiler/src/check/annotations.bn:213:42","compiler/src/check/annotations.bn:191:1","compiler/src/check/annotations.bn:296:53","compiler/src/check/annotations.bn:297:13","compiler/src/check/annotations.bn:289:1","compiler/src/check/annotations.bn:305:15","compiler/src/check/annotations.bn:307:9","compiler/src/check/annotations.bn:308:15","compiler/src/check/annotations.bn:303:1","compiler/src/check/annotations.bn:324:18","compiler/src/check/annotations.bn:325:19","compiler/src/check/annotations.bn:338:17","compiler/src/check/annotations.bn:339:26","compiler/src/check/annotations.bn:342:9","compiler/src/check/annotations.bn:314:1","compiler/src/check/annotations.bn:358:35","compiler/src/check/annotations.bn:365:15","compiler/src/check/annotations.bn:366:9","compiler/src/check/annotations.bn:348:1","compiler/src/check/annotations.bn:379:9","compiler/src/check/annotations.bn:388:17","compiler/src/check/annotations.bn:426:13","compiler/src/check/annotations.bn:371:1","compiler/src/check/annotations.bn:453:5","compiler/src/check/annotations.bn:460:13","compiler/src/check/annotations.bn:447:5","compiler/src/check/check.bn:280:1","compiler/src/check/check.bn:302:5","compiler/src/check/check.bn:313:5","compiler/src/check/check.bn:329:5","compiler/src/check/check.bn:387:29","compiler/src/check/check.bn:384:1","compiler/src/check/check.bn:392:1","compiler/src/check/check.bn:398:5","compiler/src/check/check.bn:396:1","compiler/src/check/check.bn:409:17","compiler/src/check/check.bn:413:17","compiler/src/check/check.bn:415:21","compiler/src/check/check.bn:418:21","compiler/src/check/check.bn:420:30","compiler/src/check/check.bn:420:28","compiler/src/check/check.bn:420:40","compiler/src/check/check.bn:420:38","compiler/src/check/check.bn:423:29","compiler/src/check/check.bn:423:24","compiler/src/check/check.bn:424:21","compiler/src/check/check.bn:424:17","compiler/src/check/check.bn:425:28","compiler/src/check/check.bn:425:24","compiler/src/check/check.bn:427:22","compiler/src/check/check.bn:427:17","compiler/src/check/check.bn:427:29","compiler/src/check/check.bn:428:29","compiler/src/check/check.bn:428:24","compiler/src/check/check.bn:428:36","compiler/src/check/check.bn:430:13","compiler/src/check/check.bn:431:48","compiler/src/check/check.bn:431:46","compiler/src/check/check.bn:431:58","compiler/src/check/check.bn:431:56","compiler/src/check/check.bn:431:82","compiler/src/check/check.bn:431:80","compiler/src/check/check.bn:431:92","compiler/src/check/check.bn:431:90","compiler/src/check/check.bn:432:26","compiler/src/check/check.bn:432:21","compiler/src/check/check.bn:432:33","compiler/src/check/check.bn:432:46","compiler/src/check/check.bn:433:21","compiler/src/check/check.bn:433:35","compiler/src/check/check.bn:433:30","compiler/src/check/check.bn:433:42","compiler/src/check/check.bn:439:12","compiler/src/check/check.bn:404:5","compiler/src/check/check.bn:446:17","compiler/src/check/check.bn:450:5","compiler/src/check/check.bn:443:5","compiler/src/check/check.bn:467:1","compiler/src/check/check.bn:471:1","compiler/src/check/check.bn:500:9","compiler/src/check/check.bn:517:9","compiler/src/check/check.bn:494:5","compiler/src/check/check.bn:534:19","compiler/src/check/check.bn:528:1","compiler/src/check/check.bn:541:5","compiler/src/check/check.bn:539:5","compiler/src/check/check.bn:628:16","compiler/src/check/check.bn:627:5","compiler/src/check/check.bn:631:5","compiler/src/check/check.bn:636:16","compiler/src/check/check.bn:635:5","compiler/src/check/check.bn:640:17","compiler/src/check/check.bn:639:5","compiler/src/check/check.bn:645:5","compiler/src/check/check.bn:683:17","compiler/src/check/check.bn:684:24","compiler/src/check/check.bn:681:5","compiler/src/check/check.bn:695:17","compiler/src/check/check.bn:697:21","compiler/src/check/check.bn:705:13","compiler/src/check/check.bn:691:5","compiler/src/check/check.bn:711:34","compiler/src/check/check.bn:711:31","compiler/src/check/check.bn:710:5","compiler/src/check/check.bn:715:19","compiler/src/check/check.bn:715:16","compiler/src/check/check.bn:714:5","compiler/src/check/check.bn:722:19","compiler/src/check/check.bn:722:16","compiler/src/check/check.bn:718:5","compiler/src/check/check.bn:726:5","compiler/src/check/check.bn:734:17","compiler/src/check/check.bn:730:5","compiler/src/check/check.bn:741:9","compiler/src/check/check.bn:739:5","compiler/src/check/check.bn:753:17","compiler/src/check/check.bn:754:20","compiler/src/check/check.bn:758:17","compiler/src/check/check.bn:762:28","compiler/src/check/check.bn:762:21","compiler/src/check/check.bn:762:38","compiler/src/check/check.bn:768:61","compiler/src/check/check.bn:768:54","compiler/src/check/check.bn:769:31","compiler/src/check/check.bn:769:81","compiler/src/check/check.bn:769:74","compiler/src/check/check.bn:771:62","compiler/src/check/check.bn:771:78","compiler/src/check/check.bn:775:13","compiler/src/check/check.bn:749:5","compiler/src/check/check.bn:780:5","compiler/src/check/check.bn:784:5","compiler/src/check/check.bn:795:5","compiler/src/check/check.bn:807:21","compiler/src/check/check.bn:809:33","compiler/src/check/check.bn:809:42","compiler/src/check/check.bn:799:5","compiler/src/check/check.bn:817:5","compiler/src/check/check.bn:824:16","compiler/src/check/check.bn:821:5","compiler/src/check/check.bn:830:18","compiler/src/check/check.bn:830:9","compiler/src/check/check.bn:827:5","compiler/src/check/check.bn:839:5","compiler/src/check/check.bn:847:29","compiler/src/check/check.bn:843:5","compiler/src/check/check.bn:863:5","compiler/src/check/check.bn:879:5","compiler/src/check/check.bn:885:5","compiler/src/check/check.bn:896:17","compiler/src/check/check.bn:898:21","compiler/src/check/check.bn:902:13","compiler/src/check/check.bn:891:5","compiler/src/check/check.bn:907:5","compiler/src/check/check.bn:917:26","compiler/src/check/check.bn:917:23","compiler/src/check/check.bn:920:26","compiler/src/check/check.bn:915:5","compiler/src/check/check.bn:927:25","compiler/src/check/check.bn:927:22","compiler/src/check/check.bn:929:17","compiler/src/check/check.bn:931:21","compiler/src/check/check.bn:936:13","compiler/src/check/check.bn:943:31","compiler/src/check/check.bn:952:25","compiler/src/check/check.bn:961:18","compiler/src/check/check.bn:967:17","compiler/src/check/check.bn:969:20","compiler/src/check/check.bn:978:9","compiler/src/check/check.bn:923:5","compiler/src/check/check.bn:983:17","compiler/src/check/check.bn:985:21","compiler/src/check/check.bn:989:18","compiler/src/check/check.bn:992:13","compiler/src/check/check.bn:982:5","compiler/src/check/check.bn:997:5","compiler/src/check/check.bn:1008:5","compiler/src/check/check.bn:1017:5","compiler/src/check/check.bn:1023:5","compiler/src/check/check.bn:1037:5","compiler/src/check/check.bn:1041:5","compiler/src/check/check.bn:1061:5","compiler/src/check/check.bn:1073:13","compiler/src/check/check.bn:1068:5","compiler/src/check/check.bn:1091:32","compiler/src/check/check.bn:1092:13","compiler/src/check/check.bn:1094:30","compiler/src/check/check.bn:1099:21","compiler/src/check/check.bn:1101:17","compiler/src/check/check.bn:1103:17","compiler/src/check/check.bn:1105:62","compiler/src/check/check.bn:1105:74","compiler/src/check/check.bn:1110:13","compiler/src/check/check.bn:1088:5","compiler/src/check/check.bn:1118:30","compiler/src/check/check.bn:1118:26","compiler/src/check/check.bn:1118:50","compiler/src/check/check.bn:1118:46","compiler/src/check/check.bn:1119:13","compiler/src/check/check.bn:1121:27","compiler/src/check/check.bn:1121:23","compiler/src/check/check.bn:1121:47","compiler/src/check/check.bn:1121:43","compiler/src/check/check.bn:1122:54","compiler/src/check/check.bn:1124:27","compiler/src/check/check.bn:1124:23","compiler/src/check/check.bn:1125:54","compiler/src/check/check.bn:1115:5","compiler/src/check/check.bn:1133:30","compiler/src/check/check.bn:1133:26","compiler/src/check/check.bn:1133:50","compiler/src/check/check.bn:1133:46","compiler/src/check/check.bn:1134:13","compiler/src/check/check.bn:1136:27","compiler/src/check/check.bn:1136:23","compiler/src/check/check.bn:1137:54","compiler/src/check/check.bn:1130:5","compiler/src/check/check.bn:1143:29","compiler/src/check/check.bn:1143:16","compiler/src/check/check.bn:1142:5","compiler/src/check/check.bn:1147:16","compiler/src/check/check.bn:1146:5","compiler/src/check/check.bn:1150:5","compiler/src/check/check.bn:1157:21","compiler/src/check/check.bn:1159:30","compiler/src/check/check.bn:1160:25","compiler/src/check/check.bn:1162:29","compiler/src/check/check.bn:1166:21","compiler/src/check/check.bn:1168:22","compiler/src/check/check.bn:1171:17","compiler/src/check/check.bn:1174:16","compiler/src/check/check.bn:1155:5","compiler/src/check/check.bn:1187:66","compiler/src/check/check.bn:1178:5","compiler/src/check/check.bn:1193:20","compiler/src/check/check.bn:1196:18","compiler/src/check/check.bn:1196:9","compiler/src/check/check.bn:1199:17","compiler/src/check/check.bn:1201:26","compiler/src/check/check.bn:1201:13","compiler/src/check/check.bn:1202:17","compiler/src/check/check.bn:1211:18","compiler/src/check/check.bn:1214:13","compiler/src/check/check.bn:1191:5","compiler/src/check/check.bn:1225:40","compiler/src/check/check.bn:1227:17","compiler/src/check/check.bn:1228:17","compiler/src/check/check.bn:1235:27","compiler/src/check/check.bn:1235:13","compiler/src/check/check.bn:1236:25","compiler/src/check/check.bn:1242:27","compiler/src/check/check.bn:1242:13","compiler/src/check/check.bn:1247:27","compiler/src/check/check.bn:1247:13","compiler/src/check/check.bn:1248:25","compiler/src/check/check.bn:1220:5","compiler/src/check/check.bn:1271:36","compiler/src/check/check.bn:1268:5","compiler/src/check/check.bn:1278:23","compiler/src/check/check.bn:1278:9","compiler/src/check/check.bn:1279:21","compiler/src/check/check.bn:1277:5","compiler/src/check/check.bn:1287:5","compiler/src/check/check.bn:1298:17","compiler/src/check/check.bn:1297:5","compiler/src/check/check.bn:1310:19","compiler/src/check/check.bn:1317:9","compiler/src/check/check.bn:1318:21","compiler/src/check/check.bn:1335:9","compiler/src/check/check.bn:1305:5","compiler/src/check/check.bn:1346:20","compiler/src/check/check.bn:1349:20","compiler/src/check/check.bn:1351:16","compiler/src/check/check.bn:1344:5","compiler/src/check/check.bn:1370:9","compiler/src/check/check.bn:1388:9","compiler/src/check/check.bn:1354:5","compiler/src/check/check.bn:1400:21","compiler/src/check/check.bn:1401:21","compiler/src/check/check.bn:1404:9","compiler/src/check/check.bn:1405:21","compiler/src/check/check.bn:1409:21","compiler/src/check/check.bn:1397:5","compiler/src/check/check.bn:1417:5","compiler/src/check/check.bn:1430:5","compiler/src/check/check.bn:1445:5","compiler/src/check/check.bn:1454:5","compiler/src/check/check.bn:1463:21","compiler/src/check/check.bn:1463:16","compiler/src/check/check.bn:1459:5","compiler/src/check/check.bn:1466:5","compiler/src/check/check.bn:1496:13","compiler/src/check/check.bn:1474:5","compiler/src/check/check.bn:1519:13","compiler/src/check/check.bn:1524:37","compiler/src/check/check.bn:1527:36","compiler/src/check/check.bn:1530:29","compiler/src/check/check.bn:1531:36","compiler/src/check/check.bn:1531:42","compiler/src/check/check.bn:1534:39","compiler/src/check/check.bn:1558:19","compiler/src/check/check.bn:1562:37","compiler/src/check/check.bn:1573:13","compiler/src/check/check.bn:1576:28","compiler/src/check/check.bn:1590:26","compiler/src/check/check.bn:1591:9","compiler/src/check/check.bn:1512:5","compiler/src/check/check.bn:1624:37","compiler/src/check/check.bn:1624:17","compiler/src/check/check.bn:1638:35","compiler/src/check/check.bn:1640:9","compiler/src/check/check.bn:1612:5","compiler/src/check/check.bn:1654:17","compiler/src/check/check.bn:1665:9","compiler/src/check/check.bn:1670:22","compiler/src/check/check.bn:1677:25","compiler/src/check/check.bn:1677:42","compiler/src/check/check.bn:1682:35","compiler/src/check/check.bn:1689:22","compiler/src/check/check.bn:1693:13","compiler/src/check/check.bn:1700:13","compiler/src/check/check.bn:1705:26","compiler/src/check/check.bn:1705:44","compiler/src/check/check.bn:1710:35","compiler/src/check/check.bn:1716:17","compiler/src/check/check.bn:1653:5","compiler/src/check/check.bn:1920:9","compiler/src/check/check.bn:1932:9","compiler/src/check/check.bn:1918:5","compiler/src/check/check.bn:1947:9","compiler/src/check/check.bn:1946:5","compiler/src/check/check.bn:2066:5","compiler/src/check/check.bn:2087:36","compiler/src/check/check.bn:2081:5","compiler/src/check/check.bn:2247:13","compiler/src/check/check.bn:2250:13","compiler/src/check/check.bn:2251:23","compiler/src/check/check.bn:2253:13","compiler/src/check/check.bn:2256:9","compiler/src/check/check.bn:2257:17","compiler/src/check/check.bn:2261:17","compiler/src/check/check.bn:2261:35","compiler/src/check/check.bn:2269:20","compiler/src/check/check.bn:2270:19","compiler/src/check/check.bn:2282:21","compiler/src/check/check.bn:2286:21","compiler/src/check/check.bn:2287:25","compiler/src/check/check.bn:2288:142","compiler/src/check/check.bn:2298:18","compiler/src/check/check.bn:2298:9","compiler/src/check/check.bn:2303:9","compiler/src/check/check.bn:2304:9","compiler/src/check/check.bn:2312:13","compiler/src/check/check.bn:2268:5","compiler/src/check/check.bn:2265:9","compiler/src/check/check.bn:2246:5","compiler/src/check/check.bn:2319:5","compiler/src/check/check.bn:2348:5","compiler/src/check/check.bn:2359:23","compiler/src/check/check.bn:2366:21","compiler/src/check/check.bn:2370:31","compiler/src/check/check.bn:2392:24","compiler/src/check/check.bn:2399:13","compiler/src/check/check.bn:2412:13","compiler/src/check/check.bn:2356:5","compiler/src/check/check.bn:2426:9","compiler/src/check/check.bn:2472:21","compiler/src/check/check.bn:2481:21","compiler/src/check/check.bn:2498:13","compiler/src/check/check.bn:2424:5","compiler/src/check/check.bn:2516:19","compiler/src/check/check.bn:2527:31","compiler/src/check/check.bn:2527:17","compiler/src/check/check.bn:2528:29","compiler/src/check/check.bn:2556:9","compiler/src/check/check.bn:2561:23","compiler/src/check/check.bn:2581:17","compiler/src/check/check.bn:2582:47","compiler/src/check/check.bn:2584:13","compiler/src/check/check.bn:2585:13","compiler/src/check/check.bn:2589:21","compiler/src/check/check.bn:2590:24","compiler/src/check/check.bn:2591:60","compiler/src/check/check.bn:2591:78","compiler/src/check/check.bn:2592:13","compiler/src/check/check.bn:2593:43","compiler/src/check/check.bn:2512:5","compiler/src/check/check.bn:2629:9","compiler/src/check/check.bn:2628:5","compiler/src/check/check.bn:2691:9","compiler/src/check/check.bn:2696:13","compiler/src/check/check.bn:2713:9","compiler/src/check/check.bn:2796:45","compiler/src/check/check.bn:2797:34","compiler/src/check/check.bn:2797:62","compiler/src/check/check.bn:2797:95","compiler/src/check/check.bn:2804:9","compiler/src/check/check.bn:2806:17","compiler/src/check/check.bn:2791:5","compiler/src/check/check.bn:2758:24","compiler/src/check/check.bn:2758:19","compiler/src/check/check.bn:2685:5","compiler/src/check/check.bn:2783:5","compiler/src/check/check.bn:2816:20","compiler/src/check/check.bn:2817:51","compiler/src/check/check.bn:2815:5","compiler/src/check/check.bn:2821:9","compiler/src/check/check.bn:2820:5","compiler/src/check/check.bn:3053:17","compiler/src/check/check.bn:3054:20","compiler/src/check/check.bn:3073:43","compiler/src/check/check.bn:3073:37","compiler/src/check/check.bn:3077:57","compiler/src/check/check.bn:3077:51","compiler/src/check/check.bn:3083:57","compiler/src/check/check.bn:3083:51","compiler/src/check/check.bn:3087:57","compiler/src/check/check.bn:3087:51","compiler/src/check/check.bn:3093:57","compiler/src/check/check.bn:3093:51","compiler/src/check/check.bn:3099:57","compiler/src/check/check.bn:3099:51","compiler/src/check/check.bn:3105:24","compiler/src/check/check.bn:3106:21","compiler/src/check/check.bn:3111:35","compiler/src/check/check.bn:3111:29","compiler/src/check/check.bn:3112:54","compiler/src/check/check.bn:3112:52","compiler/src/check/check.bn:3115:21","compiler/src/check/check.bn:3116:17","compiler/src/check/check.bn:3119:24","compiler/src/check/check.bn:3120:21","compiler/src/check/check.bn:3125:21","compiler/src/check/check.bn:3126:17","compiler/src/check/check.bn:3129:24","compiler/src/check/check.bn:3130:27","compiler/src/check/check.bn:3130:21","compiler/src/check/check.bn:3132:25","compiler/src/check/check.bn:3139:33","compiler/src/check/check.bn:3139:60","compiler/src/check/check.bn:3139:56","compiler/src/check/check.bn:3139:54","compiler/src/check/check.bn:3152:27","compiler/src/check/check.bn:3155:22","compiler/src/check/check.bn:3158:17","compiler/src/check/check.bn:3162:68","compiler/src/check/check.bn:3162:64","compiler/src/check/check.bn:3162:62","compiler/src/check/check.bn:3162:56","compiler/src/check/check.bn:3166:52","compiler/src/check/check.bn:3166:48","compiler/src/check/check.bn:3166:46","compiler/src/check/check.bn:3168:13","compiler/src/check/check.bn:3045:5","compiler/src/doc/builtin_docs.bn:14:5","compiler/src/doc/builtin_docs.bn:19:5","compiler/src/doc/builtin_docs.bn:34:28","compiler/src/doc/builtin_docs.bn:36:13","compiler/src/doc/builtin_docs.bn:39:35","compiler/src/doc/builtin_docs.bn:39:55","compiler/src/doc/builtin_docs.bn:40:30","compiler/src/doc/builtin_docs.bn:40:26","compiler/src/doc/builtin_docs.bn:40:54","compiler/src/doc/builtin_docs.bn:41:13","compiler/src/doc/builtin_docs.bn:42:22","compiler/src/doc/builtin_docs.bn:44:24","compiler/src/doc/builtin_docs.bn:44:20","compiler/src/doc/builtin_docs.bn:45:13","compiler/src/doc/builtin_docs.bn:45:9","compiler/src/doc/builtin_docs.bn:45:48","compiler/src/doc/builtin_docs.bn:46:9","compiler/src/doc/builtin_docs.bn:50:24","compiler/src/doc/builtin_docs.bn:51:13","compiler/src/doc/builtin_docs.bn:57:9","compiler/src/doc/builtin_docs.bn:29:5","compiler/src/doc/builtin_docs.bn:71:5","compiler/src/doc/builtin_docs.bn:77:5","compiler/src/doc/builtin_docs.bn:76:5","compiler/src/check/builtins.bn:22:9","compiler/src/check/builtins.bn:20:5","compiler/src/check/builtins.bn:29:5","compiler/src/check/builtins.bn:57:5","compiler/src/check/builtins.bn:79:5","compiler/src/check/builtins.bn:231:1","compiler/src/check/builtins.bn:243:1","compiler/src/check/builtins.bn:255:1","compiler/src/check/builtins.bn:273:1","compiler/src/check/builtins.bn:285:1","compiler/src/check/builtins.bn:292:5","compiler/src/check/builtins.bn:301:5","compiler/src/check/builtins.bn:334:5","compiler/src/check/builtins.bn:333:5","compiler/src/check/builtins.bn:344:17","compiler/src/check/builtins.bn:348:5","compiler/src/check/builtins.bn:349:13","compiler/src/check/builtins.bn:369:17","compiler/src/check/builtins.bn:370:25","compiler/src/check/builtins.bn:343:5","compiler/src/check/builtins.bn:382:5","compiler/src/check/builtins.bn:386:5","compiler/src/check/hazards.bn:71:9","compiler/src/check/hazards.bn:84:23","compiler/src/check/hazards.bn:88:5","compiler/src/check/hazards.bn:64:5","compiler/src/check/builtins.bn:390:1","compiler/src/check/builtins.bn:397:1","compiler/src/check/expr.bn:493:5","compiler/src/check/builtins.bn:441:5","compiler/src/check/builtins.bn:447:9","compiler/src/check/builtins.bn:471:53","compiler/src/check/builtins.bn:479:38","compiler/src/check/builtins.bn:490:31","compiler/src/check/builtins.bn:491:31","compiler/src/check/builtins.bn:495:25","compiler/src/check/builtins.bn:497:21","compiler/src/check/builtins.bn:506:31","compiler/src/check/builtins.bn:507:31","compiler/src/check/builtins.bn:511:25","compiler/src/check/builtins.bn:533:27","compiler/src/check/builtins.bn:539:25","compiler/src/check/builtins.bn:554:27","compiler/src/check/builtins.bn:565:31","compiler/src/check/builtins.bn:566:31","compiler/src/check/builtins.bn:570:27","compiler/src/check/builtins.bn:580:25","compiler/src/check/builtins.bn:595:27","compiler/src/check/builtins.bn:601:25","compiler/src/check/builtins.bn:605:35","compiler/src/check/builtins.bn:608:31","compiler/src/check/builtins.bn:613:27","compiler/src/check/builtins.bn:619:25","compiler/src/check/builtins.bn:625:27","compiler/src/check/builtins.bn:631:25","compiler/src/check/builtins.bn:634:31","compiler/src/check/builtins.bn:635:31","compiler/src/check/builtins.bn:639:27","compiler/src/check/builtins.bn:645:25","compiler/src/check/builtins.bn:648:31","compiler/src/check/builtins.bn:653:33","compiler/src/check/builtins.bn:656:27","compiler/src/check/builtins.bn:662:25","compiler/src/check/builtins.bn:665:31","compiler/src/check/builtins.bn:672:31","compiler/src/check/builtins.bn:679:33","compiler/src/check/builtins.bn:682:27","compiler/src/check/builtins.bn:688:25","compiler/src/check/builtins.bn:693:33","compiler/src/check/builtins.bn:699:27","compiler/src/check/builtins.bn:705:25","compiler/src/check/builtins.bn:734:27","compiler/src/check/builtins.bn:740:25","compiler/src/check/builtins.bn:741:27","compiler/src/check/builtins.bn:744:27","compiler/src/check/builtins.bn:754:31","compiler/src/check/builtins.bn:756:27","compiler/src/check/builtins.bn:762:25","compiler/src/check/builtins.bn:774:27","compiler/src/check/builtins.bn:780:25","compiler/src/check/builtins.bn:783:33","compiler/src/check/builtins.bn:786:27","compiler/src/check/builtins.bn:792:25","compiler/src/check/builtins.bn:795:33","compiler/src/check/builtins.bn:797:35","compiler/src/check/builtins.bn:804:31","compiler/src/check/builtins.bn:808:27","compiler/src/check/builtins.bn:814:27","compiler/src/check/builtins.bn:815:27","compiler/src/check/builtins.bn:824:27","compiler/src/check/builtins.bn:827:29","compiler/src/check/builtins.bn:837:27","compiler/src/check/builtins.bn:860:27","compiler/src/check/builtins.bn:868:27","compiler/src/check/builtins.bn:875:45","compiler/src/check/builtins.bn:882:33","compiler/src/check/builtins.bn:884:58","compiler/src/check/builtins.bn:886:61","compiler/src/check/builtins.bn:886:84","compiler/src/check/builtins.bn:888:27","compiler/src/check/builtins.bn:890:50","compiler/src/check/builtins.bn:893:48","compiler/src/check/builtins.bn:895:46","compiler/src/check/builtins.bn:901:27","compiler/src/check/builtins.bn:902:27","compiler/src/check/builtins.bn:903:27","compiler/src/check/builtins.bn:911:29","compiler/src/check/builtins.bn:913:34","compiler/src/check/builtins.bn:919:25","compiler/src/check/builtins.bn:925:39","compiler/src/check/builtins.bn:939:25","compiler/src/check/builtins.bn:956:27","compiler/src/check/builtins.bn:962:25","compiler/src/check/builtins.bn:963:25","compiler/src/check/builtins.bn:965:31","compiler/src/check/builtins.bn:968:31","compiler/src/check/builtins.bn:1018:25","compiler/src/check/builtins.bn:1023:31","compiler/src/check/builtins.bn:1025:25","compiler/src/check/builtins.bn:1038:27","compiler/src/check/builtins.bn:1039:27","compiler/src/check/builtins.bn:1046:38","compiler/src/check/builtins.bn:1077:25","compiler/src/check/builtins.bn:1082:38","compiler/src/check/builtins.bn:1090:25","compiler/src/check/builtins.bn:1100:27","compiler/src/check/builtins.bn:1111:27","compiler/src/check/builtins.bn:1112:44","compiler/src/check/builtins.bn:1122:27","compiler/src/check/builtins.bn:1134:30","compiler/src/check/builtins.bn:1142:41","compiler/src/check/builtins.bn:1152:42","compiler/src/check/builtins.bn:1154:25","compiler/src/check/builtins.bn:1160:51","compiler/src/check/builtins.bn:1166:35","compiler/src/check/builtins.bn:1172:25","compiler/src/check/builtins.bn:1175:95","compiler/src/check/builtins.bn:1187:25","compiler/src/check/builtins.bn:1191:95","compiler/src/check/builtins.bn:1191:154","compiler/src/check/builtins.bn:1201:38","compiler/src/check/builtins.bn:1212:30","compiler/src/check/builtins.bn:1215:38","compiler/src/check/builtins.bn:1218:17","compiler/src/check/builtins.bn:1219:34","compiler/src/check/builtins.bn:1230:27","compiler/src/check/builtins.bn:1232:31","compiler/src/check/builtins.bn:1233:33","compiler/src/check/builtins.bn:1236:27","compiler/src/check/builtins.bn:1237:27","compiler/src/check/builtins.bn:1244:41","compiler/src/check/builtins.bn:1256:27","compiler/src/check/builtins.bn:1257:27","compiler/src/check/builtins.bn:1265:17","compiler/src/check/builtins.bn:1273:36","compiler/src/check/builtins.bn:1275:34","compiler/src/check/builtins.bn:1275:25","compiler/src/check/builtins.bn:1287:17","compiler/src/check/builtins.bn:1295:40","compiler/src/check/builtins.bn:1302:25","compiler/src/check/builtins.bn:1304:21","compiler/src/check/builtins.bn:1317:9","compiler/src/check/builtins.bn:1326:47","compiler/src/check/builtins.bn:1332:47","compiler/src/check/builtins.bn:1332:72","compiler/src/check/builtins.bn:1338:27","compiler/src/check/builtins.bn:1339:27","compiler/src/check/builtins.bn:1340:27","compiler/src/check/builtins.bn:1341:27","compiler/src/check/builtins.bn:419:1","compiler/src/check/hazards.bn:32:26","compiler/src/check/hazards.bn:16:5","compiler/src/check/hazards.bn:38:5","compiler/src/check/hazards.bn:47:5","compiler/src/check/hazards.bn:59:9","compiler/src/check/hazards.bn:57:5","compiler/src/check/hazards.bn:106:5","compiler/src/check/hazards.bn:109:5","compiler/src/check/hazards.bn:115:17","compiler/src/check/hazards.bn:121:19","compiler/src/check/structs.bn:204:20","compiler/src/check/structs.bn:201:5","compiler/src/check/hazards.bn:98:5","compiler/src/check/hazards.bn:136:17","compiler/src/check/hazards.bn:138:13","compiler/src/check/hazards.bn:131:5","compiler/src/check/hazards.bn:149:5","compiler/src/check/hazards.bn:153:17","compiler/src/check/hazards.bn:154:17","compiler/src/check/hazards.bn:144:5","compiler/src/check/hazards.bn:168:16","compiler/src/check/hazards.bn:162:5","compiler/src/check/hazards.bn:178:12","compiler/src/check/hazards.bn:174:5","compiler/src/check/hazards.bn:182:5","compiler/src/check/hazards.bn:189:5","compiler/src/check/hir.bn:26:5","compiler/src/check/hir.bn:25:5","compiler/src/check/hir.bn:40:16","compiler/src/check/hir.bn:38:5","compiler/src/check/hir.bn:45:5","compiler/src/check/hir.bn:53:5","compiler/src/check/hir.bn:188:5","compiler/src/check/hir.bn:187:5","compiler/src/check/hir.bn:199:5","compiler/src/check/hir.bn:203:5","compiler/src/check/hir.bn:207:5","compiler/src/check/hir.bn:211:5","compiler/src/check/hir.bn:215:5","compiler/src/check/hir.bn:219:5","compiler/src/check/hir.bn:223:5","compiler/src/check/hir.bn:227:5","compiler/src/check/hir.bn:231:5","compiler/src/check/hir.bn:235:5","compiler/src/check/hir.bn:239:5","compiler/src/check/hir.bn:245:5","compiler/src/check/types.bn:10:5","compiler/src/check/types.bn:14:5","compiler/src/check/types.bn:25:16","compiler/src/check/types.bn:19:5","compiler/src/check/types.bn:81:19","compiler/src/check/types.bn:75:1","compiler/src/check/types.bn:87:5","compiler/src/check/types.bn:137:5","compiler/src/check/types.bn:160:13","compiler/src/check/types.bn:158:5","compiler/src/check/types.bn:213:9","compiler/src/check/types.bn:212:5","compiler/src/check/types.bn:225:5","compiler/src/check/types.bn:238:16","compiler/src/check/types.bn:237:5","compiler/src/check/types.bn:241:5","compiler/src/check/types.bn:245:5","compiler/src/check/types.bn:249:5","compiler/src/check/types.bn:253:5","compiler/src/check/types.bn:261:5","compiler/src/check/types.bn:265:5","compiler/src/check/types.bn:269:5","compiler/src/check/types.bn:276:5","compiler/src/check/types.bn:283:5","compiler/src/check/types.bn:292:38","compiler/src/check/types.bn:293:20","compiler/src/check/types.bn:290:5","compiler/src/check/types.bn:301:20","compiler/src/check/types.bn:298:5","compiler/src/check/types.bn:306:5","compiler/src/check/types.bn:311:5","compiler/src/check/types.bn:316:5","compiler/src/check/types.bn:324:5","compiler/src/check/types.bn:333:29","compiler/src/check/types.bn:329:5","compiler/src/check/types.bn:342:19","compiler/src/check/types.bn:349:13","compiler/src/check/types.bn:353:19","compiler/src/check/types.bn:341:5","compiler/src/check/types.bn:360:19","compiler/src/check/types.bn:367:19","compiler/src/check/types.bn:358:5","compiler/src/check/types.bn:382:29","compiler/src/check/types.bn:389:36","compiler/src/check/types.bn:390:31","compiler/src/check/types.bn:372:5","compiler/src/check/types.bn:394:5","compiler/src/check/types.bn:407:27","compiler/src/check/types.bn:401:5","compiler/src/check/types.bn:416:17","compiler/src/check/types.bn:425:25","compiler/src/check/types.bn:425:54","compiler/src/check/types.bn:415:5","compiler/src/check/structs.bn:23:15","compiler/src/check/structs.bn:25:20","compiler/src/check/structs.bn:19:5","compiler/src/check/structs.bn:34:5","compiler/src/check/structs.bn:62:14","compiler/src/check/structs.bn:49:5","compiler/src/check/structs.bn:78:15","compiler/src/check/structs.bn:81:20","compiler/src/check/structs.bn:84:21","compiler/src/check/structs.bn:77:5","compiler/src/check/structs.bn:96:15","compiler/src/check/structs.bn:105:20","compiler/src/check/structs.bn:116:5","compiler/src/check/expr.bn:448:5","compiler/src/check/expr.bn:453:29","compiler/src/check/expr.bn:453:21","compiler/src/check/expr.bn:443:5","compiler/src/check/structs.bn:95:5","compiler/src/check/structs.bn:130:15","compiler/src/check/structs.bn:125:5","compiler/src/check/structs.bn:143:5","compiler/src/check/structs.bn:145:22","compiler/src/check/structs.bn:138:5","compiler/src/check/structs.bn:154:5","compiler/src/check/structs.bn:155:17","compiler/src/check/structs.bn:152:5","compiler/src/check/structs.bn:167:5","compiler/src/check/structs.bn:168:17","compiler/src/check/structs.bn:163:5","compiler/src/check/structs.bn:176:1","compiler/src/check/structs.bn:194:5","compiler/src/check/structs.bn:195:67","compiler/src/check/structs.bn:195:59","compiler/src/check/structs.bn:189:5","compiler/src/check/structs.bn:217:5","compiler/src/check/structs.bn:218:17","compiler/src/check/structs.bn:207:5","compiler/src/check/structs.bn:227:5","compiler/src/check/structs.bn:247:18","compiler/src/check/structs.bn:248:21","compiler/src/check/structs.bn:249:21","compiler/src/check/structs.bn:251:17","compiler/src/check/structs.bn:252:17","compiler/src/check/structs.bn:244:1","compiler/src/check/structs.bn:263:18","compiler/src/check/structs.bn:264:21","compiler/src/check/structs.bn:265:21","compiler/src/check/structs.bn:269:17","compiler/src/check/structs.bn:270:17","compiler/src/check/structs.bn:260:5","compiler/src/check/structs.bn:277:1","compiler/src/check/structs.bn:285:5","compiler/src/check/structs.bn:283:1","compiler/src/check/structs.bn:357:29","compiler/src/check/structs.bn:353:5","compiler/src/check/structs.bn:541:15","compiler/src/check/structs.bn:550:17","compiler/src/check/structs.bn:551:42","compiler/src/check/structs.bn:562:25","compiler/src/check/structs.bn:574:26","compiler/src/check/structs.bn:577:35","compiler/src/check/structs.bn:584:27","compiler/src/check/structs.bn:586:13","compiler/src/check/structs.bn:593:12","compiler/src/check/structs.bn:594:29","compiler/src/check/structs.bn:594:39","compiler/src/check/structs.bn:595:13","compiler/src/check/structs.bn:598:17","compiler/src/check/structs.bn:600:17","compiler/src/check/structs.bn:540:1","compiler/src/check/structs.bn:622:13","compiler/src/check/structs.bn:636:5","compiler/src/check/structs.bn:637:17","compiler/src/check/structs.bn:638:36","compiler/src/check/structs.bn:660:9","compiler/src/check/structs.bn:620:5","compiler/src/check/structs.bn:672:5","compiler/src/check/structs.bn:671:1","compiler/src/check/structs.bn:702:15","compiler/src/check/structs.bn:678:5","compiler/src/check/structs.bn:728:1","compiler/src/check/structs.bn:733:15","compiler/src/check/structs.bn:732:1","compiler/src/check/structs.bn:746:31","compiler/src/check/structs.bn:746:67","compiler/src/check/structs.bn:756:15","compiler/src/check/structs.bn:770:9","compiler/src/check/structs.bn:737:5","compiler/src/check/structs.bn:789:38","compiler/src/check/structs.bn:789:75","compiler/src/check/structs.bn:810:23","compiler/src/check/structs.bn:817:18","compiler/src/check/structs.bn:779:5","compiler/src/check/structs.bn:840:5","compiler/src/check/structs.bn:838:1","compiler/src/check/structs.bn:870:5","compiler/src/check/structs.bn:868:1","compiler/src/check/structs.bn:924:13","compiler/src/check/structs.bn:926:33","compiler/src/check/structs.bn:927:21","compiler/src/check/structs.bn:876:1","compiler/src/check/structs.bn:969:14","compiler/src/check/structs.bn:970:14","compiler/src/check/structs.bn:988:5","compiler/src/check/structs.bn:994:13","compiler/src/check/structs.bn:965:1","compiler/src/check/calls.bn:16:5","compiler/src/check/calls.bn:25:34","compiler/src/check/calls.bn:31:20","compiler/src/check/calls.bn:44:13","compiler/src/check/calls.bn:45:32","compiler/src/check/calls.bn:45:48","compiler/src/check/calls.bn:45:41","compiler/src/check/calls.bn:47:23","compiler/src/check/calls.bn:20:5","compiler/src/check/calls.bn:65:13","compiler/src/check/calls.bn:56:1","compiler/src/check/calls.bn:73:16","compiler/src/check/calls.bn:75:5","compiler/src/check/calls.bn:72:5","compiler/src/check/calls.bn:94:16","compiler/src/check/calls.bn:99:5","compiler/src/check/calls.bn:91:5","compiler/src/check/calls.bn:132:16","compiler/src/check/calls.bn:137:13","compiler/src/check/calls.bn:128:5","compiler/src/check/calls.bn:152:9","compiler/src/check/calls.bn:144:5","compiler/src/check/calls.bn:165:5","compiler/src/check/calls.bn:197:9","compiler/src/check/calls.bn:181:5","compiler/src/check/calls.bn:208:13","compiler/src/check/calls.bn:220:5","compiler/src/check/calls.bn:506:5","compiler/src/check/calls.bn:505:1","compiler/src/check/calls.bn:232:5","compiler/src/check/calls.bn:240:22","compiler/src/check/calls.bn:243:25","compiler/src/check/calls.bn:244:43","compiler/src/check/calls.bn:246:29","compiler/src/check/calls.bn:247:29","compiler/src/check/calls.bn:257:13","compiler/src/check/calls.bn:258:61","compiler/src/check/calls.bn:262:21","compiler/src/check/calls.bn:263:31","compiler/src/check/calls.bn:276:13","compiler/src/check/calls.bn:280:31","compiler/src/check/calls.bn:280:15","compiler/src/check/calls.bn:286:18","compiler/src/check/calls.bn:287:21","compiler/src/check/calls.bn:289:49","compiler/src/check/calls.bn:291:43","compiler/src/check/calls.bn:291:66","compiler/src/check/calls.bn:207:1","compiler/src/check/calls.bn:297:1","compiler/src/check/calls.bn:336:21","compiler/src/check/calls.bn:342:28","compiler/src/check/calls.bn:343:42","compiler/src/check/calls.bn:348:38","compiler/src/check/calls.bn:348:65","compiler/src/check/calls.bn:353:38","compiler/src/check/calls.bn:399:37","compiler/src/check/calls.bn:423:5","compiler/src/check/calls.bn:304:5","compiler/src/check/calls.bn:429:5","compiler/src/check/calls.bn:445:5","compiler/src/check/calls.bn:437:1","compiler/src/check/calls.bn:460:15","compiler/src/check/calls.bn:477:17","compiler/src/check/calls.bn:480:33","compiler/src/check/calls.bn:451:5","compiler/src/check/calls.bn:496:5","compiler/src/check/calls.bn:524:23","compiler/src/check/calls.bn:530:31","compiler/src/check/calls.bn:541:17","compiler/src/check/calls.bn:544:17","compiler/src/check/calls.bn:564:19","compiler/src/check/calls.bn:579:27","compiler/src/check/calls.bn:587:13","compiler/src/check/calls.bn:588:29","compiler/src/check/calls.bn:589:17","compiler/src/check/calls.bn:604:17","compiler/src/check/calls.bn:617:38","compiler/src/check/calls.bn:702:9","compiler/src/check/calls.bn:703:33","compiler/src/check/calls.bn:701:5","compiler/src/check/calls.bn:623:69","compiler/src/check/calls.bn:630:21","compiler/src/check/calls.bn:631:9","compiler/src/check/calls.bn:660:28","compiler/src/check/calls.bn:666:39","compiler/src/check/calls.bn:667:22","compiler/src/check/calls.bn:511:5","compiler/src/check/calls.bn:688:5","compiler/src/check/calls.bn:683:1","compiler/src/check/calls.bn:714:5","compiler/src/check/calls.bn:721:9","compiler/src/check/calls.bn:735:15","compiler/src/check/calls.bn:737:5","compiler/src/check/calls.bn:762:9","compiler/src/check/calls.bn:707:5","compiler/src/check/calls.bn:770:1","compiler/src/check/calls.bn:787:22","compiler/src/check/calls.bn:789:21","compiler/src/check/calls.bn:790:38","compiler/src/check/calls.bn:798:13","compiler/src/check/calls.bn:810:23","compiler/src/check/calls.bn:813:35","compiler/src/check/calls.bn:814:42","compiler/src/check/calls.bn:814:49","compiler/src/check/calls.bn:826:13","compiler/src/check/calls.bn:829:13","compiler/src/check/calls.bn:851:19","compiler/src/check/calls.bn:855:30","compiler/src/check/calls.bn:857:78","compiler/src/check/calls.bn:857:99","compiler/src/check/calls.bn:863:44","compiler/src/check/calls.bn:874:9","compiler/src/check/calls.bn:774:5","compiler/src/check/calls.bn:925:5","compiler/src/check/closures.bn:15:5","compiler/src/check/closures.bn:14:1","compiler/src/check/closures.bn:21:5","compiler/src/check/closures.bn:20:1","compiler/src/check/closures.bn:76:38","compiler/src/check/closures.bn:89:9","compiler/src/check/closures.bn:97:9","compiler/src/check/closures.bn:98:13","compiler/src/check/closures.bn:26:1","compiler/src/check/closures.bn:119:9","compiler/src/check/closures.bn:178:9","compiler/src/check/closures.bn:182:9","compiler/src/check/closures.bn:187:38","compiler/src/check/closures.bn:195:9","compiler/src/check/closures.bn:196:13","compiler/src/check/closures.bn:112:1","compiler/src/check/closures.bn:227:5","compiler/src/check/closures.bn:223:5","compiler/src/check/closures.bn:238:5","compiler/src/check/closures.bn:248:5","compiler/src/check/closures.bn:246:1","compiler/src/check/closures.bn:256:5","compiler/src/check/closures.bn:254:1","compiler/src/check/closures.bn:300:17","compiler/src/check/closures.bn:285:1","compiler/src/check/closures.bn:322:1","compiler/src/check/closures.bn:394:14","compiler/src/check/closures.bn:386:5","compiler/src/check/closures.bn:403:48","compiler/src/check/closures.bn:408:12","compiler/src/check/closures.bn:399:5","compiler/src/check/closures.bn:412:13","compiler/src/check/closures.bn:411:5","compiler/src/check/closures.bn:424:5","compiler/src/check/closures.bn:425:9","compiler/src/check/closures.bn:425:33","compiler/src/check/closures.bn:419:5","compiler/src/check/closures.bn:436:5","compiler/src/check/closures.bn:430:5","compiler/src/check/closures.bn:446:20","compiler/src/check/closures.bn:457:32","compiler/src/check/closures.bn:458:25","compiler/src/check/closures.bn:483:46","compiler/src/check/closures.bn:442:5","compiler/src/check/closures.bn:492:5","compiler/src/check/closures.bn:530:9","compiler/src/check/closures.bn:545:5","compiler/src/check/closures.bn:512:5","compiler/src/check/expr.bn:34:30","compiler/src/check/expr.bn:32:5","compiler/src/check/expr.bn:37:1","compiler/src/check/expr.bn:45:5","compiler/src/check/expr.bn:53:5","compiler/src/check/expr.bn:68:5","compiler/src/check/expr.bn:61:5","compiler/src/check/expr.bn:78:28","compiler/src/check/expr.bn:80:34","compiler/src/check/expr.bn:82:32","compiler/src/check/expr.bn:82:43","compiler/src/check/expr.bn:82:67","compiler/src/check/expr.bn:75:5","compiler/src/check/expr.bn:88:1","compiler/src/check/expr.bn:100:36","compiler/src/check/expr.bn:116:18","compiler/src/check/expr.bn:121:39","compiler/src/check/expr.bn:121:73","compiler/src/check/expr.bn:124:18","compiler/src/check/expr.bn:125:18","compiler/src/check/expr.bn:131:47","compiler/src/check/expr.bn:131:81","compiler/src/check/expr.bn:136:40","compiler/src/check/expr.bn:136:74","compiler/src/check/expr.bn:97:1","compiler/src/check/expr.bn:141:5","compiler/src/check/expr.bn:146:5","compiler/src/check/expr.bn:239:13","compiler/src/check/expr.bn:183:5","compiler/src/check/expr.bn:254:14","compiler/src/check/expr.bn:255:14","compiler/src/check/expr.bn:259:5","compiler/src/check/expr.bn:267:9","compiler/src/check/expr.bn:268:34","compiler/src/check/expr.bn:278:5","compiler/src/check/expr.bn:280:63","compiler/src/check/expr.bn:253:1","compiler/src/check/expr.bn:291:5","compiler/src/check/expr.bn:307:14","compiler/src/check/expr.bn:312:110","compiler/src/check/expr.bn:320:146","compiler/src/check/expr.bn:306:1","compiler/src/check/expr.bn:332:25","compiler/src/check/expr.bn:332:44","compiler/src/check/expr.bn:326:5","compiler/src/check/expr.bn:343:5","compiler/src/check/expr.bn:351:5","compiler/src/check/expr.bn:359:5","compiler/src/check/expr.bn:397:5","compiler/src/check/expr.bn:406:20","compiler/src/check/expr.bn:405:5","compiler/src/check/expr.bn:415:5","compiler/src/check/expr.bn:438:26","compiler/src/check/expr.bn:438:16","compiler/src/check/expr.bn:440:12","compiler/src/check/expr.bn:436:5","compiler/src/check/expr.bn:465:15","compiler/src/check/expr.bn:473:28","compiler/src/check/expr.bn:464:5","compiler/src/check/expr.bn:480:5","compiler/src/check/expr.bn:501:5","compiler/src/check/expr.bn:502:45","compiler/src/check/expr.bn:499:1","compiler/src/check/expr.bn:507:5","compiler/src/check/expr.bn:533:38","compiler/src/check/expr.bn:554:9","compiler/src/check/expr.bn:516:1","compiler/src/check/expr.bn:693:25","compiler/src/check/expr.bn:672:1","compiler/src/check/expr.bn:708:1","compiler/src/check/expr.bn:739:1","compiler/src/check/expr.bn:765:17","compiler/src/check/expr.bn:766:17","compiler/src/check/expr.bn:768:13","compiler/src/check/expr.bn:760:1","compiler/src/check/expr.bn:792:20","compiler/src/check/expr.bn:779:5","compiler/src/check/expr.bn:799:18","compiler/src/check/expr.bn:817:36","compiler/src/check/expr.bn:819:38","compiler/src/check/expr.bn:821:38","compiler/src/check/expr.bn:821:27","compiler/src/check/expr.bn:823:68","compiler/src/check/expr.bn:826:48","compiler/src/check/expr.bn:826:56","compiler/src/check/expr.bn:826:64","compiler/src/check/expr.bn:834:21","compiler/src/check/expr.bn:837:38","compiler/src/check/expr.bn:837:45","compiler/src/check/expr.bn:844:18","compiler/src/check/expr.bn:847:27","compiler/src/check/expr.bn:863:25","compiler/src/check/expr.bn:865:13","compiler/src/check/expr.bn:898:13","compiler/src/check/expr.bn:899:17","compiler/src/check/expr.bn:906:23","compiler/src/check/expr.bn:906:9","compiler/src/check/expr.bn:909:9","compiler/src/check/expr.bn:910:27","compiler/src/check/expr.bn:910:13","compiler/src/check/expr.bn:911:25","compiler/src/check/expr.bn:917:9","compiler/src/check/expr.bn:795:5","compiler/src/check/expr.bn:930:1","compiler/src/check/expr.bn:959:12","compiler/src/check/expr.bn:934:1","compiler/src/check/expr.bn:962:5","compiler/src/check/expr.bn:1083:1","compiler/src/check/expr.bn:1149:33","compiler/src/check/expr.bn:1152:33","compiler/src/check/expr.bn:1155:33","compiler/src/check/expr.bn:1158:33","compiler/src/check/expr.bn:1161:33","compiler/src/check/expr.bn:1163:29","compiler/src/check/expr.bn:1109:1","compiler/src/check/expr.bn:1255:48","compiler/src/check/expr.bn:1255:67","compiler/src/check/expr.bn:1203:1","compiler/src/check/expr.bn:1268:12","compiler/src/check/expr.bn:1271:19","compiler/src/check/expr.bn:1271:17","compiler/src/check/expr.bn:1271:29","compiler/src/check/expr.bn:1279:9","compiler/src/check/expr.bn:1264:5","compiler/src/check/expr.bn:1284:1","compiler/src/check/expr.bn:1288:5","compiler/src/check/expr.bn:1352:5","compiler/src/check/expr.bn:1382:1","compiler/src/check/expr.bn:1391:1","compiler/src/check/expr.bn:1405:22","compiler/src/check/expr.bn:1421:40","compiler/src/check/expr.bn:1425:40","compiler/src/check/expr.bn:1427:42","compiler/src/check/expr.bn:1428:45","compiler/src/check/expr.bn:1428:34","compiler/src/check/expr.bn:1430:43","compiler/src/check/expr.bn:1430:51","compiler/src/check/expr.bn:1430:58","compiler/src/check/expr.bn:1441:22","compiler/src/check/expr.bn:1467:27","compiler/src/check/expr.bn:1486:23","compiler/src/check/expr.bn:1490:34","compiler/src/check/expr.bn:1501:54","compiler/src/check/expr.bn:1503:44","compiler/src/check/expr.bn:1398:5","compiler/src/check/expr.bn:1548:23","compiler/src/check/expr.bn:1549:23","compiler/src/check/expr.bn:1549:13","compiler/src/check/expr.bn:1552:29","compiler/src/check/expr.bn:1552:36","compiler/src/check/expr.bn:1546:1","compiler/src/check/expr.bn:1557:5","compiler/src/check/expr.bn:1569:1","compiler/src/check/expr.bn:1591:17","compiler/src/check/expr.bn:1600:69","compiler/src/check/expr.bn:1580:1","compiler/src/check/expr.bn:1617:30","compiler/src/check/expr.bn:1607:5","compiler/src/check/expr.bn:1664:21","compiler/src/check/expr.bn:1664:51","compiler/src/check/expr.bn:1664:81","compiler/src/check/expr.bn:1667:35","compiler/src/check/expr.bn:1644:1","compiler/src/check/expr.bn:1671:1","compiler/src/check/expr.bn:1683:1","compiler/src/check/expr.bn:1700:28","compiler/src/check/expr.bn:1722:30","compiler/src/check/expr.bn:1695:1","compiler/src/check/expr.bn:1730:5","compiler/src/check/expr.bn:1740:5","compiler/src/check/expr.bn:1750:17","compiler/src/check/expr.bn:1738:1","compiler/src/check/expr.bn:1766:5","compiler/src/check/expr.bn:1763:5","compiler/src/check/expr.bn:1810:35","compiler/src/check/expr.bn:1810:29","compiler/src/check/expr.bn:1810:67","compiler/src/check/expr.bn:1810:94","compiler/src/check/expr.bn:1817:13","compiler/src/check/expr.bn:1819:13","compiler/src/check/expr.bn:1823:9","compiler/src/check/expr.bn:1825:25","compiler/src/check/expr.bn:1807:1","compiler/src/check/expr.bn:1837:5","compiler/src/check/expr.bn:1841:5","compiler/src/check/expr.bn:1844:5","compiler/src/check/expr.bn:1846:20","compiler/src/check/expr.bn:1830:5","compiler/src/check/expr.bn:1852:5","compiler/src/check/expr.bn:1860:14","compiler/src/check/expr.bn:1866:5","compiler/src/check/expr.bn:1867:18","compiler/src/check/expr.bn:1856:5","compiler/src/check/expr.bn:1890:9","compiler/src/check/expr.bn:1899:5","compiler/src/check/expr.bn:1902:13","compiler/src/check/expr.bn:1916:17","compiler/src/check/expr.bn:1918:27","compiler/src/check/expr.bn:1936:9","compiler/src/check/expr.bn:1942:22","compiler/src/check/expr.bn:1946:30","compiler/src/check/expr.bn:1946:48","compiler/src/check/expr.bn:1875:1","compiler/src/check/expr.bn:1953:1","compiler/src/check/expr.bn:1971:5","compiler/src/check/expr.bn:1974:5","compiler/src/check/expr.bn:1976:23","compiler/src/check/expr.bn:1976:9","compiler/src/check/expr.bn:1977:21","compiler/src/check/expr.bn:1983:22","compiler/src/check/expr.bn:1984:25","compiler/src/check/expr.bn:1985:25","compiler/src/check/expr.bn:1987:21","compiler/src/check/expr.bn:1988:21","compiler/src/check/expr.bn:1992:9","compiler/src/check/expr.bn:1967:1","compiler/src/check/expr.bn:2003:5","compiler/src/check/expr.bn:2031:32","compiler/src/check/expr.bn:2032:21","compiler/src/check/expr.bn:2034:13","compiler/src/check/expr.bn:2047:13","compiler/src/check/expr.bn:2054:13","compiler/src/check/expr.bn:2062:13","compiler/src/check/expr.bn:2073:5","compiler/src/check/expr.bn:2077:5","compiler/src/check/expr.bn:2082:19","compiler/src/check/expr.bn:2088:37","compiler/src/check/expr.bn:2093:22","compiler/src/check/expr.bn:2094:22","compiler/src/check/expr.bn:2106:35","compiler/src/check/expr.bn:2106:19","compiler/src/check/expr.bn:2108:9","compiler/src/check/expr.bn:2112:37","compiler/src/check/expr.bn:2113:13","compiler/src/check/expr.bn:2113:33","compiler/src/check/expr.bn:2113:40","compiler/src/check/expr.bn:2113:63","compiler/src/check/expr.bn:2116:9","compiler/src/check/expr.bn:2128:17","compiler/src/check/expr.bn:2129:17","compiler/src/check/expr.bn:2130:23","compiler/src/check/expr.bn:2152:13","compiler/src/check/expr.bn:2001:1","compiler/src/check/expr.bn:2159:15","compiler/src/check/expr.bn:2161:5","compiler/src/check/expr.bn:2164:5","compiler/src/check/expr.bn:2169:30","compiler/src/check/expr.bn:2170:13","compiler/src/check/expr.bn:2170:42","compiler/src/check/expr.bn:2173:13","compiler/src/check/expr.bn:2189:17","compiler/src/check/expr.bn:2194:17","compiler/src/check/expr.bn:2158:1","compiler/src/check/expr.bn:2226:5","compiler/src/check/expr.bn:2223:5","compiler/src/check/expr.bn:2237:13","compiler/src/check/expr.bn:2250:5","compiler/src/check/expr.bn:2252:13","compiler/src/check/expr.bn:2256:5","compiler/src/check/expr.bn:2270:17","compiler/src/check/expr.bn:2272:17","compiler/src/check/expr.bn:2287:9","compiler/src/check/expr.bn:2298:9","compiler/src/check/expr.bn:2306:29","compiler/src/check/expr.bn:2306:44","compiler/src/check/expr.bn:2307:56","compiler/src/check/expr.bn:2307:71","compiler/src/check/expr.bn:2232:1","compiler/src/check/expr.bn:2312:5","compiler/src/check/expr.bn:2353:30","compiler/src/check/expr.bn:2362:21","compiler/src/check/expr.bn:2345:5","compiler/src/check/expr.bn:2380:5","compiler/src/check/expr.bn:2381:19","compiler/src/check/expr.bn:2373:1","compiler/src/check/expr.bn:2402:12","compiler/src/check/expr.bn:2397:1","compiler/src/check/expr.bn:2441:34","compiler/src/check/expr.bn:2442:37","compiler/src/check/expr.bn:2443:55","compiler/src/check/expr.bn:2449:54","compiler/src/check/expr.bn:2450:87","compiler/src/check/expr.bn:2451:33","compiler/src/check/expr.bn:2452:72","compiler/src/check/expr.bn:2409:1","compiler/src/check/expr.bn:2476:33","compiler/src/check/expr.bn:2476:27","compiler/src/check/expr.bn:2479:79","compiler/src/check/expr.bn:2483:21","compiler/src/check/expr.bn:2485:36","compiler/src/check/expr.bn:2471:5","compiler/src/check/expr.bn:2495:5","compiler/src/check/expr.bn:2499:1","compiler/src/check/debug.bn:26:9","compiler/src/check/debug.bn:29:23","compiler/src/check/debug.bn:29:13","compiler/src/check/debug.bn:39:17","compiler/src/check/debug.bn:41:24","compiler/src/check/debug.bn:44:38","compiler/src/check/debug.bn:67:12","compiler/src/check/debug.bn:20:1","compiler/src/check/debug.bn:72:41","compiler/src/check/debug.bn:70:1","compiler/src/check/debug.bn:80:13","compiler/src/check/debug.bn:76:1","compiler/src/check/debug.bn:84:5","compiler/src/check/debug.bn:94:5","compiler/src/check/debug.bn:101:1","compiler/src/check/debug.bn:115:13","compiler/src/check/debug.bn:117:18","compiler/src/check/debug.bn:118:9","compiler/src/check/debug.bn:126:9","compiler/src/check/debug.bn:130:20","compiler/src/check/debug.bn:134:44","compiler/src/check/debug.bn:140:21","compiler/src/check/debug.bn:110:1","compiler/src/check/debug.bn:158:13","compiler/src/check/debug.bn:161:21","compiler/src/check/debug.bn:163:59","compiler/src/check/debug.bn:153:5","compiler/src/check/debug.bn:174:5","compiler/src/check/debug.bn:168:5","compiler/src/check/generics.bn:10:5","compiler/src/check/generics.bn:20:13","compiler/src/check/generics.bn:27:5","compiler/src/check/generics.bn:32:17","compiler/src/check/generics.bn:32:41","compiler/src/check/generics.bn:36:5","compiler/src/check/generics.bn:47:31","compiler/src/check/generics.bn:52:9","compiler/src/check/generics.bn:54:5","compiler/src/check/generics.bn:55:45","compiler/src/check/generics.bn:19:5","compiler/src/check/generics.bn:60:1","compiler/src/check/generics.bn:91:9","compiler/src/check/generics.bn:92:29","compiler/src/check/generics.bn:94:19","compiler/src/check/generics.bn:94:9","compiler/src/check/generics.bn:95:29","compiler/src/check/generics.bn:99:5","compiler/src/check/generics.bn:105:26","compiler/src/check/generics.bn:108:26","compiler/src/check/generics.bn:108:35","compiler/src/check/generics.bn:119:22","compiler/src/check/generics.bn:121:22","compiler/src/check/generics.bn:124:26","compiler/src/check/generics.bn:126:26","compiler/src/check/generics.bn:130:18","compiler/src/check/generics.bn:131:18","compiler/src/check/generics.bn:87:1","compiler/src/check/generics.bn:169:26","compiler/src/check/generics.bn:169:40","compiler/src/check/generics.bn:135:1","compiler/src/check/generics.bn:189:5","compiler/src/check/generics.bn:194:5","compiler/src/check/generics.bn:179:1","compiler/src/check/generics.bn:204:5","compiler/src/check/generics.bn:202:1","compiler/src/check/generics.bn:212:5","compiler/src/check/generics.bn:210:1","compiler/src/check/generics.bn:227:5","compiler/src/check/generics.bn:226:1","compiler/src/check/generics.bn:237:5","compiler/src/check/generics.bn:235:1","compiler/src/check/generics.bn:255:13","compiler/src/check/generics.bn:256:9","compiler/src/check/generics.bn:244:5","compiler/src/check/generics.bn:262:16","compiler/src/check/generics.bn:264:5","compiler/src/check/generics.bn:269:25","compiler/src/check/generics.bn:272:22","compiler/src/check/generics.bn:276:13","compiler/src/check/generics.bn:279:29","compiler/src/check/generics.bn:279:17","compiler/src/check/generics.bn:281:33","compiler/src/check/generics.bn:289:34","compiler/src/check/generics.bn:291:9","compiler/src/check/generics.bn:261:5","compiler/src/check/generics.bn:317:13","compiler/src/check/generics.bn:318:41","compiler/src/check/generics.bn:320:5","compiler/src/check/generics.bn:308:1","compiler/src/check/generics.bn:334:1","compiler/src/check/generics.bn:346:1","compiler/src/check/generics.bn:374:22","compiler/src/check/generics.bn:377:18","compiler/src/check/generics.bn:380:33","compiler/src/check/generics.bn:356:5","compiler/src/check/generics.bn:399:5","compiler/src/check/generics.bn:400:9","compiler/src/check/generics.bn:410:5","compiler/src/check/generics.bn:415:9","compiler/src/check/generics.bn:424:9","compiler/src/check/generics.bn:388:5","compiler/src/check/matching.bn:65:1","compiler/src/check/matching.bn:69:1","compiler/src/check/matching.bn:73:1","compiler/src/check/matching.bn:77:1","compiler/src/check/matching.bn:83:13","compiler/src/check/matching.bn:85:17","compiler/src/check/matching.bn:92:9","compiler/src/check/matching.bn:81:1","compiler/src/check/matching.bn:105:5","compiler/src/check/matching.bn:97:5","compiler/src/check/matching.bn:133:13","compiler/src/check/matching.bn:135:17","compiler/src/check/matching.bn:140:9","compiler/src/check/matching.bn:143:5","compiler/src/check/matching.bn:111:5","compiler/src/check/matching.bn:153:5","compiler/src/check/matching.bn:149:1","compiler/src/check/matching.bn:210:17","compiler/src/check/matching.bn:212:9","compiler/src/check/matching.bn:221:13","compiler/src/check/matching.bn:207:1","compiler/src/check/matching.bn:230:1","compiler/src/check/matching.bn:248:5","compiler/src/check/matching.bn:247:1","compiler/src/check/matching.bn:256:1","compiler/src/check/matching.bn:275:39","compiler/src/check/matching.bn:273:1","compiler/src/check/matching.bn:296:5","compiler/src/check/matching.bn:308:9","compiler/src/check/matching.bn:339:9","compiler/src/check/stmt.bn:272:5","compiler/src/check/stmt.bn:271:5","compiler/src/check/matching.bn:355:9","compiler/src/check/matching.bn:403:13","compiler/src/check/matching.bn:440:58","compiler/src/check/matching.bn:448:13","compiler/src/check/matching.bn:464:27","compiler/src/check/matching.bn:464:22","compiler/src/check/matching.bn:465:21","compiler/src/check/matching.bn:466:39","compiler/src/check/matching.bn:471:18","compiler/src/check/matching.bn:471:13","compiler/src/check/matching.bn:472:17","compiler/src/check/matching.bn:472:13","compiler/src/check/matching.bn:278:1","compiler/src/check/matching.bn:480:5","compiler/src/check/matching.bn:478:1","compiler/src/check/matching.bn:500:21","compiler/src/check/matching.bn:490:1","compiler/src/check/matching.bn:505:1","compiler/src/check/matching.bn:515:1","compiler/src/check/matching.bn:606:13","compiler/src/check/matching.bn:604:1","compiler/src/check/matching.bn:613:1","compiler/src/check/matching.bn:649:5","compiler/src/check/matching.bn:648:1","compiler/src/check/matching.bn:657:1","compiler/src/check/matching.bn:667:13","compiler/src/check/matching.bn:668:15","compiler/src/check/matching.bn:673:5","compiler/src/check/matching.bn:687:13","compiler/src/check/matching.bn:701:13","compiler/src/check/matching.bn:710:21","compiler/src/check/matching.bn:711:21","compiler/src/check/matching.bn:721:21","compiler/src/check/matching.bn:665:1","compiler/src/check/numeric.bn:13:5","compiler/src/check/numeric.bn:22:12","compiler/src/check/numeric.bn:21:5","compiler/src/check/numeric.bn:33:12","compiler/src/check/numeric.bn:36:17","compiler/src/check/numeric.bn:26:5","compiler/src/check/numeric.bn:41:5","compiler/src/check/numeric.bn:46:5","compiler/src/check/numeric.bn:51:8","compiler/src/check/numeric.bn:52:33","compiler/src/check/numeric.bn:50:1","compiler/src/check/numeric.bn:58:8","compiler/src/check/numeric.bn:59:33","compiler/src/check/numeric.bn:61:29","compiler/src/check/numeric.bn:57:1","compiler/src/check/numeric.bn:72:16","compiler/src/check/numeric.bn:73:16","compiler/src/check/numeric.bn:74:13","compiler/src/check/numeric.bn:75:9","compiler/src/check/numeric.bn:75:32","compiler/src/check/numeric.bn:75:26","compiler/src/check/numeric.bn:76:20","compiler/src/check/numeric.bn:76:16","compiler/src/check/numeric.bn:65:5","compiler/src/check/numeric.bn:81:5","compiler/src/check/numeric.bn:95:14","compiler/src/check/numeric.bn:96:14","compiler/src/check/numeric.bn:98:16","compiler/src/check/numeric.bn:98:23","compiler/src/check/numeric.bn:103:12","compiler/src/check/numeric.bn:103:20","compiler/src/check/numeric.bn:89:5","compiler/src/check/numeric.bn:106:5","compiler/src/check/numeric.bn:113:5","compiler/src/check/numeric.bn:127:19","compiler/src/check/numeric.bn:124:5","compiler/src/check/numeric.bn:132:1","compiler/src/check/numeric.bn:136:5","compiler/src/check/numeric.bn:153:5","compiler/src/check/numeric.bn:158:5","compiler/src/check/numeric.bn:167:5","compiler/src/check/numeric.bn:175:5","compiler/src/check/numeric.bn:218:5","compiler/src/check/numeric.bn:238:5","compiler/src/check/numeric.bn:315:13","compiler/src/check/numeric.bn:316:20","compiler/src/check/numeric.bn:317:17","compiler/src/check/numeric.bn:318:24","compiler/src/check/numeric.bn:321:20","compiler/src/check/numeric.bn:322:17","compiler/src/check/numeric.bn:323:24","compiler/src/check/numeric.bn:283:5","compiler/src/check/numeric.bn:346:5","compiler/src/check/numeric.bn:355:1","compiler/src/check/numeric.bn:370:18","compiler/src/check/numeric.bn:365:5","compiler/src/check/numeric.bn:436:12","compiler/src/check/numeric.bn:432:5","compiler/src/check/numeric.bn:443:12","compiler/src/check/numeric.bn:439:5","compiler/src/check/numeric.bn:450:12","compiler/src/check/numeric.bn:446:1","compiler/src/check/numeric.bn:473:16","compiler/src/check/numeric.bn:474:18","compiler/src/check/numeric.bn:489:17","compiler/src/check/numeric.bn:491:17","compiler/src/check/numeric.bn:493:17","compiler/src/check/numeric.bn:495:17","compiler/src/check/numeric.bn:497:17","compiler/src/check/numeric.bn:499:17","compiler/src/check/numeric.bn:529:32","compiler/src/check/numeric.bn:453:5","compiler/src/check/numeric.bn:534:5","compiler/src/check/numeric.bn:560:19","compiler/src/check/numeric.bn:554:5","compiler/src/check/numeric.bn:578:30","compiler/src/check/numeric.bn:579:20","compiler/src/check/numeric.bn:580:36","compiler/src/check/numeric.bn:582:48","compiler/src/check/numeric.bn:582:47","compiler/src/check/numeric.bn:582:36","compiler/src/check/numeric.bn:574:5","compiler/src/check/numeric.bn:592:5","compiler/src/check/numeric.bn:610:5","compiler/src/check/wide.bn:10:1","compiler/src/check/wide.bn:15:5","compiler/src/check/wide.bn:14:1","compiler/src/check/wide.bn:23:1","compiler/src/check/wide.bn:31:9","compiler/src/check/wide.bn:31:23","compiler/src/check/wide.bn:31:16","compiler/src/check/wide.bn:28:5","compiler/src/check/wide.bn:36:5","compiler/src/check/wide.bn:44:5","compiler/src/check/wide.bn:51:13","compiler/src/check/wide.bn:51:21","compiler/src/check/wide.bn:52:17","compiler/src/check/wide.bn:52:24","compiler/src/check/wide.bn:57:9","compiler/src/check/wide.bn:48:1","compiler/src/check/wide.bn:66:17","compiler/src/check/wide.bn:66:24","compiler/src/check/wide.bn:67:9","compiler/src/check/wide.bn:62:1","compiler/src/check/wide.bn:80:17","compiler/src/check/wide.bn:80:24","compiler/src/check/wide.bn:83:13","compiler/src/check/wide.bn:86:9","compiler/src/check/wide.bn:76:1","compiler/src/check/wide.bn:92:9","compiler/src/check/wide.bn:99:13","compiler/src/check/wide.bn:103:12","compiler/src/check/wide.bn:91:1","compiler/src/check/wide.bn:107:5","compiler/src/check/wide.bn:121:5","compiler/src/check/wide.bn:132:13","compiler/src/check/wide.bn:136:17","compiler/src/check/wide.bn:136:13","compiler/src/check/wide.bn:136:27","compiler/src/check/wide.bn:136:40","compiler/src/check/wide.bn:141:17","compiler/src/check/wide.bn:142:9","compiler/src/check/wide.bn:146:13","compiler/src/check/wide.bn:126:5","compiler/src/check/wide.bn:162:18","compiler/src/check/wide.bn:162:17","compiler/src/check/wide.bn:163:9","compiler/src/check/wide.bn:158:1","compiler/src/check/wide.bn:170:15","compiler/src/check/wide.bn:170:13","compiler/src/check/wide.bn:170:28","compiler/src/check/wide.bn:170:12","compiler/src/check/wide.bn:169:1","compiler/src/check/wide.bn:179:9","compiler/src/check/wide.bn:179:16","compiler/src/check/wide.bn:182:15","compiler/src/check/wide.bn:182:13","compiler/src/check/wide.bn:182:29","compiler/src/check/wide.bn:182:27","compiler/src/check/wide.bn:182:47","compiler/src/check/wide.bn:182:41","compiler/src/check/wide.bn:184:9","compiler/src/check/wide.bn:173:1","compiler/src/check/wide.bn:193:5","compiler/src/check/wide.bn:197:5","compiler/src/check/wide.bn:210:16","compiler/src/check/wide.bn:201:5","compiler/src/check/wide.bn:215:5","compiler/src/check/wide.bn:223:18","compiler/src/check/wide.bn:223:32","compiler/src/check/wide.bn:223:17","compiler/src/check/wide.bn:223:13","compiler/src/check/wide.bn:220:5","compiler/src/check/wide.bn:232:5","compiler/src/check/wide.bn:243:5","compiler/src/check/wide.bn:247:21","compiler/src/check/wide.bn:236:5","compiler/src/check/wide.bn:257:12","compiler/src/check/wide.bn:256:5","compiler/src/check/wide.bn:263:7","compiler/src/check/wide.bn:263:5","compiler/src/check/wide.bn:263:25","compiler/src/check/wide.bn:263:20","compiler/src/check/wide.bn:261:5","compiler/src/check/stmt.bn:26:1","compiler/src/check/stmt.bn:31:1","compiler/src/check/stmt.bn:40:1","compiler/src/check/stmt.bn:62:5","compiler/src/check/stmt.bn:61:5","compiler/src/check/stmt.bn:74:5","compiler/src/check/stmt.bn:73:5","compiler/src/check/stmt.bn:83:5","compiler/src/check/stmt.bn:82:1","compiler/src/check/stmt.bn:148:9","compiler/src/check/stmt.bn:156:9","compiler/src/check/stmt.bn:157:13","compiler/src/check/stmt.bn:88:1","compiler/src/check/stmt.bn:169:5","compiler/src/check/stmt.bn:168:1","compiler/src/check/stmt.bn:221:9","compiler/src/check/stmt.bn:225:9","compiler/src/check/stmt.bn:230:9","compiler/src/check/stmt.bn:240:9","compiler/src/check/stmt.bn:241:13","compiler/src/check/stmt.bn:174:1","compiler/src/check/stmt.bn:265:5","compiler/src/check/stmt.bn:263:5","compiler/src/check/stmt.bn:281:5","compiler/src/check/stmt.bn:292:40","compiler/src/check/stmt.bn:293:31","compiler/src/check/stmt.bn:280:1","compiler/src/check/stmt.bn:314:37","compiler/src/check/stmt.bn:315:20","compiler/src/check/stmt.bn:299:5","compiler/src/check/stmt.bn:323:5","compiler/src/check/stmt.bn:321:1","compiler/src/check/stmt.bn:329:5","compiler/src/check/stmt.bn:413:5","compiler/src/check/stmt.bn:422:9","compiler/src/check/stmt.bn:427:39","compiler/src/check/stmt.bn:408:5","compiler/src/check/stmt.bn:433:5","compiler/src/check/stmt.bn:431:1","compiler/src/check/stmt.bn:445:39","compiler/src/check/stmt.bn:443:1","compiler/src/check/stmt.bn:470:62","compiler/src/check/stmt.bn:470:81","compiler/src/check/stmt.bn:518:9","compiler/src/check/stmt.bn:520:9","compiler/src/check/stmt.bn:537:13","compiler/src/check/stmt.bn:561:9","compiler/src/check/stmt.bn:563:9","compiler/src/check/stmt.bn:773:5","compiler/src/check/stmt.bn:774:18","compiler/src/check/stmt.bn:774:9","compiler/src/check/stmt.bn:783:22","compiler/src/check/stmt.bn:783:13","compiler/src/check/stmt.bn:784:13","compiler/src/check/stmt.bn:768:1","compiler/src/check/stmt.bn:448:5","compiler/src/check/stmt.bn:627:13","compiler/src/check/stmt.bn:625:1","compiler/src/check/stmt.bn:638:1","compiler/src/check/stmt.bn:643:1","compiler/src/check/stmt.bn:677:5","compiler/src/check/stmt.bn:694:22","compiler/src/check/stmt.bn:724:13","compiler/src/check/stmt.bn:736:17","compiler/src/check/stmt.bn:739:24","compiler/src/check/stmt.bn:741:21","compiler/src/check/stmt.bn:742:69","compiler/src/check/stmt.bn:742:90","compiler/src/check/stmt.bn:745:13","compiler/src/check/stmt.bn:670:1","compiler/src/check/stmt.bn:760:5","compiler/src/check/stmt.bn:759:1","compiler/src/check/stmt.bn:795:5","compiler/src/check/stmt.bn:797:5","compiler/src/check/stmt.bn:799:67","compiler/src/check/stmt.bn:789:1","compiler/src/check/stmt.bn:825:29","compiler/src/check/stmt.bn:827:40","compiler/src/check/stmt.bn:832:45","compiler/src/check/stmt.bn:832:61","compiler/src/check/stmt.bn:833:25","compiler/src/check/stmt.bn:835:89","compiler/src/check/stmt.bn:841:85","compiler/src/check/stmt.bn:804:1","compiler/src/check/stmt.bn:917:17","compiler/src/check/stmt.bn:921:17","compiler/src/check/stmt.bn:923:21","compiler/src/check/stmt.bn:925:38","compiler/src/check/stmt.bn:927:32","compiler/src/check/stmt.bn:934:27","compiler/src/check/stmt.bn:934:16","compiler/src/check/stmt.bn:867:1","compiler/src/check/stmt.bn:951:1","compiler/src/check/stmt.bn:987:9","compiler/src/check/stmt.bn:992:38","compiler/src/check/stmt.bn:992:23","compiler/src/check/stmt.bn:995:9","compiler/src/check/stmt.bn:998:9","compiler/src/check/stmt.bn:1048:45","compiler/src/check/stmt.bn:1095:9","compiler/src/check/stmt.bn:1100:9","compiler/src/check/stmt.bn:1107:9","compiler/src/check/stmt.bn:955:1","compiler/src/check/stmt.bn:1128:36","compiler/src/check/stmt.bn:1116:1","compiler/src/check/asm.bn:37:6","compiler/src/check/asm.bn:44:23","compiler/src/check/asm.bn:47:24","compiler/src/check/asm.bn:51:13","compiler/src/check/asm.bn:51:26","compiler/src/check/asm.bn:54:9","compiler/src/check/asm.bn:41:6","compiler/src/check/asm.bn:59:6","compiler/src/check/asm.bn:68:26","compiler/src/check/asm.bn:68:43","compiler/src/check/asm.bn:68:41","compiler/src/check/asm.bn:66:6","compiler/src/check/asm.bn:72:5","compiler/src/check/asm.bn:89:5","compiler/src/check/asm.bn:102:28","compiler/src/check/asm.bn:103:13","compiler/src/check/asm.bn:107:17","compiler/src/check/asm.bn:113:35","compiler/src/check/asm.bn:114:13","compiler/src/check/asm.bn:117:35","compiler/src/check/asm.bn:117:33","compiler/src/check/asm.bn:118:13","compiler/src/check/asm.bn:122:38","compiler/src/check/asm.bn:123:17","compiler/src/check/asm.bn:127:37","compiler/src/check/asm.bn:128:17","compiler/src/check/asm.bn:132:64","compiler/src/check/asm.bn:137:17","compiler/src/check/asm.bn:140:5","compiler/src/check/asm.bn:151:5","compiler/src/check/asm.bn:196:21","compiler/src/check/asm.bn:197:69","compiler/src/check/asm.bn:198:21","compiler/src/check/asm.bn:200:25","compiler/src/check/asm.bn:200:17","compiler/src/check/asm.bn:200:33","compiler/src/check/asm.bn:94:5","compiler/src/check/asm.bn:227:20","compiler/src/check/asm.bn:218:6","compiler/src/check/asm.bn:243:55","compiler/src/check/asm.bn:262:24","compiler/src/check/asm.bn:262:17","compiler/src/check/asm.bn:233:6","compiler/src/check/asm.bn:273:5","compiler/src/check/asm.bn:274:34","compiler/src/check/asm.bn:274:56","compiler/src/check/asm.bn:280:5","compiler/src/check/asm.bn:282:44","compiler/src/check/asm.bn:282:62","compiler/src/check/asm.bn:271:6","compiler/src/check/asm.bn:292:67","compiler/src/check/asm.bn:299:5","compiler/src/check/asm.bn:316:20","compiler/src/check/asm.bn:319:9","compiler/src/check/asm.bn:320:17","compiler/src/check/asm.bn:321:70","compiler/src/check/asm.bn:323:39","compiler/src/check/asm.bn:323:62","compiler/src/check/asm.bn:325:18","compiler/src/check/asm.bn:291:5","compiler/src/check/asm.bn:353:5","compiler/src/check/asm.bn:359:21","compiler/src/check/asm.bn:361:34","compiler/src/check/asm.bn:361:43","compiler/src/check/asm.bn:352:5","compiler/src/check/nullsafe.bn:20:12","compiler/src/check/nullsafe.bn:20:5","compiler/src/check/nullsafe.bn:15:1","compiler/src/check/nullsafe.bn:27:1","compiler/src/check/nullsafe.bn:37:49","compiler/src/check/nullsafe.bn:37:73","compiler/src/check/nullsafe.bn:31:1","compiler/src/check/nullsafe.bn:40:1","compiler/src/check/nullsafe.bn:57:13","compiler/src/check/nullsafe.bn:46:5","compiler/src/check/nullsafe.bn:101:1","compiler/src/check/nullsafe.bn:140:44","compiler/src/check/nullsafe.bn:140:56","compiler/src/check/nullsafe.bn:106:5","compiler/src/check/nullsafe.bn:152:5","compiler/src/doc/comment.bn:32:5","compiler/src/doc/comment.bn:51:5","compiler/src/doc/comment.bn:50:5","compiler/src/doc/comment.bn:59:6","compiler/src/doc/comment.bn:77:37","compiler/src/doc/comment.bn:80:5","compiler/src/doc/comment.bn:84:40","compiler/src/doc/comment.bn:85:9","compiler/src/doc/comment.bn:88:39","compiler/src/doc/comment.bn:88:33","compiler/src/doc/comment.bn:89:9","compiler/src/doc/comment.bn:71:5","compiler/src/doc/comment.bn:95:12","compiler/src/doc/comment.bn:94:6","compiler/src/doc/comment.bn:100:5","compiler/src/doc/comment.bn:112:5","compiler/src/doc/comment.bn:120:33","compiler/src/doc/comment.bn:120:29","compiler/src/doc/comment.bn:121:9","compiler/src/doc/comment.bn:98:6","compiler/src/doc/comment.bn:131:17","compiler/src/doc/comment.bn:137:13","compiler/src/doc/comment.bn:144:13","compiler/src/doc/comment.bn:145:60","compiler/src/doc/comment.bn:146:27","compiler/src/doc/comment.bn:147:17","compiler/src/doc/comment.bn:149:13","compiler/src/doc/comment.bn:153:50","compiler/src/doc/comment.bn:153:77","compiler/src/doc/comment.bn:154:27","compiler/src/doc/comment.bn:155:17","compiler/src/doc/comment.bn:164:45","compiler/src/doc/comment.bn:165:35","compiler/src/doc/comment.bn:169:27","compiler/src/doc/comment.bn:169:21","compiler/src/doc/comment.bn:169:51","compiler/src/doc/comment.bn:169:45","compiler/src/doc/comment.bn:171:17","compiler/src/doc/comment.bn:176:13","compiler/src/doc/comment.bn:126:6","compiler/src/doc/comment.bn:189:5","compiler/src/doc/comment.bn:193:17","compiler/src/doc/comment.bn:197:13","compiler/src/doc/comment.bn:199:21","compiler/src/doc/comment.bn:203:47","compiler/src/doc/comment.bn:203:82","compiler/src/doc/comment.bn:203:76","compiler/src/doc/comment.bn:204:41","compiler/src/doc/comment.bn:186:5","compiler/src/doc/comment.bn:216:52","compiler/src/doc/comment.bn:217:19","compiler/src/doc/comment.bn:218:9","compiler/src/doc/comment.bn:222:21","compiler/src/doc/comment.bn:228:30","compiler/src/doc/comment.bn:234:41","compiler/src/doc/comment.bn:236:9","compiler/src/doc/comment.bn:238:56","compiler/src/doc/comment.bn:239:23","compiler/src/doc/comment.bn:240:13","compiler/src/doc/comment.bn:243:9","compiler/src/doc/comment.bn:254:99","compiler/src/doc/comment.bn:279:13","compiler/src/doc/comment.bn:284:31","compiler/src/doc/comment.bn:284:24","compiler/src/doc/comment.bn:286:24","compiler/src/doc/comment.bn:286:17","compiler/src/doc/comment.bn:211:5","compiler/src/doc/comment.bn:298:13","compiler/src/doc/comment.bn:300:13","compiler/src/doc/comment.bn:301:25","compiler/src/doc/comment.bn:304:9","compiler/src/doc/comment.bn:307:57","compiler/src/doc/comment.bn:307:51","compiler/src/doc/comment.bn:308:33","compiler/src/doc/comment.bn:313:30","compiler/src/doc/comment.bn:313:24","compiler/src/doc/comment.bn:319:23","compiler/src/doc/comment.bn:319:17","compiler/src/doc/comment.bn:320:9","compiler/src/doc/comment.bn:325:21","compiler/src/doc/comment.bn:327:30","compiler/src/doc/comment.bn:328:17","compiler/src/doc/comment.bn:294:5","compiler/src/doc/comment.bn:347:40","compiler/src/doc/comment.bn:357:15","compiler/src/doc/comment.bn:363:47","compiler/src/doc/comment.bn:363:80","compiler/src/doc/comment.bn:364:13","compiler/src/doc/comment.bn:340:5","compiler/src/doc/comment.bn:386:37","compiler/src/doc/comment.bn:396:36","compiler/src/doc/comment.bn:399:33","compiler/src/doc/comment.bn:377:5","compiler/src/doc/comment.bn:407:5","compiler/src/doc/comment.bn:413:13","compiler/src/doc/comment.bn:423:5","compiler/src/doc/comment.bn:430:5","compiler/src/doc/comment.bn:433:5","compiler/src/doc/comment.bn:437:30","compiler/src/doc/comment.bn:405:5","compiler/src/doc/text.bn:11:33","compiler/src/doc/text.bn:14:5","compiler/src/doc/text.bn:16:38","compiler/src/doc/text.bn:5:5","compiler/src/doc/text.bn:28:50","compiler/src/doc/text.bn:29:9","compiler/src/doc/text.bn:25:5","compiler/src/doc/text.bn:37:47","compiler/src/doc/text.bn:38:9","compiler/src/doc/text.bn:35:5","compiler/src/doc/text.bn:44:5","compiler/src/doc/text.bn:51:5","compiler/src/doc/text.bn:55:9","compiler/src/doc/text.bn:49:5","compiler/src/doc/text.bn:64:5","compiler/src/doc/text.bn:61:5","compiler/src/doc/text.bn:81:5","compiler/src/doc/text.bn:89:5","compiler/src/doc/text.bn:94:5","compiler/src/doc/text.bn:101:5","compiler/src/doc/text.bn:99:5","compiler/src/doc/text.bn:117:16","compiler/src/doc/text.bn:111:5","compiler/src/check/init_order.bn:18:1","compiler/src/check/init_order.bn:23:5","compiler/src/check/init_order.bn:22:1","compiler/src/check/init_order.bn:51:5","compiler/src/check/init_order.bn:50:1","compiler/src/check/init_order.bn:71:23","compiler/src/check/init_order.bn:71:13","compiler/src/check/init_order.bn:77:25","compiler/src/check/init_order.bn:56:1","compiler/src/check/init_order.bn:126:5","compiler/src/check/init_order.bn:125:1","compiler/src/check/init_order.bn:135:1","compiler/src/lower/borrow.bn:35:5","compiler/src/lower/borrow.bn:40:5","compiler/src/lower/borrow.bn:53:5","compiler/src/lower/borrow.bn:77:5","compiler/src/lower/borrow.bn:115:12","compiler/src/lower/borrow.bn:96:5","compiler/src/lower/borrow.bn:119:5","compiler/src/lower/borrow.bn:143:12","compiler/src/lower/borrow.bn:130:5","compiler/src/lower/borrow.bn:218:9","compiler/src/lower/borrow.bn:151:5","compiler/src/lower/borrow.bn:263:16","compiler/src/lower/borrow.bn:230:5","compiler/src/lower/borrow.bn:293:16","compiler/src/lower/borrow.bn:296:16","compiler/src/lower/borrow.bn:299:16","compiler/src/lower/borrow.bn:350:16","compiler/src/lower/borrow.bn:353:16","compiler/src/lower/borrow.bn:356:16","compiler/src/lower/borrow.bn:362:23","compiler/src/lower/borrow.bn:362:16","compiler/src/lower/borrow.bn:269:5","compiler/src/lower/borrow.bn:367:5","compiler/src/lower/borrow.bn:375:1","compiler/src/lower/borrow.bn:393:5","compiler/src/lower/borrow.bn:392:1","compiler/src/lower/borrow.bn:410:1","compiler/src/lower/borrow.bn:416:1","compiler/src/lower/borrow.bn:437:42","compiler/src/lower/borrow.bn:452:9","compiler/src/lower/borrow.bn:431:1","compiler/src/lower/borrow.bn:463:29","compiler/src/lower/borrow.bn:464:9","compiler/src/lower/borrow.bn:467:12","compiler/src/lower/borrow.bn:468:13","compiler/src/lower/borrow.bn:469:13","compiler/src/lower/borrow.bn:471:9","compiler/src/lower/borrow.bn:475:32","compiler/src/lower/borrow.bn:475:23","compiler/src/lower/borrow.bn:461:1","compiler/src/lower/borrow.bn:487:5","compiler/src/lower/borrow.bn:496:23","compiler/src/lower/borrow.bn:501:9","compiler/src/lower/borrow.bn:503:27","compiler/src/lower/borrow.bn:505:13","compiler/src/lower/borrow.bn:507:9","compiler/src/lower/borrow.bn:507:22","compiler/src/lower/borrow.bn:486:1","compiler/src/lower/borrow.bn:512:1","compiler/src/lower/borrow.bn:524:14","compiler/src/lower/borrow.bn:530:17","compiler/src/lower/borrow.bn:531:36","compiler/src/lower/borrow.bn:531:29","compiler/src/lower/borrow.bn:531:44","compiler/src/lower/borrow.bn:532:9","compiler/src/lower/borrow.bn:536:27","compiler/src/lower/borrow.bn:536:40","compiler/src/lower/borrow.bn:543:9","compiler/src/lower/borrow.bn:547:5","compiler/src/lower/borrow.bn:548:18","compiler/src/lower/borrow.bn:556:17","compiler/src/lower/borrow.bn:565:12","compiler/src/lower/borrow.bn:523:1","compiler/src/lower/borrow.bn:570:5","compiler/src/lower/borrow.bn:569:1","compiler/src/lower/borrow.bn:580:14","compiler/src/lower/borrow.bn:580:5","compiler/src/lower/borrow.bn:585:13","compiler/src/lower/borrow.bn:586:17","compiler/src/lower/borrow.bn:578:1","compiler/src/lower/borrow.bn:608:51","compiler/src/lower/borrow.bn:629:14","compiler/src/lower/borrow.bn:629:30","compiler/src/lower/borrow.bn:633:18","compiler/src/lower/borrow.bn:633:9","compiler/src/lower/borrow.bn:657:21","compiler/src/lower/borrow.bn:664:13","compiler/src/lower/borrow.bn:665:36","compiler/src/lower/borrow.bn:676:9","compiler/src/lower/borrow.bn:676:18","compiler/src/lower/borrow.bn:598:5","compiler/src/lower/borrow.bn:681:1","compiler/src/lower/borrow.bn:700:5","compiler/src/lower/borrow.bn:699:1","compiler/src/lower/borrow.bn:725:5","compiler/src/lower/borrow.bn:734:16","compiler/src/lower/borrow.bn:737:22","compiler/src/lower/borrow.bn:737:13","compiler/src/lower/borrow.bn:738:31","compiler/src/lower/borrow.bn:739:21","compiler/src/lower/borrow.bn:721:5","compiler/src/lower/exceptions.bn:60:5","compiler/src/lower/exceptions.bn:196:5","compiler/src/lower/exceptions.bn:214:17","compiler/src/lower/exceptions.bn:215:9","compiler/src/lower/exceptions.bn:217:17","compiler/src/lower/exceptions.bn:220:9","compiler/src/lower/exceptions.bn:222:17","compiler/src/lower/exceptions.bn:237:19","compiler/src/lower/exceptions.bn:237:9","compiler/src/lower/exceptions.bn:239:17","compiler/src/lower/exceptions.bn:245:13","compiler/src/lower/exceptions.bn:246:13","compiler/src/lower/exceptions.bn:252:17","compiler/src/lower/exceptions.bn:253:9","compiler/src/lower/exceptions.bn:255:18","compiler/src/lower/exceptions.bn:255:9","compiler/src/lower/exceptions.bn:258:13","compiler/src/lower/exceptions.bn:260:13","compiler/src/lower/exceptions.bn:264:13","compiler/src/lower/exceptions.bn:266:13","compiler/src/lower/exceptions.bn:270:19","compiler/src/lower/exceptions.bn:270:9","compiler/src/lower/exceptions.bn:271:18","compiler/src/lower/exceptions.bn:272:17","compiler/src/lower/exceptions.bn:273:26","compiler/src/lower/exceptions.bn:273:17","compiler/src/lower/exceptions.bn:278:9","compiler/src/lower/exceptions.bn:279:18","compiler/src/lower/exceptions.bn:280:17","compiler/src/lower/exceptions.bn:183:1","compiler/src/lower/exceptions.bn:77:17","compiler/src/lower/exceptions.bn:78:13","compiler/src/lower/exceptions.bn:57:5","compiler/src/lower/exceptions.bn:91:13","compiler/src/lower/exceptions.bn:89:1","compiler/src/lower/exceptions.bn:100:5","compiler/src/lower/exceptions.bn:99:1","compiler/src/lower/exceptions.bn:121:1","compiler/src/lower/exceptions.bn:140:13","compiler/src/lower/exceptions.bn:144:13","compiler/src/lower/exceptions.bn:130:1","compiler/src/lower/exceptions.bn:162:5","compiler/src/lower/exceptions.bn:161:1","compiler/src/lower/exceptions.bn:174:5","compiler/src/lower/exceptions.bn:173:1","compiler/src/lower/exceptions.bn:291:42","compiler/src/lower/exceptions.bn:294:46","compiler/src/lower/exceptions.bn:288:1","compiler/src/lower/exceptions.bn:311:1","compiler/src/lower/exceptions.bn:324:5","compiler/src/lower/exceptions.bn:323:1","compiler/src/lower/exceptions.bn:344:12","compiler/src/lower/exceptions.bn:342:1","compiler/src/lower/exceptions.bn:366:19","compiler/src/lower/exceptions.bn:369:13","compiler/src/lower/exceptions.bn:348:1","compiler/src/lower/exceptions.bn:378:1","compiler/src/lower/exceptions.bn:382:1","compiler/src/lower/exceptions.bn:423:5","compiler/src/lower/exceptions.bn:424:5","compiler/src/lower/exceptions.bn:387:1","compiler/src/lower/exceptions.bn:429:1","compiler/src/lower/exceptions.bn:437:5","compiler/src/lower/exceptions.bn:435:1","compiler/src/lower/exceptions.bn:447:22","compiler/src/lower/exceptions.bn:545:5","compiler/src/lower/exceptions.bn:547:5","compiler/src/lower/exceptions.bn:550:8","compiler/src/lower/exceptions.bn:551:18","compiler/src/lower/exceptions.bn:553:9","compiler/src/lower/exceptions.bn:589:5","compiler/src/lower/exceptions.bn:590:12","compiler/src/lower/exceptions.bn:588:1","compiler/src/lower/exceptions.bn:541:1","compiler/src/lower/exceptions.bn:566:5","compiler/src/lower/exceptions.bn:568:5","compiler/src/lower/exceptions.bn:572:8","compiler/src/lower/exceptions.bn:576:5","compiler/src/lower/exceptions.bn:562:1","compiler/src/lower/exceptions.bn:466:13","compiler/src/lower/exceptions.bn:513:60","compiler/src/lower/exceptions.bn:527:9","compiler/src/lower/exceptions.bn:443:1","compiler/src/lower/exceptions.bn:599:1","compiler/src/lower/exceptions.bn:610:1","compiler/src/lower/exceptions.bn:637:1","compiler/src/lower/exceptions.bn:643:1","compiler/src/lower/exceptions.bn:678:9","compiler/src/lower/exceptions.bn:672:1","compiler/src/lower/exceptions.bn:719:45","compiler/src/lower/exceptions.bn:722:44","compiler/src/lower/exceptions.bn:725:37","compiler/src/lower/exceptions.bn:728:41","compiler/src/lower/exceptions.bn:731:36","compiler/src/lower/exceptions.bn:734:35","compiler/src/lower/exceptions.bn:737:40","compiler/src/lower/exceptions.bn:740:41","compiler/src/lower/exceptions.bn:743:35","compiler/src/lower/exceptions.bn:746:35","compiler/src/lower/exceptions.bn:749:41","compiler/src/lower/exceptions.bn:749:50","compiler/src/lower/exceptions.bn:752:32","compiler/src/lower/exceptions.bn:752:41","compiler/src/lower/exceptions.bn:755:31","compiler/src/lower/exceptions.bn:755:40","compiler/src/lower/exceptions.bn:758:34","compiler/src/lower/exceptions.bn:758:43","compiler/src/lower/exceptions.bn:761:37","compiler/src/lower/exceptions.bn:761:55","compiler/src/lower/exceptions.bn:764:37","compiler/src/lower/exceptions.bn:764:46","compiler/src/lower/exceptions.bn:764:55","compiler/src/lower/exceptions.bn:785:41","compiler/src/lower/exceptions.bn:712:1","compiler/src/js/js.bn:15:5","compiler/src/js/js.bn:32:23","compiler/src/js/js.bn:33:38","compiler/src/js/js.bn:13:5","compiler/src/js/js.bn:41:6","compiler/src/js/js.bn:63:13","compiler/src/js/js.bn:59:5","compiler/src/js/js.bn:80:45","compiler/src/js/js.bn:70:6","compiler/src/js/js.bn:94:5","compiler/src/js/js.bn:98:5","compiler/src/js/js.bn:92:6","compiler/src/js/js.bn:106:5","compiler/src/js/js.bn:104:6","compiler/src/js/js.bn:115:20","compiler/src/js/js.bn:117:5","compiler/src/js/js.bn:121:9","compiler/src/js/js.bn:113:5","compiler/src/js/js.bn:143:5","compiler/src/js/js.bn:158:9","compiler/src/js/js.bn:165:23","compiler/src/js/js.bn:165:13","compiler/src/js/js.bn:179:21","compiler/src/js/js.bn:180:18","compiler/src/js/js.bn:149:5","compiler/src/js/js.bn:211:9","compiler/src/js/js.bn:210:5","compiler/src/js/js.bn:221:13","compiler/src/js/js.bn:223:13","compiler/src/js/js.bn:228:17","compiler/src/js/js.bn:230:17","compiler/src/js/js.bn:234:13","compiler/src/js/js.bn:238:13","compiler/src/js/js.bn:244:13","compiler/src/js/js.bn:247:13","compiler/src/js/js.bn:248:13","compiler/src/js/js.bn:251:13","compiler/src/js/js.bn:266:33","compiler/src/js/js.bn:266:27","compiler/src/js/js.bn:268:33","compiler/src/js/js.bn:268:27","compiler/src/js/js.bn:274:17","compiler/src/js/js.bn:281:17","compiler/src/js/js.bn:216:5","compiler/src/js/js.bn:294:5","compiler/src/js/js.bn:303:9","compiler/src/js/js.bn:301:5","compiler/src/js/js.bn:309:5","compiler/src/js/js.bn:320:5","compiler/src/js/js.bn:336:5","compiler/src/js/js.bn:389:5","compiler/src/js/js.bn:398:9","compiler/src/js/js.bn:405:13","compiler/src/js/js.bn:417:9","compiler/src/js/js.bn:419:9","compiler/src/js/js.bn:396:5","compiler/src/js/js.bn:435:36","compiler/src/js/js.bn:453:59","compiler/src/js/js.bn:427:5","compiler/src/js/js.bn:466:5","compiler/src/js/js.bn:476:5","compiler/src/js/js.bn:496:5","compiler/src/js/js.bn:502:5","compiler/src/js/js.bn:509:5","compiler/src/js/js.bn:516:25","compiler/src/js/js.bn:514:5","compiler/src/js/js.bn:519:5","compiler/src/js/js.bn:524:5","compiler/src/js/js.bn:532:5","compiler/src/lower/prune.bn:33:37","compiler/src/lower/prune.bn:34:9","compiler/src/lower/prune.bn:32:6","compiler/src/lower/prune.bn:6:6","compiler/src/lower/prune.bn:22:5","compiler/src/lower/prune.bn:21:6","compiler/src/lower/prune.bn:49:5","compiler/src/lower/prune.bn:50:13","compiler/src/lower/prune.bn:46:5","compiler/src/lower/prune.bn:69:5","compiler/src/lower/prune.bn:72:5","compiler/src/lower/prune.bn:73:9","compiler/src/lower/prune.bn:77:5","compiler/src/lower/prune.bn:83:17","compiler/src/lower/prune.bn:84:16","compiler/src/lower/prune.bn:60:5","compiler/src/vm/bits.bn:11:9","compiler/src/vm/bits.bn:15:9","compiler/src/vm/bits.bn:6:1","compiler/src/vm/bits.bn:20:1","compiler/src/vm/bits.bn:24:1","compiler/src/vm/bits.bn:42:17","compiler/src/vm/bits.bn:46:20","compiler/src/vm/bits.bn:50:19","compiler/src/vm/bits.bn:35:5","compiler/src/vm/bits.bn:79:17","compiler/src/vm/bits.bn:80:16","compiler/src/vm/bits.bn:86:9","compiler/src/vm/bits.bn:90:9","compiler/src/vm/bits.bn:92:13","compiler/src/vm/bits.bn:93:20","compiler/src/vm/bits.bn:93:12","compiler/src/vm/bits.bn:62:1","compiler/src/vm/bits.bn:101:17","compiler/src/vm/bits.bn:105:20","compiler/src/vm/bits.bn:109:19","compiler/src/vm/bits.bn:97:5","compiler/src/vm/bits.bn:134:48","compiler/src/vm/bits.bn:121:1","compiler/src/vm/bits.bn:144:5","compiler/src/vm/bits.bn:142:1","compiler/src/vm/bits.bn:154:20","compiler/src/vm/bits.bn:154:54","compiler/src/vm/bits.bn:155:9","compiler/src/vm/bits.bn:158:18","compiler/src/vm/bits.bn:158:44","compiler/src/vm/bits.bn:159:9","compiler/src/vm/bits.bn:152:1","compiler/src/vm/bits.bn:201:52","compiler/src/vm/bits.bn:202:9","compiler/src/vm/bits.bn:204:15","compiler/src/vm/bits.bn:165:5","compiler/src/vm/compile.bn:30:1","compiler/src/vm/compile.bn:34:1","compiler/src/vm/compile.bn:40:12","compiler/src/vm/compile.bn:38:1","compiler/src/vm/compile.bn:44:5","compiler/src/vm/compile.bn:43:1","compiler/src/vm/compile.bn:47:1","compiler/src/vm/compile.bn:53:1","compiler/src/vm/compile.bn:59:50","compiler/src/vm/compile.bn:59:43","compiler/src/vm/compile.bn:58:1","compiler/src/vm/compile.bn:66:5","compiler/src/vm/compile.bn:67:9","compiler/src/vm/compile.bn:67:39","compiler/src/vm/compile.bn:67:53","compiler/src/vm/compile.bn:65:1","compiler/src/vm/compile.bn:73:5","compiler/src/vm/compile.bn:72:1","compiler/src/vm/compile.bn:222:1","compiler/src/vm/compile.bn:110:37","compiler/src/vm/compile.bn:120:36","compiler/src/vm/compile.bn:120:28","compiler/src/vm/compile.bn:122:36","compiler/src/vm/compile.bn:122:28","compiler/src/vm/compile.bn:193:5","compiler/src/vm/compile.bn:202:5","compiler/src/vm/compile.bn:207:5","compiler/src/vm/compile.bn:191:1","compiler/src/vm/compile.bn:78:1","compiler/src/vm/compile.bn:135:1","compiler/src/vm/compile.bn:148:29","compiler/src/vm/compile.bn:149:27","compiler/src/vm/compile.bn:150:29","compiler/src/vm/compile.bn:151:25","compiler/src/vm/compile.bn:146:1","compiler/src/vm/compile.bn:180:1","compiler/src/vm/compile.bn:237:5","compiler/src/vm/compile.bn:236:1","compiler/src/vm/compile.bn:242:1","compiler/src/vm/compile.bn:268:1","compiler/src/vm/compile.bn:275:1","compiler/src/vm/compile.bn:288:1","compiler/src/vm/compile.bn:421:1","compiler/src/vm/compile.bn:435:5","compiler/src/vm/compile.bn:433:1","compiler/src/vm/compile.bn:469:47","compiler/src/vm/compile.bn:451:5","compiler/src/vm/compile.bn:475:13","compiler/src/vm/compile.bn:481:5","compiler/src/vm/compile.bn:485:5","compiler/src/vm/compile.bn:486:20","compiler/src/vm/compile.bn:488:5","compiler/src/vm/compile.bn:489:20","compiler/src/vm/compile.bn:474:1","compiler/src/vm/compile.bn:495:13","compiler/src/vm/compile.bn:497:5","compiler/src/vm/compile.bn:494:1","compiler/src/vm/compile.bn:511:17","compiler/src/vm/compile.bn:515:25","compiler/src/vm/compile.bn:525:21","compiler/src/vm/compile.bn:532:23","compiler/src/vm/compile.bn:548:9","compiler/src/vm/compile.bn:554:5","compiler/src/vm/compile.bn:555:9","compiler/src/vm/compile.bn:559:5","compiler/src/vm/compile.bn:561:9","compiler/src/vm/compile.bn:567:5","compiler/src/vm/compile.bn:504:5","compiler/src/vm/module.bn:70:1","compiler/src/vm/module.bn:82:5","compiler/src/vm/module.bn:150:5","compiler/src/vm/module.bn:154:5","compiler/src/vm/module.bn:173:5","compiler/src/vm/module.bn:288:5","std/strings.bn:211:5","std/strings.bn:207:5","std/fs.bn:100:5","std/fs.bn:114:5","std/process.bn:107:5"];
+const $LOCS = ["compiler/src/diag/diag.bn:1:1","compiler/src/syntax/ast.bn:1:1","std/strings.bn:1:1","compiler/src/syntax/lexer.bn:1:1","compiler/src/syntax/parser.bn:1:1","std/fs.bn:1:1","std/process.bn:1:1","compiler/src/project/paths.bn:1:1","compiler/src/project/toml.bn:1:1","compiler/src/project/project.bn:1:1","compiler/src/project/stdlib.bn:1:1","compiler/src/project/loader.bn:1:1","compiler/src/check/types.bn:1:1","compiler/src/check/hir.bn:1:1","compiler/src/check/debug.bn:1:1","compiler/src/check/generics.bn:1:1","compiler/src/check/wide.bn:1:1","compiler/src/check/numeric.bn:1:1","compiler/src/check/asm.bn:1:1","compiler/src/check/stmt.bn:1:1","compiler/src/check/matching.bn:1:1","compiler/src/check/nullsafe.bn:1:1","compiler/src/check/expr.bn:1:1","compiler/src/check/closures.bn:1:1","compiler/src/check/calls.bn:1:1","compiler/src/check/structs.bn:1:1","compiler/src/check/hazards.bn:1:1","compiler/src/check/builtins.bn:1:1","compiler/src/doc/assets.bn:1:1","std/math.bn:1:1","compiler/src/doc/text.bn:1:1","compiler/src/doc/comment.bn:1:1","compiler/src/doc/builtin_docs.bn:1:1","compiler/src/check/check.bn:1:1","compiler/src/check/annotations.bn:1:1","compiler/src/check/init_order.bn:1:1","compiler/src/lower/borrow.bn:1:1","compiler/src/lower/exceptions.bn:1:1","compiler/src/check/body.bn:1:1","compiler/src/lower/prune.bn:1:1","compiler/src/vm/bits.bn:1:1","compiler/src/vm/module.bn:1:1","compiler/src/vm/compile.bn:1:1","compiler/src/js/prelude.bn:1:1","compiler/src/js/js.bn:1:1","compiler/src/bin/playground.bn:1:1","compiler/src/diag/diag.bn:41:16","compiler/src/project/loader.bn:91:16","compiler/src/syntax/parser.bn:204:12","compiler/src/syntax/lexer.bn:204:12","compiler/src/project/project.bn:10:16","compiler/src/project/toml.bn:86:12","compiler/src/check/check.bn:560:16","compiler/src/check/types.bn:205:16","compiler/src/lower/exceptions.bn:48:16","compiler/src/lower/exceptions.bn:43:12","compiler/src/js/js.bn:135:17","compiler/src/bin/playground.bn:30:21","compiler/src/bin/playground.bn:31:20","compiler/src/bin/playground.bn:32:24","compiler/src/bin/playground.bn:33:23","compiler/src/bin/playground.bn:20:6","compiler/src/bin/playground.bn:39:6","compiler/src/bin/playground.bn:52:6","compiler/src/bin/playground.bn:60:6","compiler/src/bin/playground.bn:84:5","compiler/src/bin/playground.bn:87:5","compiler/src/bin/playground.bn:91:5","compiler/src/bin/playground.bn:93:40","compiler/src/bin/playground.bn:93:36","compiler/src/bin/playground.bn:94:13","compiler/src/bin/playground.bn:96:9","compiler/src/bin/playground.bn:100:5","compiler/src/bin/playground.bn:104:29","compiler/src/bin/playground.bn:79:5","compiler/src/bin/playground.bn:124:49","compiler/src/bin/playground.bn:124:40","compiler/src/bin/playground.bn:118:1","compiler/src/check/body.bn:47:13","compiler/src/check/body.bn:51:17","compiler/src/check/body.bn:117:25","compiler/src/check/body.bn:144:17","compiler/src/check/body.bn:150:20","compiler/src/check/body.bn:169:5","compiler/src/check/body.bn:170:18","compiler/src/check/body.bn:172:9","compiler/src/check/body.bn:124:18","compiler/src/check/body.bn:126:23","compiler/src/check/body.bn:127:9","compiler/src/check/body.bn:127:21","compiler/src/check/body.bn:127:81","compiler/src/check/body.bn:128:36","compiler/src/check/body.bn:129:49","compiler/src/check/body.bn:129:69","compiler/src/check/body.bn:129:89","compiler/src/check/body.bn:130:46","compiler/src/check/body.bn:130:71","compiler/src/check/body.bn:130:97","compiler/src/check/body.bn:123:1","compiler/src/check/body.bn:182:9","compiler/src/check/body.bn:190:23","compiler/src/check/body.bn:193:31","compiler/src/check/body.bn:198:21","compiler/src/check/body.bn:199:52","compiler/src/check/body.bn:200:22","compiler/src/check/body.bn:207:15","compiler/src/check/body.bn:210:59","compiler/src/check/body.bn:219:5","compiler/src/check/body.bn:226:9","compiler/src/check/body.bn:227:22","compiler/src/check/body.bn:232:9","compiler/src/check/body.bn:235:22","compiler/src/check/body.bn:236:65","compiler/src/check/body.bn:237:44","compiler/src/check/body.bn:239:9","compiler/src/check/body.bn:246:16","compiler/src/check/body.bn:249:9","compiler/src/check/body.bn:255:9","compiler/src/check/check.bn:873:5","compiler/src/check/body.bn:143:1","compiler/src/check/body.bn:120:31","compiler/src/check/body.bn:116:5","compiler/src/check/body.bn:54:16","compiler/src/check/body.bn:58:24","compiler/src/check/check.bn:655:21","compiler/src/check/check.bn:656:139","compiler/src/check/check.bn:657:13","compiler/src/check/check.bn:661:13","compiler/src/check/check.bn:671:25","compiler/src/check/check.bn:672:92","compiler/src/check/check.bn:649:5","compiler/src/check/check.bn:1049:5","compiler/src/check/body.bn:59:25","compiler/src/check/body.bn:46:5","compiler/src/check/body.bn:68:14","compiler/src/check/body.bn:68:5","compiler/src/check/body.bn:71:9","compiler/src/check/body.bn:65:5","compiler/src/check/body.bn:78:16","compiler/src/check/body.bn:77:5","compiler/src/check/body.bn:111:18","compiler/src/check/body.bn:111:13","compiler/src/check/body.bn:112:27","compiler/src/check/body.bn:110:1","compiler/src/check/body.bn:137:5","compiler/src/check/body.bn:135:1","compiler/src/check/body.bn:276:5","compiler/src/diag/diag.bn:36:5","compiler/src/check/body.bn:273:5","compiler/src/check/body.bn:330:5","compiler/src/check/body.bn:328:5","compiler/src/check/body.bn:349:13","compiler/src/check/body.bn:349:21","compiler/src/check/body.bn:344:5","compiler/src/check/body.bn:357:15","compiler/src/check/body.bn:361:5","compiler/src/check/body.bn:362:21","compiler/src/check/body.bn:363:9","compiler/src/check/body.bn:368:28","compiler/src/check/body.bn:371:29","compiler/src/check/check.bn:1055:5","compiler/src/check/body.bn:378:17","compiler/src/check/body.bn:384:85","compiler/src/check/body.bn:356:5","compiler/src/check/body.bn:394:17","compiler/src/check/body.bn:392:5","compiler/src/check/body.bn:403:17","compiler/src/check/body.bn:408:31","compiler/src/check/body.bn:401:5","compiler/src/check/body.bn:421:17","compiler/src/check/check.bn:1084:5","compiler/src/check/body.bn:419:1","compiler/src/check/body.bn:448:13","compiler/src/check/body.bn:450:13","compiler/src/check/body.bn:455:17","compiler/src/check/body.bn:455:34","compiler/src/check/body.bn:459:25","compiler/src/check/check.bn:1995:13","compiler/src/check/check.bn:2121:24","compiler/src/check/check.bn:2126:21","compiler/src/check/check.bn:2127:24","compiler/src/check/check.bn:2129:16","compiler/src/check/check.bn:2134:84","compiler/src/check/check.bn:2140:44","compiler/src/check/check.bn:2150:36","compiler/src/check/check.bn:2153:46","compiler/src/check/check.bn:2162:20","compiler/src/check/check.bn:2093:5","compiler/src/check/check.bn:2173:28","compiler/src/check/check.bn:1045:5","compiler/src/check/check.bn:2188:21","compiler/src/check/check.bn:2191:21","compiler/src/check/check.bn:2193:29","compiler/src/check/check.bn:2194:82","compiler/src/check/check.bn:2203:30","compiler/src/check/check.bn:2218:38","compiler/src/check/check.bn:2225:9","compiler/src/check/check.bn:2226:9","compiler/src/check/check.bn:2228:9","compiler/src/check/check.bn:2103:5","compiler/src/check/check.bn:1960:19","compiler/src/check/check.bn:1966:22","compiler/src/check/check.bn:1969:26","compiler/src/check/check.bn:1970:89","compiler/src/check/check.bn:1956:5","compiler/src/check/check.bn:2013:26","compiler/src/check/check.bn:2015:17","compiler/src/check/check.bn:2026:31","compiler/src/check/check.bn:2026:17","compiler/src/check/check.bn:2036:13","compiler/src/check/check.bn:2038:17","compiler/src/check/check.bn:2048:17","compiler/src/check/check.bn:2057:49","compiler/src/check/check.bn:2057:95","compiler/src/check/check.bn:2061:13","compiler/src/check/check.bn:1977:5","compiler/src/check/body.bn:463:22","compiler/src/check/body.bn:472:35","compiler/src/check/check.bn:2830:17","compiler/src/check/check.bn:2831:9","compiler/src/check/check.bn:2834:23","compiler/src/check/check.bn:2842:17","compiler/src/check/check.bn:2855:25","compiler/src/check/check.bn:2869:36","compiler/src/check/check.bn:2869:31","compiler/src/check/check.bn:2870:21","compiler/src/check/check.bn:2882:13","compiler/src/check/check.bn:2883:13","compiler/src/check/check.bn:2885:17","compiler/src/check/check.bn:2887:17","compiler/src/check/check.bn:2888:17","compiler/src/check/check.bn:2890:17","compiler/src/check/check.bn:2893:9","compiler/src/check/check.bn:2895:23","compiler/src/check/check.bn:2912:13","compiler/src/check/check.bn:2914:19","compiler/src/check/check.bn:2940:13","compiler/src/check/check.bn:2829:5","compiler/src/check/body.bn:474:19","compiler/src/check/body.bn:476:9","compiler/src/check/body.bn:487:9","compiler/src/check/structs.bn:455:13","compiler/src/check/structs.bn:295:16","compiler/src/check/structs.bn:296:15","compiler/src/check/structs.bn:297:5","compiler/src/check/structs.bn:303:5","compiler/src/check/structs.bn:308:5","compiler/src/check/structs.bn:313:5","compiler/src/check/structs.bn:318:5","compiler/src/check/structs.bn:294:1","compiler/src/check/structs.bn:363:15","compiler/src/check/structs.bn:365:5","compiler/src/check/structs.bn:366:51","compiler/src/check/structs.bn:368:5","compiler/src/check/structs.bn:370:56","compiler/src/check/structs.bn:373:5","compiler/src/check/structs.bn:362:1","compiler/src/check/structs.bn:386:15","compiler/src/check/structs.bn:389:9","compiler/src/check/structs.bn:392:9","compiler/src/check/structs.bn:394:13","compiler/src/check/structs.bn:400:13","compiler/src/check/structs.bn:403:21","compiler/src/check/structs.bn:413:5","compiler/src/check/structs.bn:415:13","compiler/src/check/structs.bn:419:5","compiler/src/check/structs.bn:425:5","compiler/src/check/structs.bn:432:17","compiler/src/check/structs.bn:434:31","compiler/src/check/structs.bn:435:41","compiler/src/check/structs.bn:435:25","compiler/src/check/structs.bn:438:13","compiler/src/check/structs.bn:444:72","compiler/src/check/structs.bn:385:1","compiler/src/check/structs.bn:454:5","compiler/src/check/structs.bn:496:15","compiler/src/check/structs.bn:505:5","compiler/src/check/structs.bn:519:5","compiler/src/check/structs.bn:522:13","compiler/src/check/structs.bn:524:33","compiler/src/check/structs.bn:524:17","compiler/src/check/structs.bn:529:9","compiler/src/check/structs.bn:532:21","compiler/src/check/structs.bn:532:16","compiler/src/check/structs.bn:533:27","compiler/src/check/structs.bn:535:16","compiler/src/check/structs.bn:495:5","compiler/src/check/body.bn:501:31","compiler/src/check/body.bn:447:1","compiler/src/check/body.bn:505:15","compiler/src/check/body.bn:509:17","compiler/src/check/body.bn:511:5","compiler/src/check/body.bn:520:48","compiler/src/check/body.bn:527:20","compiler/src/check/body.bn:534:26","compiler/src/check/body.bn:534:21","compiler/src/check/body.bn:538:26","compiler/src/check/body.bn:538:21","compiler/src/check/body.bn:541:21","compiler/src/check/body.bn:549:38","compiler/src/check/body.bn:551:22","compiler/src/check/body.bn:551:17","compiler/src/check/body.bn:562:17","compiler/src/check/body.bn:567:22","compiler/src/check/body.bn:567:17","compiler/src/check/body.bn:570:17","compiler/src/check/body.bn:585:16","compiler/src/check/body.bn:504:1","compiler/src/check/body.bn:590:1","compiler/src/check/body.bn:599:13","compiler/src/check/body.bn:598:1","compiler/src/check/annotations.bn:235:18","compiler/src/check/annotations.bn:235:9","compiler/src/check/annotations.bn:241:5","compiler/src/check/annotations.bn:260:21","compiler/src/check/annotations.bn:232:5","compiler/src/check/body.bn:613:5","compiler/src/check/structs.bn:488:5","compiler/src/check/structs.bn:489:13","compiler/src/check/structs.bn:487:5","compiler/src/check/body.bn:620:13","compiler/src/check/body.bn:623:9","compiler/src/check/body.bn:690:18","compiler/src/check/body.bn:691:25","compiler/src/check/body.bn:693:21","compiler/src/check/body.bn:695:28","compiler/src/check/body.bn:699:13","compiler/src/check/body.bn:701:9","compiler/src/check/body.bn:702:13","compiler/src/check/body.bn:707:21","compiler/src/check/body.bn:708:17","compiler/src/check/body.bn:679:1","compiler/src/check/init_order.bn:177:5","compiler/src/check/init_order.bn:191:5","compiler/src/check/init_order.bn:192:20","compiler/src/check/init_order.bn:193:17","compiler/src/check/init_order.bn:200:22","compiler/src/check/init_order.bn:204:13","compiler/src/check/init_order.bn:149:5","compiler/src/check/init_order.bn:153:5","compiler/src/check/init_order.bn:157:22","compiler/src/check/init_order.bn:157:17","compiler/src/check/init_order.bn:158:31","compiler/src/check/init_order.bn:163:18","compiler/src/check/init_order.bn:163:9","compiler/src/check/init_order.bn:167:19","compiler/src/check/init_order.bn:167:9","compiler/src/check/init_order.bn:146:1","compiler/src/check/init_order.bn:222:24","compiler/src/check/init_order.bn:226:13","compiler/src/check/init_order.bn:229:13","compiler/src/check/init_order.bn:230:17","compiler/src/check/init_order.bn:231:25","compiler/src/check/init_order.bn:239:30","compiler/src/check/init_order.bn:239:25","compiler/src/check/init_order.bn:240:39","compiler/src/check/init_order.bn:245:26","compiler/src/check/init_order.bn:252:17","compiler/src/check/init_order.bn:255:17","compiler/src/check/init_order.bn:256:21","compiler/src/check/init_order.bn:257:29","compiler/src/check/init_order.bn:274:22","compiler/src/check/init_order.bn:276:13","compiler/src/check/init_order.bn:284:13","compiler/src/check/init_order.bn:285:32","compiler/src/check/init_order.bn:173:5","compiler/src/check/body.bn:630:39","compiler/src/check/body.bn:606:1","compiler/src/check/body.bn:638:13","compiler/src/check/body.bn:637:1","compiler/src/check/body.bn:642:1","compiler/src/check/body.bn:658:5","compiler/src/check/body.bn:657:1","compiler/src/check/body.bn:669:43","compiler/src/check/body.bn:668:1","compiler/src/check/body.bn:720:5","compiler/src/check/body.bn:728:5","compiler/src/check/body.bn:730:9","compiler/src/check/body.bn:747:5","compiler/src/check/body.bn:751:9","compiler/src/check/body.bn:752:26","compiler/src/check/body.bn:759:9","compiler/src/check/body.bn:716:1","compiler/src/check/body.bn:769:13","compiler/src/check/body.bn:771:37","compiler/src/check/body.bn:773:36","compiler/src/check/body.bn:776:9","compiler/src/check/body.bn:778:13","compiler/src/check/body.bn:780:32","compiler/src/check/body.bn:783:9","compiler/src/check/body.bn:767:1","compiler/src/check/structs.bn:1012:5","compiler/src/check/structs.bn:1013:21","compiler/src/check/structs.bn:1017:17","compiler/src/check/structs.bn:1019:9","compiler/src/check/structs.bn:1024:22","compiler/src/check/structs.bn:1029:5","compiler/src/check/structs.bn:1034:17","compiler/src/check/structs.bn:1047:5","compiler/src/check/structs.bn:1010:5","compiler/src/check/body.bn:792:5","compiler/src/check/body.bn:793:47","compiler/src/check/body.bn:802:21","compiler/src/check/body.bn:803:27","compiler/src/check/body.bn:804:21","compiler/src/check/body.bn:814:5","compiler/src/check/body.bn:824:5","compiler/src/check/body.bn:825:75","compiler/src/check/body.bn:828:5","compiler/src/check/body.bn:829:33","compiler/src/check/body.bn:829:65","compiler/src/check/body.bn:831:16","compiler/src/check/body.bn:832:38","compiler/src/check/body.bn:788:1","compiler/src/check/body.bn:835:1","compiler/src/check/body.bn:843:15","compiler/src/check/body.bn:850:24","compiler/src/check/body.bn:850:30","compiler/src/check/body.bn:851:22","compiler/src/check/body.bn:852:13","compiler/src/check/body.bn:854:22","compiler/src/check/body.bn:855:13","compiler/src/check/body.bn:859:18","compiler/src/check/body.bn:860:9","compiler/src/check/body.bn:863:18","compiler/src/check/body.bn:864:9","compiler/src/check/body.bn:839:1","compiler/src/check/body.bn:871:5","compiler/src/check/body.bn:873:25","compiler/src/check/body.bn:873:21","compiler/src/check/body.bn:869:1","compiler/src/check/body.bn:884:5","compiler/src/check/body.bn:883:1","compiler/src/check/body.bn:893:5","compiler/src/check/body.bn:898:5","compiler/src/check/body.bn:905:5","compiler/src/check/body.bn:915:5","compiler/src/check/body.bn:925:5","compiler/src/check/check.bn:3177:9","compiler/src/check/check.bn:3180:32","compiler/src/check/check.bn:3199:13","compiler/src/check/check.bn:3212:43","compiler/src/check/check.bn:3212:30","compiler/src/check/check.bn:3214:47","compiler/src/check/check.bn:3225:13","compiler/src/check/check.bn:3231:42","compiler/src/check/check.bn:3259:25","compiler/src/check/check.bn:3259:13","compiler/src/check/check.bn:1754:17","compiler/src/check/check.bn:1740:20","compiler/src/check/check.bn:1745:9","compiler/src/check/check.bn:1735:5","compiler/src/check/check.bn:1748:5","compiler/src/check/check.bn:1779:33","compiler/src/check/check.bn:1795:9","compiler/src/check/check.bn:1807:13","compiler/src/check/check.bn:1814:13","compiler/src/check/check.bn:1815:31","compiler/src/check/check.bn:1819:9","compiler/src/check/check.bn:1823:27","compiler/src/check/check.bn:1792:5","compiler/src/check/check.bn:1764:5","compiler/src/check/check.bn:1832:24","compiler/src/check/check.bn:1833:27","compiler/src/check/check.bn:1843:9","compiler/src/check/check.bn:1854:34","compiler/src/check/check.bn:1859:9","compiler/src/check/check.bn:1826:5","compiler/src/check/check.bn:3272:13","compiler/src/check/check.bn:3273:29","compiler/src/check/check.bn:3290:9","compiler/src/check/check.bn:3294:25","compiler/src/check/check.bn:3294:13","compiler/src/check/check.bn:1911:17","compiler/src/check/check.bn:1909:5","compiler/src/check/check.bn:2234:5","compiler/src/check/check.bn:3303:25","compiler/src/check/check.bn:3303:13","compiler/src/check/check.bn:2639:17","compiler/src/check/check.bn:2661:9","compiler/src/check/check.bn:2671:25","compiler/src/check/check.bn:2675:33","compiler/src/check/check.bn:2637:5","compiler/src/check/check.bn:2946:21","compiler/src/check/check.bn:2947:13","compiler/src/check/check.bn:2949:27","compiler/src/check/check.bn:2953:27","compiler/src/check/check.bn:2976:9","compiler/src/check/check.bn:2978:17","compiler/src/check/check.bn:2980:24","compiler/src/check/check.bn:2986:9","compiler/src/check/check.bn:2987:24","compiler/src/check/check.bn:2988:17","compiler/src/check/check.bn:1080:5","compiler/src/check/check.bn:2994:27","compiler/src/check/check.bn:2994:21","compiler/src/check/check.bn:2996:68","compiler/src/check/check.bn:2996:64","compiler/src/check/check.bn:2996:62","compiler/src/check/check.bn:2996:56","compiler/src/check/check.bn:3000:57","compiler/src/check/check.bn:3000:53","compiler/src/check/check.bn:3000:51","compiler/src/check/check.bn:3003:59","compiler/src/check/check.bn:3003:53","compiler/src/check/check.bn:3011:13","compiler/src/check/check.bn:3032:24","compiler/src/check/check.bn:3037:13","compiler/src/check/check.bn:3038:13","compiler/src/check/check.bn:2973:5","compiler/src/check/check.bn:2944:5","compiler/src/check/check.bn:3312:25","compiler/src/check/check.bn:3312:13","compiler/src/check/check.bn:1864:25","compiler/src/check/check.bn:1865:27","compiler/src/check/check.bn:1878:9","compiler/src/check/check.bn:1882:9","compiler/src/check/check.bn:1889:31","compiler/src/check/check.bn:1890:9","compiler/src/check/check.bn:1892:13","compiler/src/check/check.bn:1906:9","compiler/src/check/check.bn:1862:5","compiler/src/check/check.bn:3338:26","compiler/src/check/check.bn:3338:17","compiler/src/check/check.bn:3344:21","compiler/src/check/check.bn:1727:20","compiler/src/check/check.bn:1732:9","compiler/src/check/check.bn:1726:5","compiler/src/check/check.bn:3353:25","compiler/src/check/check.bn:3359:49","compiler/src/check/check.bn:3372:21","compiler/src/check/check.bn:3327:5","compiler/src/check/check.bn:3317:21","compiler/src/check/check.bn:3318:13","compiler/src/check/check.bn:3320:51","compiler/src/check/check.bn:3320:78","compiler/src/check/check.bn:3320:104","compiler/src/check/check.bn:3320:131","compiler/src/check/check.bn:3176:5","compiler/src/check/structs.bn:468:5","compiler/src/check/structs.bn:469:17","compiler/src/check/structs.bn:475:5","compiler/src/check/structs.bn:476:19","compiler/src/check/structs.bn:481:5","compiler/src/check/structs.bn:465:5","compiler/src/check/structs.bn:331:5","compiler/src/check/structs.bn:337:20","compiler/src/check/structs.bn:340:21","compiler/src/check/structs.bn:345:25","compiler/src/check/structs.bn:346:25","compiler/src/check/structs.bn:330:5","compiler/src/check/body.bn:923:1","compiler/src/diag/diag.bn:28:5","compiler/src/diag/diag.bn:32:5","compiler/src/diag/diag.bn:53:17","compiler/src/diag/diag.bn:54:33","compiler/src/diag/diag.bn:46:5","compiler/src/diag/diag.bn:59:5","compiler/src/diag/diag.bn:66:18","compiler/src/diag/diag.bn:68:24","compiler/src/diag/diag.bn:68:23","compiler/src/diag/diag.bn:69:17","compiler/src/diag/diag.bn:72:22","compiler/src/diag/diag.bn:63:5","compiler/src/diag/diag.bn:86:28","compiler/src/diag/diag.bn:87:17","compiler/src/diag/diag.bn:87:27","compiler/src/diag/diag.bn:79:5","compiler/src/diag/diag.bn:90:5","compiler/src/diag/diag.bn:97:26","compiler/src/diag/diag.bn:98:31","compiler/src/diag/diag.bn:98:20","compiler/src/diag/diag.bn:101:20","compiler/src/diag/diag.bn:95:5","compiler/src/diag/diag.bn:109:32","compiler/src/diag/diag.bn:109:21","compiler/src/diag/diag.bn:112:19","compiler/src/diag/diag.bn:117:37","compiler/src/diag/diag.bn:117:31","compiler/src/diag/diag.bn:118:13","compiler/src/diag/diag.bn:107:5","compiler/src/diag/diag.bn:132:24","compiler/src/diag/diag.bn:130:1","compiler/src/diag/diag.bn:135:1","compiler/src/diag/diag.bn:143:26","compiler/src/diag/diag.bn:143:16","compiler/src/diag/diag.bn:146:15","compiler/src/diag/diag.bn:148:5","compiler/src/diag/diag.bn:150:32","compiler/src/diag/diag.bn:150:26","compiler/src/diag/diag.bn:151:13","compiler/src/diag/diag.bn:153:9","compiler/src/diag/diag.bn:158:5","compiler/src/diag/diag.bn:179:37","compiler/src/diag/diag.bn:139:1","compiler/src/diag/diag.bn:195:1","compiler/src/diag/diag.bn:211:5","compiler/src/diag/diag.bn:226:16","compiler/src/diag/diag.bn:227:15","compiler/src/diag/diag.bn:231:5","compiler/src/diag/diag.bn:246:13","compiler/src/diag/diag.bn:247:21","compiler/src/diag/diag.bn:249:21","compiler/src/diag/diag.bn:256:9","compiler/src/diag/diag.bn:257:22","compiler/src/diag/diag.bn:265:13","compiler/src/diag/diag.bn:269:5","compiler/src/diag/diag.bn:272:5","compiler/src/diag/diag.bn:276:53","compiler/src/diag/diag.bn:277:18","compiler/src/diag/diag.bn:216:5","compiler/src/project/loader.bn:52:5","compiler/src/project/loader.bn:59:33","compiler/src/project/loader.bn:56:1","compiler/src/project/loader.bn:64:1","compiler/src/project/loader.bn:73:9","compiler/src/project/loader.bn:76:5","compiler/src/project/loader.bn:77:14","compiler/src/project/loader.bn:77:5","compiler/src/project/loader.bn:80:5","compiler/src/project/loader.bn:72:1","compiler/src/project/loader.bn:104:5","compiler/src/project/project.bn:13:5","compiler/src/project/loader.bn:111:5","compiler/src/project/loader.bn:130:9","compiler/src/project/loader.bn:129:5","compiler/src/project/loader.bn:138:5","compiler/src/project/loader.bn:163:9","compiler/src/project/loader.bn:161:5","compiler/src/project/loader.bn:171:5","compiler/src/project/loader.bn:175:5","compiler/src/project/loader.bn:228:5","compiler/src/project/loader.bn:261:48","compiler/src/project/loader.bn:279:13","compiler/src/project/loader.bn:291:17","compiler/src/project/loader.bn:296:16","compiler/src/project/loader.bn:258:5","compiler/src/project/loader.bn:299:5","compiler/src/project/loader.bn:307:5","compiler/src/project/loader.bn:332:5","compiler/src/project/loader.bn:347:9","compiler/src/project/loader.bn:362:9","compiler/src/project/loader.bn:365:17","compiler/src/project/loader.bn:371:9","compiler/src/project/loader.bn:384:22","compiler/src/project/loader.bn:341:5","compiler/src/project/loader.bn:422:9","compiler/src/project/loader.bn:421:5","compiler/src/project/loader.bn:430:5","compiler/src/project/loader.bn:459:43","compiler/src/project/loader.bn:441:5","compiler/src/project/loader.bn:502:9","compiler/src/project/loader.bn:511:9","compiler/src/project/loader.bn:467:5","compiler/src/project/loader.bn:521:5","compiler/src/project/loader.bn:530:5","compiler/src/syntax/ast.bn:8:5","compiler/src/syntax/ast.bn:34:5","compiler/src/syntax/ast.bn:248:1","compiler/src/syntax/ast.bn:260:17","compiler/src/syntax/ast.bn:262:21","compiler/src/syntax/ast.bn:263:43","compiler/src/syntax/ast.bn:263:61","compiler/src/syntax/ast.bn:264:17","compiler/src/syntax/ast.bn:266:21","compiler/src/syntax/ast.bn:266:39","compiler/src/syntax/ast.bn:267:64","compiler/src/syntax/ast.bn:267:84","compiler/src/syntax/ast.bn:268:21","compiler/src/syntax/ast.bn:272:9","compiler/src/syntax/ast.bn:254:5","compiler/src/syntax/parser.bn:6:5","compiler/src/syntax/parser.bn:105:33","compiler/src/syntax/parser.bn:109:38","compiler/src/syntax/parser.bn:109:19","compiler/src/syntax/parser.bn:115:18","compiler/src/syntax/parser.bn:117:38","compiler/src/syntax/parser.bn:119:36","compiler/src/syntax/parser.bn:87:1","compiler/src/syntax/parser.bn:131:5","compiler/src/syntax/parser.bn:143:1","compiler/src/syntax/parser.bn:147:1","compiler/src/syntax/parser.bn:151:1","compiler/src/syntax/parser.bn:155:1","compiler/src/syntax/parser.bn:159:1","compiler/src/syntax/parser.bn:163:1","compiler/src/syntax/parser.bn:171:5","compiler/src/syntax/parser.bn:170:1","compiler/src/syntax/parser.bn:179:1","compiler/src/syntax/parser.bn:187:1","compiler/src/syntax/parser.bn:218:16","compiler/src/syntax/parser.bn:219:21","compiler/src/syntax/parser.bn:225:51","compiler/src/syntax/parser.bn:225:46","compiler/src/syntax/parser.bn:225:82","compiler/src/syntax/parser.bn:225:77","compiler/src/syntax/parser.bn:226:30","compiler/src/syntax/parser.bn:226:25","compiler/src/syntax/parser.bn:227:17","compiler/src/syntax/parser.bn:233:13","compiler/src/syntax/parser.bn:215:5","compiler/src/syntax/parser.bn:237:5","compiler/src/syntax/parser.bn:241:5","compiler/src/syntax/parser.bn:254:16","compiler/src/syntax/parser.bn:253:5","compiler/src/syntax/parser.bn:259:20","compiler/src/syntax/parser.bn:261:16","compiler/src/syntax/parser.bn:257:5","compiler/src/syntax/parser.bn:265:13","compiler/src/syntax/parser.bn:266:25","compiler/src/syntax/parser.bn:266:20","compiler/src/syntax/parser.bn:268:16","compiler/src/syntax/parser.bn:264:5","compiler/src/syntax/parser.bn:271:5","compiler/src/syntax/parser.bn:275:5","compiler/src/syntax/parser.bn:286:13","compiler/src/syntax/parser.bn:280:5","compiler/src/syntax/parser.bn:291:5","compiler/src/syntax/parser.bn:303:28","compiler/src/syntax/parser.bn:303:23","compiler/src/syntax/parser.bn:299:5","compiler/src/syntax/parser.bn:310:5","compiler/src/syntax/parser.bn:306:5","compiler/src/syntax/parser.bn:316:5","compiler/src/syntax/parser.bn:357:9","compiler/src/syntax/parser.bn:357:41","compiler/src/syntax/parser.bn:358:22","compiler/src/syntax/parser.bn:358:39","compiler/src/syntax/parser.bn:358:9","compiler/src/syntax/parser.bn:340:5","compiler/src/syntax/parser.bn:365:21","compiler/src/syntax/parser.bn:366:37","compiler/src/syntax/parser.bn:366:24","compiler/src/syntax/parser.bn:374:21","compiler/src/syntax/parser.bn:375:13","compiler/src/syntax/parser.bn:363:5","compiler/src/syntax/parser.bn:379:5","compiler/src/syntax/parser.bn:409:17","compiler/src/syntax/parser.bn:417:17","compiler/src/syntax/parser.bn:397:5","compiler/src/syntax/parser.bn:389:5","compiler/src/syntax/parser.bn:393:5","compiler/src/syntax/parser.bn:426:5","compiler/src/syntax/parser.bn:438:5","compiler/src/syntax/parser.bn:458:5","compiler/src/syntax/parser.bn:600:29","compiler/src/syntax/parser.bn:601:106","compiler/src/syntax/parser.bn:603:17","compiler/src/syntax/parser.bn:606:17","compiler/src/syntax/parser.bn:641:17","compiler/src/syntax/parser.bn:587:9","compiler/src/syntax/parser.bn:586:5","compiler/src/syntax/parser.bn:648:17","compiler/src/syntax/parser.bn:649:21","compiler/src/syntax/parser.bn:592:5","compiler/src/syntax/parser.bn:572:25","compiler/src/syntax/parser.bn:578:25","compiler/src/syntax/parser.bn:496:5","compiler/src/syntax/parser.bn:661:9","compiler/src/syntax/parser.bn:659:5","compiler/src/syntax/parser.bn:670:9","compiler/src/syntax/parser.bn:669:5","compiler/src/syntax/parser.bn:683:53","compiler/src/syntax/parser.bn:678:5","compiler/src/syntax/parser.bn:686:5","compiler/src/syntax/parser.bn:694:5","compiler/src/syntax/parser.bn:731:5","compiler/src/syntax/parser.bn:791:5","compiler/src/syntax/parser.bn:797:5","compiler/src/syntax/parser.bn:802:5","compiler/src/syntax/parser.bn:824:5","compiler/src/syntax/parser.bn:852:5","compiler/src/syntax/parser.bn:884:5","compiler/src/syntax/parser.bn:930:25","compiler/src/syntax/parser.bn:1326:17","compiler/src/syntax/parser.bn:1328:17","compiler/src/syntax/parser.bn:1314:5","compiler/src/syntax/parser.bn:889:5","compiler/src/syntax/parser.bn:1028:5","compiler/src/syntax/parser.bn:1041:5","compiler/src/syntax/parser.bn:1063:5","compiler/src/syntax/parser.bn:1070:5","compiler/src/syntax/parser.bn:1108:5","compiler/src/syntax/parser.bn:1262:5","compiler/src/syntax/parser.bn:1334:5","compiler/src/syntax/parser.bn:1367:5","compiler/src/syntax/parser.bn:1497:17","compiler/src/syntax/parser.bn:1476:5","compiler/src/syntax/parser.bn:1552:9","compiler/src/syntax/parser.bn:1558:9","compiler/src/syntax/parser.bn:1525:5","compiler/src/syntax/parser.bn:1565:5","compiler/src/syntax/parser.bn:1574:5","compiler/src/syntax/parser.bn:1716:5","compiler/src/syntax/parser.bn:1763:5","compiler/src/syntax/parser.bn:1810:9","compiler/src/syntax/parser.bn:1815:9","compiler/src/syntax/parser.bn:1805:5","compiler/src/syntax/parser.bn:1820:5","compiler/src/syntax/parser.bn:1842:5","compiler/src/syntax/parser.bn:1870:5","compiler/src/syntax/parser.bn:1878:5","compiler/src/syntax/parser.bn:1911:13","compiler/src/syntax/parser.bn:1917:24","compiler/src/syntax/parser.bn:1918:59","compiler/src/syntax/parser.bn:1918:97","compiler/src/syntax/parser.bn:1908:5","compiler/src/syntax/parser.bn:1921:5","compiler/src/syntax/parser.bn:2031:21","compiler/src/syntax/parser.bn:2033:17","compiler/src/syntax/parser.bn:2035:17","compiler/src/syntax/parser.bn:2044:13","compiler/src/syntax/parser.bn:2027:5","compiler/src/syntax/parser.bn:2049:5","compiler/src/syntax/parser.bn:2053:5","compiler/src/syntax/parser.bn:2103:5","compiler/src/syntax/parser.bn:2107:5","compiler/src/syntax/parser.bn:2124:5","compiler/src/syntax/parser.bn:2141:5","compiler/src/syntax/parser.bn:2166:5","compiler/src/syntax/parser.bn:2182:5","compiler/src/syntax/parser.bn:2230:5","compiler/src/syntax/parser.bn:2247:5","compiler/src/syntax/parser.bn:2264:5","compiler/src/syntax/parser.bn:2281:5","compiler/src/syntax/parser.bn:2308:5","compiler/src/syntax/parser.bn:2333:5","compiler/src/syntax/parser.bn:2360:5","compiler/src/syntax/parser.bn:2386:5","compiler/src/syntax/parser.bn:2430:5","compiler/src/syntax/parser.bn:2455:5","compiler/src/syntax/parser.bn:2525:9","compiler/src/syntax/parser.bn:2537:25","compiler/src/syntax/parser.bn:2523:5","compiler/src/syntax/parser.bn:2552:5","compiler/src/syntax/parser.bn:2731:9","compiler/src/syntax/parser.bn:2736:9","compiler/src/syntax/parser.bn:2724:5","compiler/src/syntax/parser.bn:2742:5","compiler/src/syntax/parser.bn:2770:5","compiler/src/syntax/parser.bn:2829:5","compiler/src/syntax/parser.bn:2870:5","compiler/src/syntax/parser.bn:2882:5","compiler/src/syntax/parser.bn:2921:1","compiler/src/syntax/parser.bn:2941:5","compiler/src/syntax/parser.bn:2944:5","compiler/src/syntax/parser.bn:2935:5","compiler/src/syntax/lexer.bn:111:1","compiler/src/syntax/lexer.bn:115:1","compiler/src/syntax/lexer.bn:119:1","compiler/src/syntax/lexer.bn:135:1","compiler/src/syntax/lexer.bn:145:16","compiler/src/syntax/lexer.bn:148:16","compiler/src/syntax/lexer.bn:142:1","compiler/src/syntax/lexer.bn:159:5","compiler/src/syntax/lexer.bn:165:21","compiler/src/syntax/lexer.bn:166:13","compiler/src/syntax/lexer.bn:166:22","compiler/src/syntax/lexer.bn:167:21","compiler/src/syntax/lexer.bn:170:22","compiler/src/syntax/lexer.bn:171:21","compiler/src/syntax/lexer.bn:178:13","compiler/src/syntax/lexer.bn:180:25","compiler/src/syntax/lexer.bn:181:9","compiler/src/syntax/lexer.bn:154:1","compiler/src/syntax/lexer.bn:194:84","compiler/src/syntax/lexer.bn:197:16","compiler/src/syntax/lexer.bn:189:1","compiler/src/syntax/lexer.bn:210:13","compiler/src/syntax/lexer.bn:211:26","compiler/src/syntax/lexer.bn:211:20","compiler/src/syntax/lexer.bn:209:5","compiler/src/syntax/lexer.bn:218:20","compiler/src/syntax/lexer.bn:216:5","compiler/src/syntax/lexer.bn:223:5","compiler/src/syntax/lexer.bn:227:5","compiler/src/syntax/lexer.bn:233:5","compiler/src/syntax/lexer.bn:239:19","compiler/src/syntax/lexer.bn:240:19","compiler/src/syntax/lexer.bn:237:5","compiler/src/syntax/lexer.bn:253:25","compiler/src/syntax/lexer.bn:254:28","compiler/src/syntax/lexer.bn:255:9","compiler/src/syntax/lexer.bn:252:5","compiler/src/syntax/lexer.bn:261:34","compiler/src/syntax/lexer.bn:262:17","compiler/src/syntax/lexer.bn:424:21","compiler/src/syntax/lexer.bn:427:17","compiler/src/syntax/lexer.bn:429:17","compiler/src/syntax/lexer.bn:431:38","compiler/src/syntax/lexer.bn:432:21","compiler/src/syntax/lexer.bn:436:17","compiler/src/syntax/lexer.bn:439:29","compiler/src/syntax/lexer.bn:441:25","compiler/src/syntax/lexer.bn:442:25","compiler/src/syntax/lexer.bn:444:25","compiler/src/syntax/lexer.bn:445:25","compiler/src/syntax/lexer.bn:450:25","compiler/src/syntax/lexer.bn:422:5","compiler/src/syntax/lexer.bn:272:21","compiler/src/syntax/lexer.bn:483:13","compiler/src/syntax/lexer.bn:523:31","compiler/src/syntax/lexer.bn:523:54","compiler/src/syntax/lexer.bn:524:13","compiler/src/syntax/lexer.bn:522:5","compiler/src/syntax/lexer.bn:571:9","compiler/src/syntax/lexer.bn:580:21","compiler/src/syntax/lexer.bn:582:17","compiler/src/syntax/lexer.bn:590:49","compiler/src/syntax/lexer.bn:590:84","compiler/src/syntax/lexer.bn:590:106","compiler/src/syntax/lexer.bn:591:17","compiler/src/syntax/lexer.bn:602:32","compiler/src/syntax/lexer.bn:614:23","compiler/src/syntax/lexer.bn:616:51","compiler/src/syntax/lexer.bn:618:29","compiler/src/syntax/lexer.bn:619:33","compiler/src/syntax/lexer.bn:621:17","compiler/src/syntax/lexer.bn:624:23","compiler/src/syntax/lexer.bn:628:23","compiler/src/syntax/lexer.bn:630:31","compiler/src/syntax/lexer.bn:568:5","compiler/src/syntax/lexer.bn:477:5","compiler/src/syntax/lexer.bn:649:13","compiler/src/syntax/lexer.bn:656:13","compiler/src/syntax/lexer.bn:638:21","compiler/src/syntax/lexer.bn:640:17","compiler/src/syntax/lexer.bn:636:5","compiler/src/syntax/lexer.bn:660:16","compiler/src/syntax/lexer.bn:662:27","compiler/src/syntax/lexer.bn:682:13","compiler/src/syntax/lexer.bn:689:13","compiler/src/syntax/lexer.bn:690:47","compiler/src/syntax/lexer.bn:691:17","compiler/src/syntax/lexer.bn:697:24","compiler/src/syntax/lexer.bn:703:23","compiler/src/syntax/lexer.bn:716:20","compiler/src/syntax/lexer.bn:647:5","compiler/src/syntax/lexer.bn:808:9","compiler/src/syntax/lexer.bn:813:21","compiler/src/syntax/lexer.bn:815:17","compiler/src/syntax/lexer.bn:827:33","compiler/src/syntax/lexer.bn:830:27","compiler/src/syntax/lexer.bn:840:17","compiler/src/syntax/lexer.bn:844:21","compiler/src/syntax/lexer.bn:847:23","compiler/src/syntax/lexer.bn:852:25","compiler/src/syntax/lexer.bn:856:17","compiler/src/syntax/lexer.bn:807:5","compiler/src/syntax/lexer.bn:288:17","compiler/src/syntax/lexer.bn:293:17","compiler/src/syntax/lexer.bn:298:17","compiler/src/syntax/lexer.bn:303:17","compiler/src/syntax/lexer.bn:308:17","compiler/src/syntax/lexer.bn:313:17","compiler/src/syntax/lexer.bn:319:17","compiler/src/syntax/lexer.bn:325:21","compiler/src/syntax/lexer.bn:328:21","compiler/src/syntax/lexer.bn:333:35","compiler/src/syntax/lexer.bn:334:17","compiler/src/syntax/lexer.bn:338:38","compiler/src/syntax/lexer.bn:339:17","compiler/src/syntax/lexer.bn:343:38","compiler/src/syntax/lexer.bn:344:17","compiler/src/syntax/lexer.bn:353:13","compiler/src/syntax/lexer.bn:259:5","compiler/src/syntax/lexer.bn:358:5","compiler/src/syntax/lexer.bn:391:5","compiler/src/syntax/lexer.bn:463:17","compiler/src/syntax/lexer.bn:471:38","compiler/src/syntax/lexer.bn:462:5","compiler/src/syntax/lexer.bn:510:24","compiler/src/syntax/lexer.bn:510:17","compiler/src/syntax/lexer.bn:506:5","compiler/src/syntax/lexer.bn:516:29","compiler/src/syntax/lexer.bn:516:50","compiler/src/syntax/lexer.bn:517:13","compiler/src/syntax/lexer.bn:519:28","compiler/src/syntax/lexer.bn:514:5","compiler/src/syntax/lexer.bn:529:17","compiler/src/syntax/lexer.bn:530:17","compiler/src/syntax/lexer.bn:531:28","compiler/src/syntax/lexer.bn:531:45","compiler/src/syntax/lexer.bn:532:17","compiler/src/syntax/lexer.bn:533:17","compiler/src/syntax/lexer.bn:535:13","compiler/src/syntax/lexer.bn:537:16","compiler/src/syntax/lexer.bn:528:5","compiler/src/syntax/lexer.bn:544:21","compiler/src/syntax/lexer.bn:549:39","compiler/src/syntax/lexer.bn:549:61","compiler/src/syntax/lexer.bn:549:55","compiler/src/syntax/lexer.bn:550:36","compiler/src/syntax/lexer.bn:551:21","compiler/src/syntax/lexer.bn:556:17","compiler/src/syntax/lexer.bn:558:17","compiler/src/syntax/lexer.bn:563:13","compiler/src/syntax/lexer.bn:540:5","compiler/src/syntax/lexer.bn:722:9","compiler/src/syntax/lexer.bn:724:9","compiler/src/syntax/lexer.bn:754:22","compiler/src/syntax/lexer.bn:756:33","compiler/src/syntax/lexer.bn:757:17","compiler/src/syntax/lexer.bn:760:19","compiler/src/syntax/lexer.bn:770:30","compiler/src/syntax/lexer.bn:770:51","compiler/src/syntax/lexer.bn:771:13","compiler/src/syntax/lexer.bn:721:5","compiler/src/syntax/lexer.bn:781:21","compiler/src/syntax/lexer.bn:783:17","compiler/src/syntax/lexer.bn:785:17","compiler/src/syntax/lexer.bn:787:17","compiler/src/syntax/lexer.bn:788:36","compiler/src/syntax/lexer.bn:788:53","compiler/src/syntax/lexer.bn:789:25","compiler/src/syntax/lexer.bn:790:25","compiler/src/syntax/lexer.bn:792:21","compiler/src/syntax/lexer.bn:798:17","compiler/src/syntax/lexer.bn:802:20","compiler/src/syntax/lexer.bn:777:5","compiler/src/syntax/lexer.bn:879:5","compiler/src/project/paths.bn:14:5","compiler/src/project/paths.bn:23:5","compiler/src/project/paths.bn:38:5","compiler/src/project/paths.bn:30:1","compiler/src/project/paths.bn:51:35","compiler/src/project/paths.bn:49:1","compiler/src/project/paths.bn:64:5","compiler/src/project/paths.bn:80:55","compiler/src/project/paths.bn:75:5","compiler/src/project/paths.bn:89:28","compiler/src/project/paths.bn:89:16","compiler/src/project/paths.bn:84:5","compiler/src/project/paths.bn:101:13","compiler/src/project/paths.bn:103:13","compiler/src/project/paths.bn:106:9","compiler/src/project/paths.bn:96:1","compiler/src/project/paths.bn:122:35","compiler/src/project/paths.bn:112:5","compiler/src/project/paths.bn:126:5","compiler/src/project/paths.bn:138:5","compiler/src/project/paths.bn:142:5","compiler/src/project/paths.bn:146:5","compiler/src/project/paths.bn:158:5","compiler/src/project/paths.bn:161:37","compiler/src/project/paths.bn:151:5","compiler/src/project/paths.bn:178:13","compiler/src/project/paths.bn:178:27","compiler/src/project/paths.bn:171:5","compiler/src/project/project.bn:17:5","compiler/src/project/project.bn:72:5","compiler/src/project/project.bn:78:18","compiler/src/project/project.bn:78:12","compiler/src/project/project.bn:76:5","compiler/src/project/project.bn:81:1","compiler/src/project/project.bn:89:5","compiler/src/project/project.bn:85:1","compiler/src/project/project.bn:101:5","compiler/src/project/project.bn:97:1","compiler/src/project/project.bn:115:24","compiler/src/project/project.bn:119:5","compiler/src/project/project.bn:124:21","compiler/src/project/project.bn:124:14","compiler/src/project/project.bn:124:5","compiler/src/project/project.bn:130:24","compiler/src/project/project.bn:110:5","compiler/src/project/project.bn:143:5","compiler/src/project/project.bn:163:9","compiler/src/project/project.bn:155:5","compiler/src/project/project.bn:168:1","compiler/src/project/project.bn:177:1","compiler/src/project/project.bn:211:9","compiler/src/project/project.bn:181:5","compiler/src/project/project.bn:223:5","compiler/src/project/project.bn:234:12","compiler/src/project/project.bn:230:5","compiler/src/project/project.bn:253:5","compiler/src/project/project.bn:237:5","compiler/src/project/project.bn:268:5","compiler/src/project/project.bn:289:5","compiler/src/project/project.bn:302:5","compiler/src/project/project.bn:301:5","compiler/src/project/project.bn:313:5","compiler/src/project/project.bn:311:5","compiler/src/project/project.bn:389:9","compiler/src/project/project.bn:406:9","compiler/src/project/project.bn:432:9","compiler/src/project/project.bn:321:5","compiler/src/project/project.bn:464:9","compiler/src/project/project.bn:455:5","compiler/src/project/project.bn:480:5","compiler/src/project/project.bn:502:5","compiler/src/project/project.bn:548:5","compiler/src/project/project.bn:575:18","compiler/src/project/project.bn:576:36","compiler/src/project/project.bn:578:33","compiler/src/project/project.bn:582:29","compiler/src/project/project.bn:560:5","compiler/src/project/project.bn:588:5","compiler/src/project/project.bn:587:5","compiler/src/project/project.bn:596:5","compiler/src/project/project.bn:601:5","compiler/src/project/project.bn:600:1","compiler/src/project/project.bn:609:5","compiler/src/project/project.bn:617:5","compiler/src/project/project.bn:621:5","compiler/src/project/project.bn:625:5","compiler/src/project/project.bn:629:5","compiler/src/project/project.bn:637:5","compiler/src/project/project.bn:642:5","compiler/src/project/project.bn:680:1","compiler/src/project/project.bn:694:5","compiler/src/project/project.bn:702:5","compiler/src/project/project.bn:714:29","compiler/src/project/project.bn:723:5","compiler/src/project/project.bn:711:5","compiler/src/project/toml.bn:24:5","compiler/src/project/toml.bn:23:5","compiler/src/project/toml.bn:32:5","compiler/src/project/toml.bn:39:5","compiler/src/project/toml.bn:65:1","compiler/src/project/toml.bn:69:1","compiler/src/project/toml.bn:75:16","compiler/src/project/toml.bn:78:16","compiler/src/project/toml.bn:81:16","compiler/src/project/toml.bn:73:1","compiler/src/project/toml.bn:93:20","compiler/src/project/toml.bn:91:5","compiler/src/project/toml.bn:99:13","compiler/src/project/toml.bn:100:22","compiler/src/project/toml.bn:100:20","compiler/src/project/toml.bn:98:5","compiler/src/project/toml.bn:105:5","compiler/src/project/toml.bn:109:5","compiler/src/project/toml.bn:115:13","compiler/src/project/toml.bn:113:5","compiler/src/project/toml.bn:122:17","compiler/src/project/toml.bn:119:5","compiler/src/project/toml.bn:133:17","compiler/src/project/toml.bn:134:17","compiler/src/project/toml.bn:136:17","compiler/src/project/toml.bn:127:5","compiler/src/project/toml.bn:143:5","compiler/src/project/toml.bn:156:13","compiler/src/project/toml.bn:154:5","compiler/src/project/toml.bn:174:13","compiler/src/project/toml.bn:163:5","compiler/src/project/toml.bn:194:13","compiler/src/project/toml.bn:184:5","compiler/src/project/toml.bn:216:20","compiler/src/project/toml.bn:217:13","compiler/src/project/toml.bn:223:9","compiler/src/project/toml.bn:203:5","compiler/src/project/toml.bn:228:9","compiler/src/project/toml.bn:234:17","compiler/src/project/toml.bn:240:17","compiler/src/project/toml.bn:244:17","compiler/src/project/toml.bn:248:13","compiler/src/project/toml.bn:250:13","compiler/src/project/toml.bn:227:5","compiler/src/project/toml.bn:276:9","compiler/src/project/toml.bn:279:13","compiler/src/project/toml.bn:286:9","compiler/src/project/toml.bn:275:5","compiler/src/project/toml.bn:307:13","compiler/src/project/toml.bn:312:21","compiler/src/project/toml.bn:322:21","compiler/src/project/toml.bn:330:13","compiler/src/project/toml.bn:335:21","compiler/src/project/toml.bn:354:21","compiler/src/project/toml.bn:363:13","compiler/src/project/toml.bn:378:34","compiler/src/project/toml.bn:381:36","compiler/src/project/toml.bn:290:5","compiler/src/project/toml.bn:389:9","compiler/src/project/toml.bn:399:44","compiler/src/project/toml.bn:399:32","compiler/src/project/toml.bn:387:5","compiler/src/project/toml.bn:411:1","compiler/src/project/toml.bn:428:17","compiler/src/project/toml.bn:430:17","compiler/src/project/toml.bn:442:33","compiler/src/project/toml.bn:442:28","compiler/src/project/toml.bn:443:61","compiler/src/project/toml.bn:475:25","compiler/src/project/toml.bn:475:20","compiler/src/project/toml.bn:477:33","compiler/src/project/toml.bn:477:9","compiler/src/project/toml.bn:416:5","compiler/src/project/stdlib.bn:7:5","compiler/src/check/annotations.bn:7:1","compiler/src/check/annotations.bn:33:5","compiler/src/check/annotations.bn:23:1","compiler/src/check/annotations.bn:43:5","compiler/src/check/annotations.bn:41:1","compiler/src/check/annotations.bn:59:21","compiler/src/check/annotations.bn:67:5","compiler/src/check/annotations.bn:72:20","compiler/src/check/annotations.bn:53:5","compiler/src/check/annotations.bn:80:5","compiler/src/check/annotations.bn:78:1","compiler/src/check/annotations.bn:92:14","compiler/src/check/annotations.bn:92:5","compiler/src/check/annotations.bn:90:5","compiler/src/check/annotations.bn:105:14","compiler/src/check/annotations.bn:105:5","compiler/src/check/annotations.bn:101:5","compiler/src/check/annotations.bn:119:29","compiler/src/check/annotations.bn:127:5","compiler/src/check/annotations.bn:128:9","compiler/src/check/annotations.bn:142:9","compiler/src/check/annotations.bn:116:5","compiler/src/check/annotations.bn:168:13","compiler/src/check/annotations.bn:166:1","compiler/src/check/annotations.bn:177:14","compiler/src/check/annotations.bn:177:5","compiler/src/check/annotations.bn:175:1","compiler/src/check/annotations.bn:185:5","compiler/src/check/annotations.bn:183:1","compiler/src/check/annotations.bn:213:17","compiler/src/check/annotations.bn:213:42","compiler/src/check/annotations.bn:191:1","compiler/src/check/annotations.bn:296:53","compiler/src/check/annotations.bn:297:13","compiler/src/check/annotations.bn:289:1","compiler/src/check/annotations.bn:305:15","compiler/src/check/annotations.bn:307:9","compiler/src/check/annotations.bn:308:15","compiler/src/check/annotations.bn:303:1","compiler/src/check/annotations.bn:324:18","compiler/src/check/annotations.bn:325:19","compiler/src/check/annotations.bn:338:17","compiler/src/check/annotations.bn:339:26","compiler/src/check/annotations.bn:342:9","compiler/src/check/annotations.bn:314:1","compiler/src/check/annotations.bn:358:35","compiler/src/check/annotations.bn:365:15","compiler/src/check/annotations.bn:366:9","compiler/src/check/annotations.bn:348:1","compiler/src/check/annotations.bn:379:9","compiler/src/check/annotations.bn:388:17","compiler/src/check/annotations.bn:426:13","compiler/src/check/annotations.bn:371:1","compiler/src/check/annotations.bn:453:5","compiler/src/check/annotations.bn:460:13","compiler/src/check/annotations.bn:447:5","compiler/src/check/check.bn:280:1","compiler/src/check/check.bn:302:5","compiler/src/check/check.bn:313:5","compiler/src/check/check.bn:329:5","compiler/src/check/check.bn:387:29","compiler/src/check/check.bn:384:1","compiler/src/check/check.bn:392:1","compiler/src/check/check.bn:398:5","compiler/src/check/check.bn:396:1","compiler/src/check/check.bn:409:17","compiler/src/check/check.bn:413:17","compiler/src/check/check.bn:415:21","compiler/src/check/check.bn:418:21","compiler/src/check/check.bn:420:30","compiler/src/check/check.bn:420:28","compiler/src/check/check.bn:420:40","compiler/src/check/check.bn:420:38","compiler/src/check/check.bn:423:29","compiler/src/check/check.bn:423:24","compiler/src/check/check.bn:424:21","compiler/src/check/check.bn:424:17","compiler/src/check/check.bn:425:28","compiler/src/check/check.bn:425:24","compiler/src/check/check.bn:427:22","compiler/src/check/check.bn:427:17","compiler/src/check/check.bn:427:29","compiler/src/check/check.bn:428:29","compiler/src/check/check.bn:428:24","compiler/src/check/check.bn:428:36","compiler/src/check/check.bn:430:13","compiler/src/check/check.bn:431:48","compiler/src/check/check.bn:431:46","compiler/src/check/check.bn:431:58","compiler/src/check/check.bn:431:56","compiler/src/check/check.bn:431:82","compiler/src/check/check.bn:431:80","compiler/src/check/check.bn:431:92","compiler/src/check/check.bn:431:90","compiler/src/check/check.bn:432:26","compiler/src/check/check.bn:432:21","compiler/src/check/check.bn:432:33","compiler/src/check/check.bn:432:46","compiler/src/check/check.bn:433:21","compiler/src/check/check.bn:433:35","compiler/src/check/check.bn:433:30","compiler/src/check/check.bn:433:42","compiler/src/check/check.bn:439:12","compiler/src/check/check.bn:404:5","compiler/src/check/check.bn:446:17","compiler/src/check/check.bn:450:5","compiler/src/check/check.bn:443:5","compiler/src/check/check.bn:467:1","compiler/src/check/check.bn:471:1","compiler/src/check/check.bn:500:9","compiler/src/check/check.bn:517:9","compiler/src/check/check.bn:494:5","compiler/src/check/check.bn:534:19","compiler/src/check/check.bn:528:1","compiler/src/check/check.bn:541:5","compiler/src/check/check.bn:539:5","compiler/src/check/check.bn:628:16","compiler/src/check/check.bn:627:5","compiler/src/check/check.bn:631:5","compiler/src/check/check.bn:636:16","compiler/src/check/check.bn:635:5","compiler/src/check/check.bn:640:17","compiler/src/check/check.bn:639:5","compiler/src/check/check.bn:645:5","compiler/src/check/check.bn:683:17","compiler/src/check/check.bn:684:24","compiler/src/check/check.bn:681:5","compiler/src/check/check.bn:695:17","compiler/src/check/check.bn:697:21","compiler/src/check/check.bn:705:13","compiler/src/check/check.bn:691:5","compiler/src/check/check.bn:711:34","compiler/src/check/check.bn:711:31","compiler/src/check/check.bn:710:5","compiler/src/check/check.bn:715:19","compiler/src/check/check.bn:715:16","compiler/src/check/check.bn:714:5","compiler/src/check/check.bn:722:19","compiler/src/check/check.bn:722:16","compiler/src/check/check.bn:718:5","compiler/src/check/check.bn:726:5","compiler/src/check/check.bn:734:17","compiler/src/check/check.bn:730:5","compiler/src/check/check.bn:741:9","compiler/src/check/check.bn:739:5","compiler/src/check/check.bn:753:17","compiler/src/check/check.bn:754:20","compiler/src/check/check.bn:758:17","compiler/src/check/check.bn:762:28","compiler/src/check/check.bn:762:21","compiler/src/check/check.bn:762:38","compiler/src/check/check.bn:768:61","compiler/src/check/check.bn:768:54","compiler/src/check/check.bn:769:31","compiler/src/check/check.bn:769:81","compiler/src/check/check.bn:769:74","compiler/src/check/check.bn:771:62","compiler/src/check/check.bn:771:78","compiler/src/check/check.bn:775:13","compiler/src/check/check.bn:749:5","compiler/src/check/check.bn:780:5","compiler/src/check/check.bn:784:5","compiler/src/check/check.bn:795:5","compiler/src/check/check.bn:807:21","compiler/src/check/check.bn:809:33","compiler/src/check/check.bn:809:42","compiler/src/check/check.bn:799:5","compiler/src/check/check.bn:817:5","compiler/src/check/check.bn:824:16","compiler/src/check/check.bn:821:5","compiler/src/check/check.bn:830:18","compiler/src/check/check.bn:830:9","compiler/src/check/check.bn:827:5","compiler/src/check/check.bn:839:5","compiler/src/check/check.bn:847:29","compiler/src/check/check.bn:843:5","compiler/src/check/check.bn:863:5","compiler/src/check/check.bn:879:5","compiler/src/check/check.bn:885:5","compiler/src/check/check.bn:896:17","compiler/src/check/check.bn:898:21","compiler/src/check/check.bn:902:13","compiler/src/check/check.bn:891:5","compiler/src/check/check.bn:907:5","compiler/src/check/check.bn:917:26","compiler/src/check/check.bn:917:23","compiler/src/check/check.bn:920:26","compiler/src/check/check.bn:915:5","compiler/src/check/check.bn:927:25","compiler/src/check/check.bn:927:22","compiler/src/check/check.bn:929:17","compiler/src/check/check.bn:931:21","compiler/src/check/check.bn:936:13","compiler/src/check/check.bn:943:31","compiler/src/check/check.bn:952:25","compiler/src/check/check.bn:961:18","compiler/src/check/check.bn:967:17","compiler/src/check/check.bn:969:20","compiler/src/check/check.bn:978:9","compiler/src/check/check.bn:923:5","compiler/src/check/check.bn:983:17","compiler/src/check/check.bn:985:21","compiler/src/check/check.bn:989:18","compiler/src/check/check.bn:992:13","compiler/src/check/check.bn:982:5","compiler/src/check/check.bn:997:5","compiler/src/check/check.bn:1008:5","compiler/src/check/check.bn:1017:5","compiler/src/check/check.bn:1023:5","compiler/src/check/check.bn:1037:5","compiler/src/check/check.bn:1041:5","compiler/src/check/check.bn:1061:5","compiler/src/check/check.bn:1073:13","compiler/src/check/check.bn:1068:5","compiler/src/check/check.bn:1091:32","compiler/src/check/check.bn:1092:13","compiler/src/check/check.bn:1094:30","compiler/src/check/check.bn:1099:21","compiler/src/check/check.bn:1101:17","compiler/src/check/check.bn:1103:17","compiler/src/check/check.bn:1105:62","compiler/src/check/check.bn:1105:74","compiler/src/check/check.bn:1110:13","compiler/src/check/check.bn:1088:5","compiler/src/check/check.bn:1118:30","compiler/src/check/check.bn:1118:26","compiler/src/check/check.bn:1118:50","compiler/src/check/check.bn:1118:46","compiler/src/check/check.bn:1119:13","compiler/src/check/check.bn:1121:27","compiler/src/check/check.bn:1121:23","compiler/src/check/check.bn:1121:47","compiler/src/check/check.bn:1121:43","compiler/src/check/check.bn:1122:54","compiler/src/check/check.bn:1124:27","compiler/src/check/check.bn:1124:23","compiler/src/check/check.bn:1125:54","compiler/src/check/check.bn:1115:5","compiler/src/check/check.bn:1133:30","compiler/src/check/check.bn:1133:26","compiler/src/check/check.bn:1133:50","compiler/src/check/check.bn:1133:46","compiler/src/check/check.bn:1134:13","compiler/src/check/check.bn:1136:27","compiler/src/check/check.bn:1136:23","compiler/src/check/check.bn:1137:54","compiler/src/check/check.bn:1130:5","compiler/src/check/check.bn:1143:29","compiler/src/check/check.bn:1143:16","compiler/src/check/check.bn:1142:5","compiler/src/check/check.bn:1147:16","compiler/src/check/check.bn:1146:5","compiler/src/check/check.bn:1150:5","compiler/src/check/check.bn:1157:21","compiler/src/check/check.bn:1159:30","compiler/src/check/check.bn:1160:25","compiler/src/check/check.bn:1162:29","compiler/src/check/check.bn:1166:21","compiler/src/check/check.bn:1168:22","compiler/src/check/check.bn:1171:17","compiler/src/check/check.bn:1174:16","compiler/src/check/check.bn:1155:5","compiler/src/check/check.bn:1187:66","compiler/src/check/check.bn:1178:5","compiler/src/check/check.bn:1193:20","compiler/src/check/check.bn:1196:18","compiler/src/check/check.bn:1196:9","compiler/src/check/check.bn:1199:17","compiler/src/check/check.bn:1201:26","compiler/src/check/check.bn:1201:13","compiler/src/check/check.bn:1202:17","compiler/src/check/check.bn:1211:18","compiler/src/check/check.bn:1214:13","compiler/src/check/check.bn:1191:5","compiler/src/check/check.bn:1225:40","compiler/src/check/check.bn:1227:17","compiler/src/check/check.bn:1228:17","compiler/src/check/check.bn:1235:27","compiler/src/check/check.bn:1235:13","compiler/src/check/check.bn:1236:25","compiler/src/check/check.bn:1242:27","compiler/src/check/check.bn:1242:13","compiler/src/check/check.bn:1247:27","compiler/src/check/check.bn:1247:13","compiler/src/check/check.bn:1248:25","compiler/src/check/check.bn:1220:5","compiler/src/check/check.bn:1271:36","compiler/src/check/check.bn:1268:5","compiler/src/check/check.bn:1278:23","compiler/src/check/check.bn:1278:9","compiler/src/check/check.bn:1279:21","compiler/src/check/check.bn:1277:5","compiler/src/check/check.bn:1287:5","compiler/src/check/check.bn:1298:17","compiler/src/check/check.bn:1297:5","compiler/src/check/check.bn:1310:19","compiler/src/check/check.bn:1317:9","compiler/src/check/check.bn:1318:21","compiler/src/check/check.bn:1335:9","compiler/src/check/check.bn:1305:5","compiler/src/check/check.bn:1346:20","compiler/src/check/check.bn:1349:20","compiler/src/check/check.bn:1351:16","compiler/src/check/check.bn:1344:5","compiler/src/check/check.bn:1370:9","compiler/src/check/check.bn:1388:9","compiler/src/check/check.bn:1354:5","compiler/src/check/check.bn:1400:21","compiler/src/check/check.bn:1401:21","compiler/src/check/check.bn:1404:9","compiler/src/check/check.bn:1405:21","compiler/src/check/check.bn:1409:21","compiler/src/check/check.bn:1397:5","compiler/src/check/check.bn:1417:5","compiler/src/check/check.bn:1430:5","compiler/src/check/check.bn:1445:5","compiler/src/check/check.bn:1454:5","compiler/src/check/check.bn:1463:21","compiler/src/check/check.bn:1463:16","compiler/src/check/check.bn:1459:5","compiler/src/check/check.bn:1466:5","compiler/src/check/check.bn:1496:13","compiler/src/check/check.bn:1474:5","compiler/src/check/check.bn:1519:13","compiler/src/check/check.bn:1524:37","compiler/src/check/check.bn:1527:36","compiler/src/check/check.bn:1530:29","compiler/src/check/check.bn:1531:36","compiler/src/check/check.bn:1531:42","compiler/src/check/check.bn:1534:39","compiler/src/check/check.bn:1558:19","compiler/src/check/check.bn:1562:37","compiler/src/check/check.bn:1573:13","compiler/src/check/check.bn:1576:28","compiler/src/check/check.bn:1590:26","compiler/src/check/check.bn:1591:9","compiler/src/check/check.bn:1512:5","compiler/src/check/check.bn:1624:37","compiler/src/check/check.bn:1624:17","compiler/src/check/check.bn:1638:35","compiler/src/check/check.bn:1640:9","compiler/src/check/check.bn:1612:5","compiler/src/check/check.bn:1654:17","compiler/src/check/check.bn:1665:9","compiler/src/check/check.bn:1670:22","compiler/src/check/check.bn:1677:25","compiler/src/check/check.bn:1677:42","compiler/src/check/check.bn:1682:35","compiler/src/check/check.bn:1689:22","compiler/src/check/check.bn:1693:13","compiler/src/check/check.bn:1700:13","compiler/src/check/check.bn:1705:26","compiler/src/check/check.bn:1705:44","compiler/src/check/check.bn:1710:35","compiler/src/check/check.bn:1716:17","compiler/src/check/check.bn:1653:5","compiler/src/check/check.bn:1920:9","compiler/src/check/check.bn:1932:9","compiler/src/check/check.bn:1918:5","compiler/src/check/check.bn:1947:9","compiler/src/check/check.bn:1946:5","compiler/src/check/check.bn:2066:5","compiler/src/check/check.bn:2087:36","compiler/src/check/check.bn:2081:5","compiler/src/check/check.bn:2247:13","compiler/src/check/check.bn:2250:13","compiler/src/check/check.bn:2251:23","compiler/src/check/check.bn:2253:13","compiler/src/check/check.bn:2256:9","compiler/src/check/check.bn:2257:17","compiler/src/check/check.bn:2261:17","compiler/src/check/check.bn:2261:35","compiler/src/check/check.bn:2269:20","compiler/src/check/check.bn:2270:19","compiler/src/check/check.bn:2282:21","compiler/src/check/check.bn:2286:21","compiler/src/check/check.bn:2287:25","compiler/src/check/check.bn:2288:142","compiler/src/check/check.bn:2298:18","compiler/src/check/check.bn:2298:9","compiler/src/check/check.bn:2303:9","compiler/src/check/check.bn:2304:9","compiler/src/check/check.bn:2312:13","compiler/src/check/check.bn:2268:5","compiler/src/check/check.bn:2265:9","compiler/src/check/check.bn:2246:5","compiler/src/check/check.bn:2319:5","compiler/src/check/check.bn:2348:5","compiler/src/check/check.bn:2359:23","compiler/src/check/check.bn:2366:21","compiler/src/check/check.bn:2370:31","compiler/src/check/check.bn:2392:24","compiler/src/check/check.bn:2399:13","compiler/src/check/check.bn:2412:13","compiler/src/check/check.bn:2356:5","compiler/src/check/check.bn:2426:9","compiler/src/check/check.bn:2472:21","compiler/src/check/check.bn:2481:21","compiler/src/check/check.bn:2498:13","compiler/src/check/check.bn:2424:5","compiler/src/check/check.bn:2516:19","compiler/src/check/check.bn:2527:31","compiler/src/check/check.bn:2527:17","compiler/src/check/check.bn:2528:29","compiler/src/check/check.bn:2556:9","compiler/src/check/check.bn:2561:23","compiler/src/check/check.bn:2581:17","compiler/src/check/check.bn:2582:47","compiler/src/check/check.bn:2584:13","compiler/src/check/check.bn:2585:13","compiler/src/check/check.bn:2589:21","compiler/src/check/check.bn:2590:24","compiler/src/check/check.bn:2591:60","compiler/src/check/check.bn:2591:78","compiler/src/check/check.bn:2592:13","compiler/src/check/check.bn:2593:43","compiler/src/check/check.bn:2512:5","compiler/src/check/check.bn:2629:9","compiler/src/check/check.bn:2628:5","compiler/src/check/check.bn:2691:9","compiler/src/check/check.bn:2696:13","compiler/src/check/check.bn:2713:9","compiler/src/check/check.bn:2796:45","compiler/src/check/check.bn:2797:34","compiler/src/check/check.bn:2797:62","compiler/src/check/check.bn:2797:95","compiler/src/check/check.bn:2804:9","compiler/src/check/check.bn:2806:17","compiler/src/check/check.bn:2791:5","compiler/src/check/check.bn:2758:24","compiler/src/check/check.bn:2758:19","compiler/src/check/check.bn:2685:5","compiler/src/check/check.bn:2783:5","compiler/src/check/check.bn:2816:20","compiler/src/check/check.bn:2817:51","compiler/src/check/check.bn:2815:5","compiler/src/check/check.bn:2821:9","compiler/src/check/check.bn:2820:5","compiler/src/check/check.bn:3053:17","compiler/src/check/check.bn:3054:20","compiler/src/check/check.bn:3073:43","compiler/src/check/check.bn:3073:37","compiler/src/check/check.bn:3077:57","compiler/src/check/check.bn:3077:51","compiler/src/check/check.bn:3083:57","compiler/src/check/check.bn:3083:51","compiler/src/check/check.bn:3087:57","compiler/src/check/check.bn:3087:51","compiler/src/check/check.bn:3093:57","compiler/src/check/check.bn:3093:51","compiler/src/check/check.bn:3099:57","compiler/src/check/check.bn:3099:51","compiler/src/check/check.bn:3105:24","compiler/src/check/check.bn:3106:21","compiler/src/check/check.bn:3111:35","compiler/src/check/check.bn:3111:29","compiler/src/check/check.bn:3112:54","compiler/src/check/check.bn:3112:52","compiler/src/check/check.bn:3115:21","compiler/src/check/check.bn:3116:17","compiler/src/check/check.bn:3119:24","compiler/src/check/check.bn:3120:21","compiler/src/check/check.bn:3125:21","compiler/src/check/check.bn:3126:17","compiler/src/check/check.bn:3129:24","compiler/src/check/check.bn:3130:27","compiler/src/check/check.bn:3130:21","compiler/src/check/check.bn:3132:25","compiler/src/check/check.bn:3139:33","compiler/src/check/check.bn:3139:60","compiler/src/check/check.bn:3139:56","compiler/src/check/check.bn:3139:54","compiler/src/check/check.bn:3152:27","compiler/src/check/check.bn:3155:22","compiler/src/check/check.bn:3158:17","compiler/src/check/check.bn:3162:68","compiler/src/check/check.bn:3162:64","compiler/src/check/check.bn:3162:62","compiler/src/check/check.bn:3162:56","compiler/src/check/check.bn:3166:52","compiler/src/check/check.bn:3166:48","compiler/src/check/check.bn:3166:46","compiler/src/check/check.bn:3168:13","compiler/src/check/check.bn:3045:5","compiler/src/doc/builtin_docs.bn:14:5","compiler/src/doc/builtin_docs.bn:19:5","compiler/src/doc/builtin_docs.bn:34:28","compiler/src/doc/builtin_docs.bn:36:13","compiler/src/doc/builtin_docs.bn:39:35","compiler/src/doc/builtin_docs.bn:39:55","compiler/src/doc/builtin_docs.bn:40:30","compiler/src/doc/builtin_docs.bn:40:26","compiler/src/doc/builtin_docs.bn:40:54","compiler/src/doc/builtin_docs.bn:41:13","compiler/src/doc/builtin_docs.bn:42:22","compiler/src/doc/builtin_docs.bn:44:24","compiler/src/doc/builtin_docs.bn:44:20","compiler/src/doc/builtin_docs.bn:45:13","compiler/src/doc/builtin_docs.bn:45:9","compiler/src/doc/builtin_docs.bn:45:48","compiler/src/doc/builtin_docs.bn:46:9","compiler/src/doc/builtin_docs.bn:50:24","compiler/src/doc/builtin_docs.bn:51:13","compiler/src/doc/builtin_docs.bn:57:9","compiler/src/doc/builtin_docs.bn:29:5","compiler/src/doc/builtin_docs.bn:71:5","compiler/src/doc/builtin_docs.bn:77:5","compiler/src/doc/builtin_docs.bn:76:5","compiler/src/check/builtins.bn:22:9","compiler/src/check/builtins.bn:20:5","compiler/src/check/builtins.bn:29:5","compiler/src/check/builtins.bn:57:5","compiler/src/check/builtins.bn:82:5","compiler/src/check/builtins.bn:234:1","compiler/src/check/builtins.bn:246:1","compiler/src/check/builtins.bn:258:1","compiler/src/check/builtins.bn:276:1","compiler/src/check/builtins.bn:288:1","compiler/src/check/builtins.bn:295:5","compiler/src/check/builtins.bn:304:5","compiler/src/check/builtins.bn:337:5","compiler/src/check/builtins.bn:336:5","compiler/src/check/builtins.bn:347:17","compiler/src/check/builtins.bn:351:5","compiler/src/check/builtins.bn:352:13","compiler/src/check/builtins.bn:372:17","compiler/src/check/builtins.bn:373:25","compiler/src/check/builtins.bn:346:5","compiler/src/check/builtins.bn:385:5","compiler/src/check/builtins.bn:389:5","compiler/src/check/hazards.bn:71:9","compiler/src/check/hazards.bn:84:23","compiler/src/check/hazards.bn:88:5","compiler/src/check/hazards.bn:64:5","compiler/src/check/builtins.bn:393:1","compiler/src/check/builtins.bn:400:1","compiler/src/check/expr.bn:493:5","compiler/src/check/builtins.bn:444:5","compiler/src/check/builtins.bn:450:9","compiler/src/check/builtins.bn:474:53","compiler/src/check/builtins.bn:482:38","compiler/src/check/builtins.bn:493:31","compiler/src/check/builtins.bn:494:31","compiler/src/check/builtins.bn:498:25","compiler/src/check/builtins.bn:500:21","compiler/src/check/builtins.bn:509:31","compiler/src/check/builtins.bn:510:31","compiler/src/check/builtins.bn:514:25","compiler/src/check/builtins.bn:536:27","compiler/src/check/builtins.bn:542:25","compiler/src/check/builtins.bn:557:27","compiler/src/check/builtins.bn:568:31","compiler/src/check/builtins.bn:569:31","compiler/src/check/builtins.bn:573:27","compiler/src/check/builtins.bn:583:25","compiler/src/check/builtins.bn:598:27","compiler/src/check/builtins.bn:604:25","compiler/src/check/builtins.bn:608:35","compiler/src/check/builtins.bn:611:31","compiler/src/check/builtins.bn:616:27","compiler/src/check/builtins.bn:622:25","compiler/src/check/builtins.bn:628:27","compiler/src/check/builtins.bn:634:25","compiler/src/check/builtins.bn:637:31","compiler/src/check/builtins.bn:638:31","compiler/src/check/builtins.bn:642:27","compiler/src/check/builtins.bn:648:25","compiler/src/check/builtins.bn:651:31","compiler/src/check/builtins.bn:656:33","compiler/src/check/builtins.bn:659:27","compiler/src/check/builtins.bn:665:25","compiler/src/check/builtins.bn:668:31","compiler/src/check/builtins.bn:675:31","compiler/src/check/builtins.bn:682:33","compiler/src/check/builtins.bn:685:27","compiler/src/check/builtins.bn:691:25","compiler/src/check/builtins.bn:696:33","compiler/src/check/builtins.bn:702:27","compiler/src/check/builtins.bn:708:25","compiler/src/check/builtins.bn:737:27","compiler/src/check/builtins.bn:743:25","compiler/src/check/builtins.bn:744:27","compiler/src/check/builtins.bn:747:27","compiler/src/check/builtins.bn:757:31","compiler/src/check/builtins.bn:759:27","compiler/src/check/builtins.bn:765:25","compiler/src/check/builtins.bn:777:27","compiler/src/check/builtins.bn:783:25","compiler/src/check/builtins.bn:786:33","compiler/src/check/builtins.bn:789:27","compiler/src/check/builtins.bn:795:25","compiler/src/check/builtins.bn:798:33","compiler/src/check/builtins.bn:800:35","compiler/src/check/builtins.bn:807:31","compiler/src/check/builtins.bn:811:27","compiler/src/check/builtins.bn:817:27","compiler/src/check/builtins.bn:818:27","compiler/src/check/builtins.bn:827:27","compiler/src/check/builtins.bn:830:29","compiler/src/check/builtins.bn:840:27","compiler/src/check/builtins.bn:863:27","compiler/src/check/builtins.bn:871:27","compiler/src/check/builtins.bn:878:45","compiler/src/check/builtins.bn:885:33","compiler/src/check/builtins.bn:887:58","compiler/src/check/builtins.bn:889:61","compiler/src/check/builtins.bn:889:84","compiler/src/check/builtins.bn:891:27","compiler/src/check/builtins.bn:893:50","compiler/src/check/builtins.bn:896:48","compiler/src/check/builtins.bn:898:46","compiler/src/check/builtins.bn:904:27","compiler/src/check/builtins.bn:905:27","compiler/src/check/builtins.bn:906:27","compiler/src/check/builtins.bn:914:29","compiler/src/check/builtins.bn:916:34","compiler/src/check/builtins.bn:922:25","compiler/src/check/builtins.bn:928:39","compiler/src/check/builtins.bn:942:25","compiler/src/check/builtins.bn:959:27","compiler/src/check/builtins.bn:965:25","compiler/src/check/builtins.bn:966:25","compiler/src/check/builtins.bn:968:31","compiler/src/check/builtins.bn:971:31","compiler/src/check/builtins.bn:1021:25","compiler/src/check/builtins.bn:1026:31","compiler/src/check/builtins.bn:1028:25","compiler/src/check/builtins.bn:1041:27","compiler/src/check/builtins.bn:1042:27","compiler/src/check/builtins.bn:1049:38","compiler/src/check/builtins.bn:1080:25","compiler/src/check/builtins.bn:1085:38","compiler/src/check/builtins.bn:1093:25","compiler/src/check/builtins.bn:1103:27","compiler/src/check/builtins.bn:1114:27","compiler/src/check/builtins.bn:1115:44","compiler/src/check/builtins.bn:1125:27","compiler/src/check/builtins.bn:1137:30","compiler/src/check/builtins.bn:1145:41","compiler/src/check/builtins.bn:1155:42","compiler/src/check/builtins.bn:1157:25","compiler/src/check/builtins.bn:1163:51","compiler/src/check/builtins.bn:1169:35","compiler/src/check/builtins.bn:1175:25","compiler/src/check/builtins.bn:1178:95","compiler/src/check/builtins.bn:1190:25","compiler/src/check/builtins.bn:1194:95","compiler/src/check/builtins.bn:1194:154","compiler/src/check/builtins.bn:1204:38","compiler/src/check/builtins.bn:1215:30","compiler/src/check/builtins.bn:1218:38","compiler/src/check/builtins.bn:1221:17","compiler/src/check/builtins.bn:1222:34","compiler/src/check/builtins.bn:1233:27","compiler/src/check/builtins.bn:1235:31","compiler/src/check/builtins.bn:1236:33","compiler/src/check/builtins.bn:1239:27","compiler/src/check/builtins.bn:1240:27","compiler/src/check/builtins.bn:1247:28","compiler/src/check/builtins.bn:1248:28","compiler/src/check/builtins.bn:1249:30","compiler/src/check/builtins.bn:1256:41","compiler/src/check/builtins.bn:1268:27","compiler/src/check/builtins.bn:1269:27","compiler/src/check/builtins.bn:1277:17","compiler/src/check/builtins.bn:1285:36","compiler/src/check/builtins.bn:1287:34","compiler/src/check/builtins.bn:1287:25","compiler/src/check/builtins.bn:1299:17","compiler/src/check/builtins.bn:1307:40","compiler/src/check/builtins.bn:1314:25","compiler/src/check/builtins.bn:1316:21","compiler/src/check/builtins.bn:1329:9","compiler/src/check/builtins.bn:1338:47","compiler/src/check/builtins.bn:1344:47","compiler/src/check/builtins.bn:1344:72","compiler/src/check/builtins.bn:1350:27","compiler/src/check/builtins.bn:1351:27","compiler/src/check/builtins.bn:1352:27","compiler/src/check/builtins.bn:1353:27","compiler/src/check/builtins.bn:422:1","compiler/src/check/hazards.bn:32:26","compiler/src/check/hazards.bn:16:5","compiler/src/check/hazards.bn:38:5","compiler/src/check/hazards.bn:47:5","compiler/src/check/hazards.bn:59:9","compiler/src/check/hazards.bn:57:5","compiler/src/check/hazards.bn:106:5","compiler/src/check/hazards.bn:109:5","compiler/src/check/hazards.bn:115:17","compiler/src/check/hazards.bn:121:19","compiler/src/check/structs.bn:204:20","compiler/src/check/structs.bn:201:5","compiler/src/check/hazards.bn:98:5","compiler/src/check/hazards.bn:136:17","compiler/src/check/hazards.bn:138:13","compiler/src/check/hazards.bn:131:5","compiler/src/check/hazards.bn:149:5","compiler/src/check/hazards.bn:153:17","compiler/src/check/hazards.bn:154:17","compiler/src/check/hazards.bn:144:5","compiler/src/check/hazards.bn:168:16","compiler/src/check/hazards.bn:162:5","compiler/src/check/hazards.bn:178:12","compiler/src/check/hazards.bn:174:5","compiler/src/check/hazards.bn:182:5","compiler/src/check/hazards.bn:189:5","compiler/src/check/hir.bn:26:5","compiler/src/check/hir.bn:25:5","compiler/src/check/hir.bn:40:16","compiler/src/check/hir.bn:38:5","compiler/src/check/hir.bn:45:5","compiler/src/check/hir.bn:53:5","compiler/src/check/hir.bn:188:5","compiler/src/check/hir.bn:187:5","compiler/src/check/hir.bn:199:5","compiler/src/check/hir.bn:203:5","compiler/src/check/hir.bn:207:5","compiler/src/check/hir.bn:211:5","compiler/src/check/hir.bn:215:5","compiler/src/check/hir.bn:219:5","compiler/src/check/hir.bn:223:5","compiler/src/check/hir.bn:227:5","compiler/src/check/hir.bn:231:5","compiler/src/check/hir.bn:235:5","compiler/src/check/hir.bn:239:5","compiler/src/check/hir.bn:245:5","compiler/src/check/types.bn:10:5","compiler/src/check/types.bn:14:5","compiler/src/check/types.bn:25:16","compiler/src/check/types.bn:19:5","compiler/src/check/types.bn:81:19","compiler/src/check/types.bn:75:1","compiler/src/check/types.bn:87:5","compiler/src/check/types.bn:137:5","compiler/src/check/types.bn:160:13","compiler/src/check/types.bn:158:5","compiler/src/check/types.bn:213:9","compiler/src/check/types.bn:212:5","compiler/src/check/types.bn:225:5","compiler/src/check/types.bn:238:16","compiler/src/check/types.bn:237:5","compiler/src/check/types.bn:241:5","compiler/src/check/types.bn:245:5","compiler/src/check/types.bn:249:5","compiler/src/check/types.bn:253:5","compiler/src/check/types.bn:261:5","compiler/src/check/types.bn:265:5","compiler/src/check/types.bn:269:5","compiler/src/check/types.bn:276:5","compiler/src/check/types.bn:283:5","compiler/src/check/types.bn:292:38","compiler/src/check/types.bn:293:20","compiler/src/check/types.bn:290:5","compiler/src/check/types.bn:301:20","compiler/src/check/types.bn:298:5","compiler/src/check/types.bn:306:5","compiler/src/check/types.bn:311:5","compiler/src/check/types.bn:316:5","compiler/src/check/types.bn:324:5","compiler/src/check/types.bn:333:29","compiler/src/check/types.bn:329:5","compiler/src/check/types.bn:342:19","compiler/src/check/types.bn:349:13","compiler/src/check/types.bn:353:19","compiler/src/check/types.bn:341:5","compiler/src/check/types.bn:360:19","compiler/src/check/types.bn:367:19","compiler/src/check/types.bn:358:5","compiler/src/check/types.bn:382:29","compiler/src/check/types.bn:389:36","compiler/src/check/types.bn:390:31","compiler/src/check/types.bn:372:5","compiler/src/check/types.bn:394:5","compiler/src/check/types.bn:407:27","compiler/src/check/types.bn:401:5","compiler/src/check/types.bn:416:17","compiler/src/check/types.bn:425:25","compiler/src/check/types.bn:425:54","compiler/src/check/types.bn:415:5","compiler/src/check/structs.bn:23:15","compiler/src/check/structs.bn:25:20","compiler/src/check/structs.bn:19:5","compiler/src/check/structs.bn:34:5","compiler/src/check/structs.bn:62:14","compiler/src/check/structs.bn:49:5","compiler/src/check/structs.bn:78:15","compiler/src/check/structs.bn:81:20","compiler/src/check/structs.bn:84:21","compiler/src/check/structs.bn:77:5","compiler/src/check/structs.bn:96:15","compiler/src/check/structs.bn:105:20","compiler/src/check/structs.bn:116:5","compiler/src/check/expr.bn:448:5","compiler/src/check/expr.bn:453:29","compiler/src/check/expr.bn:453:21","compiler/src/check/expr.bn:443:5","compiler/src/check/structs.bn:95:5","compiler/src/check/structs.bn:130:15","compiler/src/check/structs.bn:125:5","compiler/src/check/structs.bn:143:5","compiler/src/check/structs.bn:145:22","compiler/src/check/structs.bn:138:5","compiler/src/check/structs.bn:154:5","compiler/src/check/structs.bn:155:17","compiler/src/check/structs.bn:152:5","compiler/src/check/structs.bn:167:5","compiler/src/check/structs.bn:168:17","compiler/src/check/structs.bn:163:5","compiler/src/check/structs.bn:176:1","compiler/src/check/structs.bn:194:5","compiler/src/check/structs.bn:195:67","compiler/src/check/structs.bn:195:59","compiler/src/check/structs.bn:189:5","compiler/src/check/structs.bn:217:5","compiler/src/check/structs.bn:218:17","compiler/src/check/structs.bn:207:5","compiler/src/check/structs.bn:227:5","compiler/src/check/structs.bn:247:18","compiler/src/check/structs.bn:248:21","compiler/src/check/structs.bn:249:21","compiler/src/check/structs.bn:251:17","compiler/src/check/structs.bn:252:17","compiler/src/check/structs.bn:244:1","compiler/src/check/structs.bn:263:18","compiler/src/check/structs.bn:264:21","compiler/src/check/structs.bn:265:21","compiler/src/check/structs.bn:269:17","compiler/src/check/structs.bn:270:17","compiler/src/check/structs.bn:260:5","compiler/src/check/structs.bn:277:1","compiler/src/check/structs.bn:285:5","compiler/src/check/structs.bn:283:1","compiler/src/check/structs.bn:357:29","compiler/src/check/structs.bn:353:5","compiler/src/check/structs.bn:541:15","compiler/src/check/structs.bn:550:17","compiler/src/check/structs.bn:551:42","compiler/src/check/structs.bn:562:25","compiler/src/check/structs.bn:574:26","compiler/src/check/structs.bn:577:35","compiler/src/check/structs.bn:584:27","compiler/src/check/structs.bn:586:13","compiler/src/check/structs.bn:593:12","compiler/src/check/structs.bn:594:29","compiler/src/check/structs.bn:594:39","compiler/src/check/structs.bn:595:13","compiler/src/check/structs.bn:598:17","compiler/src/check/structs.bn:600:17","compiler/src/check/structs.bn:540:1","compiler/src/check/structs.bn:622:13","compiler/src/check/structs.bn:636:5","compiler/src/check/structs.bn:637:17","compiler/src/check/structs.bn:638:36","compiler/src/check/structs.bn:660:9","compiler/src/check/structs.bn:620:5","compiler/src/check/structs.bn:672:5","compiler/src/check/structs.bn:671:1","compiler/src/check/structs.bn:702:15","compiler/src/check/structs.bn:678:5","compiler/src/check/structs.bn:728:1","compiler/src/check/structs.bn:733:15","compiler/src/check/structs.bn:732:1","compiler/src/check/structs.bn:746:31","compiler/src/check/structs.bn:746:67","compiler/src/check/structs.bn:756:15","compiler/src/check/structs.bn:770:9","compiler/src/check/structs.bn:737:5","compiler/src/check/structs.bn:789:38","compiler/src/check/structs.bn:789:75","compiler/src/check/structs.bn:810:23","compiler/src/check/structs.bn:817:18","compiler/src/check/structs.bn:779:5","compiler/src/check/structs.bn:840:5","compiler/src/check/structs.bn:838:1","compiler/src/check/structs.bn:870:5","compiler/src/check/structs.bn:868:1","compiler/src/check/structs.bn:924:13","compiler/src/check/structs.bn:926:33","compiler/src/check/structs.bn:927:21","compiler/src/check/structs.bn:876:1","compiler/src/check/structs.bn:969:14","compiler/src/check/structs.bn:970:14","compiler/src/check/structs.bn:988:5","compiler/src/check/structs.bn:994:13","compiler/src/check/structs.bn:965:1","compiler/src/check/calls.bn:16:5","compiler/src/check/calls.bn:25:34","compiler/src/check/calls.bn:31:20","compiler/src/check/calls.bn:44:13","compiler/src/check/calls.bn:45:32","compiler/src/check/calls.bn:45:48","compiler/src/check/calls.bn:45:41","compiler/src/check/calls.bn:47:23","compiler/src/check/calls.bn:20:5","compiler/src/check/calls.bn:65:13","compiler/src/check/calls.bn:56:1","compiler/src/check/calls.bn:73:16","compiler/src/check/calls.bn:75:5","compiler/src/check/calls.bn:72:5","compiler/src/check/calls.bn:94:16","compiler/src/check/calls.bn:99:5","compiler/src/check/calls.bn:91:5","compiler/src/check/calls.bn:132:16","compiler/src/check/calls.bn:137:13","compiler/src/check/calls.bn:128:5","compiler/src/check/calls.bn:152:9","compiler/src/check/calls.bn:144:5","compiler/src/check/calls.bn:165:5","compiler/src/check/calls.bn:197:9","compiler/src/check/calls.bn:181:5","compiler/src/check/calls.bn:208:13","compiler/src/check/calls.bn:220:5","compiler/src/check/calls.bn:506:5","compiler/src/check/calls.bn:505:1","compiler/src/check/calls.bn:232:5","compiler/src/check/calls.bn:240:22","compiler/src/check/calls.bn:243:25","compiler/src/check/calls.bn:244:43","compiler/src/check/calls.bn:246:29","compiler/src/check/calls.bn:247:29","compiler/src/check/calls.bn:257:13","compiler/src/check/calls.bn:258:61","compiler/src/check/calls.bn:262:21","compiler/src/check/calls.bn:263:31","compiler/src/check/calls.bn:276:13","compiler/src/check/calls.bn:280:31","compiler/src/check/calls.bn:280:15","compiler/src/check/calls.bn:286:18","compiler/src/check/calls.bn:287:21","compiler/src/check/calls.bn:289:49","compiler/src/check/calls.bn:291:43","compiler/src/check/calls.bn:291:66","compiler/src/check/calls.bn:207:1","compiler/src/check/calls.bn:297:1","compiler/src/check/calls.bn:336:21","compiler/src/check/calls.bn:342:28","compiler/src/check/calls.bn:343:42","compiler/src/check/calls.bn:348:38","compiler/src/check/calls.bn:348:65","compiler/src/check/calls.bn:353:38","compiler/src/check/calls.bn:399:37","compiler/src/check/calls.bn:423:5","compiler/src/check/calls.bn:304:5","compiler/src/check/calls.bn:429:5","compiler/src/check/calls.bn:445:5","compiler/src/check/calls.bn:437:1","compiler/src/check/calls.bn:460:15","compiler/src/check/calls.bn:477:17","compiler/src/check/calls.bn:480:33","compiler/src/check/calls.bn:451:5","compiler/src/check/calls.bn:496:5","compiler/src/check/calls.bn:524:23","compiler/src/check/calls.bn:530:31","compiler/src/check/calls.bn:541:17","compiler/src/check/calls.bn:544:17","compiler/src/check/calls.bn:564:19","compiler/src/check/calls.bn:579:27","compiler/src/check/calls.bn:587:13","compiler/src/check/calls.bn:588:29","compiler/src/check/calls.bn:589:17","compiler/src/check/calls.bn:604:17","compiler/src/check/calls.bn:617:38","compiler/src/check/calls.bn:702:9","compiler/src/check/calls.bn:703:33","compiler/src/check/calls.bn:701:5","compiler/src/check/calls.bn:623:69","compiler/src/check/calls.bn:630:21","compiler/src/check/calls.bn:631:9","compiler/src/check/calls.bn:660:28","compiler/src/check/calls.bn:666:39","compiler/src/check/calls.bn:667:22","compiler/src/check/calls.bn:511:5","compiler/src/check/calls.bn:688:5","compiler/src/check/calls.bn:683:1","compiler/src/check/calls.bn:714:5","compiler/src/check/calls.bn:721:9","compiler/src/check/calls.bn:735:15","compiler/src/check/calls.bn:737:5","compiler/src/check/calls.bn:762:9","compiler/src/check/calls.bn:707:5","compiler/src/check/calls.bn:770:1","compiler/src/check/calls.bn:787:22","compiler/src/check/calls.bn:789:21","compiler/src/check/calls.bn:790:38","compiler/src/check/calls.bn:798:13","compiler/src/check/calls.bn:810:23","compiler/src/check/calls.bn:813:35","compiler/src/check/calls.bn:814:42","compiler/src/check/calls.bn:814:49","compiler/src/check/calls.bn:826:13","compiler/src/check/calls.bn:829:13","compiler/src/check/calls.bn:851:19","compiler/src/check/calls.bn:855:30","compiler/src/check/calls.bn:857:78","compiler/src/check/calls.bn:857:99","compiler/src/check/calls.bn:863:44","compiler/src/check/calls.bn:874:9","compiler/src/check/calls.bn:774:5","compiler/src/check/calls.bn:925:5","compiler/src/check/closures.bn:15:5","compiler/src/check/closures.bn:14:1","compiler/src/check/closures.bn:21:5","compiler/src/check/closures.bn:20:1","compiler/src/check/closures.bn:76:38","compiler/src/check/closures.bn:89:9","compiler/src/check/closures.bn:97:9","compiler/src/check/closures.bn:98:13","compiler/src/check/closures.bn:26:1","compiler/src/check/closures.bn:119:9","compiler/src/check/closures.bn:178:9","compiler/src/check/closures.bn:182:9","compiler/src/check/closures.bn:187:38","compiler/src/check/closures.bn:195:9","compiler/src/check/closures.bn:196:13","compiler/src/check/closures.bn:112:1","compiler/src/check/closures.bn:227:5","compiler/src/check/closures.bn:223:5","compiler/src/check/closures.bn:238:5","compiler/src/check/closures.bn:248:5","compiler/src/check/closures.bn:246:1","compiler/src/check/closures.bn:256:5","compiler/src/check/closures.bn:254:1","compiler/src/check/closures.bn:300:17","compiler/src/check/closures.bn:285:1","compiler/src/check/closures.bn:322:1","compiler/src/check/closures.bn:394:14","compiler/src/check/closures.bn:386:5","compiler/src/check/closures.bn:403:48","compiler/src/check/closures.bn:408:12","compiler/src/check/closures.bn:399:5","compiler/src/check/closures.bn:412:13","compiler/src/check/closures.bn:411:5","compiler/src/check/closures.bn:424:5","compiler/src/check/closures.bn:425:9","compiler/src/check/closures.bn:425:33","compiler/src/check/closures.bn:419:5","compiler/src/check/closures.bn:436:5","compiler/src/check/closures.bn:430:5","compiler/src/check/closures.bn:446:20","compiler/src/check/closures.bn:457:32","compiler/src/check/closures.bn:458:25","compiler/src/check/closures.bn:483:46","compiler/src/check/closures.bn:442:5","compiler/src/check/closures.bn:492:5","compiler/src/check/closures.bn:530:9","compiler/src/check/closures.bn:545:5","compiler/src/check/closures.bn:512:5","compiler/src/check/expr.bn:34:30","compiler/src/check/expr.bn:32:5","compiler/src/check/expr.bn:37:1","compiler/src/check/expr.bn:45:5","compiler/src/check/expr.bn:53:5","compiler/src/check/expr.bn:68:5","compiler/src/check/expr.bn:61:5","compiler/src/check/expr.bn:78:28","compiler/src/check/expr.bn:80:34","compiler/src/check/expr.bn:82:32","compiler/src/check/expr.bn:82:43","compiler/src/check/expr.bn:82:67","compiler/src/check/expr.bn:75:5","compiler/src/check/expr.bn:88:1","compiler/src/check/expr.bn:100:36","compiler/src/check/expr.bn:116:18","compiler/src/check/expr.bn:121:39","compiler/src/check/expr.bn:121:73","compiler/src/check/expr.bn:124:18","compiler/src/check/expr.bn:125:18","compiler/src/check/expr.bn:131:47","compiler/src/check/expr.bn:131:81","compiler/src/check/expr.bn:136:40","compiler/src/check/expr.bn:136:74","compiler/src/check/expr.bn:97:1","compiler/src/check/expr.bn:141:5","compiler/src/check/expr.bn:146:5","compiler/src/check/expr.bn:239:13","compiler/src/check/expr.bn:183:5","compiler/src/check/expr.bn:254:14","compiler/src/check/expr.bn:255:14","compiler/src/check/expr.bn:259:5","compiler/src/check/expr.bn:267:9","compiler/src/check/expr.bn:268:34","compiler/src/check/expr.bn:278:5","compiler/src/check/expr.bn:280:63","compiler/src/check/expr.bn:253:1","compiler/src/check/expr.bn:291:5","compiler/src/check/expr.bn:307:14","compiler/src/check/expr.bn:312:110","compiler/src/check/expr.bn:320:146","compiler/src/check/expr.bn:306:1","compiler/src/check/expr.bn:332:25","compiler/src/check/expr.bn:332:44","compiler/src/check/expr.bn:326:5","compiler/src/check/expr.bn:343:5","compiler/src/check/expr.bn:351:5","compiler/src/check/expr.bn:359:5","compiler/src/check/expr.bn:397:5","compiler/src/check/expr.bn:406:20","compiler/src/check/expr.bn:405:5","compiler/src/check/expr.bn:415:5","compiler/src/check/expr.bn:438:26","compiler/src/check/expr.bn:438:16","compiler/src/check/expr.bn:440:12","compiler/src/check/expr.bn:436:5","compiler/src/check/expr.bn:465:15","compiler/src/check/expr.bn:473:28","compiler/src/check/expr.bn:464:5","compiler/src/check/expr.bn:480:5","compiler/src/check/expr.bn:501:5","compiler/src/check/expr.bn:502:45","compiler/src/check/expr.bn:499:1","compiler/src/check/expr.bn:507:5","compiler/src/check/expr.bn:533:38","compiler/src/check/expr.bn:554:9","compiler/src/check/expr.bn:516:1","compiler/src/check/expr.bn:693:25","compiler/src/check/expr.bn:672:1","compiler/src/check/expr.bn:708:1","compiler/src/check/expr.bn:739:1","compiler/src/check/expr.bn:765:17","compiler/src/check/expr.bn:766:17","compiler/src/check/expr.bn:768:13","compiler/src/check/expr.bn:760:1","compiler/src/check/expr.bn:792:20","compiler/src/check/expr.bn:779:5","compiler/src/check/expr.bn:799:18","compiler/src/check/expr.bn:817:36","compiler/src/check/expr.bn:819:38","compiler/src/check/expr.bn:821:38","compiler/src/check/expr.bn:821:27","compiler/src/check/expr.bn:823:68","compiler/src/check/expr.bn:826:48","compiler/src/check/expr.bn:826:56","compiler/src/check/expr.bn:826:64","compiler/src/check/expr.bn:834:21","compiler/src/check/expr.bn:837:38","compiler/src/check/expr.bn:837:45","compiler/src/check/expr.bn:844:18","compiler/src/check/expr.bn:847:27","compiler/src/check/expr.bn:863:25","compiler/src/check/expr.bn:865:13","compiler/src/check/expr.bn:898:13","compiler/src/check/expr.bn:899:17","compiler/src/check/expr.bn:906:23","compiler/src/check/expr.bn:906:9","compiler/src/check/expr.bn:909:9","compiler/src/check/expr.bn:910:27","compiler/src/check/expr.bn:910:13","compiler/src/check/expr.bn:911:25","compiler/src/check/expr.bn:917:9","compiler/src/check/expr.bn:795:5","compiler/src/check/expr.bn:930:1","compiler/src/check/expr.bn:959:12","compiler/src/check/expr.bn:934:1","compiler/src/check/expr.bn:962:5","compiler/src/check/expr.bn:1083:1","compiler/src/check/expr.bn:1149:33","compiler/src/check/expr.bn:1152:33","compiler/src/check/expr.bn:1155:33","compiler/src/check/expr.bn:1158:33","compiler/src/check/expr.bn:1161:33","compiler/src/check/expr.bn:1163:29","compiler/src/check/expr.bn:1109:1","compiler/src/check/expr.bn:1255:48","compiler/src/check/expr.bn:1255:67","compiler/src/check/expr.bn:1203:1","compiler/src/check/expr.bn:1268:12","compiler/src/check/expr.bn:1271:19","compiler/src/check/expr.bn:1271:17","compiler/src/check/expr.bn:1271:29","compiler/src/check/expr.bn:1279:9","compiler/src/check/expr.bn:1264:5","compiler/src/check/expr.bn:1284:1","compiler/src/check/expr.bn:1288:5","compiler/src/check/expr.bn:1352:5","compiler/src/check/expr.bn:1382:1","compiler/src/check/expr.bn:1391:1","compiler/src/check/expr.bn:1405:22","compiler/src/check/expr.bn:1421:40","compiler/src/check/expr.bn:1425:40","compiler/src/check/expr.bn:1427:42","compiler/src/check/expr.bn:1428:45","compiler/src/check/expr.bn:1428:34","compiler/src/check/expr.bn:1430:43","compiler/src/check/expr.bn:1430:51","compiler/src/check/expr.bn:1430:58","compiler/src/check/expr.bn:1441:22","compiler/src/check/expr.bn:1467:27","compiler/src/check/expr.bn:1486:23","compiler/src/check/expr.bn:1490:34","compiler/src/check/expr.bn:1501:54","compiler/src/check/expr.bn:1503:44","compiler/src/check/expr.bn:1398:5","compiler/src/check/expr.bn:1548:23","compiler/src/check/expr.bn:1549:23","compiler/src/check/expr.bn:1549:13","compiler/src/check/expr.bn:1552:29","compiler/src/check/expr.bn:1552:36","compiler/src/check/expr.bn:1546:1","compiler/src/check/expr.bn:1557:5","compiler/src/check/expr.bn:1569:1","compiler/src/check/expr.bn:1591:17","compiler/src/check/expr.bn:1600:69","compiler/src/check/expr.bn:1580:1","compiler/src/check/expr.bn:1617:30","compiler/src/check/expr.bn:1607:5","compiler/src/check/expr.bn:1664:21","compiler/src/check/expr.bn:1664:51","compiler/src/check/expr.bn:1664:81","compiler/src/check/expr.bn:1667:35","compiler/src/check/expr.bn:1644:1","compiler/src/check/expr.bn:1671:1","compiler/src/check/expr.bn:1683:1","compiler/src/check/expr.bn:1700:28","compiler/src/check/expr.bn:1722:30","compiler/src/check/expr.bn:1695:1","compiler/src/check/expr.bn:1730:5","compiler/src/check/expr.bn:1740:5","compiler/src/check/expr.bn:1750:17","compiler/src/check/expr.bn:1738:1","compiler/src/check/expr.bn:1766:5","compiler/src/check/expr.bn:1763:5","compiler/src/check/expr.bn:1810:35","compiler/src/check/expr.bn:1810:29","compiler/src/check/expr.bn:1810:67","compiler/src/check/expr.bn:1810:94","compiler/src/check/expr.bn:1817:13","compiler/src/check/expr.bn:1819:13","compiler/src/check/expr.bn:1823:9","compiler/src/check/expr.bn:1825:25","compiler/src/check/expr.bn:1807:1","compiler/src/check/expr.bn:1837:5","compiler/src/check/expr.bn:1841:5","compiler/src/check/expr.bn:1844:5","compiler/src/check/expr.bn:1846:20","compiler/src/check/expr.bn:1830:5","compiler/src/check/expr.bn:1852:5","compiler/src/check/expr.bn:1860:14","compiler/src/check/expr.bn:1866:5","compiler/src/check/expr.bn:1867:18","compiler/src/check/expr.bn:1856:5","compiler/src/check/expr.bn:1890:9","compiler/src/check/expr.bn:1899:5","compiler/src/check/expr.bn:1902:13","compiler/src/check/expr.bn:1916:17","compiler/src/check/expr.bn:1918:27","compiler/src/check/expr.bn:1936:9","compiler/src/check/expr.bn:1942:22","compiler/src/check/expr.bn:1946:30","compiler/src/check/expr.bn:1946:48","compiler/src/check/expr.bn:1875:1","compiler/src/check/expr.bn:1953:1","compiler/src/check/expr.bn:1971:5","compiler/src/check/expr.bn:1974:5","compiler/src/check/expr.bn:1976:23","compiler/src/check/expr.bn:1976:9","compiler/src/check/expr.bn:1977:21","compiler/src/check/expr.bn:1983:22","compiler/src/check/expr.bn:1984:25","compiler/src/check/expr.bn:1985:25","compiler/src/check/expr.bn:1987:21","compiler/src/check/expr.bn:1988:21","compiler/src/check/expr.bn:1992:9","compiler/src/check/expr.bn:1967:1","compiler/src/check/expr.bn:2003:5","compiler/src/check/expr.bn:2031:32","compiler/src/check/expr.bn:2032:21","compiler/src/check/expr.bn:2034:13","compiler/src/check/expr.bn:2047:13","compiler/src/check/expr.bn:2054:13","compiler/src/check/expr.bn:2062:13","compiler/src/check/expr.bn:2073:5","compiler/src/check/expr.bn:2077:5","compiler/src/check/expr.bn:2082:19","compiler/src/check/expr.bn:2088:37","compiler/src/check/expr.bn:2093:22","compiler/src/check/expr.bn:2094:22","compiler/src/check/expr.bn:2106:35","compiler/src/check/expr.bn:2106:19","compiler/src/check/expr.bn:2108:9","compiler/src/check/expr.bn:2112:37","compiler/src/check/expr.bn:2113:13","compiler/src/check/expr.bn:2113:33","compiler/src/check/expr.bn:2113:40","compiler/src/check/expr.bn:2113:63","compiler/src/check/expr.bn:2116:9","compiler/src/check/expr.bn:2128:17","compiler/src/check/expr.bn:2129:17","compiler/src/check/expr.bn:2130:23","compiler/src/check/expr.bn:2152:13","compiler/src/check/expr.bn:2001:1","compiler/src/check/expr.bn:2159:15","compiler/src/check/expr.bn:2161:5","compiler/src/check/expr.bn:2164:5","compiler/src/check/expr.bn:2169:30","compiler/src/check/expr.bn:2170:13","compiler/src/check/expr.bn:2170:42","compiler/src/check/expr.bn:2173:13","compiler/src/check/expr.bn:2189:17","compiler/src/check/expr.bn:2194:17","compiler/src/check/expr.bn:2158:1","compiler/src/check/expr.bn:2226:5","compiler/src/check/expr.bn:2223:5","compiler/src/check/expr.bn:2237:13","compiler/src/check/expr.bn:2250:5","compiler/src/check/expr.bn:2252:13","compiler/src/check/expr.bn:2256:5","compiler/src/check/expr.bn:2270:17","compiler/src/check/expr.bn:2272:17","compiler/src/check/expr.bn:2287:9","compiler/src/check/expr.bn:2298:9","compiler/src/check/expr.bn:2306:29","compiler/src/check/expr.bn:2306:44","compiler/src/check/expr.bn:2307:56","compiler/src/check/expr.bn:2307:71","compiler/src/check/expr.bn:2232:1","compiler/src/check/expr.bn:2312:5","compiler/src/check/expr.bn:2353:30","compiler/src/check/expr.bn:2362:21","compiler/src/check/expr.bn:2345:5","compiler/src/check/expr.bn:2380:5","compiler/src/check/expr.bn:2381:19","compiler/src/check/expr.bn:2373:1","compiler/src/check/expr.bn:2402:12","compiler/src/check/expr.bn:2397:1","compiler/src/check/expr.bn:2441:34","compiler/src/check/expr.bn:2442:37","compiler/src/check/expr.bn:2443:55","compiler/src/check/expr.bn:2449:54","compiler/src/check/expr.bn:2450:87","compiler/src/check/expr.bn:2451:33","compiler/src/check/expr.bn:2452:72","compiler/src/check/expr.bn:2409:1","compiler/src/check/expr.bn:2476:33","compiler/src/check/expr.bn:2476:27","compiler/src/check/expr.bn:2479:79","compiler/src/check/expr.bn:2483:21","compiler/src/check/expr.bn:2485:36","compiler/src/check/expr.bn:2471:5","compiler/src/check/expr.bn:2495:5","compiler/src/check/expr.bn:2499:1","compiler/src/check/debug.bn:26:9","compiler/src/check/debug.bn:29:23","compiler/src/check/debug.bn:29:13","compiler/src/check/debug.bn:39:17","compiler/src/check/debug.bn:41:24","compiler/src/check/debug.bn:44:38","compiler/src/check/debug.bn:67:12","compiler/src/check/debug.bn:20:1","compiler/src/check/debug.bn:72:41","compiler/src/check/debug.bn:70:1","compiler/src/check/debug.bn:80:13","compiler/src/check/debug.bn:76:1","compiler/src/check/debug.bn:84:5","compiler/src/check/debug.bn:94:5","compiler/src/check/debug.bn:101:1","compiler/src/check/debug.bn:115:13","compiler/src/check/debug.bn:117:18","compiler/src/check/debug.bn:118:9","compiler/src/check/debug.bn:126:9","compiler/src/check/debug.bn:130:20","compiler/src/check/debug.bn:134:44","compiler/src/check/debug.bn:140:21","compiler/src/check/debug.bn:110:1","compiler/src/check/debug.bn:158:13","compiler/src/check/debug.bn:161:21","compiler/src/check/debug.bn:163:59","compiler/src/check/debug.bn:153:5","compiler/src/check/debug.bn:174:5","compiler/src/check/debug.bn:168:5","compiler/src/check/generics.bn:10:5","compiler/src/check/generics.bn:20:13","compiler/src/check/generics.bn:27:5","compiler/src/check/generics.bn:32:17","compiler/src/check/generics.bn:32:41","compiler/src/check/generics.bn:36:5","compiler/src/check/generics.bn:47:31","compiler/src/check/generics.bn:52:9","compiler/src/check/generics.bn:54:5","compiler/src/check/generics.bn:55:45","compiler/src/check/generics.bn:19:5","compiler/src/check/generics.bn:60:1","compiler/src/check/generics.bn:91:9","compiler/src/check/generics.bn:92:29","compiler/src/check/generics.bn:94:19","compiler/src/check/generics.bn:94:9","compiler/src/check/generics.bn:95:29","compiler/src/check/generics.bn:99:5","compiler/src/check/generics.bn:105:26","compiler/src/check/generics.bn:108:26","compiler/src/check/generics.bn:108:35","compiler/src/check/generics.bn:119:22","compiler/src/check/generics.bn:121:22","compiler/src/check/generics.bn:124:26","compiler/src/check/generics.bn:126:26","compiler/src/check/generics.bn:130:18","compiler/src/check/generics.bn:131:18","compiler/src/check/generics.bn:87:1","compiler/src/check/generics.bn:169:26","compiler/src/check/generics.bn:169:40","compiler/src/check/generics.bn:135:1","compiler/src/check/generics.bn:189:5","compiler/src/check/generics.bn:194:5","compiler/src/check/generics.bn:179:1","compiler/src/check/generics.bn:204:5","compiler/src/check/generics.bn:202:1","compiler/src/check/generics.bn:212:5","compiler/src/check/generics.bn:210:1","compiler/src/check/generics.bn:227:5","compiler/src/check/generics.bn:226:1","compiler/src/check/generics.bn:237:5","compiler/src/check/generics.bn:235:1","compiler/src/check/generics.bn:255:13","compiler/src/check/generics.bn:256:9","compiler/src/check/generics.bn:244:5","compiler/src/check/generics.bn:262:16","compiler/src/check/generics.bn:264:5","compiler/src/check/generics.bn:269:25","compiler/src/check/generics.bn:272:22","compiler/src/check/generics.bn:276:13","compiler/src/check/generics.bn:279:29","compiler/src/check/generics.bn:279:17","compiler/src/check/generics.bn:281:33","compiler/src/check/generics.bn:289:34","compiler/src/check/generics.bn:291:9","compiler/src/check/generics.bn:261:5","compiler/src/check/generics.bn:317:13","compiler/src/check/generics.bn:318:41","compiler/src/check/generics.bn:320:5","compiler/src/check/generics.bn:308:1","compiler/src/check/generics.bn:334:1","compiler/src/check/generics.bn:346:1","compiler/src/check/generics.bn:374:22","compiler/src/check/generics.bn:377:18","compiler/src/check/generics.bn:380:33","compiler/src/check/generics.bn:356:5","compiler/src/check/generics.bn:399:5","compiler/src/check/generics.bn:400:9","compiler/src/check/generics.bn:410:5","compiler/src/check/generics.bn:415:9","compiler/src/check/generics.bn:424:9","compiler/src/check/generics.bn:388:5","compiler/src/check/matching.bn:65:1","compiler/src/check/matching.bn:69:1","compiler/src/check/matching.bn:73:1","compiler/src/check/matching.bn:77:1","compiler/src/check/matching.bn:83:13","compiler/src/check/matching.bn:85:17","compiler/src/check/matching.bn:92:9","compiler/src/check/matching.bn:81:1","compiler/src/check/matching.bn:105:5","compiler/src/check/matching.bn:97:5","compiler/src/check/matching.bn:133:13","compiler/src/check/matching.bn:135:17","compiler/src/check/matching.bn:140:9","compiler/src/check/matching.bn:143:5","compiler/src/check/matching.bn:111:5","compiler/src/check/matching.bn:153:5","compiler/src/check/matching.bn:149:1","compiler/src/check/matching.bn:210:17","compiler/src/check/matching.bn:212:9","compiler/src/check/matching.bn:221:13","compiler/src/check/matching.bn:207:1","compiler/src/check/matching.bn:230:1","compiler/src/check/matching.bn:248:5","compiler/src/check/matching.bn:247:1","compiler/src/check/matching.bn:256:1","compiler/src/check/matching.bn:275:39","compiler/src/check/matching.bn:273:1","compiler/src/check/matching.bn:296:5","compiler/src/check/matching.bn:308:9","compiler/src/check/matching.bn:339:9","compiler/src/check/stmt.bn:272:5","compiler/src/check/stmt.bn:271:5","compiler/src/check/matching.bn:355:9","compiler/src/check/matching.bn:403:13","compiler/src/check/matching.bn:440:58","compiler/src/check/matching.bn:448:13","compiler/src/check/matching.bn:464:27","compiler/src/check/matching.bn:464:22","compiler/src/check/matching.bn:465:21","compiler/src/check/matching.bn:466:39","compiler/src/check/matching.bn:471:18","compiler/src/check/matching.bn:471:13","compiler/src/check/matching.bn:472:17","compiler/src/check/matching.bn:472:13","compiler/src/check/matching.bn:278:1","compiler/src/check/matching.bn:480:5","compiler/src/check/matching.bn:478:1","compiler/src/check/matching.bn:500:21","compiler/src/check/matching.bn:490:1","compiler/src/check/matching.bn:505:1","compiler/src/check/matching.bn:515:1","compiler/src/check/matching.bn:606:13","compiler/src/check/matching.bn:604:1","compiler/src/check/matching.bn:613:1","compiler/src/check/matching.bn:649:5","compiler/src/check/matching.bn:648:1","compiler/src/check/matching.bn:657:1","compiler/src/check/matching.bn:667:13","compiler/src/check/matching.bn:668:15","compiler/src/check/matching.bn:673:5","compiler/src/check/matching.bn:687:13","compiler/src/check/matching.bn:701:13","compiler/src/check/matching.bn:710:21","compiler/src/check/matching.bn:711:21","compiler/src/check/matching.bn:721:21","compiler/src/check/matching.bn:665:1","compiler/src/check/numeric.bn:13:5","compiler/src/check/numeric.bn:22:12","compiler/src/check/numeric.bn:21:5","compiler/src/check/numeric.bn:33:12","compiler/src/check/numeric.bn:36:17","compiler/src/check/numeric.bn:26:5","compiler/src/check/numeric.bn:41:5","compiler/src/check/numeric.bn:46:5","compiler/src/check/numeric.bn:51:8","compiler/src/check/numeric.bn:52:33","compiler/src/check/numeric.bn:50:1","compiler/src/check/numeric.bn:58:8","compiler/src/check/numeric.bn:59:33","compiler/src/check/numeric.bn:61:29","compiler/src/check/numeric.bn:57:1","compiler/src/check/numeric.bn:72:16","compiler/src/check/numeric.bn:73:16","compiler/src/check/numeric.bn:74:13","compiler/src/check/numeric.bn:75:9","compiler/src/check/numeric.bn:75:32","compiler/src/check/numeric.bn:75:26","compiler/src/check/numeric.bn:76:20","compiler/src/check/numeric.bn:76:16","compiler/src/check/numeric.bn:65:5","compiler/src/check/numeric.bn:81:5","compiler/src/check/numeric.bn:95:14","compiler/src/check/numeric.bn:96:14","compiler/src/check/numeric.bn:98:16","compiler/src/check/numeric.bn:98:23","compiler/src/check/numeric.bn:103:12","compiler/src/check/numeric.bn:103:20","compiler/src/check/numeric.bn:89:5","compiler/src/check/numeric.bn:106:5","compiler/src/check/numeric.bn:113:5","compiler/src/check/numeric.bn:127:19","compiler/src/check/numeric.bn:124:5","compiler/src/check/numeric.bn:132:1","compiler/src/check/numeric.bn:136:5","compiler/src/check/numeric.bn:153:5","compiler/src/check/numeric.bn:158:5","compiler/src/check/numeric.bn:167:5","compiler/src/check/numeric.bn:175:5","compiler/src/check/numeric.bn:218:5","compiler/src/check/numeric.bn:238:5","compiler/src/check/numeric.bn:315:13","compiler/src/check/numeric.bn:316:20","compiler/src/check/numeric.bn:317:17","compiler/src/check/numeric.bn:318:24","compiler/src/check/numeric.bn:321:20","compiler/src/check/numeric.bn:322:17","compiler/src/check/numeric.bn:323:24","compiler/src/check/numeric.bn:283:5","compiler/src/check/numeric.bn:346:5","compiler/src/check/numeric.bn:355:1","compiler/src/check/numeric.bn:370:18","compiler/src/check/numeric.bn:365:5","compiler/src/check/numeric.bn:436:12","compiler/src/check/numeric.bn:432:5","compiler/src/check/numeric.bn:443:12","compiler/src/check/numeric.bn:439:5","compiler/src/check/numeric.bn:450:12","compiler/src/check/numeric.bn:446:1","compiler/src/check/numeric.bn:473:16","compiler/src/check/numeric.bn:474:18","compiler/src/check/numeric.bn:489:17","compiler/src/check/numeric.bn:491:17","compiler/src/check/numeric.bn:493:17","compiler/src/check/numeric.bn:495:17","compiler/src/check/numeric.bn:497:17","compiler/src/check/numeric.bn:499:17","compiler/src/check/numeric.bn:529:32","compiler/src/check/numeric.bn:453:5","compiler/src/check/numeric.bn:534:5","compiler/src/check/numeric.bn:560:19","compiler/src/check/numeric.bn:554:5","compiler/src/check/numeric.bn:578:30","compiler/src/check/numeric.bn:579:20","compiler/src/check/numeric.bn:580:36","compiler/src/check/numeric.bn:582:48","compiler/src/check/numeric.bn:582:47","compiler/src/check/numeric.bn:582:36","compiler/src/check/numeric.bn:574:5","compiler/src/check/numeric.bn:592:5","compiler/src/check/numeric.bn:610:5","compiler/src/check/wide.bn:10:1","compiler/src/check/wide.bn:15:5","compiler/src/check/wide.bn:14:1","compiler/src/check/wide.bn:23:1","compiler/src/check/wide.bn:31:9","compiler/src/check/wide.bn:31:23","compiler/src/check/wide.bn:31:16","compiler/src/check/wide.bn:28:5","compiler/src/check/wide.bn:36:5","compiler/src/check/wide.bn:44:5","compiler/src/check/wide.bn:51:13","compiler/src/check/wide.bn:51:21","compiler/src/check/wide.bn:52:17","compiler/src/check/wide.bn:52:24","compiler/src/check/wide.bn:57:9","compiler/src/check/wide.bn:48:1","compiler/src/check/wide.bn:66:17","compiler/src/check/wide.bn:66:24","compiler/src/check/wide.bn:67:9","compiler/src/check/wide.bn:62:1","compiler/src/check/wide.bn:80:17","compiler/src/check/wide.bn:80:24","compiler/src/check/wide.bn:83:13","compiler/src/check/wide.bn:86:9","compiler/src/check/wide.bn:76:1","compiler/src/check/wide.bn:92:9","compiler/src/check/wide.bn:99:13","compiler/src/check/wide.bn:103:12","compiler/src/check/wide.bn:91:1","compiler/src/check/wide.bn:107:5","compiler/src/check/wide.bn:121:5","compiler/src/check/wide.bn:132:13","compiler/src/check/wide.bn:136:17","compiler/src/check/wide.bn:136:13","compiler/src/check/wide.bn:136:27","compiler/src/check/wide.bn:136:40","compiler/src/check/wide.bn:141:17","compiler/src/check/wide.bn:142:9","compiler/src/check/wide.bn:146:13","compiler/src/check/wide.bn:126:5","compiler/src/check/wide.bn:162:18","compiler/src/check/wide.bn:162:17","compiler/src/check/wide.bn:163:9","compiler/src/check/wide.bn:158:1","compiler/src/check/wide.bn:170:15","compiler/src/check/wide.bn:170:13","compiler/src/check/wide.bn:170:28","compiler/src/check/wide.bn:170:12","compiler/src/check/wide.bn:169:1","compiler/src/check/wide.bn:179:9","compiler/src/check/wide.bn:179:16","compiler/src/check/wide.bn:182:15","compiler/src/check/wide.bn:182:13","compiler/src/check/wide.bn:182:29","compiler/src/check/wide.bn:182:27","compiler/src/check/wide.bn:182:47","compiler/src/check/wide.bn:182:41","compiler/src/check/wide.bn:184:9","compiler/src/check/wide.bn:173:1","compiler/src/check/wide.bn:193:5","compiler/src/check/wide.bn:197:5","compiler/src/check/wide.bn:210:16","compiler/src/check/wide.bn:201:5","compiler/src/check/wide.bn:215:5","compiler/src/check/wide.bn:223:18","compiler/src/check/wide.bn:223:32","compiler/src/check/wide.bn:223:17","compiler/src/check/wide.bn:223:13","compiler/src/check/wide.bn:220:5","compiler/src/check/wide.bn:232:5","compiler/src/check/wide.bn:243:5","compiler/src/check/wide.bn:247:21","compiler/src/check/wide.bn:236:5","compiler/src/check/wide.bn:257:12","compiler/src/check/wide.bn:256:5","compiler/src/check/wide.bn:263:7","compiler/src/check/wide.bn:263:5","compiler/src/check/wide.bn:263:25","compiler/src/check/wide.bn:263:20","compiler/src/check/wide.bn:261:5","compiler/src/check/stmt.bn:26:1","compiler/src/check/stmt.bn:31:1","compiler/src/check/stmt.bn:40:1","compiler/src/check/stmt.bn:62:5","compiler/src/check/stmt.bn:61:5","compiler/src/check/stmt.bn:74:5","compiler/src/check/stmt.bn:73:5","compiler/src/check/stmt.bn:83:5","compiler/src/check/stmt.bn:82:1","compiler/src/check/stmt.bn:148:9","compiler/src/check/stmt.bn:156:9","compiler/src/check/stmt.bn:157:13","compiler/src/check/stmt.bn:88:1","compiler/src/check/stmt.bn:169:5","compiler/src/check/stmt.bn:168:1","compiler/src/check/stmt.bn:221:9","compiler/src/check/stmt.bn:225:9","compiler/src/check/stmt.bn:230:9","compiler/src/check/stmt.bn:240:9","compiler/src/check/stmt.bn:241:13","compiler/src/check/stmt.bn:174:1","compiler/src/check/stmt.bn:265:5","compiler/src/check/stmt.bn:263:5","compiler/src/check/stmt.bn:281:5","compiler/src/check/stmt.bn:292:40","compiler/src/check/stmt.bn:293:31","compiler/src/check/stmt.bn:280:1","compiler/src/check/stmt.bn:314:37","compiler/src/check/stmt.bn:315:20","compiler/src/check/stmt.bn:299:5","compiler/src/check/stmt.bn:323:5","compiler/src/check/stmt.bn:321:1","compiler/src/check/stmt.bn:329:5","compiler/src/check/stmt.bn:413:5","compiler/src/check/stmt.bn:422:9","compiler/src/check/stmt.bn:427:39","compiler/src/check/stmt.bn:408:5","compiler/src/check/stmt.bn:433:5","compiler/src/check/stmt.bn:431:1","compiler/src/check/stmt.bn:445:39","compiler/src/check/stmt.bn:443:1","compiler/src/check/stmt.bn:470:62","compiler/src/check/stmt.bn:470:81","compiler/src/check/stmt.bn:518:9","compiler/src/check/stmt.bn:520:9","compiler/src/check/stmt.bn:537:13","compiler/src/check/stmt.bn:561:9","compiler/src/check/stmt.bn:563:9","compiler/src/check/stmt.bn:773:5","compiler/src/check/stmt.bn:774:18","compiler/src/check/stmt.bn:774:9","compiler/src/check/stmt.bn:783:22","compiler/src/check/stmt.bn:783:13","compiler/src/check/stmt.bn:784:13","compiler/src/check/stmt.bn:768:1","compiler/src/check/stmt.bn:448:5","compiler/src/check/stmt.bn:627:13","compiler/src/check/stmt.bn:625:1","compiler/src/check/stmt.bn:638:1","compiler/src/check/stmt.bn:643:1","compiler/src/check/stmt.bn:677:5","compiler/src/check/stmt.bn:694:22","compiler/src/check/stmt.bn:724:13","compiler/src/check/stmt.bn:736:17","compiler/src/check/stmt.bn:739:24","compiler/src/check/stmt.bn:741:21","compiler/src/check/stmt.bn:742:69","compiler/src/check/stmt.bn:742:90","compiler/src/check/stmt.bn:745:13","compiler/src/check/stmt.bn:670:1","compiler/src/check/stmt.bn:760:5","compiler/src/check/stmt.bn:759:1","compiler/src/check/stmt.bn:795:5","compiler/src/check/stmt.bn:797:5","compiler/src/check/stmt.bn:799:67","compiler/src/check/stmt.bn:789:1","compiler/src/check/stmt.bn:825:29","compiler/src/check/stmt.bn:827:40","compiler/src/check/stmt.bn:832:45","compiler/src/check/stmt.bn:832:61","compiler/src/check/stmt.bn:833:25","compiler/src/check/stmt.bn:835:89","compiler/src/check/stmt.bn:841:85","compiler/src/check/stmt.bn:804:1","compiler/src/check/stmt.bn:917:17","compiler/src/check/stmt.bn:921:17","compiler/src/check/stmt.bn:923:21","compiler/src/check/stmt.bn:925:38","compiler/src/check/stmt.bn:927:32","compiler/src/check/stmt.bn:934:27","compiler/src/check/stmt.bn:934:16","compiler/src/check/stmt.bn:867:1","compiler/src/check/stmt.bn:951:1","compiler/src/check/stmt.bn:987:9","compiler/src/check/stmt.bn:992:38","compiler/src/check/stmt.bn:992:23","compiler/src/check/stmt.bn:995:9","compiler/src/check/stmt.bn:998:9","compiler/src/check/stmt.bn:1048:45","compiler/src/check/stmt.bn:1095:9","compiler/src/check/stmt.bn:1100:9","compiler/src/check/stmt.bn:1107:9","compiler/src/check/stmt.bn:955:1","compiler/src/check/stmt.bn:1128:36","compiler/src/check/stmt.bn:1116:1","compiler/src/check/asm.bn:37:6","compiler/src/check/asm.bn:44:23","compiler/src/check/asm.bn:47:24","compiler/src/check/asm.bn:51:13","compiler/src/check/asm.bn:51:26","compiler/src/check/asm.bn:54:9","compiler/src/check/asm.bn:41:6","compiler/src/check/asm.bn:59:6","compiler/src/check/asm.bn:68:26","compiler/src/check/asm.bn:68:43","compiler/src/check/asm.bn:68:41","compiler/src/check/asm.bn:66:6","compiler/src/check/asm.bn:72:5","compiler/src/check/asm.bn:89:5","compiler/src/check/asm.bn:102:28","compiler/src/check/asm.bn:103:13","compiler/src/check/asm.bn:107:17","compiler/src/check/asm.bn:113:35","compiler/src/check/asm.bn:114:13","compiler/src/check/asm.bn:117:35","compiler/src/check/asm.bn:117:33","compiler/src/check/asm.bn:118:13","compiler/src/check/asm.bn:122:38","compiler/src/check/asm.bn:123:17","compiler/src/check/asm.bn:127:37","compiler/src/check/asm.bn:128:17","compiler/src/check/asm.bn:132:64","compiler/src/check/asm.bn:137:17","compiler/src/check/asm.bn:140:5","compiler/src/check/asm.bn:151:5","compiler/src/check/asm.bn:196:21","compiler/src/check/asm.bn:197:69","compiler/src/check/asm.bn:198:21","compiler/src/check/asm.bn:200:25","compiler/src/check/asm.bn:200:17","compiler/src/check/asm.bn:200:33","compiler/src/check/asm.bn:94:5","compiler/src/check/asm.bn:227:20","compiler/src/check/asm.bn:218:6","compiler/src/check/asm.bn:243:55","compiler/src/check/asm.bn:262:24","compiler/src/check/asm.bn:262:17","compiler/src/check/asm.bn:233:6","compiler/src/check/asm.bn:273:5","compiler/src/check/asm.bn:274:34","compiler/src/check/asm.bn:274:56","compiler/src/check/asm.bn:280:5","compiler/src/check/asm.bn:282:44","compiler/src/check/asm.bn:282:62","compiler/src/check/asm.bn:271:6","compiler/src/check/asm.bn:292:67","compiler/src/check/asm.bn:299:5","compiler/src/check/asm.bn:316:20","compiler/src/check/asm.bn:319:9","compiler/src/check/asm.bn:320:17","compiler/src/check/asm.bn:321:70","compiler/src/check/asm.bn:323:39","compiler/src/check/asm.bn:323:62","compiler/src/check/asm.bn:325:18","compiler/src/check/asm.bn:291:5","compiler/src/check/asm.bn:353:5","compiler/src/check/asm.bn:359:21","compiler/src/check/asm.bn:361:34","compiler/src/check/asm.bn:361:43","compiler/src/check/asm.bn:352:5","compiler/src/check/nullsafe.bn:20:12","compiler/src/check/nullsafe.bn:20:5","compiler/src/check/nullsafe.bn:15:1","compiler/src/check/nullsafe.bn:27:1","compiler/src/check/nullsafe.bn:37:49","compiler/src/check/nullsafe.bn:37:73","compiler/src/check/nullsafe.bn:31:1","compiler/src/check/nullsafe.bn:40:1","compiler/src/check/nullsafe.bn:57:13","compiler/src/check/nullsafe.bn:46:5","compiler/src/check/nullsafe.bn:101:1","compiler/src/check/nullsafe.bn:140:44","compiler/src/check/nullsafe.bn:140:56","compiler/src/check/nullsafe.bn:106:5","compiler/src/check/nullsafe.bn:152:5","compiler/src/doc/comment.bn:32:5","compiler/src/doc/comment.bn:51:5","compiler/src/doc/comment.bn:50:5","compiler/src/doc/comment.bn:59:6","compiler/src/doc/comment.bn:77:37","compiler/src/doc/comment.bn:80:5","compiler/src/doc/comment.bn:84:40","compiler/src/doc/comment.bn:85:9","compiler/src/doc/comment.bn:88:39","compiler/src/doc/comment.bn:88:33","compiler/src/doc/comment.bn:89:9","compiler/src/doc/comment.bn:71:5","compiler/src/doc/comment.bn:95:12","compiler/src/doc/comment.bn:94:6","compiler/src/doc/comment.bn:100:5","compiler/src/doc/comment.bn:112:5","compiler/src/doc/comment.bn:120:33","compiler/src/doc/comment.bn:120:29","compiler/src/doc/comment.bn:121:9","compiler/src/doc/comment.bn:98:6","compiler/src/doc/comment.bn:131:17","compiler/src/doc/comment.bn:137:13","compiler/src/doc/comment.bn:144:13","compiler/src/doc/comment.bn:145:60","compiler/src/doc/comment.bn:146:27","compiler/src/doc/comment.bn:147:17","compiler/src/doc/comment.bn:149:13","compiler/src/doc/comment.bn:153:50","compiler/src/doc/comment.bn:153:77","compiler/src/doc/comment.bn:154:27","compiler/src/doc/comment.bn:155:17","compiler/src/doc/comment.bn:164:45","compiler/src/doc/comment.bn:165:35","compiler/src/doc/comment.bn:169:27","compiler/src/doc/comment.bn:169:21","compiler/src/doc/comment.bn:169:51","compiler/src/doc/comment.bn:169:45","compiler/src/doc/comment.bn:171:17","compiler/src/doc/comment.bn:176:13","compiler/src/doc/comment.bn:126:6","compiler/src/doc/comment.bn:189:5","compiler/src/doc/comment.bn:193:17","compiler/src/doc/comment.bn:197:13","compiler/src/doc/comment.bn:199:21","compiler/src/doc/comment.bn:203:47","compiler/src/doc/comment.bn:203:82","compiler/src/doc/comment.bn:203:76","compiler/src/doc/comment.bn:204:41","compiler/src/doc/comment.bn:186:5","compiler/src/doc/comment.bn:216:52","compiler/src/doc/comment.bn:217:19","compiler/src/doc/comment.bn:218:9","compiler/src/doc/comment.bn:222:21","compiler/src/doc/comment.bn:228:30","compiler/src/doc/comment.bn:234:41","compiler/src/doc/comment.bn:236:9","compiler/src/doc/comment.bn:238:56","compiler/src/doc/comment.bn:239:23","compiler/src/doc/comment.bn:240:13","compiler/src/doc/comment.bn:243:9","compiler/src/doc/comment.bn:254:99","compiler/src/doc/comment.bn:279:13","compiler/src/doc/comment.bn:284:31","compiler/src/doc/comment.bn:284:24","compiler/src/doc/comment.bn:286:24","compiler/src/doc/comment.bn:286:17","compiler/src/doc/comment.bn:211:5","compiler/src/doc/comment.bn:298:13","compiler/src/doc/comment.bn:300:13","compiler/src/doc/comment.bn:301:25","compiler/src/doc/comment.bn:304:9","compiler/src/doc/comment.bn:307:57","compiler/src/doc/comment.bn:307:51","compiler/src/doc/comment.bn:308:33","compiler/src/doc/comment.bn:313:30","compiler/src/doc/comment.bn:313:24","compiler/src/doc/comment.bn:319:23","compiler/src/doc/comment.bn:319:17","compiler/src/doc/comment.bn:320:9","compiler/src/doc/comment.bn:325:21","compiler/src/doc/comment.bn:327:30","compiler/src/doc/comment.bn:328:17","compiler/src/doc/comment.bn:294:5","compiler/src/doc/comment.bn:347:40","compiler/src/doc/comment.bn:357:15","compiler/src/doc/comment.bn:363:47","compiler/src/doc/comment.bn:363:80","compiler/src/doc/comment.bn:364:13","compiler/src/doc/comment.bn:340:5","compiler/src/doc/comment.bn:386:37","compiler/src/doc/comment.bn:396:36","compiler/src/doc/comment.bn:399:33","compiler/src/doc/comment.bn:377:5","compiler/src/doc/comment.bn:407:5","compiler/src/doc/comment.bn:413:13","compiler/src/doc/comment.bn:423:5","compiler/src/doc/comment.bn:430:5","compiler/src/doc/comment.bn:433:5","compiler/src/doc/comment.bn:437:30","compiler/src/doc/comment.bn:405:5","compiler/src/doc/text.bn:11:33","compiler/src/doc/text.bn:14:5","compiler/src/doc/text.bn:16:38","compiler/src/doc/text.bn:5:5","compiler/src/doc/text.bn:28:50","compiler/src/doc/text.bn:29:9","compiler/src/doc/text.bn:25:5","compiler/src/doc/text.bn:37:47","compiler/src/doc/text.bn:38:9","compiler/src/doc/text.bn:35:5","compiler/src/doc/text.bn:44:5","compiler/src/doc/text.bn:51:5","compiler/src/doc/text.bn:55:9","compiler/src/doc/text.bn:49:5","compiler/src/doc/text.bn:64:5","compiler/src/doc/text.bn:61:5","compiler/src/doc/text.bn:81:5","compiler/src/doc/text.bn:89:5","compiler/src/doc/text.bn:94:5","compiler/src/doc/text.bn:101:5","compiler/src/doc/text.bn:99:5","compiler/src/doc/text.bn:117:16","compiler/src/doc/text.bn:111:5","compiler/src/check/init_order.bn:18:1","compiler/src/check/init_order.bn:23:5","compiler/src/check/init_order.bn:22:1","compiler/src/check/init_order.bn:51:5","compiler/src/check/init_order.bn:50:1","compiler/src/check/init_order.bn:71:23","compiler/src/check/init_order.bn:71:13","compiler/src/check/init_order.bn:77:25","compiler/src/check/init_order.bn:56:1","compiler/src/check/init_order.bn:126:5","compiler/src/check/init_order.bn:125:1","compiler/src/check/init_order.bn:135:1","compiler/src/lower/borrow.bn:35:5","compiler/src/lower/borrow.bn:40:5","compiler/src/lower/borrow.bn:53:5","compiler/src/lower/borrow.bn:77:5","compiler/src/lower/borrow.bn:115:12","compiler/src/lower/borrow.bn:96:5","compiler/src/lower/borrow.bn:119:5","compiler/src/lower/borrow.bn:143:12","compiler/src/lower/borrow.bn:130:5","compiler/src/lower/borrow.bn:218:9","compiler/src/lower/borrow.bn:151:5","compiler/src/lower/borrow.bn:263:16","compiler/src/lower/borrow.bn:230:5","compiler/src/lower/borrow.bn:293:16","compiler/src/lower/borrow.bn:296:16","compiler/src/lower/borrow.bn:299:16","compiler/src/lower/borrow.bn:350:16","compiler/src/lower/borrow.bn:353:16","compiler/src/lower/borrow.bn:356:16","compiler/src/lower/borrow.bn:362:23","compiler/src/lower/borrow.bn:362:16","compiler/src/lower/borrow.bn:269:5","compiler/src/lower/borrow.bn:367:5","compiler/src/lower/borrow.bn:375:1","compiler/src/lower/borrow.bn:393:5","compiler/src/lower/borrow.bn:392:1","compiler/src/lower/borrow.bn:410:1","compiler/src/lower/borrow.bn:416:1","compiler/src/lower/borrow.bn:437:42","compiler/src/lower/borrow.bn:452:9","compiler/src/lower/borrow.bn:431:1","compiler/src/lower/borrow.bn:463:29","compiler/src/lower/borrow.bn:464:9","compiler/src/lower/borrow.bn:467:12","compiler/src/lower/borrow.bn:468:13","compiler/src/lower/borrow.bn:469:13","compiler/src/lower/borrow.bn:471:9","compiler/src/lower/borrow.bn:475:32","compiler/src/lower/borrow.bn:475:23","compiler/src/lower/borrow.bn:461:1","compiler/src/lower/borrow.bn:487:5","compiler/src/lower/borrow.bn:496:23","compiler/src/lower/borrow.bn:501:9","compiler/src/lower/borrow.bn:503:27","compiler/src/lower/borrow.bn:505:13","compiler/src/lower/borrow.bn:507:9","compiler/src/lower/borrow.bn:507:22","compiler/src/lower/borrow.bn:486:1","compiler/src/lower/borrow.bn:512:1","compiler/src/lower/borrow.bn:524:14","compiler/src/lower/borrow.bn:530:17","compiler/src/lower/borrow.bn:531:36","compiler/src/lower/borrow.bn:531:29","compiler/src/lower/borrow.bn:531:44","compiler/src/lower/borrow.bn:532:9","compiler/src/lower/borrow.bn:536:27","compiler/src/lower/borrow.bn:536:40","compiler/src/lower/borrow.bn:543:9","compiler/src/lower/borrow.bn:547:5","compiler/src/lower/borrow.bn:548:18","compiler/src/lower/borrow.bn:556:17","compiler/src/lower/borrow.bn:565:12","compiler/src/lower/borrow.bn:523:1","compiler/src/lower/borrow.bn:570:5","compiler/src/lower/borrow.bn:569:1","compiler/src/lower/borrow.bn:580:14","compiler/src/lower/borrow.bn:580:5","compiler/src/lower/borrow.bn:585:13","compiler/src/lower/borrow.bn:586:17","compiler/src/lower/borrow.bn:578:1","compiler/src/lower/borrow.bn:608:51","compiler/src/lower/borrow.bn:629:14","compiler/src/lower/borrow.bn:629:30","compiler/src/lower/borrow.bn:633:18","compiler/src/lower/borrow.bn:633:9","compiler/src/lower/borrow.bn:657:21","compiler/src/lower/borrow.bn:664:13","compiler/src/lower/borrow.bn:665:36","compiler/src/lower/borrow.bn:676:9","compiler/src/lower/borrow.bn:676:18","compiler/src/lower/borrow.bn:598:5","compiler/src/lower/borrow.bn:681:1","compiler/src/lower/borrow.bn:700:5","compiler/src/lower/borrow.bn:699:1","compiler/src/lower/borrow.bn:725:5","compiler/src/lower/borrow.bn:734:16","compiler/src/lower/borrow.bn:737:22","compiler/src/lower/borrow.bn:737:13","compiler/src/lower/borrow.bn:738:31","compiler/src/lower/borrow.bn:739:21","compiler/src/lower/borrow.bn:721:5","compiler/src/lower/exceptions.bn:60:5","compiler/src/lower/exceptions.bn:196:5","compiler/src/lower/exceptions.bn:214:17","compiler/src/lower/exceptions.bn:215:9","compiler/src/lower/exceptions.bn:217:17","compiler/src/lower/exceptions.bn:220:9","compiler/src/lower/exceptions.bn:222:17","compiler/src/lower/exceptions.bn:237:19","compiler/src/lower/exceptions.bn:237:9","compiler/src/lower/exceptions.bn:239:17","compiler/src/lower/exceptions.bn:245:13","compiler/src/lower/exceptions.bn:246:13","compiler/src/lower/exceptions.bn:252:17","compiler/src/lower/exceptions.bn:253:9","compiler/src/lower/exceptions.bn:255:18","compiler/src/lower/exceptions.bn:255:9","compiler/src/lower/exceptions.bn:258:13","compiler/src/lower/exceptions.bn:260:13","compiler/src/lower/exceptions.bn:264:13","compiler/src/lower/exceptions.bn:266:13","compiler/src/lower/exceptions.bn:270:19","compiler/src/lower/exceptions.bn:270:9","compiler/src/lower/exceptions.bn:271:18","compiler/src/lower/exceptions.bn:272:17","compiler/src/lower/exceptions.bn:273:26","compiler/src/lower/exceptions.bn:273:17","compiler/src/lower/exceptions.bn:278:9","compiler/src/lower/exceptions.bn:279:18","compiler/src/lower/exceptions.bn:280:17","compiler/src/lower/exceptions.bn:183:1","compiler/src/lower/exceptions.bn:77:17","compiler/src/lower/exceptions.bn:78:13","compiler/src/lower/exceptions.bn:57:5","compiler/src/lower/exceptions.bn:91:13","compiler/src/lower/exceptions.bn:89:1","compiler/src/lower/exceptions.bn:100:5","compiler/src/lower/exceptions.bn:99:1","compiler/src/lower/exceptions.bn:121:1","compiler/src/lower/exceptions.bn:140:13","compiler/src/lower/exceptions.bn:144:13","compiler/src/lower/exceptions.bn:130:1","compiler/src/lower/exceptions.bn:162:5","compiler/src/lower/exceptions.bn:161:1","compiler/src/lower/exceptions.bn:174:5","compiler/src/lower/exceptions.bn:173:1","compiler/src/lower/exceptions.bn:291:42","compiler/src/lower/exceptions.bn:294:46","compiler/src/lower/exceptions.bn:288:1","compiler/src/lower/exceptions.bn:311:1","compiler/src/lower/exceptions.bn:324:5","compiler/src/lower/exceptions.bn:323:1","compiler/src/lower/exceptions.bn:344:12","compiler/src/lower/exceptions.bn:342:1","compiler/src/lower/exceptions.bn:366:19","compiler/src/lower/exceptions.bn:369:13","compiler/src/lower/exceptions.bn:348:1","compiler/src/lower/exceptions.bn:378:1","compiler/src/lower/exceptions.bn:382:1","compiler/src/lower/exceptions.bn:423:5","compiler/src/lower/exceptions.bn:424:5","compiler/src/lower/exceptions.bn:387:1","compiler/src/lower/exceptions.bn:429:1","compiler/src/lower/exceptions.bn:437:5","compiler/src/lower/exceptions.bn:435:1","compiler/src/lower/exceptions.bn:447:22","compiler/src/lower/exceptions.bn:545:5","compiler/src/lower/exceptions.bn:547:5","compiler/src/lower/exceptions.bn:550:8","compiler/src/lower/exceptions.bn:551:18","compiler/src/lower/exceptions.bn:553:9","compiler/src/lower/exceptions.bn:589:5","compiler/src/lower/exceptions.bn:590:12","compiler/src/lower/exceptions.bn:588:1","compiler/src/lower/exceptions.bn:541:1","compiler/src/lower/exceptions.bn:566:5","compiler/src/lower/exceptions.bn:568:5","compiler/src/lower/exceptions.bn:572:8","compiler/src/lower/exceptions.bn:576:5","compiler/src/lower/exceptions.bn:562:1","compiler/src/lower/exceptions.bn:466:13","compiler/src/lower/exceptions.bn:513:60","compiler/src/lower/exceptions.bn:527:9","compiler/src/lower/exceptions.bn:443:1","compiler/src/lower/exceptions.bn:599:1","compiler/src/lower/exceptions.bn:610:1","compiler/src/lower/exceptions.bn:637:1","compiler/src/lower/exceptions.bn:643:1","compiler/src/lower/exceptions.bn:678:9","compiler/src/lower/exceptions.bn:672:1","compiler/src/lower/exceptions.bn:719:45","compiler/src/lower/exceptions.bn:722:44","compiler/src/lower/exceptions.bn:725:37","compiler/src/lower/exceptions.bn:728:41","compiler/src/lower/exceptions.bn:731:36","compiler/src/lower/exceptions.bn:734:35","compiler/src/lower/exceptions.bn:737:40","compiler/src/lower/exceptions.bn:740:41","compiler/src/lower/exceptions.bn:743:35","compiler/src/lower/exceptions.bn:746:35","compiler/src/lower/exceptions.bn:749:41","compiler/src/lower/exceptions.bn:749:50","compiler/src/lower/exceptions.bn:752:32","compiler/src/lower/exceptions.bn:752:41","compiler/src/lower/exceptions.bn:755:31","compiler/src/lower/exceptions.bn:755:40","compiler/src/lower/exceptions.bn:758:34","compiler/src/lower/exceptions.bn:758:43","compiler/src/lower/exceptions.bn:761:37","compiler/src/lower/exceptions.bn:761:55","compiler/src/lower/exceptions.bn:764:37","compiler/src/lower/exceptions.bn:764:46","compiler/src/lower/exceptions.bn:764:55","compiler/src/lower/exceptions.bn:785:41","compiler/src/lower/exceptions.bn:712:1","compiler/src/js/js.bn:15:5","compiler/src/js/js.bn:32:23","compiler/src/js/js.bn:33:38","compiler/src/js/js.bn:13:5","compiler/src/js/js.bn:41:6","compiler/src/js/js.bn:63:13","compiler/src/js/js.bn:59:5","compiler/src/js/js.bn:80:45","compiler/src/js/js.bn:70:6","compiler/src/js/js.bn:94:5","compiler/src/js/js.bn:98:5","compiler/src/js/js.bn:92:6","compiler/src/js/js.bn:106:5","compiler/src/js/js.bn:104:6","compiler/src/js/js.bn:115:20","compiler/src/js/js.bn:117:5","compiler/src/js/js.bn:121:9","compiler/src/js/js.bn:113:5","compiler/src/js/js.bn:143:5","compiler/src/js/js.bn:158:9","compiler/src/js/js.bn:165:23","compiler/src/js/js.bn:165:13","compiler/src/js/js.bn:179:21","compiler/src/js/js.bn:180:18","compiler/src/js/js.bn:149:5","compiler/src/js/js.bn:211:9","compiler/src/js/js.bn:210:5","compiler/src/js/js.bn:221:13","compiler/src/js/js.bn:223:13","compiler/src/js/js.bn:228:17","compiler/src/js/js.bn:230:17","compiler/src/js/js.bn:234:13","compiler/src/js/js.bn:238:13","compiler/src/js/js.bn:244:13","compiler/src/js/js.bn:247:13","compiler/src/js/js.bn:248:13","compiler/src/js/js.bn:251:13","compiler/src/js/js.bn:266:33","compiler/src/js/js.bn:266:27","compiler/src/js/js.bn:268:33","compiler/src/js/js.bn:268:27","compiler/src/js/js.bn:274:17","compiler/src/js/js.bn:281:17","compiler/src/js/js.bn:216:5","compiler/src/js/js.bn:294:5","compiler/src/js/js.bn:303:9","compiler/src/js/js.bn:301:5","compiler/src/js/js.bn:309:5","compiler/src/js/js.bn:320:5","compiler/src/js/js.bn:336:5","compiler/src/js/js.bn:389:5","compiler/src/js/js.bn:398:9","compiler/src/js/js.bn:405:13","compiler/src/js/js.bn:417:9","compiler/src/js/js.bn:419:9","compiler/src/js/js.bn:396:5","compiler/src/js/js.bn:435:36","compiler/src/js/js.bn:453:59","compiler/src/js/js.bn:427:5","compiler/src/js/js.bn:466:5","compiler/src/js/js.bn:476:5","compiler/src/js/js.bn:496:5","compiler/src/js/js.bn:502:5","compiler/src/js/js.bn:509:5","compiler/src/js/js.bn:516:25","compiler/src/js/js.bn:514:5","compiler/src/js/js.bn:519:5","compiler/src/js/js.bn:524:5","compiler/src/js/js.bn:532:5","compiler/src/lower/prune.bn:33:37","compiler/src/lower/prune.bn:34:9","compiler/src/lower/prune.bn:32:6","compiler/src/lower/prune.bn:6:6","compiler/src/lower/prune.bn:22:5","compiler/src/lower/prune.bn:21:6","compiler/src/lower/prune.bn:49:5","compiler/src/lower/prune.bn:50:13","compiler/src/lower/prune.bn:46:5","compiler/src/lower/prune.bn:69:5","compiler/src/lower/prune.bn:72:5","compiler/src/lower/prune.bn:73:9","compiler/src/lower/prune.bn:77:5","compiler/src/lower/prune.bn:83:17","compiler/src/lower/prune.bn:84:16","compiler/src/lower/prune.bn:60:5","compiler/src/vm/bits.bn:11:9","compiler/src/vm/bits.bn:15:9","compiler/src/vm/bits.bn:6:1","compiler/src/vm/bits.bn:20:1","compiler/src/vm/bits.bn:24:1","compiler/src/vm/bits.bn:42:17","compiler/src/vm/bits.bn:46:20","compiler/src/vm/bits.bn:50:19","compiler/src/vm/bits.bn:35:5","compiler/src/vm/bits.bn:79:17","compiler/src/vm/bits.bn:80:16","compiler/src/vm/bits.bn:86:9","compiler/src/vm/bits.bn:90:9","compiler/src/vm/bits.bn:92:13","compiler/src/vm/bits.bn:93:20","compiler/src/vm/bits.bn:93:12","compiler/src/vm/bits.bn:62:1","compiler/src/vm/bits.bn:101:17","compiler/src/vm/bits.bn:105:20","compiler/src/vm/bits.bn:109:19","compiler/src/vm/bits.bn:97:5","compiler/src/vm/bits.bn:134:48","compiler/src/vm/bits.bn:121:1","compiler/src/vm/bits.bn:144:5","compiler/src/vm/bits.bn:142:1","compiler/src/vm/bits.bn:154:20","compiler/src/vm/bits.bn:154:54","compiler/src/vm/bits.bn:155:9","compiler/src/vm/bits.bn:158:18","compiler/src/vm/bits.bn:158:44","compiler/src/vm/bits.bn:159:9","compiler/src/vm/bits.bn:152:1","compiler/src/vm/bits.bn:201:52","compiler/src/vm/bits.bn:202:9","compiler/src/vm/bits.bn:204:15","compiler/src/vm/bits.bn:165:5","compiler/src/vm/compile.bn:30:1","compiler/src/vm/compile.bn:34:1","compiler/src/vm/compile.bn:40:12","compiler/src/vm/compile.bn:38:1","compiler/src/vm/compile.bn:44:5","compiler/src/vm/compile.bn:43:1","compiler/src/vm/compile.bn:47:1","compiler/src/vm/compile.bn:53:1","compiler/src/vm/compile.bn:59:50","compiler/src/vm/compile.bn:59:43","compiler/src/vm/compile.bn:58:1","compiler/src/vm/compile.bn:66:5","compiler/src/vm/compile.bn:67:9","compiler/src/vm/compile.bn:67:39","compiler/src/vm/compile.bn:67:53","compiler/src/vm/compile.bn:65:1","compiler/src/vm/compile.bn:73:5","compiler/src/vm/compile.bn:72:1","compiler/src/vm/compile.bn:222:1","compiler/src/vm/compile.bn:110:37","compiler/src/vm/compile.bn:120:36","compiler/src/vm/compile.bn:120:28","compiler/src/vm/compile.bn:122:36","compiler/src/vm/compile.bn:122:28","compiler/src/vm/compile.bn:193:5","compiler/src/vm/compile.bn:202:5","compiler/src/vm/compile.bn:207:5","compiler/src/vm/compile.bn:191:1","compiler/src/vm/compile.bn:78:1","compiler/src/vm/compile.bn:135:1","compiler/src/vm/compile.bn:148:29","compiler/src/vm/compile.bn:149:27","compiler/src/vm/compile.bn:150:29","compiler/src/vm/compile.bn:151:25","compiler/src/vm/compile.bn:146:1","compiler/src/vm/compile.bn:180:1","compiler/src/vm/compile.bn:237:5","compiler/src/vm/compile.bn:236:1","compiler/src/vm/compile.bn:242:1","compiler/src/vm/compile.bn:268:1","compiler/src/vm/compile.bn:275:1","compiler/src/vm/compile.bn:288:1","compiler/src/vm/compile.bn:421:1","compiler/src/vm/compile.bn:435:5","compiler/src/vm/compile.bn:433:1","compiler/src/vm/compile.bn:469:47","compiler/src/vm/compile.bn:451:5","compiler/src/vm/compile.bn:475:13","compiler/src/vm/compile.bn:481:5","compiler/src/vm/compile.bn:485:5","compiler/src/vm/compile.bn:486:20","compiler/src/vm/compile.bn:488:5","compiler/src/vm/compile.bn:489:20","compiler/src/vm/compile.bn:474:1","compiler/src/vm/compile.bn:495:13","compiler/src/vm/compile.bn:497:5","compiler/src/vm/compile.bn:494:1","compiler/src/vm/compile.bn:511:17","compiler/src/vm/compile.bn:515:25","compiler/src/vm/compile.bn:525:21","compiler/src/vm/compile.bn:532:23","compiler/src/vm/compile.bn:548:9","compiler/src/vm/compile.bn:554:5","compiler/src/vm/compile.bn:555:9","compiler/src/vm/compile.bn:559:5","compiler/src/vm/compile.bn:561:9","compiler/src/vm/compile.bn:567:5","compiler/src/vm/compile.bn:504:5","compiler/src/vm/module.bn:70:1","compiler/src/vm/module.bn:82:5","compiler/src/vm/module.bn:150:5","compiler/src/vm/module.bn:154:5","compiler/src/vm/module.bn:173:5","compiler/src/vm/module.bn:288:5","std/strings.bn:211:5","std/strings.bn:207:5","std/fs.bn:100:5","std/fs.bn:114:5","std/process.bn:107:5"];
 function $ci(t, ...a) { const f = t[a[0][0]]; if (!f) $err("interface method not implemented", -1); return f(...a); }
 const $I0 = {};
 let g0 = null, g1 = null, g2 = null, g3 = null, g4 = null, g5 = null, g6 = null, g7 = null, g8 = null, g9 = null, g10 = null, g11 = null, g12 = null, g13 = null, g14 = null, g15 = null, g16 = null, g17 = null, g18 = null, g19 = null, g20 = null, g21 = null, g22 = null, g23 = null, g24 = null, g25 = null, g26 = null, g27 = null, g28 = null, g29 = null, g30 = null, g31 = null, g32 = null, g33 = null, g34 = null, g35 = null, g36 = null, g37 = null, g38 = null, g39 = null, g40 = null, g41 = null, g42 = null, g43 = null, g44 = null, g45 = null, g46 = null, g47 = null, g48 = null, g49 = null, g50 = null, g51 = null, g52 = null, g53 = null, g54 = null, g55 = null, g56 = null, g57 = null, g58 = null, g59 = null, g60 = null, g61 = null, g62 = null, g63 = null, g64 = null, g65 = null, g66 = null, g67 = null, g68 = null, g69 = null, g70 = null, g71 = null, g72 = null, g73 = null, g74 = null, g75 = null, g76 = null, g77 = null, g78 = null, g79 = null, g80 = null, g81 = null, g82 = null, g83 = null, g84 = null, g85 = null, g86 = null, g87 = null, g88 = null, g89 = null, g90 = null, g91 = null, g92 = null, g93 = null, g94 = null, g95 = null, g96 = null, g97 = null, g98 = null, g99 = null, g100 = null, g101 = null, g102 = null, g103 = null, g104 = null, g105 = null, g106 = null, g107 = null, g108 = null, g109 = null, g110 = null, g111 = null, g112 = null, g113 = null, g114 = null, g115 = null, g116 = null, g117 = null, g118 = null, g119 = null, g120 = null, g121 = null, g122 = null, g123 = null, g124 = null, g125 = null;
@@ -647,7 +648,7 @@ function f16() {
 }
 function f17() {
   let l0;
-  (g65 = ["print", "println", "eprint", "write", "input", "readStdin", "toString", "str", "toInt", "toFloat", "parseInt", "parseFloat", "isInt", "isNumber", "len", "length", "size", "push", "append", "pop", "insert", "remove", "contains", "indexOf", "join", "reverse", "sort", "slice", "copy", "clear", "keys", "values", "has", "get", "substring", "charAt", "split", "trim", "upper", "lower", "toUpper", "toLower", "toUpperCase", "toLowerCase", "startsWith", "endsWith", "replace", "repeat", "chars", "charCode", "isLetter", "isDigit", "isAlphanumeric", "isWhitespace", "fromCharCode", "bytes", "fromBytes", "sqrt", "pow", "abs", "floor", "ceil", "round", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "log10", "exp", "random", "randomInt", "seed", "now", "nowMs", "millis", "clock", "sleep", "typeOf", "annotationsOf", "fieldNames", "getField", "setField", "fieldAnnotations", "paramNames", "paramAnnotations", "parseJSON", "toJSON", "readFile", "writeFile", "appendFile", "fileExists", "env", "args", "exit", "panic", "assert", "gc", "wrappingAdd", "wrappingSub", "wrappingMul", "__localTime", "__httpRequest", "__exec", "__fsOp", "__listDir", "__cwd", "__fail", "__mem", "__memLoadFloat", "__memStoreFloat", "__addr", "__str", "__cfun"]);
+  (g65 = ["print", "println", "eprint", "write", "input", "readStdin", "toString", "str", "toInt", "toFloat", "parseInt", "parseFloat", "isInt", "isNumber", "len", "length", "size", "push", "append", "pop", "insert", "remove", "contains", "indexOf", "join", "reverse", "sort", "slice", "copy", "clear", "keys", "values", "has", "get", "substring", "charAt", "split", "trim", "upper", "lower", "toUpper", "toLower", "toUpperCase", "toLowerCase", "startsWith", "endsWith", "replace", "repeat", "chars", "charCode", "isLetter", "isDigit", "isAlphanumeric", "isWhitespace", "fromCharCode", "bytes", "fromBytes", "sqrt", "pow", "abs", "floor", "ceil", "round", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "log10", "exp", "random", "randomInt", "seed", "now", "nowMs", "millis", "clock", "sleep", "typeOf", "annotationsOf", "fieldNames", "getField", "setField", "fieldAnnotations", "paramNames", "paramAnnotations", "parseJSON", "toJSON", "readFile", "writeFile", "appendFile", "fileExists", "env", "args", "exit", "panic", "assert", "gc", "wrappingAdd", "wrappingSub", "wrappingMul", "__localTime", "__httpRequest", "__exec", "__fsOp", "__listDir", "__cwd", "__netOp", "__fail", "__mem", "__memLoadFloat", "__memStoreFloat", "__addr", "__str", "__cfun"]);
   (g66 = "this program is built without the standard library (`std = false` in burn.toml, or `--no-std`); only the built-in core is available, so remove that setting to use it");
   (g67 = ((l0 = $R.MapNew(558)), l0));
 }
@@ -717,7 +718,7 @@ function f31() {
 function f32() {
 }
 function f33() {
-  (g103 = "/**\n * Prints its arguments to standard output, separated by spaces, followed by a newline.\n *\n * Values are formatted the same way as in string templates. Without arguments,\n * prints an empty line.\n *\n * @param values the values to print, any number of them\n * @see eprint\n * @see write\n * @group Output\n * @alias println\n * @since 26.1\n * @example\n *     print(\"total:\", 3 * 4)      // total: 12\n *     print([1, 2], {\"a\": true})  // [1, 2] {\"a\": true}\n */\nfun print(values: any...)\n\n/**\n * Prints its arguments to standard error, separated by spaces, followed by a newline.\n *\n * Values are formatted like `print` does. Standard output is flushed first, so\n * messages appear in the order the program wrote them.\n *\n * @param values the values to print, any number of them\n * @see print\n * @group Output\n * @since 26.1\n * @example\n *     eprint(\"warning:\", 3, \"files skipped\")  // warning: 3 files skipped (on standard error)\n */\nfun eprint(values: any...)\n\n/**\n * Prints one value to standard output without a newline.\n *\n * The value is formatted like `print` does. Use it to build a line from several\n * pieces or to show a prompt.\n *\n * @param value the value to print\n * @see print\n * @group Output\n * @since 26.1\n * @example\n *     write(\"3 + 4 = \")\n *     print(3 + 4)  // 3 + 4 = 7\n */\nfun write(value: any)\n\n/**\n * Prints a prompt and reads one line from standard input.\n *\n * The line is returned without its line break (`\\n` or `\\r\\n`). At the end of\n * the input, returns an empty string.\n *\n * @param prompt the text to print before reading, without a newline\n * @return the line that was read\n * @see readStdin\n * @group Input\n * @since 26.1\n * @example\n *     var name = input(\"Name: \")\n *     print(\"Hello, \" + name + \"!\")  // Hello, Ada! (when the user types Ada)\n */\nfun input(prompt: string = \"\"): string\n\n/**\n * Reads all remaining standard input until it ends.\n *\n * Bytes that are not valid UTF-8 are replaced with `U+FFFD`. Returns an empty\n * string when nothing is left.\n *\n * @return everything left on standard input\n * @see input\n * @group Input\n * @since 26.1\n * @example\n *     var lines = split(trim(readStdin()), \"\\n\")\n *     print(len(lines))  // the number of lines piped into the program\n */\nfun readStdin(): string\n\n/**\n * Converts a value to a string.\n *\n * The result is the same text that `print` and string templates produce:\n * strings are returned unchanged and `null` becomes `\"null\"`. Works as a method\n * on every value, including structs: `point.toString()`.\n *\n * @param value the value to convert, anything except `void`\n * @return the value as text\n * @see toInt\n * @see toFloat\n * @group Conversion\n * @alias str\n * @since 26.1\n * @example\n *     toString(42)      // \"42\"\n *     toString(3.0)     // \"3.0\"\n *     toString([1, 2])  // \"[1, 2]\"\n */\nfun toString(value: any): string\n\n/**\n * Converts a string, float, bool or enum value to an `int`.\n *\n * Strings may have surrounding whitespace; a string with a decimal point or an\n * exponent is read as a float and truncated. Floats are truncated toward zero,\n * `true` becomes `1`, and enum values become their position in the enum. An\n * `any` value must already hold an `int`; narrow it with `is` to convert other\n * types.\n *\n * @param value a string, float, int, bool or enum value\n * @return the value as an `int`\n * @throws when a string is not a number, or an `any` value does not hold an `int`\n * @see isInt\n * @see toFloat\n * @group Conversion\n * @alias parseInt\n * @since 26.1\n * @example\n *     toInt(\"42\")   // 42\n *     toInt(\" 7 \")  // 7\n *     toInt(\"3.7\")  // 3\n *     toInt(-3.9)   // -3\n *     toInt(true)   // 1\n */\nfun toInt(value: any): int\n\n/**\n * Converts a string or an `int` to a `float`.\n *\n * Strings may have surrounding whitespace and use exponents such as `\"1e3\"`.\n *\n * @param value a string, int or float\n * @return the value as a `float`\n * @throws when a string is not a number\n * @see isNumber\n * @see toInt\n * @group Conversion\n * @alias parseFloat\n * @since 26.1\n * @example\n *     toFloat(\"2.5\")  // 2.5\n *     toFloat(3)      // 3.0\n *     toFloat(\"1e3\")  // 1000.0\n */\nfun toFloat(value: any): float\n\n/**\n * Tells whether a string holds a whole number.\n *\n * Surrounding whitespace and a leading sign are allowed. Use it to check input\n * before calling `toInt`.\n *\n * @param text the string to test\n * @return `true` if the text is an integer such as `\"42\"` or `\"-7\"`\n * @see isNumber\n * @see toInt\n * @group Conversion\n * @since 26.1\n * @example\n *     isInt(\"42\")    // true\n *     isInt(\" -7 \")  // true\n *     isInt(\"1.5\")   // false\n */\nfun isInt(text: string): bool\n\n/**\n * Tells whether a string holds a number that `toFloat` accepts.\n *\n * Surrounding whitespace, a sign, a decimal point and an exponent are allowed.\n *\n * @param text the string to test\n * @return `true` if `toFloat(text)` succeeds\n * @see isInt\n * @see toFloat\n * @group Conversion\n * @since 26.1\n * @example\n *     isNumber(\"1.5\")  // true\n *     isNumber(\"1e3\")  // true\n *     isNumber(\"abc\")  // false\n */\nfun isNumber(text: string): bool\n\n/**\n * Returns the part of a string between two character indexes.\n *\n * The result starts at `start` and ends before `end`. Indexes count Unicode\n * characters and are clamped to the string, so this never fails; when `start`\n * is not before `end` the result is empty.\n *\n * @param text the string\n * @param start the index of the first character to include\n * @param end the index after the last character to include\n * @return the characters from `start` up to, but not including, `end`\n * @see slice\n * @see charAt\n * @group Strings\n * @since 26.1\n * @example\n *     substring(\"hello\", 1, 3)   // \"el\"\n *     substring(\"hello\", 2)      // \"llo\"\n *     substring(\"hello\", 3, 10)  // \"lo\"\n */\nfun substring(text: string, start: int, end: int = len(text)): string\n\n/**\n * Returns the character at an index as a one-character string.\n *\n * Indexes count Unicode characters. Unlike `text[index]`, an index outside the\n * string gives an empty string instead of an error.\n *\n * @param text the string\n * @param index the position of the character, starting at `0`\n * @return the character, or `\"\"` when the index is out of range\n * @see substring\n * @see chars\n * @group Strings\n * @since 26.1\n * @example\n *     charAt(\"hello\", 1)  // \"e\"\n *     charAt(\"hello\", 9)  // \"\"\n */\nfun charAt(text: string, index: int): string\n\n/**\n * Splits a string at every occurrence of a separator.\n *\n * Empty parts are kept, so two separators in a row produce `\"\"`. The default\n * separator is a single space. An empty separator splits the string into its\n * characters.\n *\n * @param text the string to split\n * @param separator the text between the parts\n * @return the parts, in order\n * @see join\n * @see chars\n * @group Strings\n * @since 26.1\n * @example\n *     split(\"a,b,,c\", \",\")  // [\"a\", \"b\", \"\", \"c\"]\n *     split(\"one two\")      // [\"one\", \"two\"]\n *     \"x-y\".split(\"-\")      // [\"x\", \"y\"]\n */\nfun split(text: string, separator: string = \" \"): [string]\n\n/**\n * Removes whitespace from both ends of a string.\n *\n * Spaces, tabs, line breaks and other Unicode whitespace are removed. Usually\n * called as a method: `line.trim()`.\n *\n * @param text the string\n * @return the string without leading and trailing whitespace\n * @group Strings\n * @since 26.1\n * @example\n *     trim(\"  hi \\n\")  // \"hi\"\n */\nfun trim(text: string): string\n\n/**\n * Converts a string to upper case.\n *\n * Uses the Unicode case rules, so the result can be longer than the input.\n * Usually called as a method: `text.upper()`.\n *\n * @param text the string\n * @return the string in upper case\n * @see lower\n * @group Strings\n * @alias toUpper\n * @alias toUpperCase\n * @since 26.1\n * @example\n *     upper(\"Hello\")    // \"HELLO\"\n *     \"straße\".upper()  // \"STRASSE\"\n */\nfun upper(text: string): string\n\n/**\n * Converts a string to lower case.\n *\n * Uses the Unicode case rules. Usually called as a method: `text.lower()`.\n *\n * @param text the string\n * @return the string in lower case\n * @see upper\n * @group Strings\n * @alias toLower\n * @alias toLowerCase\n * @since 26.1\n * @example\n *     lower(\"Hello\")  // \"hello\"\n *     \"ÄBC\".lower()   // \"äbc\"\n */\nfun lower(text: string): string\n\n/**\n * Tells whether a string begins with a prefix.\n *\n * Every string starts with the empty string. Usually called as a method:\n * `path.startsWith(\"/\")`.\n *\n * @param text the string to test\n * @param prefix the text to look for at the start\n * @return `true` if `text` begins with `prefix`\n * @see endsWith\n * @group Strings\n * @since 26.1\n * @example\n *     startsWith(\"hello\", \"he\")  // true\n *     \"hello\".startsWith(\"lo\")   // false\n */\nfun startsWith(text: string, prefix: string): bool\n\n/**\n * Tells whether a string ends with a suffix.\n *\n * Every string ends with the empty string. Usually called as a method:\n * `name.endsWith(\".bn\")`.\n *\n * @param text the string to test\n * @param suffix the text to look for at the end\n * @return `true` if `text` ends with `suffix`\n * @see startsWith\n * @group Strings\n * @since 26.1\n * @example\n *     endsWith(\"main.bn\", \".bn\")  // true\n *     \"hello\".endsWith(\"he\")      // false\n */\nfun endsWith(text: string, suffix: string): bool\n\n/**\n * Replaces every occurrence of a text in a string.\n *\n * When `target` is empty the string is returned unchanged. Usually called as a\n * method: `text.replace(\"-\", \" \")`.\n *\n * @param text the string to search\n * @param target the text to replace\n * @param replacement the text to put in its place\n * @return a new string with all occurrences replaced\n * @group Strings\n * @since 26.1\n * @example\n *     replace(\"a-b-c\", \"-\", \"+\")  // \"a+b+c\"\n */\nfun replace(text: string, target: string, replacement: string): string\n\n/**\n * Repeats a string a number of times.\n *\n * A count of zero or less gives an empty string.\n *\n * @param text the string to repeat\n * @param count how many copies to join\n * @return `count` copies of `text`, one after another\n * @group Strings\n * @since 26.1\n * @example\n *     repeat(\"ab\", 3)  // \"ababab\"\n *     \"-\".repeat(5)    // \"-----\"\n */\nfun repeat(text: string, count: int): string\n\n/**\n * Splits a string into its characters.\n *\n * Each element is one Unicode character.\n *\n * @param text the string\n * @return the characters, each as a one-character string\n * @see split\n * @see charAt\n * @group Strings\n * @since 26.1\n * @example\n *     chars(\"héy\")  // [\"h\", \"é\", \"y\"]\n */\nfun chars(text: string): [string]\n\n/**\n * Returns the Unicode code point of the first character of a string.\n *\n * @param text the string, usually a single character\n * @return the code point, or `-1` for an empty string\n * @see fromCharCode\n * @group Strings\n * @since 26.1\n * @example\n *     charCode(\"A\")  // 65\n *     charCode(\"é\")  // 233\n *     charCode(\"\")   // -1\n */\nfun charCode(text: string): int\n\n/**\n * Returns the character with a Unicode code point as a string.\n *\n * @param code the code point\n * @return a one-character string, or `\"\"` when `code` is not a valid code point\n * @see charCode\n * @group Strings\n * @since 26.1\n * @example\n *     fromCharCode(97)   // \"a\"\n *     fromCharCode(233)  // \"é\"\n */\nfun fromCharCode(code: int): string\n\n/**\n * Returns the UTF-8 bytes of a string.\n *\n * The result is a packed `[uint8]` array that uses one byte per element.\n *\n * @param text the string\n * @return the bytes of `text`\n * @see fromBytes\n * @group Strings\n * @since 26.1\n * @example\n *     \"hé\".bytes()  // [104, 195, 169]\n */\nfun bytes(text: string): [uint8]\n\n/**\n * Decodes UTF-8 bytes into a string.\n *\n * Bytes that are not valid UTF-8 become the replacement character `\\u{FFFD}`.\n *\n * @param data the bytes\n * @return the decoded string\n * @see bytes\n * @group Strings\n * @since 26.1\n * @example\n *     fromBytes([104, 105])  // \"hi\"\n */\nfun fromBytes(data: [uint8]): string\n\n/**\n * Tells whether every character of a string is a letter.\n *\n * Letters from all scripts count. An empty string gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only letters\n * @see isAlphanumeric\n * @group Strings\n * @since 26.1\n * @example\n *     isLetter(\"abc\")  // true\n *     isLetter(\"é\")    // true\n *     isLetter(\"a1\")   // false\n */\nfun isLetter(text: string): bool\n\n/**\n * Tells whether every character of a string is a digit from `0` to `9`.\n *\n * Only ASCII digits count. An empty string gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only the digits `0` to `9`\n * @see isInt\n * @group Strings\n * @since 26.1\n * @example\n *     isDigit(\"2026\")  // true\n *     isDigit(\"-1\")    // false\n */\nfun isDigit(text: string): bool\n\n/**\n * Tells whether every character of a string is a letter or a number.\n *\n * Letters and numbers from all scripts count, not only ASCII. An empty string\n * gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only letters and numbers\n * @see isLetter\n * @see isDigit\n * @group Strings\n * @since 26.1\n * @example\n *     isAlphanumeric(\"abc123\")  // true\n *     isAlphanumeric(\"a b\")     // false\n */\nfun isAlphanumeric(text: string): bool\n\n/**\n * Tells whether every character of a string is whitespace.\n *\n * Spaces, tabs, line breaks and other Unicode whitespace count. An empty string\n * gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only whitespace\n * @see trim\n * @group Strings\n * @since 26.1\n * @example\n *     isWhitespace(\" \\t\\n\")  // true\n *     isWhitespace(\"\")       // false\n */\nfun isWhitespace(text: string): bool\n\n/**\n * Returns the length of a string, array or map.\n *\n * Strings count Unicode characters, arrays count elements and maps count\n * entries. An `any` value that is `null` has length `0`. It can also be\n * written as a property: `items.length`.\n *\n * @param value a string, array or map\n * @return the number of characters, elements or entries\n * @throws when an `any` value holds something other than a string, array or map\n * @group Arrays\n * @alias length\n * @alias size\n * @since 26.1\n * @example\n *     len(\"héllo\")    // 5\n *     len([1, 2, 3])  // 3\n *     len({\"a\": 1})   // 1\n *     [1, 2].length   // 2\n */\nfun len(value: any): int\n\n/**\n * Adds a value to the end of an array.\n *\n * The array is changed in place. Usually called as a method: `items.push(x)`.\n *\n * @param items the array to change\n * @param value the value to add\n * @see append\n * @see pop\n * @see insert\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2]\n *     items.push(3)\n *     items  // [1, 2, 3]\n */\nfun push(items: [T], value: T)\n\n/**\n * Adds a value to the end of an array and returns the array.\n *\n * Works like `push`, but returns the same array, not a copy, so calls can be\n * chained. Usually called as a method: `items.append(x)`.\n *\n * @param items the array to change\n * @param value the value to add\n * @return `items`, after the value was added\n * @see push\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1]\n *     items.append(2).append(3)  // [1, 2, 3]\n *     items                      // [1, 2, 3]\n */\nfun append(items: [T], value: T): [T]\n\n/**\n * Removes the last element of an array and returns it.\n *\n * Usually called as a method: `stack.pop()`.\n *\n * @param items the array to change\n * @return the element that was removed\n * @throws when the array is empty\n * @see push\n * @see remove\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2, 3]\n *     items.pop()  // 3\n *     items        // [1, 2]\n */\nfun pop(items: [T]): T\n\n/**\n * Inserts a value into an array before an index.\n *\n * Later elements move one place back. An index equal to the length adds the\n * value at the end. Usually called as a method: `items.insert(0, x)`.\n *\n * @param items the array to change\n * @param index the position the new value will have, from `0` to `len(items)`\n * @param value the value to insert\n * @throws when the index is below `0` or greater than the length\n * @see push\n * @see remove\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [\"a\", \"c\"]\n *     items.insert(1, \"b\")\n *     items  // [\"a\", \"b\", \"c\"]\n */\nfun insert(items: [T], index: int, value: T)\n\n/**\n * Removes the element at an index from an array and returns it.\n *\n * Later elements move one place forward. Given a map, `remove(map, key)`\n * removes the key instead and returns whether it was there; a missing key is\n * not an error. Usually called as a method: `items.remove(0)`.\n *\n * @param items the array to change, or a map\n * @param index the position of the element, or the key for a map\n * @return the element that was removed; for a map, `true` if the key was there\n * @throws when the index is out of bounds\n * @see pop\n * @see insert\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [10, 20, 30]\n *     items.remove(1)  // 20\n *     items            // [10, 30]\n *     var ages = {\"ada\": 36}\n *     ages.remove(\"ada\")  // true\n *     ages.remove(\"bob\")  // false\n */\nfun remove(items: [T], index: int): T\n\n/**\n * Tells whether an array contains a value.\n *\n * Elements are compared with `==`, so arrays, maps and structs are compared by\n * content. Also works on strings, where it looks for a substring, and on maps,\n * where it looks for a key.\n *\n * @param items the array to search, or a string or map\n * @param value the element to look for; a substring for strings, a key for maps\n * @return `true` if the value was found\n * @see indexOf\n * @see has\n * @group Arrays\n * @since 26.1\n * @example\n *     contains([1, 2, 3], 2)   // true\n *     \"hello\".contains(\"ell\")  // true\n *     contains({\"a\": 1}, \"b\")  // false\n */\nfun contains(items: [T], value: T): bool\n\n/**\n * Returns the index of the first element equal to a value.\n *\n * Elements are compared with `==`. Also works on strings, where it returns the\n * character index of the first occurrence of a substring.\n *\n * @param items the array to search, or a string\n * @param value the element to look for, or a substring for strings\n * @return the index of the first match, or `-1` if there is none\n * @see contains\n * @group Arrays\n * @since 26.1\n * @example\n *     indexOf([10, 20, 30], 20)  // 1\n *     indexOf(\"hello\", \"l\")      // 2\n *     indexOf([1, 2], 5)         // -1\n */\nfun indexOf(items: [T], value: T): int\n\n/**\n * Joins the elements of an array into one string.\n *\n * Elements are converted like `toString` does, so strings are not quoted.\n *\n * @param items the array\n * @param separator the text to put between two elements\n * @return the joined text\n * @see split\n * @group Arrays\n * @since 26.1\n * @example\n *     join([1, 2, 3], \", \")  // \"1, 2, 3\"\n *     join([\"a\", \"b\"])       // \"ab\"\n */\nfun join(items: [T], separator: string = \"\"): string\n\n/**\n * Reverses the order of the elements of an array.\n *\n * The array is changed in place. Given a string, returns a new string with the\n * characters in reverse order instead.\n *\n * @param items the array to change, or a string\n * @see sort\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2, 3]\n *     items.reverse()\n *     items           // [3, 2, 1]\n *     reverse(\"abc\")  // \"cba\"\n */\nfun reverse(items: [T])\n\n/**\n * Sorts an array in ascending order.\n *\n * The array is changed in place. Only arrays of `int`, `float`, `string`,\n * `bool`, enum or `any` values can be sorted. Strings are compared byte by\n * byte, so upper case letters come before lower case ones, and enum values are\n * sorted by their position in the enum.\n *\n * @param items the array to sort\n * @see reverse\n * @group Arrays\n * @since 26.1\n * @example\n *     var words = [\"b\", \"a\", \"C\"]\n *     words.sort()\n *     words  // [\"C\", \"a\", \"b\"]\n */\nfun sort(items: [T])\n\n/**\n * Returns a new array with the elements between two indexes.\n *\n * The result starts at `start` and ends before `end`. Indexes are clamped to\n * the array, so this never fails; negative indexes count as `0`. Given a\n * string, returns a substring like `substring` does.\n *\n * @param items the array, or a string\n * @param start the index of the first element to include\n * @param end the index after the last element to include\n * @return a new array; the original is not changed\n * @see substring\n * @see copy\n * @group Arrays\n * @since 26.1\n * @example\n *     slice([1, 2, 3, 4], 1, 3)  // [2, 3]\n *     slice([1, 2, 3, 4], 2)     // [3, 4]\n *     slice(\"hello\", 1, 3)       // \"el\"\n */\nfun slice(items: [T], start: int, end: int = len(items)): [T]\n\n/**\n * Returns a shallow copy of an array.\n *\n * Changing the copy does not change the original, but both share the elements\n * themselves. Maps are not supported.\n *\n * @param items the array to copy\n * @return a new array with the same elements\n * @see slice\n * @group Arrays\n * @since 26.1\n * @example\n *     var a = [1, 2]\n *     var b = copy(a)\n *     b.push(3)\n *     a  // [1, 2]\n */\nfun copy(items: [T]): [T]\n\n/**\n * Removes all elements from an array.\n *\n * The array is changed in place. Maps are not supported. Usually called as a\n * method: `items.clear()`.\n *\n * @param items the array to empty\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2]\n *     items.clear()\n *     items  // []\n */\nfun clear(items: [T])\n\n/**\n * Returns the keys of a map.\n *\n * Keys are in insertion order. Usually called as a method: `map.keys()`.\n *\n * @param map the map\n * @return a new array with the keys\n * @see values\n * @group Maps\n * @since 26.1\n * @example\n *     keys({\"b\": 2, \"a\": 1})  // [\"b\", \"a\"]\n */\nfun keys(map: {K: V}): [K]\n\n/**\n * Returns the values of a map.\n *\n * Values are in insertion order of their keys. Usually called as a method:\n * `map.values()`.\n *\n * @param map the map\n * @return a new array with the values\n * @see keys\n * @group Maps\n * @since 26.1\n * @example\n *     values({\"b\": 2, \"a\": 1})  // [2, 1]\n */\nfun values(map: {K: V}): [V]\n\n/**\n * Tells whether a map contains a key.\n *\n * Usually called as a method: `map.has(key)`.\n *\n * @param map the map\n * @param key the key to look for\n * @return `true` if the key is in the map\n * @see get\n * @see contains\n * @group Maps\n * @since 26.1\n * @example\n *     var ages = {\"ada\": 36}\n *     ages.has(\"ada\")  // true\n *     ages.has(\"bob\")  // false\n */\nfun has(map: {K: V}, key: K): bool\n\n/**\n * Returns the value for a key in a map.\n *\n * Without a fallback, a missing key stops the program, like `map[key]`. Given\n * an array and an index, returns the element like `items[index]`. Usually\n * called as a method: `map.get(key, fallback)`.\n *\n * @param map the map\n * @param key the key to look up\n * @param fallback the value to return when the key is missing; if omitted, a\n *     missing key is an error\n * @return the value for the key, or `fallback` when the key is missing\n * @throws when the key is missing and no fallback is given\n * @see has\n * @see remove\n * @group Maps\n * @since 26.1\n * @example\n *     var ages = {\"ada\": 36}\n *     ages.get(\"ada\")     // 36\n *     ages.get(\"bob\", 0)  // 0\n */\nfun get(map: {K: V}, key: K, fallback: V = none): V\n\n/**\n * Returns the absolute value of a number.\n *\n * An `int` argument gives an `int`, a `float` argument a `float`. The\n * smallest `int` has no positive counterpart, so `abs` of it is a runtime\n * error.\n *\n * @param x the number\n * @return `x` without its sign\n * @group Math\n * @since 26.1\n * @example\n *     abs(-5)    // 5\n *     abs(-2.5)  // 2.5\n */\nfun abs(x: float): float\n\n/**\n * Returns the smaller of two numbers.\n *\n * When both arguments are `int` the result is an `int`; otherwise both are\n * converted to `float`.\n *\n * @param a the first number\n * @param b the second number\n * @return the smaller of `a` and `b`\n * @see max\n * @group Math\n * @since 26.1\n * @example\n *     min(3, 7)    // 3\n *     min(2, 3.5)  // 2.0\n */\nfun min(a: float, b: float): float\n\n/**\n * Returns the larger of two numbers.\n *\n * When both arguments are `int` the result is an `int`; otherwise both are\n * converted to `float`.\n *\n * @param a the first number\n * @param b the second number\n * @return the larger of `a` and `b`\n * @see min\n * @group Math\n * @since 26.1\n * @example\n *     max(3, 7)    // 7\n *     max(2.5, 1)  // 2.5\n */\nfun max(a: float, b: float): float\n\n/**\n * Raises a number to a power.\n *\n * When both arguments are `int` the result is an `int`: a negative exponent\n * gives `0` and a result that does not fit in an `int` is a runtime error.\n * Otherwise both are converted to `float`.\n *\n * @param base the number to raise\n * @param exponent the power\n * @return `base` raised to `exponent`\n * @see sqrt\n * @see exp\n * @group Math\n * @since 26.1\n * @example\n *     pow(2, 10)     // 1024\n *     pow(2.0, 0.5)  // 1.4142135623730951\n *     pow(2, -1)     // 0\n */\nfun pow(base: float, exponent: float): float\n\n/**\n * Returns the square root of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the square root, `NaN` for negative numbers\n * @see pow\n * @group Math\n * @since 26.1\n * @example\n *     sqrt(16.0)  // 4.0\n *     sqrt(2)     // 1.4142135623730951\n */\nfun sqrt(x: float): float\n\n/**\n * Adds two integers and wraps around at the edges of their type instead of failing.\n *\n * Use it for hashes and checksums, where overflowing is expected. Works on every\n * integer type; the result has the same type.\n *\n * @param x the first number\n * @param y the number to add\n * @return `x + y`, wrapped to the range of the type\n * @see wrappingSub\n * @see wrappingMul\n * @group Math\n * @since 26.1\n * @example\n *     uint8 b = 250\n *     b.wrappingAdd(10)  // 4\n */\nfun wrappingAdd(x: int, y: int): int\n\n/**\n * Subtracts two integers and wraps around at the edges of their type instead of failing.\n *\n * @param x the first number\n * @param y the number to subtract\n * @return `x - y`, wrapped to the range of the type\n * @see wrappingAdd\n * @group Math\n * @since 26.1\n * @example\n *     uint8 b = 3\n *     b.wrappingSub(5)  // 254\n */\nfun wrappingSub(x: int, y: int): int\n\n/**\n * Multiplies two integers and wraps around at the edges of their type instead of failing.\n *\n * @param x the first number\n * @param y the number to multiply by\n * @return `x * y`, wrapped to the range of the type\n * @see wrappingAdd\n * @group Math\n * @since 26.1\n * @example\n *     uint64 h = 14695981039346656037\n *     h.wrappingMul(1099511628211)  // 12638153115695167455\n */\nfun wrappingMul(x: int, y: int): int\n\n/**\n * Rounds a number down to the nearest `int`.\n *\n * An `int` argument is returned unchanged.\n *\n * @param x the number\n * @return the largest `int` that is less than or equal to `x`\n * @see ceil\n * @see round\n * @group Math\n * @since 26.1\n * @example\n *     floor(2.7)   // 2\n *     floor(-2.5)  // -3\n */\nfun floor(x: float): int\n\n/**\n * Rounds a number up to the nearest `int`.\n *\n * An `int` argument is returned unchanged.\n *\n * @param x the number\n * @return the smallest `int` that is greater than or equal to `x`\n * @see floor\n * @see round\n * @group Math\n * @since 26.1\n * @example\n *     ceil(2.1)   // 3\n *     ceil(-2.1)  // -2\n */\nfun ceil(x: float): int\n\n/**\n * Rounds a number to the nearest `int`.\n *\n * Halfway cases are rounded away from zero. An `int` argument is returned\n * unchanged.\n *\n * @param x the number\n * @return the `int` closest to `x`\n * @see floor\n * @see ceil\n * @group Math\n * @since 26.1\n * @example\n *     round(2.4)   // 2\n *     round(2.5)   // 3\n *     round(-2.5)  // -3\n */\nfun round(x: float): int\n\n/**\n * Returns Euler's number `e` raised to a power.\n *\n * @param x the exponent, `int` values are converted to `float`\n * @return `e` to the power of `x`\n * @see log\n * @see pow\n * @group Math\n * @since 26.1\n * @example\n *     exp(0.0)  // 1.0\n *     exp(1.0)  // 2.718281828459045\n */\nfun exp(x: float): float\n\n/**\n * Returns the natural logarithm of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the logarithm to base `e`; `-Infinity` for `0.0` and `NaN` for\n *     negative numbers\n * @see log10\n * @see exp\n * @group Math\n * @since 26.1\n * @example\n *     log(1.0)                // 0.0\n *     log(2.718281828459045)  // 1.0\n */\nfun log(x: float): float\n\n/**\n * Returns the base 10 logarithm of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the logarithm to base 10; `-Infinity` for `0.0` and `NaN` for\n *     negative numbers\n * @see log\n * @group Math\n * @since 26.1\n * @example\n *     log10(1000.0)  // 3.0\n */\nfun log10(x: float): float\n\n/**\n * Returns the sine of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the sine, from `-1.0` to `1.0`\n * @see cos\n * @see asin\n * @group Math\n * @since 26.1\n * @example\n *     sin(0.0)                      // 0.0\n *     sin(3.141592653589793 / 2.0)  // 1.0\n */\nfun sin(x: float): float\n\n/**\n * Returns the cosine of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the cosine, from `-1.0` to `1.0`\n * @see sin\n * @see acos\n * @group Math\n * @since 26.1\n * @example\n *     cos(0.0)  // 1.0\n */\nfun cos(x: float): float\n\n/**\n * Returns the tangent of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the tangent\n * @see atan\n * @group Math\n * @since 26.1\n * @example\n *     tan(0.0)  // 0.0\n */\nfun tan(x: float): float\n\n/**\n * Returns the arc sine of a number.\n *\n * @param x a number from `-1.0` to `1.0`, `int` values are converted to `float`\n * @return the angle in radians, from `-PI / 2` to `PI / 2`; `NaN` when `x` is\n *     outside the range\n * @see sin\n * @group Math\n * @since 26.1\n * @example\n *     asin(1.0)  // 1.5707963267948966\n */\nfun asin(x: float): float\n\n/**\n * Returns the arc cosine of a number.\n *\n * @param x a number from `-1.0` to `1.0`, `int` values are converted to `float`\n * @return the angle in radians, from `0.0` to `PI`; `NaN` when `x` is outside\n *     the range\n * @see cos\n * @group Math\n * @since 26.1\n * @example\n *     acos(1.0)   // 0.0\n *     acos(-1.0)  // 3.141592653589793\n */\nfun acos(x: float): float\n\n/**\n * Returns the arc tangent of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the angle in radians, from `-PI / 2` to `PI / 2`\n * @see atan2\n * @see tan\n * @group Math\n * @since 26.1\n * @example\n *     atan(1.0)  // 0.7853981633974483\n */\nfun atan(x: float): float\n\n/**\n * Returns the angle of the point `(x, y)` from the positive x axis.\n *\n * Unlike `atan(y / x)`, the signs of both arguments are used to find the\n * quadrant, and `x` may be `0`.\n *\n * @param y the y coordinate, `int` values are converted to `float`\n * @param x the x coordinate, `int` values are converted to `float`\n * @return the angle in radians, from `-PI` to `PI`\n * @see atan\n * @group Math\n * @since 26.1\n * @example\n *     atan2(1.0, 1.0)   // 0.7853981633974483\n *     atan2(1.0, -1.0)  // 2.356194490192345\n */\nfun atan2(y: float, x: float): float\n\n/**\n * Returns a random float from `0.0` up to, but not including, `1.0`.\n *\n * The generator is seeded from the clock when the program starts; call `seed`\n * for a repeatable sequence. It is not suitable for cryptography.\n *\n * @return a random number in the range `[0.0, 1.0)`\n * @see randomInt\n * @see seed\n * @group Random\n * @since 26.1\n * @example\n *     random()  // for example 0.7055475143366563\n */\nfun random(): float\n\n/**\n * Returns a random `int` in a range, both ends included.\n *\n * When `max` is not greater than `min`, returns `min`.\n *\n * @param min the smallest possible result\n * @param max the largest possible result\n * @return a random number from `min` to `max`\n * @see random\n * @see seed\n * @group Random\n * @since 26.1\n * @example\n *     randomInt(1, 6)  // a dice roll, for example 4\n */\nfun randomInt(min: int, max: int): int\n\n/**\n * Seeds the random number generator.\n *\n * After the same seed, `random` and `randomInt` return the same sequence of\n * numbers.\n *\n * @param value the seed\n * @see random\n * @see randomInt\n * @group Random\n * @since 26.1\n * @example\n *     seed(42)\n *     var a = random()\n *     seed(42)\n *     random() == a  // true\n */\nfun seed(value: int)\n\n/**\n * Returns the current time in seconds since the Unix epoch.\n *\n * The epoch is 1 January 1970 UTC. The fractional part holds the sub-second\n * time.\n *\n * @return the seconds since the epoch\n * @see nowMs\n * @see clock\n * @group Time\n * @since 26.1\n * @example\n *     now()  // for example 1790749674.9705174\n */\nfun now(): float\n\n/**\n * Returns the current time in milliseconds since the Unix epoch.\n *\n * The epoch is 1 January 1970 UTC.\n *\n * @return the whole milliseconds since the epoch\n * @see now\n * @see clock\n * @group Time\n * @alias millis\n * @since 26.1\n * @example\n *     nowMs()  // for example 1790749674970\n */\nfun nowMs(): int\n\n/**\n * Returns the value of a monotonic clock in nanoseconds.\n *\n * The clock never goes backwards, even when the system time changes, but its\n * starting point is not fixed. Use it to measure durations by subtracting two\n * values.\n *\n * @return the clock value in nanoseconds\n * @see nowMs\n * @group Time\n * @since 26.1\n * @example\n *     var start = clock()\n *     sleep(20)\n *     (clock() - start) / 1000000 >= 20  // true\n */\nfun clock(): int\n\n/**\n * Pauses the current task for a number of milliseconds.\n *\n * Standard output is flushed first. A `float` is truncated to whole\n * milliseconds, and negative values do not pause. Other async tasks keep\n * running.\n *\n * @param ms how long to pause, in milliseconds\n * @see clock\n * @group Time\n * @since 26.1\n * @example\n *     sleep(500)  // waits half a second\n */\nfun sleep(ms: int)\n\n/**\n * Returns the current local date and time as an array of numbers.\n *\n * The elements are year, month (`1` to `12`), day, hour, minute, second,\n * millisecond, weekday (`0` is Sunday) and the offset from UTC in seconds.\n * This is an internal function used by `std/date` and `std/time`; use `Date`\n * and `Time` from those modules instead. It cannot be called as a method.\n *\n * @return `[year, month, day, hour, minute, second, millisecond, weekday, utcOffset]`\n * @see now\n * @group Time\n * @since 26.1\n * @example\n *     __localTime()  // for example [2026, 9, 30, 6, 23, 21, 692, 3, 0]\n */\nfun __localTime(): [int]\n\n/**\n * Reads a whole file as text.\n *\n * Bytes that are not valid UTF-8 are replaced with `U+FFFD`.\n *\n * @param path the path of the file, relative to the working directory or absolute\n * @return the contents of the file\n * @throws when the file does not exist or cannot be read\n * @see writeFile\n * @see fileExists\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"one\\n\")\n *     readFile(\"notes.txt\")  // \"one\\n\"\n */\nfun readFile(path: string): string\n\n/**\n * Writes text to a file, replacing its contents.\n *\n * The file is created if it does not exist; its directory must exist. The\n * content is converted like `toString` does. Failure does not stop the program,\n * so check the result.\n *\n * @param path the path of the file\n * @param content the text to write\n * @return `true` if the file was written, `false` on failure\n * @see appendFile\n * @see readFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"one\\n\")      // true\n *     writeFile(\"/missing/dir/x.txt\", \"\")  // false\n */\nfun writeFile(path: string, content: any): bool\n\n/**\n * Adds text to the end of a file.\n *\n * The file is created if it does not exist; its directory must exist. The\n * content is converted like `toString` does, and no newline is added.\n *\n * @param path the path of the file\n * @param content the text to add\n * @return `true` if the text was written, `false` on failure\n * @see writeFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"log.txt\", \"one\\n\")\n *     appendFile(\"log.txt\", \"two\\n\")\n *     readFile(\"log.txt\")  // \"one\\ntwo\\n\"\n */\nfun appendFile(path: string, content: any): bool\n\n/**\n * Tells whether a file or directory exists.\n *\n * @param path the path to test\n * @return `true` if something exists at the path, including a directory\n * @see readFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"\")\n *     fileExists(\"notes.txt\")    // true\n *     fileExists(\"missing.txt\")  // false\n */\nfun fileExists(path: string): bool\n\n/**\n * Parses JSON text into a value.\n *\n * Objects become `{string: any}` maps, arrays become `[any]`, numbers become\n * `int` or `float`, and `null` becomes `null`. Read the result with indexing\n * (`data[\"name\"]`, `data.tags[0]`) and narrow values with `is`.\n *\n * @param text the JSON text\n * @return the parsed value\n * @throws when the text is not valid JSON\n * @see toJSON\n * @group JSON\n * @since 26.1\n * @example\n *     var data = parseJSON(\"{\\\"name\\\": \\\"Ada\\\", \\\"tags\\\": [\\\"x\\\", \\\"y\\\"]}\")\n *     data[\"name\"]  // \"Ada\"\n *     data.tags[1]  // \"y\"\n */\nfun parseJSON(text: string): any\n\n/**\n * Converts a value to JSON text.\n *\n * The output is compact, without whitespace between values. Maps and structs\n * become objects, arrays become arrays, and `null` becomes `null`. Works as a method on every value,\n * including structs: `point.toJSON()`.\n *\n * @param value the value to convert\n * @return the value as JSON\n * @see parseJSON\n * @group JSON\n * @since 26.1\n * @example\n *     toJSON({\"a\": [1, 2]})  // \"{\\\"a\\\":[1,2]}\"\n *     toJSON(\"hi\")           // \"\\\"hi\\\"\"\n */\nfun toJSON(value: any): string\n\n/**\n * Sends an HTTP request and returns the raw response.\n *\n * The result has three strings: the status code, the body and the response\n * headers, one per line. `http://` URLs are requested directly and `https://`\n * URLs through the system `curl`. When the request fails, the status code is\n * `\"0\"` and the body holds the error message. This is an internal function\n * used by `std/http`; use `HTTP` from that module instead. It cannot be called\n * as a method.\n *\n * @param method the HTTP method, such as `\"GET\"` or `\"POST\"`\n * @param url the URL to request\n * @param body the request body, empty for none\n * @param headers the request headers, each as `\"Name: value\"`\n * @return `[status, body, headers]`\n * @group HTTP\n * @since 26.1\n * @example\n *     var raw = __httpRequest(\"GET\", \"http://127.0.0.1:1/\", \"\", [])\n *     raw[0]  // \"0\" when nothing listens on the port\n *     raw[1]  // \"Connection refused (os error 111)\"\n */\nfun __httpRequest(method: string, url: string, body: string, headers: [string]): [string]\n\n/**\n * Returns the name of the type of a value.\n *\n * For `any` and interface values this is the type of the value at runtime, and\n * `null` gives `\"null\"`. Works as a method on every value, including structs:\n * `shape.typeOf()`.\n *\n * @param value the value\n * @return the type name, such as `\"int\"`, `\"[string]\"` or `\"Point\"`\n * @see annotationsOf\n * @group Types\n * @since 26.1\n * @example\n *     typeOf(1.5)       // \"float\"\n *     typeOf([1, 2])    // \"[int]\"\n *     typeOf({\"a\": 1})  // \"{string: int}\"\n */\nfun typeOf(value: any): string\n\n/**\n * Returns the annotations declared on the type of a value.\n *\n * Only annotations declared with `def annotation` are listed, not built-in ones\n * such as `@Getter`. Narrow each element with `is` to read its fields. For\n * `any` and interface values the type at runtime is used.\n *\n * @param value the value whose type to inspect\n * @return the annotation values, empty when there are none\n * @see typeOf\n * @group Types\n * @since 26.1\n * @example\n *     // Users is declared as: @Route(\"/users\") def struct Users() {}\n *     annotationsOf(new Users())  // [Route { path: \"/users\" }]\n *     annotationsOf(42)           // []\n */\nfun annotationsOf(value: any): [any]\n\n/**\n * Returns the names of the public fields of a struct or type value.\n *\n * The fields come in declaration order: constructor parameters, then the\n * fields of the body, with inherited fields first. Private fields are left\n * out. For `any` and interface values the type at runtime is used, and other\n * values, such as numbers, arrays or `null`, give an empty list.\n *\n * @param value the value to inspect\n * @return the field names\n * @see getField\n * @see setField\n * @group Types\n * @since 26.1\n * @example\n *     // def struct User(name: string, age: int) {}\n *     fieldNames(new User(\"Ada\", 36))  // [\"name\", \"age\"]\n */\nfun fieldNames(value: any): [string]\n\n/**\n * Returns the value of a public field, found by name.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @return the field's value, or `null` when the value has no public field of that name\n * @see fieldNames\n * @see setField\n * @group Types\n * @since 26.1\n * @example\n *     var u = new User(\"Ada\", 36)\n *     getField(u, \"age\")   // 36\n *     getField(u, \"nope\")  // null\n */\nfun getField(value: any, name: string): any\n\n/**\n * Sets a public field, found by name, when the new value has the field's type.\n *\n * An `int` is accepted for a `float` field, and `null` for an optional field.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @param newValue the value to store\n * @return `true` when the field was set, `false` when there is no such public field or the value has another type\n * @see getField\n * @group Types\n * @since 26.1\n * @example\n *     var u = new User(\"Ada\", 36)\n *     setField(u, \"age\", 37)     // true, u.age is 37\n *     setField(u, \"age\", \"old\")  // false\n */\nfun setField(value: any, name: string, newValue: any): bool\n\n/**\n * Returns the annotations declared on a field.\n *\n * Works like `annotationsOf` for a single field, including constructor\n * parameters and fields inherited from a parent struct.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @return the annotation values, empty when there are none\n * @see annotationsOf\n * @group Types\n * @since 26.1\n * @example\n *     // def struct User(@Json(\"user_name\") name: string) {}\n *     fieldAnnotations(new User(\"Ada\"), \"name\")  // [Json { name: \"user_name\" }]\n */\nfun fieldAnnotations(value: any, name: string): [any]\n\n/**\n * Returns the command-line arguments of the program.\n *\n * The program name and the file name are not included.\n *\n * @return the arguments, in order\n * @see env\n * @group Program\n * @since 26.1\n * @example\n *     args()  // [\"a\", \"b\"] for `burn app.bn a b`\n */\nfun args(): [string]\n\n/**\n * Returns the value of an environment variable.\n *\n * @param name the name of the variable\n * @return the value, or `\"\"` when the variable is not set\n * @see args\n * @group Program\n * @since 26.1\n * @example\n *     env(\"HOME\")  // for example \"/home/ada\"\n */\nfun env(name: string): string\n\n/**\n * Ends the program with an exit code.\n *\n * Waits for running async tasks and flushes the output first.\n *\n * @param code the exit code, `0` for success\n * @see panic\n * @group Program\n * @since 26.1\n * @example\n *     if (len(args()) == 0) {\n *         eprint(\"usage: app <file>\")\n *         exit(2)\n *     }\n */\nfun exit(code: int = 0)\n\n/**\n * Stops the program with a runtime error.\n *\n * Prints the message and the source location to standard error and exits with\n * code `1`. The message is converted like `toString` does.\n *\n * @param message the error message\n * @throws always\n * @see assert\n * @see exit\n * @group Program\n * @since 26.1\n * @example\n *     panic(\"unknown command\")  // runtime error: unknown command\n */\nfun panic(message: string = \"explicit panic\")\n\n/**\n * Stops the program with a runtime error when a condition is false.\n *\n * The error reads `assertion failed:` followed by the message. Without a\n * message, the source text of the condition is used.\n *\n * @param condition the condition that must hold\n * @param message the text to show when the condition is false\n * @throws when the condition is false\n * @see panic\n * @group Program\n * @since 26.1\n * @example\n *     var x = 3\n *     assert(x > 5)  // runtime error: assertion failed: x > 5\n */\nfun assert(condition: bool, message: string = \"\")\n\n/**\n * Frees values that only refer to each other, right now.\n *\n * Memory is freed automatically as soon as a value is no longer used, and\n * cycles are found on their own, so this is rarely needed. It can help when\n * measuring memory use.\n *\n * @group Program\n * @since 26.1\n * @example\n *     gc()\n */\nfun gc()\n\n/**\n * Runs a program and waits for it to finish.\n *\n * The result has three strings: the exit code, the standard output and the\n * standard error. When `capture` is `false` the program shares the terminal\n * and both outputs are empty. When the program cannot be started, the exit\n * code is `\"-1\"` and the error message is the third string. This is an\n * internal function used by `std/process`; use `Process` from that module\n * instead. It cannot be called as a method.\n *\n * @param program the program to run, found through `PATH` when it has no slash\n * @param args the arguments passed to the program\n * @param capture whether to collect the output instead of showing it\n * @return `[exitCode, stdout, stderr]`\n * @group Process\n * @since 26.1\n * @example\n *     var raw = __exec(\"echo\", [\"hi\"], true)\n *     raw[1]  // \"hi\\n\"\n */\nfun __exec(program: string, args: [string], capture: bool): [string]\n\n/**\n * Performs a file system operation.\n *\n * The operations are `\"mkdir\"` (with parents), `\"remove\"` (files and whole\n * directories), `\"rename\"`, `\"copy\"` (files), `\"isDir\"`, `\"isFile\"` and\n * `\"chdir\"`. This is an internal function used by `std/fs`; use `Files` from\n * that module instead. It cannot be called as a method.\n *\n * @param op the operation\n * @param path the path to work on\n * @param target the second path for `\"rename\"` and `\"copy\"`, otherwise `\"\"`\n * @return `true` when the operation succeeded, or the answer for `\"isDir\"` and `\"isFile\"`\n * @group Files\n * @since 26.1\n * @example\n *     __fsOp(\"mkdir\", \"out/logs\", \"\")  // true\n */\nfun __fsOp(op: string, path: string, target: string): bool\n\n/**\n * Lists the names in a directory, sorted.\n *\n * This is an internal function used by `std/fs`; use `Files.list` instead.\n * It cannot be called as a method.\n *\n * @param path the directory\n * @return the names of the entries, without the directory, or `[]` if it cannot be read\n * @group Files\n * @since 26.1\n * @example\n *     __listDir(\".\")  // for example [\"README.md\", \"src\"]\n */\nfun __listDir(path: string): [string]\n\n/**\n * Returns the current working directory.\n *\n * This is an internal function used by `std/process`; use `Process.cwd`\n * instead. It cannot be called as a method.\n *\n * @return the absolute path of the working directory\n * @group Process\n * @since 26.1\n * @example\n *     __cwd()  // for example \"/home/ada/project\"\n */\nfun __cwd(): string\n");
+  (g103 = "/**\n * Prints its arguments to standard output, separated by spaces, followed by a newline.\n *\n * Values are formatted the same way as in string templates. Without arguments,\n * prints an empty line.\n *\n * @param values the values to print, any number of them\n * @see eprint\n * @see write\n * @group Output\n * @alias println\n * @since 26.1\n * @example\n *     print(\"total:\", 3 * 4)      // total: 12\n *     print([1, 2], {\"a\": true})  // [1, 2] {\"a\": true}\n */\nfun print(values: any...)\n\n/**\n * Prints its arguments to standard error, separated by spaces, followed by a newline.\n *\n * Values are formatted like `print` does. Standard output is flushed first, so\n * messages appear in the order the program wrote them.\n *\n * @param values the values to print, any number of them\n * @see print\n * @group Output\n * @since 26.1\n * @example\n *     eprint(\"warning:\", 3, \"files skipped\")  // warning: 3 files skipped (on standard error)\n */\nfun eprint(values: any...)\n\n/**\n * Prints one value to standard output without a newline.\n *\n * The value is formatted like `print` does. Use it to build a line from several\n * pieces or to show a prompt.\n *\n * @param value the value to print\n * @see print\n * @group Output\n * @since 26.1\n * @example\n *     write(\"3 + 4 = \")\n *     print(3 + 4)  // 3 + 4 = 7\n */\nfun write(value: any)\n\n/**\n * Prints a prompt and reads one line from standard input.\n *\n * The line is returned without its line break (`\\n` or `\\r\\n`). At the end of\n * the input, returns an empty string.\n *\n * @param prompt the text to print before reading, without a newline\n * @return the line that was read\n * @see readStdin\n * @group Input\n * @since 26.1\n * @example\n *     var name = input(\"Name: \")\n *     print(\"Hello, \" + name + \"!\")  // Hello, Ada! (when the user types Ada)\n */\nfun input(prompt: string = \"\"): string\n\n/**\n * Reads all remaining standard input until it ends.\n *\n * Bytes that are not valid UTF-8 are replaced with `U+FFFD`. Returns an empty\n * string when nothing is left.\n *\n * @return everything left on standard input\n * @see input\n * @group Input\n * @since 26.1\n * @example\n *     var lines = split(trim(readStdin()), \"\\n\")\n *     print(len(lines))  // the number of lines piped into the program\n */\nfun readStdin(): string\n\n/**\n * Converts a value to a string.\n *\n * The result is the same text that `print` and string templates produce:\n * strings are returned unchanged and `null` becomes `\"null\"`. Works as a method\n * on every value, including structs: `point.toString()`.\n *\n * @param value the value to convert, anything except `void`\n * @return the value as text\n * @see toInt\n * @see toFloat\n * @group Conversion\n * @alias str\n * @since 26.1\n * @example\n *     toString(42)      // \"42\"\n *     toString(3.0)     // \"3.0\"\n *     toString([1, 2])  // \"[1, 2]\"\n */\nfun toString(value: any): string\n\n/**\n * Converts a string, float, bool or enum value to an `int`.\n *\n * Strings may have surrounding whitespace; a string with a decimal point or an\n * exponent is read as a float and truncated. Floats are truncated toward zero,\n * `true` becomes `1`, and enum values become their position in the enum. An\n * `any` value must already hold an `int`; narrow it with `is` to convert other\n * types.\n *\n * @param value a string, float, int, bool or enum value\n * @return the value as an `int`\n * @throws when a string is not a number, or an `any` value does not hold an `int`\n * @see isInt\n * @see toFloat\n * @group Conversion\n * @alias parseInt\n * @since 26.1\n * @example\n *     toInt(\"42\")   // 42\n *     toInt(\" 7 \")  // 7\n *     toInt(\"3.7\")  // 3\n *     toInt(-3.9)   // -3\n *     toInt(true)   // 1\n */\nfun toInt(value: any): int\n\n/**\n * Converts a string or an `int` to a `float`.\n *\n * Strings may have surrounding whitespace and use exponents such as `\"1e3\"`.\n *\n * @param value a string, int or float\n * @return the value as a `float`\n * @throws when a string is not a number\n * @see isNumber\n * @see toInt\n * @group Conversion\n * @alias parseFloat\n * @since 26.1\n * @example\n *     toFloat(\"2.5\")  // 2.5\n *     toFloat(3)      // 3.0\n *     toFloat(\"1e3\")  // 1000.0\n */\nfun toFloat(value: any): float\n\n/**\n * Tells whether a string holds a whole number.\n *\n * Surrounding whitespace and a leading sign are allowed. Use it to check input\n * before calling `toInt`.\n *\n * @param text the string to test\n * @return `true` if the text is an integer such as `\"42\"` or `\"-7\"`\n * @see isNumber\n * @see toInt\n * @group Conversion\n * @since 26.1\n * @example\n *     isInt(\"42\")    // true\n *     isInt(\" -7 \")  // true\n *     isInt(\"1.5\")   // false\n */\nfun isInt(text: string): bool\n\n/**\n * Tells whether a string holds a number that `toFloat` accepts.\n *\n * Surrounding whitespace, a sign, a decimal point and an exponent are allowed.\n *\n * @param text the string to test\n * @return `true` if `toFloat(text)` succeeds\n * @see isInt\n * @see toFloat\n * @group Conversion\n * @since 26.1\n * @example\n *     isNumber(\"1.5\")  // true\n *     isNumber(\"1e3\")  // true\n *     isNumber(\"abc\")  // false\n */\nfun isNumber(text: string): bool\n\n/**\n * Returns the part of a string between two character indexes.\n *\n * The result starts at `start` and ends before `end`. Indexes count Unicode\n * characters and are clamped to the string, so this never fails; when `start`\n * is not before `end` the result is empty.\n *\n * @param text the string\n * @param start the index of the first character to include\n * @param end the index after the last character to include\n * @return the characters from `start` up to, but not including, `end`\n * @see slice\n * @see charAt\n * @group Strings\n * @since 26.1\n * @example\n *     substring(\"hello\", 1, 3)   // \"el\"\n *     substring(\"hello\", 2)      // \"llo\"\n *     substring(\"hello\", 3, 10)  // \"lo\"\n */\nfun substring(text: string, start: int, end: int = len(text)): string\n\n/**\n * Returns the character at an index as a one-character string.\n *\n * Indexes count Unicode characters. Unlike `text[index]`, an index outside the\n * string gives an empty string instead of an error.\n *\n * @param text the string\n * @param index the position of the character, starting at `0`\n * @return the character, or `\"\"` when the index is out of range\n * @see substring\n * @see chars\n * @group Strings\n * @since 26.1\n * @example\n *     charAt(\"hello\", 1)  // \"e\"\n *     charAt(\"hello\", 9)  // \"\"\n */\nfun charAt(text: string, index: int): string\n\n/**\n * Splits a string at every occurrence of a separator.\n *\n * Empty parts are kept, so two separators in a row produce `\"\"`. The default\n * separator is a single space. An empty separator splits the string into its\n * characters.\n *\n * @param text the string to split\n * @param separator the text between the parts\n * @return the parts, in order\n * @see join\n * @see chars\n * @group Strings\n * @since 26.1\n * @example\n *     split(\"a,b,,c\", \",\")  // [\"a\", \"b\", \"\", \"c\"]\n *     split(\"one two\")      // [\"one\", \"two\"]\n *     \"x-y\".split(\"-\")      // [\"x\", \"y\"]\n */\nfun split(text: string, separator: string = \" \"): [string]\n\n/**\n * Removes whitespace from both ends of a string.\n *\n * Spaces, tabs, line breaks and other Unicode whitespace are removed. Usually\n * called as a method: `line.trim()`.\n *\n * @param text the string\n * @return the string without leading and trailing whitespace\n * @group Strings\n * @since 26.1\n * @example\n *     trim(\"  hi \\n\")  // \"hi\"\n */\nfun trim(text: string): string\n\n/**\n * Converts a string to upper case.\n *\n * Uses the Unicode case rules, so the result can be longer than the input.\n * Usually called as a method: `text.upper()`.\n *\n * @param text the string\n * @return the string in upper case\n * @see lower\n * @group Strings\n * @alias toUpper\n * @alias toUpperCase\n * @since 26.1\n * @example\n *     upper(\"Hello\")    // \"HELLO\"\n *     \"straße\".upper()  // \"STRASSE\"\n */\nfun upper(text: string): string\n\n/**\n * Converts a string to lower case.\n *\n * Uses the Unicode case rules. Usually called as a method: `text.lower()`.\n *\n * @param text the string\n * @return the string in lower case\n * @see upper\n * @group Strings\n * @alias toLower\n * @alias toLowerCase\n * @since 26.1\n * @example\n *     lower(\"Hello\")  // \"hello\"\n *     \"ÄBC\".lower()   // \"äbc\"\n */\nfun lower(text: string): string\n\n/**\n * Tells whether a string begins with a prefix.\n *\n * Every string starts with the empty string. Usually called as a method:\n * `path.startsWith(\"/\")`.\n *\n * @param text the string to test\n * @param prefix the text to look for at the start\n * @return `true` if `text` begins with `prefix`\n * @see endsWith\n * @group Strings\n * @since 26.1\n * @example\n *     startsWith(\"hello\", \"he\")  // true\n *     \"hello\".startsWith(\"lo\")   // false\n */\nfun startsWith(text: string, prefix: string): bool\n\n/**\n * Tells whether a string ends with a suffix.\n *\n * Every string ends with the empty string. Usually called as a method:\n * `name.endsWith(\".bn\")`.\n *\n * @param text the string to test\n * @param suffix the text to look for at the end\n * @return `true` if `text` ends with `suffix`\n * @see startsWith\n * @group Strings\n * @since 26.1\n * @example\n *     endsWith(\"main.bn\", \".bn\")  // true\n *     \"hello\".endsWith(\"he\")      // false\n */\nfun endsWith(text: string, suffix: string): bool\n\n/**\n * Replaces every occurrence of a text in a string.\n *\n * When `target` is empty the string is returned unchanged. Usually called as a\n * method: `text.replace(\"-\", \" \")`.\n *\n * @param text the string to search\n * @param target the text to replace\n * @param replacement the text to put in its place\n * @return a new string with all occurrences replaced\n * @group Strings\n * @since 26.1\n * @example\n *     replace(\"a-b-c\", \"-\", \"+\")  // \"a+b+c\"\n */\nfun replace(text: string, target: string, replacement: string): string\n\n/**\n * Repeats a string a number of times.\n *\n * A count of zero or less gives an empty string.\n *\n * @param text the string to repeat\n * @param count how many copies to join\n * @return `count` copies of `text`, one after another\n * @group Strings\n * @since 26.1\n * @example\n *     repeat(\"ab\", 3)  // \"ababab\"\n *     \"-\".repeat(5)    // \"-----\"\n */\nfun repeat(text: string, count: int): string\n\n/**\n * Splits a string into its characters.\n *\n * Each element is one Unicode character.\n *\n * @param text the string\n * @return the characters, each as a one-character string\n * @see split\n * @see charAt\n * @group Strings\n * @since 26.1\n * @example\n *     chars(\"héy\")  // [\"h\", \"é\", \"y\"]\n */\nfun chars(text: string): [string]\n\n/**\n * Returns the Unicode code point of the first character of a string.\n *\n * @param text the string, usually a single character\n * @return the code point, or `-1` for an empty string\n * @see fromCharCode\n * @group Strings\n * @since 26.1\n * @example\n *     charCode(\"A\")  // 65\n *     charCode(\"é\")  // 233\n *     charCode(\"\")   // -1\n */\nfun charCode(text: string): int\n\n/**\n * Returns the character with a Unicode code point as a string.\n *\n * @param code the code point\n * @return a one-character string, or `\"\"` when `code` is not a valid code point\n * @see charCode\n * @group Strings\n * @since 26.1\n * @example\n *     fromCharCode(97)   // \"a\"\n *     fromCharCode(233)  // \"é\"\n */\nfun fromCharCode(code: int): string\n\n/**\n * Returns the UTF-8 bytes of a string.\n *\n * The result is a packed `[uint8]` array that uses one byte per element.\n *\n * @param text the string\n * @return the bytes of `text`\n * @see fromBytes\n * @group Strings\n * @since 26.1\n * @example\n *     \"hé\".bytes()  // [104, 195, 169]\n */\nfun bytes(text: string): [uint8]\n\n/**\n * Decodes UTF-8 bytes into a string.\n *\n * Bytes that are not valid UTF-8 become the replacement character `\\u{FFFD}`.\n *\n * @param data the bytes\n * @return the decoded string\n * @see bytes\n * @group Strings\n * @since 26.1\n * @example\n *     fromBytes([104, 105])  // \"hi\"\n */\nfun fromBytes(data: [uint8]): string\n\n/**\n * Tells whether every character of a string is a letter.\n *\n * Letters from all scripts count. An empty string gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only letters\n * @see isAlphanumeric\n * @group Strings\n * @since 26.1\n * @example\n *     isLetter(\"abc\")  // true\n *     isLetter(\"é\")    // true\n *     isLetter(\"a1\")   // false\n */\nfun isLetter(text: string): bool\n\n/**\n * Tells whether every character of a string is a digit from `0` to `9`.\n *\n * Only ASCII digits count. An empty string gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only the digits `0` to `9`\n * @see isInt\n * @group Strings\n * @since 26.1\n * @example\n *     isDigit(\"2026\")  // true\n *     isDigit(\"-1\")    // false\n */\nfun isDigit(text: string): bool\n\n/**\n * Tells whether every character of a string is a letter or a number.\n *\n * Letters and numbers from all scripts count, not only ASCII. An empty string\n * gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only letters and numbers\n * @see isLetter\n * @see isDigit\n * @group Strings\n * @since 26.1\n * @example\n *     isAlphanumeric(\"abc123\")  // true\n *     isAlphanumeric(\"a b\")     // false\n */\nfun isAlphanumeric(text: string): bool\n\n/**\n * Tells whether every character of a string is whitespace.\n *\n * Spaces, tabs, line breaks and other Unicode whitespace count. An empty string\n * gives `false`.\n *\n * @param text the string to test, often a single character\n * @return `true` if the string is not empty and has only whitespace\n * @see trim\n * @group Strings\n * @since 26.1\n * @example\n *     isWhitespace(\" \\t\\n\")  // true\n *     isWhitespace(\"\")       // false\n */\nfun isWhitespace(text: string): bool\n\n/**\n * Returns the length of a string, array or map.\n *\n * Strings count Unicode characters, arrays count elements and maps count\n * entries. An `any` value that is `null` has length `0`. It can also be\n * written as a property: `items.length`.\n *\n * @param value a string, array or map\n * @return the number of characters, elements or entries\n * @throws when an `any` value holds something other than a string, array or map\n * @group Arrays\n * @alias length\n * @alias size\n * @since 26.1\n * @example\n *     len(\"héllo\")    // 5\n *     len([1, 2, 3])  // 3\n *     len({\"a\": 1})   // 1\n *     [1, 2].length   // 2\n */\nfun len(value: any): int\n\n/**\n * Adds a value to the end of an array.\n *\n * The array is changed in place. Usually called as a method: `items.push(x)`.\n *\n * @param items the array to change\n * @param value the value to add\n * @see append\n * @see pop\n * @see insert\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2]\n *     items.push(3)\n *     items  // [1, 2, 3]\n */\nfun push(items: [T], value: T)\n\n/**\n * Adds a value to the end of an array and returns the array.\n *\n * Works like `push`, but returns the same array, not a copy, so calls can be\n * chained. Usually called as a method: `items.append(x)`.\n *\n * @param items the array to change\n * @param value the value to add\n * @return `items`, after the value was added\n * @see push\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1]\n *     items.append(2).append(3)  // [1, 2, 3]\n *     items                      // [1, 2, 3]\n */\nfun append(items: [T], value: T): [T]\n\n/**\n * Removes the last element of an array and returns it.\n *\n * Usually called as a method: `stack.pop()`.\n *\n * @param items the array to change\n * @return the element that was removed\n * @throws when the array is empty\n * @see push\n * @see remove\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2, 3]\n *     items.pop()  // 3\n *     items        // [1, 2]\n */\nfun pop(items: [T]): T\n\n/**\n * Inserts a value into an array before an index.\n *\n * Later elements move one place back. An index equal to the length adds the\n * value at the end. Usually called as a method: `items.insert(0, x)`.\n *\n * @param items the array to change\n * @param index the position the new value will have, from `0` to `len(items)`\n * @param value the value to insert\n * @throws when the index is below `0` or greater than the length\n * @see push\n * @see remove\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [\"a\", \"c\"]\n *     items.insert(1, \"b\")\n *     items  // [\"a\", \"b\", \"c\"]\n */\nfun insert(items: [T], index: int, value: T)\n\n/**\n * Removes the element at an index from an array and returns it.\n *\n * Later elements move one place forward. Given a map, `remove(map, key)`\n * removes the key instead and returns whether it was there; a missing key is\n * not an error. Usually called as a method: `items.remove(0)`.\n *\n * @param items the array to change, or a map\n * @param index the position of the element, or the key for a map\n * @return the element that was removed; for a map, `true` if the key was there\n * @throws when the index is out of bounds\n * @see pop\n * @see insert\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [10, 20, 30]\n *     items.remove(1)  // 20\n *     items            // [10, 30]\n *     var ages = {\"ada\": 36}\n *     ages.remove(\"ada\")  // true\n *     ages.remove(\"bob\")  // false\n */\nfun remove(items: [T], index: int): T\n\n/**\n * Tells whether an array contains a value.\n *\n * Elements are compared with `==`, so arrays, maps and structs are compared by\n * content. Also works on strings, where it looks for a substring, and on maps,\n * where it looks for a key.\n *\n * @param items the array to search, or a string or map\n * @param value the element to look for; a substring for strings, a key for maps\n * @return `true` if the value was found\n * @see indexOf\n * @see has\n * @group Arrays\n * @since 26.1\n * @example\n *     contains([1, 2, 3], 2)   // true\n *     \"hello\".contains(\"ell\")  // true\n *     contains({\"a\": 1}, \"b\")  // false\n */\nfun contains(items: [T], value: T): bool\n\n/**\n * Returns the index of the first element equal to a value.\n *\n * Elements are compared with `==`. Also works on strings, where it returns the\n * character index of the first occurrence of a substring.\n *\n * @param items the array to search, or a string\n * @param value the element to look for, or a substring for strings\n * @return the index of the first match, or `-1` if there is none\n * @see contains\n * @group Arrays\n * @since 26.1\n * @example\n *     indexOf([10, 20, 30], 20)  // 1\n *     indexOf(\"hello\", \"l\")      // 2\n *     indexOf([1, 2], 5)         // -1\n */\nfun indexOf(items: [T], value: T): int\n\n/**\n * Joins the elements of an array into one string.\n *\n * Elements are converted like `toString` does, so strings are not quoted.\n *\n * @param items the array\n * @param separator the text to put between two elements\n * @return the joined text\n * @see split\n * @group Arrays\n * @since 26.1\n * @example\n *     join([1, 2, 3], \", \")  // \"1, 2, 3\"\n *     join([\"a\", \"b\"])       // \"ab\"\n */\nfun join(items: [T], separator: string = \"\"): string\n\n/**\n * Reverses the order of the elements of an array.\n *\n * The array is changed in place. Given a string, returns a new string with the\n * characters in reverse order instead.\n *\n * @param items the array to change, or a string\n * @see sort\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2, 3]\n *     items.reverse()\n *     items           // [3, 2, 1]\n *     reverse(\"abc\")  // \"cba\"\n */\nfun reverse(items: [T])\n\n/**\n * Sorts an array in ascending order.\n *\n * The array is changed in place. Only arrays of `int`, `float`, `string`,\n * `bool`, enum or `any` values can be sorted. Strings are compared byte by\n * byte, so upper case letters come before lower case ones, and enum values are\n * sorted by their position in the enum.\n *\n * @param items the array to sort\n * @see reverse\n * @group Arrays\n * @since 26.1\n * @example\n *     var words = [\"b\", \"a\", \"C\"]\n *     words.sort()\n *     words  // [\"C\", \"a\", \"b\"]\n */\nfun sort(items: [T])\n\n/**\n * Returns a new array with the elements between two indexes.\n *\n * The result starts at `start` and ends before `end`. Indexes are clamped to\n * the array, so this never fails; negative indexes count as `0`. Given a\n * string, returns a substring like `substring` does.\n *\n * @param items the array, or a string\n * @param start the index of the first element to include\n * @param end the index after the last element to include\n * @return a new array; the original is not changed\n * @see substring\n * @see copy\n * @group Arrays\n * @since 26.1\n * @example\n *     slice([1, 2, 3, 4], 1, 3)  // [2, 3]\n *     slice([1, 2, 3, 4], 2)     // [3, 4]\n *     slice(\"hello\", 1, 3)       // \"el\"\n */\nfun slice(items: [T], start: int, end: int = len(items)): [T]\n\n/**\n * Returns a shallow copy of an array.\n *\n * Changing the copy does not change the original, but both share the elements\n * themselves. Maps are not supported.\n *\n * @param items the array to copy\n * @return a new array with the same elements\n * @see slice\n * @group Arrays\n * @since 26.1\n * @example\n *     var a = [1, 2]\n *     var b = copy(a)\n *     b.push(3)\n *     a  // [1, 2]\n */\nfun copy(items: [T]): [T]\n\n/**\n * Removes all elements from an array.\n *\n * The array is changed in place. Maps are not supported. Usually called as a\n * method: `items.clear()`.\n *\n * @param items the array to empty\n * @group Arrays\n * @since 26.1\n * @example\n *     var items = [1, 2]\n *     items.clear()\n *     items  // []\n */\nfun clear(items: [T])\n\n/**\n * Returns the keys of a map.\n *\n * Keys are in insertion order. Usually called as a method: `map.keys()`.\n *\n * @param map the map\n * @return a new array with the keys\n * @see values\n * @group Maps\n * @since 26.1\n * @example\n *     keys({\"b\": 2, \"a\": 1})  // [\"b\", \"a\"]\n */\nfun keys(map: {K: V}): [K]\n\n/**\n * Returns the values of a map.\n *\n * Values are in insertion order of their keys. Usually called as a method:\n * `map.values()`.\n *\n * @param map the map\n * @return a new array with the values\n * @see keys\n * @group Maps\n * @since 26.1\n * @example\n *     values({\"b\": 2, \"a\": 1})  // [2, 1]\n */\nfun values(map: {K: V}): [V]\n\n/**\n * Tells whether a map contains a key.\n *\n * Usually called as a method: `map.has(key)`.\n *\n * @param map the map\n * @param key the key to look for\n * @return `true` if the key is in the map\n * @see get\n * @see contains\n * @group Maps\n * @since 26.1\n * @example\n *     var ages = {\"ada\": 36}\n *     ages.has(\"ada\")  // true\n *     ages.has(\"bob\")  // false\n */\nfun has(map: {K: V}, key: K): bool\n\n/**\n * Returns the value for a key in a map.\n *\n * Without a fallback, a missing key stops the program, like `map[key]`. Given\n * an array and an index, returns the element like `items[index]`. Usually\n * called as a method: `map.get(key, fallback)`.\n *\n * @param map the map\n * @param key the key to look up\n * @param fallback the value to return when the key is missing; if omitted, a\n *     missing key is an error\n * @return the value for the key, or `fallback` when the key is missing\n * @throws when the key is missing and no fallback is given\n * @see has\n * @see remove\n * @group Maps\n * @since 26.1\n * @example\n *     var ages = {\"ada\": 36}\n *     ages.get(\"ada\")     // 36\n *     ages.get(\"bob\", 0)  // 0\n */\nfun get(map: {K: V}, key: K, fallback: V = none): V\n\n/**\n * Returns the absolute value of a number.\n *\n * An `int` argument gives an `int`, a `float` argument a `float`. The\n * smallest `int` has no positive counterpart, so `abs` of it is a runtime\n * error.\n *\n * @param x the number\n * @return `x` without its sign\n * @group Math\n * @since 26.1\n * @example\n *     abs(-5)    // 5\n *     abs(-2.5)  // 2.5\n */\nfun abs(x: float): float\n\n/**\n * Returns the smaller of two numbers.\n *\n * When both arguments are `int` the result is an `int`; otherwise both are\n * converted to `float`.\n *\n * @param a the first number\n * @param b the second number\n * @return the smaller of `a` and `b`\n * @see max\n * @group Math\n * @since 26.1\n * @example\n *     min(3, 7)    // 3\n *     min(2, 3.5)  // 2.0\n */\nfun min(a: float, b: float): float\n\n/**\n * Returns the larger of two numbers.\n *\n * When both arguments are `int` the result is an `int`; otherwise both are\n * converted to `float`.\n *\n * @param a the first number\n * @param b the second number\n * @return the larger of `a` and `b`\n * @see min\n * @group Math\n * @since 26.1\n * @example\n *     max(3, 7)    // 7\n *     max(2.5, 1)  // 2.5\n */\nfun max(a: float, b: float): float\n\n/**\n * Raises a number to a power.\n *\n * When both arguments are `int` the result is an `int`: a negative exponent\n * gives `0` and a result that does not fit in an `int` is a runtime error.\n * Otherwise both are converted to `float`.\n *\n * @param base the number to raise\n * @param exponent the power\n * @return `base` raised to `exponent`\n * @see sqrt\n * @see exp\n * @group Math\n * @since 26.1\n * @example\n *     pow(2, 10)     // 1024\n *     pow(2.0, 0.5)  // 1.4142135623730951\n *     pow(2, -1)     // 0\n */\nfun pow(base: float, exponent: float): float\n\n/**\n * Returns the square root of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the square root, `NaN` for negative numbers\n * @see pow\n * @group Math\n * @since 26.1\n * @example\n *     sqrt(16.0)  // 4.0\n *     sqrt(2)     // 1.4142135623730951\n */\nfun sqrt(x: float): float\n\n/**\n * Adds two integers and wraps around at the edges of their type instead of failing.\n *\n * Use it for hashes and checksums, where overflowing is expected. Works on every\n * integer type; the result has the same type.\n *\n * @param x the first number\n * @param y the number to add\n * @return `x + y`, wrapped to the range of the type\n * @see wrappingSub\n * @see wrappingMul\n * @group Math\n * @since 26.1\n * @example\n *     uint8 b = 250\n *     b.wrappingAdd(10)  // 4\n */\nfun wrappingAdd(x: int, y: int): int\n\n/**\n * Subtracts two integers and wraps around at the edges of their type instead of failing.\n *\n * @param x the first number\n * @param y the number to subtract\n * @return `x - y`, wrapped to the range of the type\n * @see wrappingAdd\n * @group Math\n * @since 26.1\n * @example\n *     uint8 b = 3\n *     b.wrappingSub(5)  // 254\n */\nfun wrappingSub(x: int, y: int): int\n\n/**\n * Multiplies two integers and wraps around at the edges of their type instead of failing.\n *\n * @param x the first number\n * @param y the number to multiply by\n * @return `x * y`, wrapped to the range of the type\n * @see wrappingAdd\n * @group Math\n * @since 26.1\n * @example\n *     uint64 h = 14695981039346656037\n *     h.wrappingMul(1099511628211)  // 12638153115695167455\n */\nfun wrappingMul(x: int, y: int): int\n\n/**\n * Rounds a number down to the nearest `int`.\n *\n * An `int` argument is returned unchanged.\n *\n * @param x the number\n * @return the largest `int` that is less than or equal to `x`\n * @see ceil\n * @see round\n * @group Math\n * @since 26.1\n * @example\n *     floor(2.7)   // 2\n *     floor(-2.5)  // -3\n */\nfun floor(x: float): int\n\n/**\n * Rounds a number up to the nearest `int`.\n *\n * An `int` argument is returned unchanged.\n *\n * @param x the number\n * @return the smallest `int` that is greater than or equal to `x`\n * @see floor\n * @see round\n * @group Math\n * @since 26.1\n * @example\n *     ceil(2.1)   // 3\n *     ceil(-2.1)  // -2\n */\nfun ceil(x: float): int\n\n/**\n * Rounds a number to the nearest `int`.\n *\n * Halfway cases are rounded away from zero. An `int` argument is returned\n * unchanged.\n *\n * @param x the number\n * @return the `int` closest to `x`\n * @see floor\n * @see ceil\n * @group Math\n * @since 26.1\n * @example\n *     round(2.4)   // 2\n *     round(2.5)   // 3\n *     round(-2.5)  // -3\n */\nfun round(x: float): int\n\n/**\n * Returns Euler's number `e` raised to a power.\n *\n * @param x the exponent, `int` values are converted to `float`\n * @return `e` to the power of `x`\n * @see log\n * @see pow\n * @group Math\n * @since 26.1\n * @example\n *     exp(0.0)  // 1.0\n *     exp(1.0)  // 2.718281828459045\n */\nfun exp(x: float): float\n\n/**\n * Returns the natural logarithm of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the logarithm to base `e`; `-Infinity` for `0.0` and `NaN` for\n *     negative numbers\n * @see log10\n * @see exp\n * @group Math\n * @since 26.1\n * @example\n *     log(1.0)                // 0.0\n *     log(2.718281828459045)  // 1.0\n */\nfun log(x: float): float\n\n/**\n * Returns the base 10 logarithm of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the logarithm to base 10; `-Infinity` for `0.0` and `NaN` for\n *     negative numbers\n * @see log\n * @group Math\n * @since 26.1\n * @example\n *     log10(1000.0)  // 3.0\n */\nfun log10(x: float): float\n\n/**\n * Returns the sine of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the sine, from `-1.0` to `1.0`\n * @see cos\n * @see asin\n * @group Math\n * @since 26.1\n * @example\n *     sin(0.0)                      // 0.0\n *     sin(3.141592653589793 / 2.0)  // 1.0\n */\nfun sin(x: float): float\n\n/**\n * Returns the cosine of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the cosine, from `-1.0` to `1.0`\n * @see sin\n * @see acos\n * @group Math\n * @since 26.1\n * @example\n *     cos(0.0)  // 1.0\n */\nfun cos(x: float): float\n\n/**\n * Returns the tangent of an angle.\n *\n * @param x the angle in radians, `int` values are converted to `float`\n * @return the tangent\n * @see atan\n * @group Math\n * @since 26.1\n * @example\n *     tan(0.0)  // 0.0\n */\nfun tan(x: float): float\n\n/**\n * Returns the arc sine of a number.\n *\n * @param x a number from `-1.0` to `1.0`, `int` values are converted to `float`\n * @return the angle in radians, from `-PI / 2` to `PI / 2`; `NaN` when `x` is\n *     outside the range\n * @see sin\n * @group Math\n * @since 26.1\n * @example\n *     asin(1.0)  // 1.5707963267948966\n */\nfun asin(x: float): float\n\n/**\n * Returns the arc cosine of a number.\n *\n * @param x a number from `-1.0` to `1.0`, `int` values are converted to `float`\n * @return the angle in radians, from `0.0` to `PI`; `NaN` when `x` is outside\n *     the range\n * @see cos\n * @group Math\n * @since 26.1\n * @example\n *     acos(1.0)   // 0.0\n *     acos(-1.0)  // 3.141592653589793\n */\nfun acos(x: float): float\n\n/**\n * Returns the arc tangent of a number.\n *\n * @param x a number, `int` values are converted to `float`\n * @return the angle in radians, from `-PI / 2` to `PI / 2`\n * @see atan2\n * @see tan\n * @group Math\n * @since 26.1\n * @example\n *     atan(1.0)  // 0.7853981633974483\n */\nfun atan(x: float): float\n\n/**\n * Returns the angle of the point `(x, y)` from the positive x axis.\n *\n * Unlike `atan(y / x)`, the signs of both arguments are used to find the\n * quadrant, and `x` may be `0`.\n *\n * @param y the y coordinate, `int` values are converted to `float`\n * @param x the x coordinate, `int` values are converted to `float`\n * @return the angle in radians, from `-PI` to `PI`\n * @see atan\n * @group Math\n * @since 26.1\n * @example\n *     atan2(1.0, 1.0)   // 0.7853981633974483\n *     atan2(1.0, -1.0)  // 2.356194490192345\n */\nfun atan2(y: float, x: float): float\n\n/**\n * Returns a random float from `0.0` up to, but not including, `1.0`.\n *\n * The generator is seeded from the clock when the program starts; call `seed`\n * for a repeatable sequence. It is not suitable for cryptography.\n *\n * @return a random number in the range `[0.0, 1.0)`\n * @see randomInt\n * @see seed\n * @group Random\n * @since 26.1\n * @example\n *     random()  // for example 0.7055475143366563\n */\nfun random(): float\n\n/**\n * Returns a random `int` in a range, both ends included.\n *\n * When `max` is not greater than `min`, returns `min`.\n *\n * @param min the smallest possible result\n * @param max the largest possible result\n * @return a random number from `min` to `max`\n * @see random\n * @see seed\n * @group Random\n * @since 26.1\n * @example\n *     randomInt(1, 6)  // a dice roll, for example 4\n */\nfun randomInt(min: int, max: int): int\n\n/**\n * Seeds the random number generator.\n *\n * After the same seed, `random` and `randomInt` return the same sequence of\n * numbers.\n *\n * @param value the seed\n * @see random\n * @see randomInt\n * @group Random\n * @since 26.1\n * @example\n *     seed(42)\n *     var a = random()\n *     seed(42)\n *     random() == a  // true\n */\nfun seed(value: int)\n\n/**\n * Returns the current time in seconds since the Unix epoch.\n *\n * The epoch is 1 January 1970 UTC. The fractional part holds the sub-second\n * time.\n *\n * @return the seconds since the epoch\n * @see nowMs\n * @see clock\n * @group Time\n * @since 26.1\n * @example\n *     now()  // for example 1790749674.9705174\n */\nfun now(): float\n\n/**\n * Returns the current time in milliseconds since the Unix epoch.\n *\n * The epoch is 1 January 1970 UTC.\n *\n * @return the whole milliseconds since the epoch\n * @see now\n * @see clock\n * @group Time\n * @alias millis\n * @since 26.1\n * @example\n *     nowMs()  // for example 1790749674970\n */\nfun nowMs(): int\n\n/**\n * Returns the value of a monotonic clock in nanoseconds.\n *\n * The clock never goes backwards, even when the system time changes, but its\n * starting point is not fixed. Use it to measure durations by subtracting two\n * values.\n *\n * @return the clock value in nanoseconds\n * @see nowMs\n * @group Time\n * @since 26.1\n * @example\n *     var start = clock()\n *     sleep(20)\n *     (clock() - start) / 1000000 >= 20  // true\n */\nfun clock(): int\n\n/**\n * Pauses the current task for a number of milliseconds.\n *\n * Standard output is flushed first. A `float` is truncated to whole\n * milliseconds, and negative values do not pause. Other async tasks keep\n * running.\n *\n * @param ms how long to pause, in milliseconds\n * @see clock\n * @group Time\n * @since 26.1\n * @example\n *     sleep(500)  // waits half a second\n */\nfun sleep(ms: int)\n\n/**\n * Returns the current local date and time as an array of numbers.\n *\n * The elements are year, month (`1` to `12`), day, hour, minute, second,\n * millisecond, weekday (`0` is Sunday) and the offset from UTC in seconds.\n * This is an internal function used by `std/date` and `std/time`; use `Date`\n * and `Time` from those modules instead. It cannot be called as a method.\n *\n * @return `[year, month, day, hour, minute, second, millisecond, weekday, utcOffset]`\n * @see now\n * @group Time\n * @since 26.1\n * @example\n *     __localTime()  // for example [2026, 9, 30, 6, 23, 21, 692, 3, 0]\n */\nfun __localTime(): [int]\n\n/**\n * Reads a whole file as text.\n *\n * Bytes that are not valid UTF-8 are replaced with `U+FFFD`.\n *\n * @param path the path of the file, relative to the working directory or absolute\n * @return the contents of the file\n * @throws when the file does not exist or cannot be read\n * @see writeFile\n * @see fileExists\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"one\\n\")\n *     readFile(\"notes.txt\")  // \"one\\n\"\n */\nfun readFile(path: string): string\n\n/**\n * Writes text to a file, replacing its contents.\n *\n * The file is created if it does not exist; its directory must exist. The\n * content is converted like `toString` does. Failure does not stop the program,\n * so check the result.\n *\n * @param path the path of the file\n * @param content the text to write\n * @return `true` if the file was written, `false` on failure\n * @see appendFile\n * @see readFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"one\\n\")      // true\n *     writeFile(\"/missing/dir/x.txt\", \"\")  // false\n */\nfun writeFile(path: string, content: any): bool\n\n/**\n * Adds text to the end of a file.\n *\n * The file is created if it does not exist; its directory must exist. The\n * content is converted like `toString` does, and no newline is added.\n *\n * @param path the path of the file\n * @param content the text to add\n * @return `true` if the text was written, `false` on failure\n * @see writeFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"log.txt\", \"one\\n\")\n *     appendFile(\"log.txt\", \"two\\n\")\n *     readFile(\"log.txt\")  // \"one\\ntwo\\n\"\n */\nfun appendFile(path: string, content: any): bool\n\n/**\n * Tells whether a file or directory exists.\n *\n * @param path the path to test\n * @return `true` if something exists at the path, including a directory\n * @see readFile\n * @group Files\n * @since 26.1\n * @example\n *     writeFile(\"notes.txt\", \"\")\n *     fileExists(\"notes.txt\")    // true\n *     fileExists(\"missing.txt\")  // false\n */\nfun fileExists(path: string): bool\n\n/**\n * Parses JSON text into a value.\n *\n * Objects become `{string: any}` maps, arrays become `[any]`, numbers become\n * `int` or `float`, and `null` becomes `null`. Read the result with indexing\n * (`data[\"name\"]`, `data.tags[0]`) and narrow values with `is`.\n *\n * @param text the JSON text\n * @return the parsed value\n * @throws when the text is not valid JSON\n * @see toJSON\n * @group JSON\n * @since 26.1\n * @example\n *     var data = parseJSON(\"{\\\"name\\\": \\\"Ada\\\", \\\"tags\\\": [\\\"x\\\", \\\"y\\\"]}\")\n *     data[\"name\"]  // \"Ada\"\n *     data.tags[1]  // \"y\"\n */\nfun parseJSON(text: string): any\n\n/**\n * Converts a value to JSON text.\n *\n * The output is compact, without whitespace between values. Maps and structs\n * become objects, arrays become arrays, and `null` becomes `null`. Works as a method on every value,\n * including structs: `point.toJSON()`.\n *\n * @param value the value to convert\n * @return the value as JSON\n * @see parseJSON\n * @group JSON\n * @since 26.1\n * @example\n *     toJSON({\"a\": [1, 2]})  // \"{\\\"a\\\":[1,2]}\"\n *     toJSON(\"hi\")           // \"\\\"hi\\\"\"\n */\nfun toJSON(value: any): string\n\n/**\n * Sends an HTTP request and returns the raw response.\n *\n * The result has three strings: the status code, the body and the response\n * headers, one per line. `http://` URLs are requested directly and `https://`\n * URLs through the system `curl`. When the request fails, the status code is\n * `\"0\"` and the body holds the error message. This is an internal function\n * used by `std/http`; use `HTTP` from that module instead. It cannot be called\n * as a method.\n *\n * @param method the HTTP method, such as `\"GET\"` or `\"POST\"`\n * @param url the URL to request\n * @param body the request body, empty for none\n * @param headers the request headers, each as `\"Name: value\"`\n * @return `[status, body, headers]`\n * @group HTTP\n * @since 26.1\n * @example\n *     var raw = __httpRequest(\"GET\", \"http://127.0.0.1:1/\", \"\", [])\n *     raw[0]  // \"0\" when nothing listens on the port\n *     raw[1]  // \"Connection refused (os error 111)\"\n */\nfun __httpRequest(method: string, url: string, body: string, headers: [string]): [string]\n\n/**\n * Returns the name of the type of a value.\n *\n * For `any` and interface values this is the type of the value at runtime, and\n * `null` gives `\"null\"`. Works as a method on every value, including structs:\n * `shape.typeOf()`.\n *\n * @param value the value\n * @return the type name, such as `\"int\"`, `\"[string]\"` or `\"Point\"`\n * @see annotationsOf\n * @group Types\n * @since 26.1\n * @example\n *     typeOf(1.5)       // \"float\"\n *     typeOf([1, 2])    // \"[int]\"\n *     typeOf({\"a\": 1})  // \"{string: int}\"\n */\nfun typeOf(value: any): string\n\n/**\n * Returns the annotations declared on the type of a value.\n *\n * Only annotations declared with `def annotation` are listed, not built-in ones\n * such as `@Getter`. Narrow each element with `is` to read its fields. For\n * `any` and interface values the type at runtime is used.\n *\n * @param value the value whose type to inspect\n * @return the annotation values, empty when there are none\n * @see typeOf\n * @group Types\n * @since 26.1\n * @example\n *     // Users is declared as: @Route(\"/users\") def struct Users() {}\n *     annotationsOf(new Users())  // [Route { path: \"/users\" }]\n *     annotationsOf(42)           // []\n */\nfun annotationsOf(value: any): [any]\n\n/**\n * Returns the names of the public fields of a struct or type value.\n *\n * The fields come in declaration order: constructor parameters, then the\n * fields of the body, with inherited fields first. Private fields are left\n * out. For `any` and interface values the type at runtime is used, and other\n * values, such as numbers, arrays or `null`, give an empty list.\n *\n * @param value the value to inspect\n * @return the field names\n * @see getField\n * @see setField\n * @group Types\n * @since 26.1\n * @example\n *     // def struct User(name: string, age: int) {}\n *     fieldNames(new User(\"Ada\", 36))  // [\"name\", \"age\"]\n */\nfun fieldNames(value: any): [string]\n\n/**\n * Returns the value of a public field, found by name.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @return the field's value, or `null` when the value has no public field of that name\n * @see fieldNames\n * @see setField\n * @group Types\n * @since 26.1\n * @example\n *     var u = new User(\"Ada\", 36)\n *     getField(u, \"age\")   // 36\n *     getField(u, \"nope\")  // null\n */\nfun getField(value: any, name: string): any\n\n/**\n * Sets a public field, found by name, when the new value has the field's type.\n *\n * An `int` is accepted for a `float` field, and `null` for an optional field.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @param newValue the value to store\n * @return `true` when the field was set, `false` when there is no such public field or the value has another type\n * @see getField\n * @group Types\n * @since 26.1\n * @example\n *     var u = new User(\"Ada\", 36)\n *     setField(u, \"age\", 37)     // true, u.age is 37\n *     setField(u, \"age\", \"old\")  // false\n */\nfun setField(value: any, name: string, newValue: any): bool\n\n/**\n * Returns the annotations declared on a field.\n *\n * Works like `annotationsOf` for a single field, including constructor\n * parameters and fields inherited from a parent struct.\n *\n * @param value the struct or type value\n * @param name the name of the field\n * @return the annotation values, empty when there are none\n * @see annotationsOf\n * @group Types\n * @since 26.1\n * @example\n *     // def struct User(@Json(\"user_name\") name: string) {}\n *     fieldAnnotations(new User(\"Ada\"), \"name\")  // [Json { name: \"user_name\" }]\n */\nfun fieldAnnotations(value: any, name: string): [any]\n\n/**\n * Returns the command-line arguments of the program.\n *\n * The program name and the file name are not included.\n *\n * @return the arguments, in order\n * @see env\n * @group Program\n * @since 26.1\n * @example\n *     args()  // [\"a\", \"b\"] for `burn app.bn a b`\n */\nfun args(): [string]\n\n/**\n * Returns the value of an environment variable.\n *\n * @param name the name of the variable\n * @return the value, or `\"\"` when the variable is not set\n * @see args\n * @group Program\n * @since 26.1\n * @example\n *     env(\"HOME\")  // for example \"/home/ada\"\n */\nfun env(name: string): string\n\n/**\n * Ends the program with an exit code.\n *\n * Waits for running async tasks and flushes the output first.\n *\n * @param code the exit code, `0` for success\n * @see panic\n * @group Program\n * @since 26.1\n * @example\n *     if (len(args()) == 0) {\n *         eprint(\"usage: app <file>\")\n *         exit(2)\n *     }\n */\nfun exit(code: int = 0)\n\n/**\n * Stops the program with a runtime error.\n *\n * Prints the message and the source location to standard error and exits with\n * code `1`. The message is converted like `toString` does.\n *\n * @param message the error message\n * @throws always\n * @see assert\n * @see exit\n * @group Program\n * @since 26.1\n * @example\n *     panic(\"unknown command\")  // runtime error: unknown command\n */\nfun panic(message: string = \"explicit panic\")\n\n/**\n * Stops the program with a runtime error when a condition is false.\n *\n * The error reads `assertion failed:` followed by the message. Without a\n * message, the source text of the condition is used.\n *\n * @param condition the condition that must hold\n * @param message the text to show when the condition is false\n * @throws when the condition is false\n * @see panic\n * @group Program\n * @since 26.1\n * @example\n *     var x = 3\n *     assert(x > 5)  // runtime error: assertion failed: x > 5\n */\nfun assert(condition: bool, message: string = \"\")\n\n/**\n * Frees values that only refer to each other, right now.\n *\n * Memory is freed automatically as soon as a value is no longer used, and\n * cycles are found on their own, so this is rarely needed. It can help when\n * measuring memory use.\n *\n * @group Program\n * @since 26.1\n * @example\n *     gc()\n */\nfun gc()\n\n/**\n * Runs a program and waits for it to finish.\n *\n * The result has three strings: the exit code, the standard output and the\n * standard error. When `capture` is `false` the program shares the terminal\n * and both outputs are empty. When the program cannot be started, the exit\n * code is `\"-1\"` and the error message is the third string. This is an\n * internal function used by `std/process`; use `Process` from that module\n * instead. It cannot be called as a method.\n *\n * @param program the program to run, found through `PATH` when it has no slash\n * @param args the arguments passed to the program\n * @param capture whether to collect the output instead of showing it\n * @return `[exitCode, stdout, stderr]`\n * @group Process\n * @since 26.1\n * @example\n *     var raw = __exec(\"echo\", [\"hi\"], true)\n *     raw[1]  // \"hi\\n\"\n */\nfun __exec(program: string, args: [string], capture: bool): [string]\n\n/**\n * Performs a file system operation.\n *\n * The operations are `\"mkdir\"` (with parents), `\"remove\"` (files and whole\n * directories), `\"rename\"`, `\"copy\"` (files), `\"isDir\"`, `\"isFile\"` and\n * `\"chdir\"`. This is an internal function used by `std/fs`; use `Files` from\n * that module instead. It cannot be called as a method.\n *\n * @param op the operation\n * @param path the path to work on\n * @param target the second path for `\"rename\"` and `\"copy\"`, otherwise `\"\"`\n * @return `true` when the operation succeeded, or the answer for `\"isDir\"` and `\"isFile\"`\n * @group Files\n * @since 26.1\n * @example\n *     __fsOp(\"mkdir\", \"out/logs\", \"\")  // true\n */\nfun __fsOp(op: string, path: string, target: string): bool\n\n/**\n * Lists the names in a directory, sorted.\n *\n * This is an internal function used by `std/fs`; use `Files.list` instead.\n * It cannot be called as a method.\n *\n * @param path the directory\n * @return the names of the entries, without the directory, or `[]` if it cannot be read\n * @group Files\n * @since 26.1\n * @example\n *     __listDir(\".\")  // for example [\"README.md\", \"src\"]\n */\nfun __listDir(path: string): [string]\n\n/**\n * Returns the current working directory.\n *\n * This is an internal function used by `std/process`; use `Process.cwd`\n * instead. It cannot be called as a method.\n *\n * @return the absolute path of the working directory\n * @group Process\n * @since 26.1\n * @example\n *     __cwd()  // for example \"/home/ada/project\"\n */\nfun __cwd(): string\n\n/**\n * Works with the sockets of an HTTP server.\n *\n * `op` is `\"listen\"` (`data` is `host:port`; the result's text is the port\n * that was bound), `\"accept\"`, `\"read\"` (the text is up to 64 KiB that\n * arrived, with the byte count as the number, `0` at the end), `\"write\"`\n * (`data` is the text to send), `\"timeout\"` (`data` is milliseconds) or\n * `\"close\"`. This is an internal function used by `std/http`; use `Server`\n * from that module instead. It cannot be called as a method.\n *\n * @param op the operation\n * @param socket the socket to work on, or `0` for `\"listen\"`\n * @param data the operation's text, or `\"\"`\n * @return `[number, text]`: the number is `-1` and the text the error if it failed\n * @group Network\n * @since 26.1\n * @example\n *     var l = __netOp(\"listen\", 0, \"127.0.0.1:0\")\n *     l[1]  // the port, for example \"41231\"\n */\nfun __netOp(op: string, socket: int, data: string): [string]\n");
   (g104 = "# Burn keywords and built-in types\n\nThis is what your editor shows when you hover over a keyword or a built-in type of Burn, and what opens when you\ngo to its definition. The whole language is documented at https://burn.opengl.tech/.\n\n## `def`\n\n*keyword*: starts a definition of a new type: `def type`, `def struct`, `def interface`, `def enum` or\n`def annotation`. Everything Burn knows about a type comes from one `def`.\n\n```burn\ndef type Point {\n    int x\n    int y\n}\n\ndef enum Color { Red, Green, Blue }\n\nprint(Point { x: 1, y: 2 }, Color.Red)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `type`\n\n*keyword*: `def type Name { ... }` defines a record type: named fields, created with a literal and compared by value.\n`def type Name = Other` gives an existing type another name.\n\n```burn\ndef type Person {\n    string name\n    int age = 0\n}\n\ndef type UserId = int\n\nvar ada = Person { name: \"Ada\", age: 36 }\nUserId id = 7\nprint(ada.name, ada.age, id)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `struct`\n\n*keyword*: `def struct Name(params) { ... }` defines a struct: an object with a constructor, fields, methods and\nstatic members, created with `new`. Structs are passed by reference. `: Parent(args)` extends another struct and\n`:: Interface` implements an interface or an abstract struct.\n\n```burn\ndef struct Counter(start: int) {\n    int count = start\n\n    fun add(n: int) {\n        count += n\n    }\n}\n\nvar c = new Counter(10)\nc.add(5)\nprint(c.count)\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces\n\n## `interface`\n\n*keyword*: `def interface Name { ... }` lists the methods a struct must have. A struct declares that it implements it\nwith `::`, the compiler checks that every method is there, and calls through the interface are dispatched to the\nstruct's method. An interface can have type parameters, like `def interface Shows<T>`; a struct implements one\ninstance of it, such as `:: Shows<int>`.\n\n```burn\ndef interface Shape {\n    fun area(): float\n}\n\ndef struct Square(side: float) :: Shape {\n    fun area(): float {\n        return side * side\n    }\n}\n\nShape s = new Square(3.0)\nprint(s.area())\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces#interfaces\n\n## `enum`\n\n*keyword*: `def enum Name { ... }` defines a type with a fixed set of variants. Variants can carry data, and `match`\ntakes them apart.\n\n```burn\ndef enum Shape {\n    Circle(radius: float),\n    Rect(w: float, h: float)\n}\n\nfun area(s: Shape): float {\n    return match s {\n        Shape.Circle(r) => 3.14159 * r * r\n        Shape.Rect(w, h) => w * h\n    }\n}\n\nprint(area(Shape.Rect(2.0, 3.0)))\n```\n\nMore: https://burn.opengl.tech/language/enums\n\n## `annotation`\n\n*keyword*: `def annotation Name { ... }` defines an annotation, which is written as `@Name(...)` in front of a\ndefinition and read at runtime with `annotationsOf`.\n\n```burn\ndef annotation Route {\n    string path\n    string method = \"GET\"\n}\n\n@Route(\"/users\", method: \"POST\")\ndef struct CreateUser(name: string) {\n}\n\nfor a in annotationsOf(new CreateUser(\"ada\")) {\n    if (a is Route) {\n        print(a.method, a.path)\n    }\n}\n```\n\nMore: https://burn.opengl.tech/language/annotations\n\n## `abstract`\n\n*keyword*: `def abstract struct` defines a struct that cannot be created with `new`, only extended. Its\n`abstract fun` methods have no body; every struct that extends it with `::` must write them.\n\n```burn\ndef abstract struct Animal(name: string) {\n    abstract fun sound(): string\n\n    fun describe(): string {\n        return \"${name} says ${sound()}\"\n    }\n}\n\ndef struct Dog(name: string) :: Animal(name) {\n    fun sound(): string {\n        return \"woof\"\n    }\n}\n\nprint(new Dog(\"Rex\").describe())\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces#abstract-structs\n\n## `static`\n\n*keyword*: a `static` field or method belongs to the struct itself, not to its objects, and is used as\n`Name.member`. `def static struct` defines a struct that only has static members, like a namespace.\n\n```burn\ndef struct Temperature(celsius: float) {\n    static var created = 0\n\n    static fun freezing(): Temperature {\n        return new Temperature(0.0)\n    }\n}\n\nvar t = Temperature.freezing()\nprint(t.celsius, Temperature.created)\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces#static-members\n\n## `new`\n\n*keyword*: creates an object of a struct by calling its constructor: `new Name(args)`.\n\n```burn\ndef struct Point(x: int, y: int) {\n}\n\nvar p = new Point(3, 4)\nprint(p.x + p.y)\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces#creating-objects\n\n## `destroy`\n\n*keyword*: `destroy name(args)` destroys the object in a variable now instead of when it is no longer used. If the\nstruct defines `fun destroy(...)`, that function runs first with the arguments. Using the variable afterwards is a\ncompile error until a new object is assigned to it.\n\n```burn\ndef struct File(path: string) {\n    fun destroy(reason: string) {\n        print(\"closing\", path, \"because\", reason)\n    }\n}\n\nvar f = new File(\"data.txt\")\ndestroy f(\"done\")\n```\n\nMore: https://burn.opengl.tech/language/structs-and-interfaces#destroying-objects\n\n## `fun`\n\n*keyword*: declares a function, a method inside a struct, or an anonymous function used as a value. Parameters are\n`name: Type`; the result type comes after `:` and can be left out when the body makes it clear.\n\n```burn\nfun add(a: int, b: int): int {\n    return a + b\n}\n\nvar twice = fun(x: int): int {\n    return x * 2\n}\n\nprint(add(2, 3), twice(21))\n```\n\nMore: https://burn.opengl.tech/language/functions\n\n## `var`\n\n*keyword*: declares a variable. Its type comes from the value (`var n = 3` is an `int`) or is written after `:`.\nA variable can also be declared type first, without `var`: `int n = 3`.\n\n```burn\nvar count = 3\nvar ratio: float = 2.5\ncount += 1\nprint(count, ratio)\n```\n\nMore: https://burn.opengl.tech/language/variables\n\n## `const`\n\n*keyword*: declares a constant: a name for a value that never changes.\n\n```burn\nconst LIMIT = 10\nconst NAMES = [\"ada\", \"alan\"]\nprint(LIMIT, NAMES[0])\n```\n\nMore: https://burn.opengl.tech/language/variables#constants\n\n## `if`\n\n*keyword*: runs a block when a condition is true; `else` and `else if` add the other cases. The condition must be a\n`bool`, and checks such as `x is T` or `x != null` narrow the type of `x` inside the block (smart casts).\n\n```burn\nvar n = 7\nif (n > 10) {\n    print(\"big\")\n} else if (n > 5) {\n    print(\"medium\")\n} else {\n    print(\"small\")\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `else`\n\n*keyword*: the part of an `if` that runs when the condition is false, and the arm of a `match` that fits every\nvalue that no other arm fits.\n\n```burn\nvar n = 3\nif (n % 2 == 0) {\n    print(\"even\")\n} else {\n    print(\"odd\")\n}\nprint(match n { 1 => \"one\", else => \"more\" })\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `while`\n\n*keyword*: repeats a block as long as a condition is true.\n\n```burn\nvar n = 3\nwhile (n > 0) {\n    print(n)\n    n -= 1\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `for`\n\n*keyword*: loops over a range (`0..3`, or `0..=3` with the end included), an array, a map or a string, with\n`for x in ...` or `for i, x in ...` for the index too. `for (init; condition; step)` is the loop of C. The body\ncannot add to or remove from the array or map it goes over; loop over `copy(xs)` or `keys(m)` to do that.\n\n```burn\nfor i in 0..3 {\n    print(i)\n}\nfor i, name in [\"ada\", \"alan\"] {\n    print(i, name)\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `in`\n\n*keyword*: separates the variables of a `for` loop from what it loops over.\n\n```burn\nfor c in \"abc\" {\n    print(c)\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `return`\n\n*keyword*: ends the function and gives its result, or just ends it in a function without one.\n\n```burn\nfun sign(n: int): int {\n    if (n < 0) {\n        return -1\n    }\n    return 1\n}\n\nprint(sign(-5))\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `break`\n\n*keyword*: leaves the innermost loop right away.\n\n```burn\nfor i in 0..10 {\n    if (i == 3) {\n        break\n    }\n    print(i)\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `continue`\n\n*keyword*: skips the rest of the loop's body and goes on with the next round.\n\n```burn\nfor i in 0..5 {\n    if (i % 2 == 0) {\n        continue\n    }\n    print(i)\n}\n```\n\nMore: https://burn.opengl.tech/language/control-flow\n\n## `match`\n\n*keyword*: compares a value with patterns, top to bottom, and gives the result of the first arm that fits. Patterns\nare values, ranges, enum variants (with their data), types (`is string s`) and `else`; `if` after a pattern adds a\nguard. A `match` on an enum must cover every variant.\n\n```burn\nfun size(n: int): string {\n    return match n {\n        0 => \"zero\"\n        1..=9 => \"small\"\n        else => \"large\"\n    }\n}\n\nprint(size(5))\n```\n\nMore: https://burn.opengl.tech/language/match\n\n## `true`\n\n*keyword*: the `bool` value true.\n\n```burn\nvar done = true\nprint(done && !false)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `false`\n\n*keyword*: the `bool` value false.\n\n```burn\nvar found = false\nprint(found || true)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `null`\n\n*keyword*: no value. Only nullable types, written `T?`, can hold it; `?.`, `??` and `!= null` checks work with them.\n\n```burn\nstring? nickname = null\nprint(nickname ?? \"none\")\nnickname = \"Ada\"\nif (nickname != null) {\n    print(len(nickname))\n}\n```\n\nMore: https://burn.opengl.tech/language/errors\n\n## `import`\n\n*keyword*: loads a module: the standard library (`\"std/strings\"`), a file of the project (`\"utils.bn\"`, `\"@/net/http\"`),\na package or a bytecode library (`\"lib.bvmc\"`). `as Name` imports it under an alias; imports inside a function or\nblock are only visible there.\n\n```burn\nimport \"std/math\" as M\n\nprint(M.sqrt(16.0))\n```\n\nMore: https://burn.opengl.tech/language/modules\n\n## `as`\n\n*keyword*: `import \"module\" as Name` names a module; `value as T` converts a value to a type, and `value as? T` gives\n`null` instead of an error when it is not one.\n\n```burn\nfun show(v: any): string {\n    var s = v as? string\n    return s ?? \"not a string\"\n}\n\nany n = 41\nprint((n as int) + 1, show(\"burn\"), show(3))\n```\n\nMore: https://burn.opengl.tech/language/smart-casts\n\n## `is`\n\n*keyword*: `value is T` checks whether a value is of type `T`, and inside the `if` it narrows the value to `T`\n(smart cast).\n\n```burn\nfun describe(v: any): string {\n    if (v is string) {\n        return \"a string of length ${len(v)}\"\n    }\n    return \"something else\"\n}\n\nprint(describe(\"burn\"))\n```\n\nMore: https://burn.opengl.tech/language/smart-casts\n\n## `pub`\n\n*keyword*: makes a name of a module visible to the files that import it. Names are public by default; `pub` says so\nexplicitly.\n\n```burn\npub fun greet(name: string): string {\n    return \"hi \" + name\n}\n\nprint(greet(\"ada\"))\n```\n\nMore: https://burn.opengl.tech/language/modules\n\n## `priv`\n\n*keyword*: keeps a name private to its module: files that import the module cannot use it. Inside a struct,\n`priv` members can only be used by the struct itself.\n\n```burn\npriv fun helper(): int {\n    return 41\n}\n\nprint(helper() + 1)\n```\n\nMore: https://burn.opengl.tech/language/modules\n\n## `async`\n\n*keyword*: `async fun` runs on its own thread when it is called and gives a `Future<T>` at once; `await` waits for\nits result. An array, map or object passed to it cannot be used until the call is awaited (pass `copy(x)` to keep\nusing `x`), and the function cannot change globals or read globals that hold such values.\n\n```burn\nasync fun double(n: int): int {\n    return n * 2\n}\n\nvar a = double(20)\nprint(await a + 2)\n```\n\nMore: https://burn.opengl.tech/language/async\n\n## `await`\n\n*keyword*: waits until the `Future<T>` of an `async fun` has its result, and gives it.\n\n```burn\nasync fun answer(): int {\n    return 42\n}\n\nprint(await answer())\n```\n\nMore: https://burn.opengl.tech/language/async\n\n## `unsafe`\n\n*keyword*: `unsafe { ... }` marks code the compiler cannot check: raw memory (`std/memory`), `asm` blocks and calls to\nC (`@Extern`). `unsafe fun` makes a function that can only be called in unsafe code.\n\n```burn\nimport \"std/memory\"\n\nunsafe {\n    var p = Memory.alloc(8)\n    Memory.store64(p, 42)\n    print(Memory.load64(p))\n    Memory.free(p)\n}\n```\n\nMore: https://burn.opengl.tech/language/unsafe\n\n## `asm`\n\n*keyword*: an `asm { ... }` block in unsafe code holds assembly for each target in its own section (`x86_64`,\n`arm64`, `bvm`, `js`), with an optional `else` section in Burn for every other target. `{name}` stands for a variable.\n\n```burn\nvar x = 20\nvar r = 0\nunsafe {\n    asm {\n        bvm {\n            load {x}\n            const 2\n            iadd\n            store {r}\n        }\n        else {\n            r = x + 2\n        }\n    }\n}\nprint(r)\n```\n\nMore: https://burn.opengl.tech/language/inline-assembly\n\n## `int`\n\n*type*: a 64-bit signed integer, from -9223372036854775808 to 9223372036854775807. Overflow is a runtime error.\nLiterals: `42`, `0x1F`, `0b1010`, `1_000_000`. Also written `Int`, `int64` or `long`.\n\n```burn\nint n = 0x10\nprint(n * 2, toString(255, 16))\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `float`\n\n*type*: a 64-bit floating point number (IEEE 754 double). Literals: `3.14`, `2.5e-3`. Also written `Float`,\n`float64` or `double`.\n\n```burn\nfloat r = 2.0\nprint(3.14159 * r * r)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `bool`\n\n*type*: `true` or `false`, the type of conditions. Also written `Bool` or `boolean`.\n\n```burn\nbool ready = 3 > 2\nprint(ready, !ready)\n```\n\nMore: https://burn.opengl.tech/language/types\n\n## `string`\n\n*type*: an immutable sequence of Unicode characters. `+` joins strings, `${...}` inserts a value into one, and\n`len`, indexing and `for` work on characters. Also written `String` or `str`.\n\n```burn\nstring name = \"Burn\"\nprint(\"hello ${name}\", len(name), name[0])\n```\n\nMore: https://burn.opengl.tech/language/strings\n\n## `any`\n\n*type*: a value of any type. To use it as a specific type, check it with `is` (which narrows it) or convert it with\n`as`. Also written `Any`.\n\n```burn\nany v = \"text\"\nif (v is string) {\n    print(len(v))\n}\n```\n\nMore: https://burn.opengl.tech/language/smart-casts\n\n## `void`\n\n*type*: the result type of a function that returns nothing. Also written `Void`.\n\n```burn\nfun log(msg: string): void {\n    print(\"[log]\", msg)\n}\n\nlog(\"started\")\n```\n\nMore: https://burn.opengl.tech/language/functions\n\n## `int8`\n\n*type*: an 8-bit signed integer, from -128 to 127. Arrays of it (`[int8]`) use one byte per element.\n\n```burn\nint8 t = -100\nprint(t)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `int16`\n\n*type*: a 16-bit signed integer, from -32768 to 32767.\n\n```burn\nint16 sample = -1200\nprint(sample)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `int32`\n\n*type*: a 32-bit signed integer, from -2147483648 to 2147483647.\n\n```burn\nint32 n = 2000000000\nprint(n)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `uint8`\n\n*type*: an 8-bit unsigned integer, from 0 to 255, also called `byte`. Arrays of it (`[uint8]`) use one byte per\nelement.\n\n```burn\n[uint8] pixels = [255, 128, 0]\nprint(pixels)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `uint16`\n\n*type*: a 16-bit unsigned integer, from 0 to 65535.\n\n```burn\nuint16 port = 8080\nprint(port)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `uint32`\n\n*type*: a 32-bit unsigned integer, from 0 to 4294967295.\n\n```burn\nuint32 color = 4294967295\nprint(color)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `uint64`\n\n*type*: a 64-bit unsigned integer, from 0 to 18446744073709551615.\n\n```burn\nuint64 hash = 14695981039346656037\nprint(hash)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `float32`\n\n*type*: a 32-bit floating point number, with about 7 significant digits. Arrays of it use 4 bytes per element.\n\n```burn\nfloat32 ratio = 0.5\nprint(ratio)\n```\n\nMore: https://burn.opengl.tech/language/types#sized-numbers\n\n## `Future`\n\n*type*: `Future<T>` is the result of calling an `async fun`: the value `T` the function will give, which `await`\nwaits for.\n\n```burn\nasync fun slow(): string {\n    return \"done\"\n}\n\nFuture<string> f = slow()\nprint(await f)\n```\n\nMore: https://burn.opengl.tech/language/async\n");
   (g105 = "(function () {\n  var q = document.getElementById(\"q\"), box = document.getElementById(\"results\"), data = window.BURNDOC || [], sel = 0, hits = [];\n  function esc(s) { return s.replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\"); }\n  function score(e, t) {\n    var n = e[0].toLowerCase(), last = n.slice(n.lastIndexOf(\".\") + 1);\n    if (n === t || last === t) return 0;\n    if (last.indexOf(t) === 0 || n.indexOf(t) === 0) return 1;\n    if (n.indexOf(t) >= 0) return 2;\n    if (e[3].toLowerCase().indexOf(t) >= 0) return 3;\n    return -1;\n  }\n  function draw() {\n    if (!hits.length) { box.innerHTML = \"<a>No results</a>\"; box.hidden = false; return; }\n    box.innerHTML = hits.map(function (e, i) {\n      return \"<a href=\\\"\" + e[2] + \"\\\"\" + (i === sel ? \" class=\\\"sel\\\"\" : \"\") + \"><span class=\\\"rk\\\">\" + e[1] + \"</span><code>\" + esc(e[0]) + \"</code><span class=\\\"rs\\\">\" + esc(e[3]) + \"</span></a>\";\n    }).join(\"\");\n    box.hidden = false;\n  }\n  q.addEventListener(\"input\", function () {\n    var t = q.value.trim().toLowerCase();\n    if (!t) { box.hidden = true; return; }\n    hits = data.map(function (e) { return [score(e, t), e]; }).filter(function (x) { return x[0] >= 0; })\n      .sort(function (a, b) { return a[0] - b[0] || a[1][0].length - b[1][0].length; }).slice(0, 12).map(function (x) { return x[1]; });\n    sel = 0;\n    draw();\n  });\n  q.addEventListener(\"keydown\", function (ev) {\n    if (box.hidden) return;\n    if (ev.key === \"ArrowDown\") { sel = Math.min(sel + 1, hits.length - 1); draw(); ev.preventDefault(); }\n    else if (ev.key === \"ArrowUp\") { sel = Math.max(sel - 1, 0); draw(); ev.preventDefault(); }\n    else if (ev.key === \"Enter\" && hits[sel]) { location.href = hits[sel][2]; }\n    else if (ev.key === \"Escape\") { box.hidden = true; q.blur(); }\n  });\n  document.addEventListener(\"keydown\", function (ev) {\n    if (ev.key === \"/\" && document.activeElement !== q) { q.focus(); ev.preventDefault(); }\n  });\n  document.addEventListener(\"click\", function (ev) { if (!box.contains(ev.target) && ev.target !== q) box.hidden = true; });\n})();\n");
   (g106 = ":root {\n  --bg: #ffffff;\n  --panel: #f7f7f5;\n  --text: #1d1d1f;\n  --muted: #6b6b70;\n  --line: #e4e4e0;\n  --accent: #d9480f;\n  --accent-soft: #fff1ea;\n  --code-bg: #f4f3f0;\n  --kw: #a626a4;\n  --ty: #0b6bcb;\n  --str: #2f8a3c;\n  --num: #b35c00;\n  --com: #8a8a8f;\n  --mono: ui-monospace, SFMono-Regular, \"JetBrains Mono\", Menlo, Consolas, monospace;\n  --sans: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #151517;\n    --panel: #1c1c1f;\n    --text: #e9e9ec;\n    --muted: #9a9aa2;\n    --line: #2d2d31;\n    --accent: #ff7a3d;\n    --accent-soft: #2a1d16;\n    --code-bg: #202024;\n    --kw: #d38ae6;\n    --ty: #66adff;\n    --str: #7fcf8a;\n    --num: #f0a45b;\n    --com: #7c7c85;\n  }\n}\n* { box-sizing: border-box; }\nhtml { scroll-padding-top: 72px; }\nbody { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }\na { color: var(--accent); text-decoration: none; }\na:hover { text-decoration: underline; }\ncode, pre { font-family: var(--mono); font-size: 13.5px; }\np code, li code, td code, dd code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }\ntd a code, dd a code, p a code, li a code { color: var(--accent); }\n.top {\n  position: sticky; top: 0; z-index: 10; height: 56px; display: flex; align-items: center; gap: 24px;\n  padding: 0 24px; background: var(--bg); border-bottom: 1px solid var(--line);\n}\n.brand { color: var(--text); font-weight: 650; font-size: 16px; white-space: nowrap; }\n.brand:hover { text-decoration: none; }\n.flame { font-size: 17px; }\n.search { position: relative; flex: 1; max-width: 460px; margin-left: auto; }\n.search input {\n  width: 100%; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px;\n  background: var(--panel); color: var(--text); font: inherit; font-size: 14px; outline: none;\n}\n.search input:focus { border-color: var(--accent); }\n#results {\n  position: absolute; top: 40px; left: 0; right: 0; max-height: 420px; overflow: auto;\n  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.14);\n}\n#results a { display: block; padding: 8px 12px; color: var(--text); border-bottom: 1px solid var(--line); }\n#results a:last-child { border-bottom: 0; }\n#results a.sel, #results a:hover { background: var(--accent-soft); text-decoration: none; }\n#results .rk { float: right; color: var(--muted); font-size: 12px; }\n#results .rs { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.wrap { display: flex; max-width: 1280px; margin: 0 auto; }\n.side {\n  width: 250px; flex-shrink: 0; padding: 20px 16px 40px 24px; position: sticky; top: 56px;\n  height: calc(100vh - 56px); overflow: auto; border-right: 1px solid var(--line);\n}\n.side ul { list-style: none; margin: 0 0 18px; padding: 0; }\n.side li a { display: block; padding: 3px 8px; border-radius: 6px; color: var(--text); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.side li a:hover { background: var(--panel); text-decoration: none; }\n.side li a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }\n.nav-h { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 8px 6px; }\n.ic { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }\n.i-fn { background: #8f5bd8; } .i-st { background: var(--accent); } .i-if { background: #1f9d74; }\n.i-en { background: #c28a00; } .i-ty { background: #0b6bcb; } .i-va { background: #888; }\nmain { flex: 1; min-width: 0; padding: 28px 40px 60px; max-width: 980px; }\nh1 { font-size: 30px; line-height: 1.25; margin: 6px 0 14px; letter-spacing: -.01em; }\nh1 .kind { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }\nh2 { font-size: 19px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }\nh3 { font-size: 16px; margin: 0 0 8px; font-family: var(--mono); }\nh3 a { color: var(--text); }\n.crumbs { font-size: 13px; color: var(--muted); }\n.hier { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 8px; }\npre.sig {\n  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);\n  border-radius: 6px; padding: 10px 14px; overflow-x: auto; white-space: pre-wrap; margin: 8px 0 14px;\n}\npre.code { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; overflow-x: auto; margin: 6px 0 12px; }\n.kw, .k { color: var(--kw); }\n.fn { font-weight: 650; }\n.pn { color: var(--text); }\n.prim, .ty, a.ty, .t { color: var(--ty); }\n.s { color: var(--str); } .n { color: var(--num); } .c { color: var(--com); font-style: italic; }\ntable.summary { width: 100%; border-collapse: collapse; font-size: 14.5px; }\ntable.summary td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }\ntable.summary tr:hover td { background: var(--panel); }\ntable.summary td.name { width: 38%; }\n.mini { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }\n.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }\n.badge.dep { color: #b42318; border-color: #f3c3bd; background: #fdf1ef; }\nsection.member { padding: 18px 0 8px; border-bottom: 1px solid var(--line); }\nsection.member:target { background: linear-gradient(90deg, var(--accent-soft), transparent 70%); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }\ndl.tags { display: grid; grid-template-columns: 120px 1fr; gap: 6px 16px; margin: 10px 0; font-size: 14px; }\ndl.tags > dt { font-weight: 600; color: var(--muted); }\ndl.tags > dd { margin: 0; }\ndl.params { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; }\ndl.params dt, dl.params dd { margin: 0; }\n.example .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 10px; }\n.deprecated { border-left: 3px solid #d92d20; background: #fdf1ef; color: #7a271a; padding: 8px 12px; border-radius: 4px; margin: 8px 0; }\n@media (prefers-color-scheme: dark) { .deprecated { background: #2c1714; color: #f5b5ab; } .badge.dep { background: #2c1714; border-color: #5c2a22; color: #f5b5ab; } }\n.ann { font-family: var(--mono); font-size: 13px; color: var(--muted); }\n.inherited { font-size: 14px; margin: 12px 0; color: var(--muted); }\n.undoc { color: var(--muted); font-style: italic; }\nfooter { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }\n@media (max-width: 860px) {\n  .side { display: none; }\n  main { padding: 20px 16px 48px; }\n  .top { padding: 0 16px; gap: 12px; }\n  table.summary td.name { width: 45%; }\n  dl.tags { grid-template-columns: 1fr; }\n}\n");
@@ -763,7 +764,7 @@ function f43() {
 function f44() {
 }
 function f45() {
-  (g125 = "\"use strict\";\nconst $fs = require(\"fs\");\nconst $cp = require(\"child_process\");\nconst K = { ERR: 0, VOID: 1, NULL: 2, INT: 3, FLOAT: 4, BOOL: 5, STR: 6, ANY: 7, ARR_ANY: 8, MAP_STR_ANY: 9, ARR_STR: 10, ARR_INT: 11 };\nclass BurnError extends Error {}\nconst $unawaited = new Set();\nclass BurnExit extends Error { constructor(c) { super(\"exit\"); this.code = c; } }\nclass $Ret { constructor(v) { this.v = v; } }\nclass $Box { constructor(b, v) { this.b = b; this.v = v; } }\nclass $Map { constructor(t) { this.t = t; this.m = new Map(); } }\nlet $out = [];\nlet $outLen = 0;\nlet $heap = new DataView(new ArrayBuffer(1 << 16));\nlet $heapTop = 16;\nconst $blocks = new Map();\nfunction $heapBytes() { return new Uint8Array($heap.buffer); }\nfunction $alloc(n) {\n  if (!(n >= 0)) return 0;\n  const at = Math.ceil($heapTop / 16) * 16;\n  let size = $heap.byteLength;\n  while (size < at + n) size *= 2;\n  if (size !== $heap.byteLength) { const next = new Uint8Array(size); next.set($heapBytes()); $heap = new DataView(next.buffer); }\n  $heapTop = at + Math.max(n, 1);\n  $blocks.set(at, n);\n  return at;\n}\nfunction $mem(op, a, b, c) {\n  switch (op) {\n    case 0: return $alloc(a);\n    case 1: $blocks.delete(a); return 0;\n    case 2: { if (a === 0) return $alloc(b); const old = $blocks.get(a) ?? 0; const at = $alloc(b); if (at === 0) return 0; $heapBytes().copyWithin(at, a, a + Math.min(old, b)); $blocks.delete(a); return at; }\n    case 3: return $heap.getUint8(a);\n    case 4: return $heap.getUint16(a, true);\n    case 5: return $heap.getUint32(a, true);\n    case 6: return Number($heap.getBigInt64(a, true));\n    case 7: $heap.setUint8(a, Number(BigInt.asUintN(8, BigInt(b)))); return 0;\n    case 8: $heap.setUint16(a, Number(BigInt.asUintN(16, BigInt(b))), true); return 0;\n    case 9: $heap.setUint32(a, Number(BigInt.asUintN(32, BigInt(b))), true); return 0;\n    case 10: $heap.setBigInt64(a, BigInt(b), true); return 0;\n    case 11: return $heap.getFloat64(a, true);\n    case 12: $heap.setFloat64(a, b, true); return 0;\n    case 13: if (c > 0) $heapBytes().copyWithin(a, b, b + c); return 0;\n    case 14: if (c > 0) $heapBytes().fill(Number(BigInt.asUintN(8, BigInt(b))), a, a + c); return 0;\n    default: return 0;\n  }\n}\nfunction $flush() { if ($out.length) { $fs.writeSync(1, $out.join(\"\")); $out = []; $outLen = 0; } }\nfunction $write(s) { $out.push(s); $outLen += s.length; if ($outLen > 65536) $flush(); }\nfunction $errHelp(msg) {\n  let m;\n  if (msg.startsWith(\"index \") || msg.startsWith(\"string index \")) {\n    m = /\\(length (\\d+)/.exec(msg);\n    if (!m) return null;\n    const n = Number(m[1]);\n    return n === 0 ? \"it is empty, so there is nothing to read; check `len(...) > 0` first\" : \"valid indexes go from 0 to \" + (n - 1) + \"; check the index against `len(...)` first\";\n  }\n  const $range = name => { if (name === \"int\") return \"int holds values from -9223372036854775808 to 9223372036854775807\"; const n = $NUMS.find(x => x && x[0] === name && x.length > 1); return n ? name + \" holds values from \" + n[1] + \" to \" + (n[3] || n[2]) : null; };\n  if (msg.startsWith(\"integer overflow: \")) { const r = $range(msg.split(\" \").pop()); return r === null ? null : r + \"; use a wider type, or `wrappingAdd`, `wrappingSub` and `wrappingMul` to wrap around\"; }\n  if (msg.startsWith(\"cannot convert \") && msg.includes(\" to enum \")) return \"check that the number is one of the enum's cases before converting it with `as`\";\n  if (msg.startsWith(\"cannot convert \") && !msg.startsWith(\"cannot convert \\\"\")) { const r = $range(msg.split(\" \").pop()); return r === null ? null : r + \"; check the value before converting it with `as`\"; }\n  if (msg.startsWith(\"cannot shift by \")) return \"the shift amount must be from 0 to 63\";\n  if (msg === \"integer overflow\") return \"the result does not fit in `int` (-9223372036854775808 to 9223372036854775807); use `float` for larger numbers\";\n  if (msg === \"division by zero\") return \"check that the divisor is not 0 before dividing\";\n  if (msg === \"unexpected null value\") return \"the value was null; check it with `if (x != null)` instead of using `!!`\";\n  if (msg === \"cannot index null\") return \"the value was null; check it with `if (x != null)` before indexing\";\n  if (msg.startsWith(\"key \") && msg.endsWith(\" not found in map\")) return \"check the key with `has(map, key)` first, or pass a default: `get(map, key, fallback)`\";\n  if (msg === \"pop from empty array\") return \"check `len(items) > 0` before calling `pop`\";\n  if (msg.startsWith(\"cannot convert \")) return \"the text is not a number; check it first or handle the bad input\";\n  if (msg.startsWith(\"cannot cast value\")) return \"check the type with `is` before casting with `as`\";\n  if (msg === \"this object was destroyed and can no longer be used\") return \"another variable or function destroyed this object; do not use it after `destroy`\";\n  if (msg === \"this object was already destroyed\") return \"each object can be destroyed only once\";\n  if (msg === \"function ended without returning a value\") return \"make sure every path through the function ends with `return`\";\n  if (msg.startsWith(\"stack overflow\")) return \"a function probably calls itself without ever stopping; check its base case\";\n  return null;\n}\nfunction $srcLine(l) {\n  const m = /^(.*):(\\d+):(\\d+)$/.exec(l);\n  if (!m || typeof require !== \"function\") return null;\n  try {\n    const text = require(\"fs\").readFileSync(m[1], \"utf8\").split(\"\\n\")[Number(m[2]) - 1];\n    return text === undefined ? null : [Number(m[2]), Number(m[3]), text.replace(/\\r$/, \"\")];\n  } catch (e) { return null; }\n}\nfunction $errText(msg, loc) {\n  let out = \"runtime error: \" + msg;\n  const h = $errHelp(msg), l = $LOCS[loc];\n  if (l === undefined) return h === null ? out : out + \"\\n  = help: \" + h;\n  const s = $srcLine(l);\n  if (s === null) return out + \"\\n --> \" + l + (h === null ? \"\" : \"\\n  = help: \" + h);\n  const g = \" \".repeat(String(s[0]).length);\n  const pad = Array.from(s[2]).slice(0, s[1] - 1).map(c => c === \"\\t\" ? \"\\t\" : \" \").join(\"\");\n  out += \"\\n\" + g + \"--> \" + l + \"\\n\" + g + \" |\\n\" + s[0] + \" | \" + s[2] + \"\\n\" + g + \" | \" + pad + \"^\";\n  return h === null ? out : out + \"\\n\" + g + \" = help: \" + h;\n}\nfunction $err(msg, loc) { $flush(); throw new BurnError($errText(msg, loc)); }\nfunction $d(t) { return $T[t] || [\"err\"]; }\nfunction $unboxed(t) { const k = $d(t)[0]; return k === \"int\" || k === \"float\" || k === \"num\" || k === \"bool\" || k === \"enum\" || k === \"fun\" || k === \"void\"; }\nfunction $f32str(f) {\n  if (!Number.isFinite(f) || (Number.isInteger(f) && Math.abs(f) < 1e16)) return $fstr(f);\n  let s = String(f);\n  for (let p = 1; p <= 9; p++) { const c = f.toPrecision(p); if (Math.fround(parseFloat(c)) === f) { s = String(parseFloat(c)); break; } }\n  if (Math.abs(f) >= 1e16 || (f !== 0 && Math.abs(f) < 1e-6)) return parseFloat(s).toExponential().replace(\"e+\", \"e\");\n  return s;\n}\nfunction $numstr(v, name) { return name === \"float32\" ? $f32str(v) : String(v); }\nconst $NUMS = [null, [\"int8\", -128, 127], [\"uint8\", 0, 255], [\"int16\", -32768, 32767], [\"uint16\", 0, 65535], [\"int32\", -2147483648, 2147483647], [\"uint32\", 0, 4294967295], [\"uint64\", 0, 18446744073709551615, \"18446744073709551615\"], [\"float32\"]];\nfunction $wrap(op, a, b, u) { const x = BigInt(a), y = BigInt(b); const r = op === \"+\" ? x + y : op === \"-\" ? x - y : x * y; return Number(u ? BigInt.asUintN(64, r) : BigInt.asIntN(64, r)); }\nfunction $u(x) { return x < 0 ? Number(BigInt.asUintN(64, BigInt(x))) : x; }\nfunction $U(x) { return typeof x === \"bigint\" ? x : BigInt(x); }\nfunction $bitU(op, a, b, l) {\n  const x = BigInt.asUintN(64, $U(a));\n  let r;\n  switch (op) {\n    case \"&\": r = x & $U(b); break;\n    case \"|\": r = x | $U(b); break;\n    case \"^\": r = x ^ $U(b); break;\n    case \"~\": r = ~x; break;\n    default: {\n      const n = Number(b);\n      if (n < 0 || n > 63) $err(\"cannot shift by \" + b, l);\n      r = op === \"<<\" ? x << BigInt(n) : x >> BigInt(n);\n    }\n  }\n  return BigInt.asUintN(64, r);\n}\nfunction $wrapU(op, a, b) { const x = $U(a), y = $U(b); return BigInt.asUintN(64, op === \"+\" ? x + y : op === \"-\" ? x - y : x * y); }\nfunction $nwrap(v, c) {\n  if (c === 8) return Math.fround(Number(v));\n  if (c === 7) return BigInt.asUintN(64, $U(v));\n  const bits = c <= 2 ? 8 : c <= 4 ? 16 : 32;\n  return Number(c % 2 === 1 ? BigInt.asIntN(bits, BigInt(v)) : BigInt.asUintN(bits, BigInt(v)));\n}\nfunction $tidOf(v) { if (v instanceof $Box) return v.b; if (v instanceof $Map) return v.t; if (Array.isArray(v) && v.$rec) return v[0]; return K.ERR; }\nfunction $rec(tid, fields) { const o = [tid, ...fields]; o.$rec = true; return o; }\nfunction $implements(c, i) { const d = $d(c); return d[0] === \"rec\" && d[4].indexOf(i) >= 0; }\nfunction $fstr(f) {\n  if (Number.isNaN(f)) return \"NaN\";\n  if (f === Infinity) return \"Infinity\";\n  if (f === -Infinity) return \"-Infinity\";\n  if (f === 0 && Object.is(f, -0)) return \"-0.0\";\n  if (Number.isInteger(f) && Math.abs(f) < 1e16) return f.toFixed(1);\n  if (Math.abs(f) >= 1e16 || (f !== 0 && Math.abs(f) < 1e-6)) return f.toExponential().replace(\"e+\", \"e\");\n  return String(f);\n}\nfunction $quote(s) { return JSON.stringify(s); }\nfunction $fmt(v, t, nested, depth) {\n  if (depth > 64) return \"...\";\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return String(Math.trunc(v));\n    case \"num\": return $numstr(v, d[1]);\n    case \"float\": return $fstr(v);\n    case \"bool\": return v ? \"true\" : \"false\";\n    case \"str\": return nested ? $quote(v) : v;\n    case \"void\": case \"null\": return \"null\";\n    case \"fun\": return \"<fun>\";\n    case \"future\": return \"<future>\";\n    case \"any\": return v === null ? \"null\" : $fmt(v.v, v.b, nested, depth + 1);\n    case \"opt\": return v === null ? \"null\" : ($unboxed(d[1]) ? $fmt(v.v, d[1], nested, depth + 1) : $fmt(v, d[1], nested, depth + 1));\n    case \"enum\": return d[2][v] !== undefined ? d[2][v] : String(v);\n    case \"arr\": return \"[\" + v.map(x => $fmt(x, d[1], true, depth + 1)).join(\", \") + \"]\";\n    case \"map\": { const parts = []; for (const [k, val] of v.m.values()) parts.push($fmt(k, d[1], true, depth + 1) + \": \" + $fmt(val, d[2], true, depth + 1)); return \"{\" + parts.join(\", \") + \"}\"; }\n    case \"iface\": return v === null ? \"null\" : $fmt(v, v[0], nested, depth);\n    case \"rec\": {\n      if (v.$dead) return \"<destroyed \" + $tname(v[0]) + \">\";\n      if (v[0] !== t && $d(v[0])[0] === \"rec\") return $fmt(v, v[0], nested, depth);\n      if (d[1].includes(\".\")) return d[2].length ? d[1] + \"(\" + d[2].map((f, i) => $fmt(v[i + 1], f[1], true, depth + 1)).join(\", \") + \")\" : d[1];\n      const fs = d[2].map((f, i) => f[0] + \": \" + $fmt(v[i + 1], f[1], true, depth + 1));\n      const body = fs.length ? \"{ \" + fs.join(\", \") + \" }\" : \"{}\";\n      return d[1] ? d[1] + \" \" + body : body;\n    }\n    default: return \"<error>\";\n  }\n}\nfunction $eq(a, b, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"num\": return a == b;\n    case \"int\": case \"float\": case \"bool\": case \"enum\": case \"str\": case \"void\": case \"null\": return a === b;\n    case \"fun\": return a === b || (a !== null && b !== null && a.length === b.length && a.every((x, i) => x === b[i]));\n    case \"any\":\n      if (a === null || b === null) return a === b;\n      if (a.b !== b.b) { const n = x => { const k = $d(x.b)[0]; return k === \"int\" || k === \"float\" || k === \"num\"; }; return n(a) && n(b) && a.v == b.v; }\n      return $eq(a.v, b.v, a.b);\n    case \"opt\": if (a === null || b === null) return a === b; return $unboxed(d[1]) ? $eq(a.v, b.v, d[1]) : $eq(a, b, d[1]);\n    case \"arr\": return a.length === b.length && a.every((x, i) => $eq(x, b[i], d[1]));\n    case \"map\": { if (a.m.size !== b.m.size) return false; for (const [k, [, va]] of a.m) { const e = b.m.get(k); if (!e || !$eq(va, e[1], d[2])) return false; } return true; }\n    case \"rec\": if (a === b) return true; if (a === null || b === null || a[0] !== b[0]) return false; return d[2].every((f, i) => $eq(a[i + 1], b[i + 1], f[1]));\n    case \"iface\": if (a === null || b === null || a[0] !== b[0]) return a === b; return $eq(a, b, a[0]);\n    default: return a === b;\n  }\n}\nfunction $cmp(a, b, t) {\n  const k = $d(t)[0];\n  if (k === \"any\") { if (a === null || b === null) return 0; return a.b === b.b ? $cmp(a.v, b.v, a.b) : (a.v < b.v ? -1 : a.v > b.v ? 1 : 0); }\n  if (k === \"bool\") return (a ? 1 : 0) - (b ? 1 : 0);\n  if (k === \"str\") return $strCmp(a, b);\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction $strCmp(a, b) {\n  const n = Math.min(a.length, b.length);\n  for (let i = 0; i < n; i++) {\n    const x = a.charCodeAt(i), y = b.charCodeAt(i);\n    if (x === y) continue;\n    if (x >= 0xd800 && x <= 0xdfff && !(y >= 0xd800 && y <= 0xdfff)) return 1;\n    if (y >= 0xd800 && y <= 0xdfff && !(x >= 0xd800 && x <= 0xdfff)) return -1;\n    return x < y ? -1 : 1;\n  }\n  return a.length < b.length ? -1 : a.length > b.length ? 1 : 0;\n}\nfunction $isLetterCode(c) { if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) { return true } if (c < 128) { return false } if (c == 170 || c == 181 || c == 186) { return true } if (c >= 192 && c <= 591) { return c != 215 && c != 247 } if (c >= 880 && c <= 1023) { return c != 894 && c != 903 && c != 885 } if (c >= 1024 && c <= 1327) { return c < 1154 || c > 1161 } if (c >= 1488 && c <= 1514) { return true } if (c >= 1568 && c <= 1610) { return true } if (c >= 7680 && c <= 8188) { return true } if (c >= 12353 && c <= 12543) { return c != 12443 && c != 12444 && c != 12539 } if (c >= 13312 && c <= 40959) { return true } if (c >= 44032 && c <= 55203) { return true } return false }\nfunction $isNumberCode(c) { if (c >= 48 && c <= 57) { return true } return c == 178 || c == 179 || c == 185 || (c >= 188 && c <= 190) || (c >= 1632 && c <= 1641) || (c >= 65296 && c <= 65305) }\nfunction $isSpaceCode(c) { if (c == 32 || (c >= 9 && c <= 13)) { return true } if (c < 128) { return false } return c == 133 || c == 160 || c == 5760 || (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 || c == 8239 || c == 8287 || c == 12288 }\nfunction $charClass(s, k) { if (s.length === 0) return false; for (const ch of s) { const c = ch.codePointAt(0); if (!(k === 0 ? $isLetterCode(c) : k === 1 ? c >= 48 && c <= 57 : k === 2 ? $isLetterCode(c) || $isNumberCode(c) : $isSpaceCode(c))) return false; } return true; }\nfunction $trim(s) { let a = 0, b = s.length; while (a < b && $isSpaceCode(s.charCodeAt(a))) a++; while (b > a && $isSpaceCode(s.charCodeAt(b - 1))) b--; return a === 0 && b === s.length ? s : s.slice(a, b); }\nfunction $floatSyntax(t) { return /^[+-]?(inf|infinity|nan|(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?)$/i.test(t); }\nfunction $floatOf(t) { const m = /^([+-]?)(inf|infinity|nan)$/i.exec(t); if (m) return m[2].toLowerCase() === \"nan\" ? NaN : (m[1] === \"-\" ? -Infinity : Infinity); return Number(t); }\nfunction $intSyntax(t) { if (!/^[+-]?\\d+$/.test(t)) return false; const v = BigInt(t); return v >= -9223372036854775808n && v <= 9223372036854775807n; }\nconst $charsKey = [null, null, null, null], $charsVal = [null, null, null, null]; let $charsNext = 0;\nfunction $chars(s) { for (let i = 0; i < 4; i++) if ($charsKey[i] === s) return $charsVal[i]; const a = /^[\\x00-\\x7f]*$/.test(s) ? s.split(\"\") : Array.from(s); $charsKey[$charsNext] = s; $charsVal[$charsNext] = a; $charsNext = ($charsNext + 1) & 3; return a; }\nfunction $mk(m, k) { const kd = $d($d(m.t)[1]); if (kd[0] === \"any\") return k === null ? \"n\" : $d(k.b)[0] + \":\" + String(k.v); if (kd[0] === \"num\" && kd[1] === \"uint64\") return $U(k); return k; }\nfunction $box(v, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"any\": return v;\n    case \"null\": case \"void\": return null;\n    case \"opt\": if (v === null) return null; return $unboxed(d[1]) ? v : $box(v, d[1]);\n    case \"iface\": return v === null ? null : new $Box(v[0], v);\n    case \"rec\": return new $Box(v[0], v);\n    default: return new $Box(t, v);\n  }\n}\nfunction $dynMatch(actual, to) {\n  if (actual === to) return true;\n  const d = $d(to);\n  if (d[0] === \"iface\" || d[0] === \"rec\") return $implements(actual, to);\n  if (d[0] === \"any\") return true;\n  if (d[0] === \"opt\") return $dynMatch(actual, d[1]);\n  return false;\n}\nfunction $isType(v, from, to) {\n  if ($d(to)[0] === \"null\") return v === null;\n  const d = $d(from);\n  switch (d[0]) {\n    case \"any\": return v !== null && $dynMatch(v.b, to);\n    case \"opt\": if (v === null) return false; return $unboxed(d[1]) ? $dynMatch(d[1], to) : $isType(v, d[1], to);\n    case \"iface\": case \"rec\": return v !== null && $dynMatch(v[0], to);\n    default: return $dynMatch(from, to);\n  }\n}\nfunction $tname(t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return \"int\"; case \"num\": return d[1]; case \"float\": return \"float\"; case \"bool\": return \"bool\"; case \"str\": return \"string\";\n    case \"any\": return \"any\"; case \"void\": return \"void\"; case \"null\": return \"null\"; case \"fun\": return \"fun\";\n    case \"arr\": return \"[\" + $tname(d[1]) + \"]\";\n    case \"map\": return \"{\" + $tname(d[1]) + \": \" + $tname(d[2]) + \"}\";\n    case \"opt\": return $tname(d[1]) + \"?\";\n    case \"future\": return \"Future<\" + $tname(d[1]) + \">\";\n    case \"rec\": return d[1] || \"{\" + d[2].map(f => f[0] + \": \" + $tname(f[1])).join(\", \") + \"}\";\n    case \"iface\": case \"enum\": return d[1];\n    default: return \"<error>\";\n  }\n}\nfunction $payload(v, from, to) {\n  const d = $d(from);\n  if (d[0] === \"any\") { const td = $d(to); if (td[0] === \"any\") return v; if (td[0] === \"opt\") return $unboxed(td[1]) ? v : v.v; return v.v; }\n  if (d[0] === \"opt\") return $unboxed(d[1]) ? v.v : v;\n  return v;\n}\nfunction $f2i(x) { if (Number.isNaN(x) || !Number.isFinite(x)) return -9223372036854775808; return Math.trunc(x) + 0; }\nfunction $ov(r, l) { if (r > 9223372036854775807 || r < -9223372036854775808) $err(\"integer overflow\", l); return r; }\nfunction $bit(op, a, b, l) {\n  const x = BigInt.asIntN(64, BigInt(a));\n  let r;\n  switch (op) {\n    case \"&\": r = x & BigInt(b); break;\n    case \"|\": r = x | BigInt(b); break;\n    case \"^\": r = x ^ BigInt(b); break;\n    case \"~\": r = ~x; break;\n    default:\n      if (b < 0 || b > 63) $err(\"cannot shift by \" + b, l);\n      if (op === \"<<\") r = x << BigInt(b);\n      else if (op === \">>\") r = x >> BigInt(b);\n      else r = BigInt.asUintN(64, x) >> BigInt(b);\n  }\n  return Number(BigInt.asIntN(64, r));\n}\nfunction $idiv(a, b, l) { if (b === 0) $err(\"division by zero\", l); return $ov(Math.trunc(a / b) + 0, l); }\nfunction $imod(a, b, l) { if (b === 0) $err(\"division by zero\", l); return a % b; }\nfunction $idx(a, i, l) { if (i < 0 || i >= a.length || !Number.isInteger(i)) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); return a[i]; }\nfunction $sidx(a, i, v, l) { if (i < 0 || i >= a.length || !Number.isInteger(i)) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); a[i] = v; return v; }\nfunction $httpSplit(raw) {\n  let rest = raw;\n  for (;;) {\n    let p = rest.indexOf(\"\\r\\n\\r\\n\");\n    const head = p >= 0 ? rest.slice(0, p) : rest;\n    const body = p >= 0 ? rest.slice(p + 4) : \"\";\n    const lines = head.split(/\\r?\\n/);\n    const status = parseInt((lines[0] || \"\").split(/\\s+/)[1] || \"0\", 10) || 0;\n    const tunnel = (lines[0] || \"\").toLowerCase().includes(\"connection established\");\n    if ((Math.floor(status / 100) === 1 || tunnel) && body.startsWith(\"HTTP/\")) { rest = body; continue; }\n    return [String(status), body, lines.slice(1).join(\"\\n\")];\n  }\n}\nlet $rng = 0n;\nfunction $next() { let x = $rng; if (x === 0n) x = BigInt.asUintN(64, BigInt(Date.now()) * 1000003n) | 1n; x = BigInt.asUintN(64, x ^ (x << 13n)); x ^= x >> 7n; x = BigInt.asUintN(64, x ^ (x << 17n)); $rng = x; return x; }\nfunction $rand() { return Number($next() >> 11n) / 9007199254740992; }\nconst $start = process.hrtime.bigint();\nclass $JsonFloat { constructor(v) { this.v = v; } }\nfunction $jsonToAny(v) {\n  if (v === null) return null;\n  if (v instanceof $JsonFloat) return new $Box(K.FLOAT, v.v);\n  if (Array.isArray(v)) return new $Box(K.ARR_ANY, v.map($jsonToAny));\n  switch (typeof v) {\n    case \"number\": return new $Box(Number.isInteger(v) ? K.INT : K.FLOAT, v);\n    case \"string\": return new $Box(K.STR, v);\n    case \"boolean\": return new $Box(K.BOOL, v);\n    default: { const m = new $Map(K.MAP_STR_ANY); for (const k of Object.keys(v)) m.m.set(k, [k, $jsonToAny(v[k])]); return new $Box(K.MAP_STR_ANY, m); }\n  }\n}\nfunction $toJson(v, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return String(Math.trunc(v));\n    case \"num\": return typeof v === \"bigint\" ? String(v) : Number.isFinite(v) ? $numstr(v, d[1]) : \"null\";\n    case \"float\": return Number.isFinite(v) ? $fstr(v) : \"null\";\n    case \"bool\": return v ? \"true\" : \"false\";\n    case \"str\": return JSON.stringify(v);\n    case \"enum\": return JSON.stringify(d[2][v] || \"\");\n    case \"any\": return v === null ? \"null\" : $toJson(v.v, v.b);\n    case \"opt\": return v === null ? \"null\" : ($unboxed(d[1]) ? $toJson(v.v, d[1]) : $toJson(v, d[1]));\n    case \"arr\": return \"[\" + v.map(x => $toJson(x, d[1])).join(\",\") + \"]\";\n    case \"map\": { const p = []; for (const [k, val] of v.m.values()) p.push(JSON.stringify($fmt(k, d[1], false, 0)) + \":\" + $toJson(val, d[2])); return \"{\" + p.join(\",\") + \"}\"; }\n    case \"rec\": { if (v.$dead) return \"null\"; if (v[0] !== t && $d(v[0])[0] === \"rec\") return $toJson(v, v[0]); return \"{\" + d[2].map((f, i) => JSON.stringify(f[0]) + \":\" + $toJson(v[i + 1], f[1])).join(\",\") + \"}\"; }\n    case \"iface\": return v === null ? \"null\" : $toJson(v, v[0]);\n    default: return \"null\";\n  }\n}\nfunction $localTime() {\n  const n = new Date();\n  return [n.getFullYear(), n.getMonth() + 1, n.getDate(), n.getHours(), n.getMinutes(), n.getSeconds(), n.getMilliseconds(), n.getDay(), -n.getTimezoneOffset() * 60];\n}\nfunction $readLine(prompt) {\n  $write(prompt); $flush();\n  const buf = Buffer.alloc(1); const bytes = [];\n  for (;;) { let n = 0; try { n = $fs.readSync(0, buf, 0, 1, null); } catch (e) { break; } if (n === 0 || buf[0] === 10) break; bytes.push(buf[0]); }\n  return Buffer.from(bytes).toString(\"utf8\").replace(/\\r+$/, \"\");\n}\nconst $args = process.argv.slice(2);\nconst $R = {\n  StrConcat: (a, b) => a + b,\n  StrAppend: (a, b) => a + b,\n  StrEq: (a, b) => a === b,\n  StrCmp: (a, b) => $strCmp(a, b),\n  StrLen: s => $chars(s).length,\n  StrIndex: (s, i, l) => { const c = $chars(s); if (i < 0 || i >= c.length) $err(\"string index \" + i + \" out of bounds (length \" + c.length + \")\", l); return c[i]; },\n  StrSub: (s, a, b) => { const c = $chars(s); const n = c.length; const e = Math.max(0, Math.min(b, n)); const st = Math.max(0, Math.min(a, e)); return c.slice(st, e).join(\"\"); },\n  StrFind: (s, p) => { const i = s.indexOf(p); return i < 0 ? -1 : Array.from(s.slice(0, i)).length; },\n  StrContains: (s, p) => s.includes(p),\n  StrReplace: (s, a, b) => (a === \"\" ? s : s.split(a).join(b)),\n  StrSplit: (s, p) => (p === \"\" ? $chars(s).slice() : s.split(p)),\n  StrTrim: s => $trim(s),\n  StrUpper: s => s.toUpperCase(),\n  StrLower: s => s.replace(/\\u0130/g, \"i\").toLowerCase(),\n  StrStarts: (s, p) => s.startsWith(p),\n  StrEnds: (s, p) => s.endsWith(p),\n  StrRepeat: (s, n) => s.repeat(Math.max(0, n)),\n  StrChars: s => $chars(s).slice(),\n  StrToBytes: (s, t) => Array.from(new TextEncoder().encode(s)),\n  StrFromBytes: a => new TextDecoder().decode(Uint8Array.from(a)),\n  CharClass: (s, k) => $charClass(s, k),\n  StrCode: s => (s.length ? s.codePointAt(0) : -1),\n  StrFromCode: n => { try { return String.fromCodePoint(n); } catch (e) { return \"\"; } },\n  ToStr: (v, t) => $fmt(v, t, false, 0),\n  ParseInt: (s, l) => { const t = $trim(s); if ($intSyntax(t)) return parseInt(t, 10); if ($floatSyntax(t)) { const f = $floatOf(t); if (Number.isFinite(f)) return Math.max(-9223372036854775808, Math.min(9223372036854775807, Math.trunc(f))); } return $err(\"cannot convert \\\"\" + t + \"\\\" to int\", l); },\n  ParseFloat: (s, l) => { const t = $trim(s); if (!$floatSyntax(t)) $err(\"cannot convert \\\"\" + t + \"\\\" to float\", l); return $floatOf(t); },\n  IsIntStr: s => $intSyntax($trim(s)),\n  ParseIntRadix: (s, r, l) => { const v = $R.$radixInt($trim(s), $R.$radix(r, l)); return v === null ? $err(\"cannot convert \\\"\" + $trim(s) + \"\\\" to an int in base \" + r, l) : v; },\n  IsIntRadix: (s, r, l) => $R.$radixInt($trim(s), $R.$radix(r, l)) !== null,\n  IntToStrRadix: (v, r, l) => v.toString($R.$radix(r, l)),\n  $radix: (r, l) => (r >= 2 && r <= 36 ? r : $err(\"radix \" + r + \" is out of range, it must be between 2 and 36\", l)),\n  $radixInt: (t, r) => { const d = t.replace(/^[+-]/, \"\"); if (d === \"\" || [...d.toLowerCase()].some(c => { const n = parseInt(c, 36); return Number.isNaN(n) || n >= r; })) return null; const v = parseInt(t, r); return Number.isSafeInteger(v) ? v : null; },\n  IsFloatStr: s => $floatSyntax($trim(s)),\n  Print: s => { $write(s + \"\\n\"); return 0; },\n  PrintRaw: s => { $write(s); return 0; },\n  Input: p => $readLine(p),\n  PrintErr: s => { $flush(); process.stderr.write(s + \"\\n\"); return 0; },\n  ReadStdin: () => { $flush(); try { return $fs.readFileSync(0, \"utf8\"); } catch (e) { return \"\"; } },\n  ArrLen: a => a.length,\n  ArrGet: (a, i, l) => $idx(a, i, l),\n  ArrSet: (a, i, v, l) => $sidx(a, i, v, l),\n  ArrPush: (a, v) => { a.push(v); return 0; },\n  ValueGet: (a, i, k, l) => $idx(a, i, l)[k + 1],\n  ValueSet: (a, i, k, v, l) => { const o = $idx(a, i, l).slice(); o[k + 1] = v; a[i] = o; return v; },\n  ValueRef: (a, i) => i,\n  RefGet: (a, r, k) => a[r][k + 1],\n  RefSet: (a, r, k, v) => { const o = a[r].slice(); o[k + 1] = v; a[r] = o; return v; },\n  ArrPop: (a, l) => { if (!a.length) $err(\"pop from empty array\", l); return a.pop(); },\n  ArrInsert: (a, i, v, l) => { if (i < 0 || i > a.length) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); a.splice(i, 0, v); return 0; },\n  ArrRemove: (a, i, l) => { if (i < 0 || i >= a.length) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); return a.splice(i, 1)[0]; },\n  ArrConcat: (a, b) => a.concat(b),\n  ArrSlice: (a, s, e) => { const n = a.length; const end = Math.max(0, Math.min(e, n)); const st = Math.max(0, Math.min(s, end)); return a.slice(st, end); },\n  ArrCopy: a => a.slice(),\n  ArrIndexOf: (a, v, t) => a.findIndex(x => $eq(x, v, t)),\n  ArrContains: (a, v, t) => a.some(x => $eq(x, v, t)),\n  ArrJoin: (a, sep, t) => a.map(x => $fmt(x, t, false, 0)).join(sep),\n  ArrReverse: a => { a.reverse(); return 0; },\n  ArrSort: (a, t) => { a.sort((x, y) => $cmp(x, y, t)); return 0; },\n  ArrClear: a => { a.length = 0; return 0; },\n  MapNew: t => new $Map(t),\n  MapSet: (m, k, v) => { m.m.set($mk(m, k), [k, v]); return v; },\n  MapGet: (m, k, l) => { const e = m.m.get($mk(m, k)); if (!e) $err(\"key \" + $fmt(k, $d(m.t)[1], true, 0) + \" not found in map\", l); return e[1]; },\n  MapGetOr: (m, k, d) => { const e = m.m.get($mk(m, k)); return e ? e[1] : d; },\n  ArrRepeat: (a, n) => { const out = []; for (let t = 0; t < n; t++) { for (const x of a) out.push(x); } return out; },\n  MapAddInt: (m, k, d, e, l) => { const key = $mk(m, k); const x = m.m.get(key); const v = $ov((x ? x[1] : d) + e, l); m.m.set(key, [k, v]); return v; },\n  MapFind: (m, k, t) => { const e = m.m.get($mk(m, k)); return e ? ($unboxed(t) ? $box(e[1], t) : e[1]) : null; },\n  MapHas: (m, k) => m.m.has($mk(m, k)),\n  MapRemove: (m, k) => m.m.delete($mk(m, k)),\n  MapKeys: (m) => Array.from(m.m.values()).map(e => e[0]),\n  MapValues: (m) => Array.from(m.m.values()).map(e => e[1]),\n  MapLen: m => m.m.size,\n  Box: (v, t) => $box(v, t),\n  IsType: (v, f, t) => $isType(v, f, t),\n  Destroy: (v, l) => { if (v === null) $err(\"cannot destroy null\", l); if (!v.$rec) $err(\"only struct objects can be destroyed\", l); if (v.$dead) $err(\"this object was already destroyed\", l); v.$dead = true; for (let i = 1; i < v.length; i++) v[i] = null; return 0; },\n  Alive: (v, l) => { if (v !== null && v.$dead) $err(\"this object was destroyed and can no longer be used\", l); return v; },\n  Cast: (v, f, t, l) => {\n    if (!$isType(v, f, t)) {\n      const fd = $d(f)[0];\n      const actual = fd === \"any\" ? (v === null ? \"null\" : $tname(v.b)) : (fd === \"opt\" && v === null) ? \"null\" : (fd === \"iface\" || fd === \"rec\") ? $tname(v[0]) : $tname(f);\n      $err(\"cannot cast value of type \" + actual + \" to \" + $tname(t), l);\n    }\n    return $payload(v, f, t);\n  },\n  Unwrap: (v, t, l) => { if (v === null) $err(\"unexpected null value\", l); const d = $d(t); return d[0] === \"opt\" && $unboxed(d[1]) ? v.v : v; },\n  Eq: (a, b, t) => $eq(a, b, t),\n  Cmp: (a, b, t) => $cmp(a, b, t),\n  TypeName: (v, t) => { const d = $d(t); if (d[0] === \"any\") return v === null ? \"null\" : $tname(v.b); if (d[0] === \"iface\" || (d[0] === \"rec\" && Array.isArray(v))) return $tname(v[0]); if (d[0] === \"opt\") { if (v === null) return \"null\"; const e = $d(d[1])[0]; return (e === \"iface\" || e === \"rec\") && Array.isArray(v) ? $tname(v[0]) : $tname(d[1]); } return $tname(t); },\n  AnyIndex: (v, k, kt, l) => {\n    if (v === null) $err(\"cannot index null\", l);\n    const d = $d(v.b); const inner = v.v;\n    if (d[0] === \"map\") { const kd = $d(d[1])[0]; let raw = kd === \"any\" ? $box(k, kt) : ($d(kt)[0] === \"any\" ? (k === null ? null : k.v) : k); const e = inner.m.get($mk(inner, raw)); return e ? $box(e[1], d[2]) : null; }\n    if (d[0] === \"arr\") { const i = $d(kt)[0] === \"int\" ? k : (k && k.b === K.INT ? k.v : $err(\"array index must be an int\", l)); return $box($idx(inner, i, l), d[1]); }\n    if (d[0] === \"rec\") { const name = $d(kt)[0] === \"str\" ? k : (k && k.b === K.STR ? k.v : $err(\"record field name must be a string\", l)); const i = d[2].findIndex(f => f[0] === name); return i < 0 ? null : $box(inner[i + 1], d[2][i][1]); }\n    if (d[0] === \"str\") { return new $Box(K.STR, $R.StrIndex(inner, k, l)); }\n    return $err(\"cannot index value of type \" + $tname(v.b), l);\n  },\n  AnyLen: (v, l) => { if (v === null) return 0; const d = $d(v.b)[0]; if (d === \"map\") return v.v.m.size; if (d === \"arr\") return v.v.length; if (d === \"str\") return $chars(v.v).length; return $err(\"value of type \" + $tname(v.b) + \" has no length\", l); },\n  FMath: (op, x) => [Math.sqrt, Math.floor, Math.ceil, x => (x < 0 ? -Math.round(-x) : Math.round(x)), Math.abs, Math.sin, Math.cos, Math.tan, Math.log, Math.log10, Math.exp, Math.asin, Math.acos, Math.atan][op](x),\n  FPow: (a, b) => Math.pow(a, b),\n  FAtan2: (a, b) => Math.atan2(a, b),\n  FMod: (a, b) => a % b,\n  IPow: (a, b) => (b < 0 ? 0 : $ov(Math.pow(a, b), -1)),\n  IAbs: a => $ov(Math.abs(a), -1),\n  IMin: (a, b) => (b < a ? b : a),\n  IMax: (a, b) => (b > a ? b : a),\n  FMin: (a, b) => (a !== a ? b : b !== b ? a : b < a ? b : a),\n  FMax: (a, b) => (a !== a ? b : b !== b ? a : b > a ? b : a),\n  Random: () => $rand(),\n  RandomInt: (a, b) => (b <= a ? a : a + Number($next() % (BigInt(b) - BigInt(a) + 1n))),\n  Seed: s => { let z = BigInt.asUintN(64, BigInt(s) + 0x9E3779B97F4A7C15n); z = BigInt.asUintN(64, (z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n); z = BigInt.asUintN(64, (z ^ (z >> 27n)) * 0x94D049BB133111EBn); z ^= z >> 31n; $rng = z === 0n ? 1n : z; return 0; },\n  NowMs: () => Date.now(),\n  NowSec: () => Date.now() / 1000,\n  ClockNs: () => Number(process.hrtime.bigint() - $start),\n  Sleep: ms => { $flush(); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.max(0, ms)); return 0; },\n  LocalTime: () => $localTime(),\n  HttpRequest: (m, url, body, headers) => {\n    const args = [\"-sS\", \"-i\", \"-X\", m.toUpperCase()];\n    if (!headers.some(h => h.toLowerCase().startsWith(\"user-agent:\"))) args.push(\"-H\", \"User-Agent: BurnLang/2.0\");\n    for (const h of headers) args.push(\"-H\", h);\n    if (body.length) args.push(\"--data-binary\", \"@-\");\n    args.push(url);\n    try { return $httpSplit($cp.execFileSync(\"curl\", args, { input: body, maxBuffer: 1 << 28 }).toString(\"utf8\")); }\n    catch (e) { return [\"0\", String(e.message || e), \"\"]; }\n  },\n  JsonParse: (s, l) => { try { return $jsonToAny(JSON.parse(s, (k, v, c) => typeof v === \"number\" && c && typeof c.source === \"string\" && /[.eE]/.test(c.source) ? new $JsonFloat(v) : v)); } catch (e) { return $err(\"invalid JSON: \" + e.message, l); } },\n  JsonStringify: (v, t) => $toJson(v, t),\n  ReadFile: (p, l) => { try { return $fs.readFileSync(p, \"utf8\"); } catch (e) { return $err(\"cannot read file \\\"\" + p + \"\\\": \" + e.message, l); } },\n  WriteFile: (p, c) => { try { $fs.writeFileSync(p, c); return true; } catch (e) { return false; } },\n  AppendFile: (p, c) => { try { $fs.appendFileSync(p, c); return true; } catch (e) { return false; } },\n  FileExists: p => $fs.existsSync(p),\n  Env: n => process.env[n] || \"\",\n  Args: () => $args.slice(),\n  Exec: (p, a, c) => {\n    if (!c) $flush();\n    const r = $cp.spawnSync(p, a, { stdio: c ? [\"inherit\", \"pipe\", \"pipe\"] : \"inherit\", maxBuffer: 1 << 28 });\n    if (r.error) return [\"-1\", \"\", String(r.error.message)];\n    const code = String(r.status === null ? 1 : r.status);\n    return c ? [code, r.stdout.toString(\"utf8\"), r.stderr.toString(\"utf8\")] : [code, \"\", \"\"];\n  },\n  FsOp: (op, a, b) => {\n    try {\n      switch (op) {\n        case \"mkdir\": $fs.mkdirSync(a, { recursive: true }); return true;\n        case \"remove\": $fs.rmSync(a, { recursive: true, force: true }); return true;\n        case \"rename\": $fs.renameSync(a, b); return true;\n        case \"copy\": $fs.copyFileSync(a, b); return true;\n        case \"isDir\": return $fs.statSync(a).isDirectory();\n        case \"isFile\": return $fs.statSync(a).isFile();\n        case \"chdir\": process.chdir(a); return true;\n        default: return false;\n      }\n    } catch (e) { return false; }\n  },\n  Mem: (op, a, b, c) => $mem(op, a, b, c),\n  ListDir: p => { try { return $fs.readdirSync(p).sort(); } catch (e) { return []; } },\n  Cwd: () => process.cwd(),\n  ExitNow: c => { $R.Unawaited(); $flush(); throw new BurnExit(c); },\n  Panic: (m, l) => $err(m, l),\n  Assert: (c, m, l) => { if (!c) $err(\"assertion failed: \" + m, l); return 0; },\n  ErrIndex: (l, i, n) => $err(\"index \" + i + \" out of bounds (length \" + n + \")\", l),\n  ErrDivZero: l => $err(\"division by zero\", l),\n  Fail: (m, l) => $err(m, l),\n  ErrOverflow: l => $err(\"integer overflow\", l),\n  NumFit: (v, c, l) => { const n = $NUMS[c]; if (c === 7) { const x = $U(v); if (x < 0n || x > 18446744073709551615n) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return x; } if (typeof v === \"bigint\") { if (v < BigInt(n[1]) || v > BigInt(n[2])) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return Number(v); } if (v < n[1] || v > n[2]) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return v; },\n  NumConv: (v, c, l) => { const k = c & 15; const n = k === 0 ? [\"int\", -9223372036854775808, 9223372036854775807] : $NUMS[k]; if (k === 7) { const x = $U(v); if (x < 0n) $err(\"cannot convert \" + v + \" to \" + n[0], l); return x; } if (typeof v === \"bigint\") { if (v > (k === 0 ? 9223372036854775807n : BigInt(n[2]))) $err(\"cannot convert \" + v + \" to \" + n[0], l); return Number(v); } if (v < n[1] || v > n[2]) $err(\"cannot convert \" + v + \" to \" + n[0], l); return v; },\n  NumWrap: (v, c) => $nwrap(v, c),\n  UAdd: (a, b, l) => { const r = $U(a) + $U(b); if (r > 18446744073709551615n) $err(\"integer overflow: \" + a + \" + \" + b + \" does not fit in uint64\", l); return r; },\n  USub: (a, b, l) => { const x = $U(a), y = $U(b); if (y > x) $err(\"integer overflow: \" + a + \" - \" + b + \" does not fit in uint64\", l); return x - y; },\n  UMul: (a, b, l) => { const r = $U(a) * $U(b); if (r > 18446744073709551615n) $err(\"integer overflow: \" + a + \" * \" + b + \" does not fit in uint64\", l); return r; },\n  UDiv: (a, b, l) => { const y = $U(b); if (y === 0n) $err(\"division by zero\", l); return $U(a) / y; },\n  UMod: (a, b, l) => { const y = $U(b); if (y === 0n) $err(\"division by zero\", l); return $U(a) % y; },\n  U2F: v => Number(v),\n  F2Num: (v, c, l) => { const k = c & 15; const n = k === 0 ? [\"int\", -9223372036854775808, 9223372036854775807] : $NUMS[k]; const t = Math.trunc(v) + 0; if (Number.isNaN(v) || t < n[1] || t > n[2] || (k === 7 && t >= 18446744073709551616)) $err(\"cannot convert \" + $fstr(v) + \" to \" + n[0], l); return k === 7 ? BigInt(t) : t; },\n  F32Round: v => Math.fround(v),\n  ShiftCheck: (b, l) => { if (b < 0 || b > 63) $err(\"cannot shift by \" + b, l); return b; },\n  ErrShift: (l, b) => $err(\"cannot shift by \" + b, l),\n  ErrNull: l => $err(\"unexpected null value\", l),\n  ErrReturn: l => $err(\"function ended without returning a value\", l),\n  Await: f => { if (f.e !== null) { $unawaited.delete(f); $exc = f.e; $excLoc = f.l; return 0; } return f.v; },\n  Spawned: v => { const e = $exc; $exc = null; const f = {v: v, e: e, l: $excLoc}; if (e !== null) $unawaited.add(f); return f; },\n  Unawaited: () => { for (const f of $unawaited) { $unawaited.delete(f); $err(\"uncaught exception \" + $tname(f.e[0]) + \" in an async task that nothing awaited: \" + f.e[1], f.l); } return 0; },\n  GcCollect: () => 0,\n  ExcThrow: (e, l) => { $exc = e; $excLoc = l; return 0; },\n  ExcRethrow: e => { $exc = e; return 0; },\n  ExcPending: () => $exc !== null,\n  ExcTake: () => { const e = $exc; $exc = null; return e; },\n  ExcUncaught: () => { const x = $R.ExcTake(); if (x !== null) $err(\"uncaught exception \" + $tname(x[0]) + \": \" + x[1], $excLoc); return 0; },\n};\nlet $exc = null;\nlet $excLoc = -1;\n");
+  (g125 = "\"use strict\";\nconst $fs = require(\"fs\");\nconst $cp = require(\"child_process\");\nconst K = { ERR: 0, VOID: 1, NULL: 2, INT: 3, FLOAT: 4, BOOL: 5, STR: 6, ANY: 7, ARR_ANY: 8, MAP_STR_ANY: 9, ARR_STR: 10, ARR_INT: 11 };\nclass BurnError extends Error {}\nconst $unawaited = new Set();\nclass BurnExit extends Error { constructor(c) { super(\"exit\"); this.code = c; } }\nclass $Ret { constructor(v) { this.v = v; } }\nclass $Box { constructor(b, v) { this.b = b; this.v = v; } }\nclass $Map { constructor(t) { this.t = t; this.m = new Map(); } }\nlet $out = [];\nlet $outLen = 0;\nlet $heap = new DataView(new ArrayBuffer(1 << 16));\nlet $heapTop = 16;\nconst $blocks = new Map();\nfunction $heapBytes() { return new Uint8Array($heap.buffer); }\nfunction $alloc(n) {\n  if (!(n >= 0)) return 0;\n  const at = Math.ceil($heapTop / 16) * 16;\n  let size = $heap.byteLength;\n  while (size < at + n) size *= 2;\n  if (size !== $heap.byteLength) { const next = new Uint8Array(size); next.set($heapBytes()); $heap = new DataView(next.buffer); }\n  $heapTop = at + Math.max(n, 1);\n  $blocks.set(at, n);\n  return at;\n}\nfunction $mem(op, a, b, c) {\n  switch (op) {\n    case 0: return $alloc(a);\n    case 1: $blocks.delete(a); return 0;\n    case 2: { if (a === 0) return $alloc(b); const old = $blocks.get(a) ?? 0; const at = $alloc(b); if (at === 0) return 0; $heapBytes().copyWithin(at, a, a + Math.min(old, b)); $blocks.delete(a); return at; }\n    case 3: return $heap.getUint8(a);\n    case 4: return $heap.getUint16(a, true);\n    case 5: return $heap.getUint32(a, true);\n    case 6: return Number($heap.getBigInt64(a, true));\n    case 7: $heap.setUint8(a, Number(BigInt.asUintN(8, BigInt(b)))); return 0;\n    case 8: $heap.setUint16(a, Number(BigInt.asUintN(16, BigInt(b))), true); return 0;\n    case 9: $heap.setUint32(a, Number(BigInt.asUintN(32, BigInt(b))), true); return 0;\n    case 10: $heap.setBigInt64(a, BigInt(b), true); return 0;\n    case 11: return $heap.getFloat64(a, true);\n    case 12: $heap.setFloat64(a, b, true); return 0;\n    case 13: if (c > 0) $heapBytes().copyWithin(a, b, b + c); return 0;\n    case 14: if (c > 0) $heapBytes().fill(Number(BigInt.asUintN(8, BigInt(b))), a, a + c); return 0;\n    default: return 0;\n  }\n}\nfunction $flush() { if ($out.length) { $fs.writeSync(1, $out.join(\"\")); $out = []; $outLen = 0; } }\nfunction $write(s) { $out.push(s); $outLen += s.length; if ($outLen > 65536) $flush(); }\nfunction $errHelp(msg) {\n  let m;\n  if (msg.startsWith(\"index \") || msg.startsWith(\"string index \")) {\n    m = /\\(length (\\d+)/.exec(msg);\n    if (!m) return null;\n    const n = Number(m[1]);\n    return n === 0 ? \"it is empty, so there is nothing to read; check `len(...) > 0` first\" : \"valid indexes go from 0 to \" + (n - 1) + \"; check the index against `len(...)` first\";\n  }\n  const $range = name => { if (name === \"int\") return \"int holds values from -9223372036854775808 to 9223372036854775807\"; const n = $NUMS.find(x => x && x[0] === name && x.length > 1); return n ? name + \" holds values from \" + n[1] + \" to \" + (n[3] || n[2]) : null; };\n  if (msg.startsWith(\"integer overflow: \")) { const r = $range(msg.split(\" \").pop()); return r === null ? null : r + \"; use a wider type, or `wrappingAdd`, `wrappingSub` and `wrappingMul` to wrap around\"; }\n  if (msg.startsWith(\"cannot convert \") && msg.includes(\" to enum \")) return \"check that the number is one of the enum's cases before converting it with `as`\";\n  if (msg.startsWith(\"cannot convert \") && !msg.startsWith(\"cannot convert \\\"\")) { const r = $range(msg.split(\" \").pop()); return r === null ? null : r + \"; check the value before converting it with `as`\"; }\n  if (msg.startsWith(\"cannot shift by \")) return \"the shift amount must be from 0 to 63\";\n  if (msg === \"integer overflow\") return \"the result does not fit in `int` (-9223372036854775808 to 9223372036854775807); use `float` for larger numbers\";\n  if (msg === \"division by zero\") return \"check that the divisor is not 0 before dividing\";\n  if (msg === \"unexpected null value\") return \"the value was null; check it with `if (x != null)` instead of using `!!`\";\n  if (msg === \"cannot index null\") return \"the value was null; check it with `if (x != null)` before indexing\";\n  if (msg.startsWith(\"key \") && msg.endsWith(\" not found in map\")) return \"check the key with `has(map, key)` first, or pass a default: `get(map, key, fallback)`\";\n  if (msg === \"pop from empty array\") return \"check `len(items) > 0` before calling `pop`\";\n  if (msg.startsWith(\"cannot convert \")) return \"the text is not a number; check it first or handle the bad input\";\n  if (msg.startsWith(\"cannot cast value\")) return \"check the type with `is` before casting with `as`\";\n  if (msg === \"this object was destroyed and can no longer be used\") return \"another variable or function destroyed this object; do not use it after `destroy`\";\n  if (msg === \"this object was already destroyed\") return \"each object can be destroyed only once\";\n  if (msg === \"function ended without returning a value\") return \"make sure every path through the function ends with `return`\";\n  if (msg.startsWith(\"stack overflow\")) return \"a function probably calls itself without ever stopping; check its base case\";\n  return null;\n}\nfunction $srcLine(l) {\n  const m = /^(.*):(\\d+):(\\d+)$/.exec(l);\n  if (!m || typeof require !== \"function\") return null;\n  try {\n    const text = require(\"fs\").readFileSync(m[1], \"utf8\").split(\"\\n\")[Number(m[2]) - 1];\n    return text === undefined ? null : [Number(m[2]), Number(m[3]), text.replace(/\\r$/, \"\")];\n  } catch (e) { return null; }\n}\nfunction $errText(msg, loc) {\n  let out = \"runtime error: \" + msg;\n  const h = $errHelp(msg), l = $LOCS[loc];\n  if (l === undefined) return h === null ? out : out + \"\\n  = help: \" + h;\n  const s = $srcLine(l);\n  if (s === null) return out + \"\\n --> \" + l + (h === null ? \"\" : \"\\n  = help: \" + h);\n  const g = \" \".repeat(String(s[0]).length);\n  const pad = Array.from(s[2]).slice(0, s[1] - 1).map(c => c === \"\\t\" ? \"\\t\" : \" \").join(\"\");\n  out += \"\\n\" + g + \"--> \" + l + \"\\n\" + g + \" |\\n\" + s[0] + \" | \" + s[2] + \"\\n\" + g + \" | \" + pad + \"^\";\n  return h === null ? out : out + \"\\n\" + g + \" = help: \" + h;\n}\nfunction $err(msg, loc) { $flush(); throw new BurnError($errText(msg, loc)); }\nfunction $d(t) { return $T[t] || [\"err\"]; }\nfunction $unboxed(t) { const k = $d(t)[0]; return k === \"int\" || k === \"float\" || k === \"num\" || k === \"bool\" || k === \"enum\" || k === \"fun\" || k === \"void\"; }\nfunction $f32str(f) {\n  if (!Number.isFinite(f) || (Number.isInteger(f) && Math.abs(f) < 1e16)) return $fstr(f);\n  let s = String(f);\n  for (let p = 1; p <= 9; p++) { const c = f.toPrecision(p); if (Math.fround(parseFloat(c)) === f) { s = String(parseFloat(c)); break; } }\n  if (Math.abs(f) >= 1e16 || (f !== 0 && Math.abs(f) < 1e-6)) return parseFloat(s).toExponential().replace(\"e+\", \"e\");\n  return s;\n}\nfunction $numstr(v, name) { return name === \"float32\" ? $f32str(v) : String(v); }\nconst $NUMS = [null, [\"int8\", -128, 127], [\"uint8\", 0, 255], [\"int16\", -32768, 32767], [\"uint16\", 0, 65535], [\"int32\", -2147483648, 2147483647], [\"uint32\", 0, 4294967295], [\"uint64\", 0, 18446744073709551615, \"18446744073709551615\"], [\"float32\"]];\nfunction $wrap(op, a, b, u) { const x = BigInt(a), y = BigInt(b); const r = op === \"+\" ? x + y : op === \"-\" ? x - y : x * y; return Number(u ? BigInt.asUintN(64, r) : BigInt.asIntN(64, r)); }\nfunction $u(x) { return x < 0 ? Number(BigInt.asUintN(64, BigInt(x))) : x; }\nfunction $U(x) { return typeof x === \"bigint\" ? x : BigInt(x); }\nfunction $bitU(op, a, b, l) {\n  const x = BigInt.asUintN(64, $U(a));\n  let r;\n  switch (op) {\n    case \"&\": r = x & $U(b); break;\n    case \"|\": r = x | $U(b); break;\n    case \"^\": r = x ^ $U(b); break;\n    case \"~\": r = ~x; break;\n    default: {\n      const n = Number(b);\n      if (n < 0 || n > 63) $err(\"cannot shift by \" + b, l);\n      r = op === \"<<\" ? x << BigInt(n) : x >> BigInt(n);\n    }\n  }\n  return BigInt.asUintN(64, r);\n}\nfunction $wrapU(op, a, b) { const x = $U(a), y = $U(b); return BigInt.asUintN(64, op === \"+\" ? x + y : op === \"-\" ? x - y : x * y); }\nfunction $nwrap(v, c) {\n  if (c === 8) return Math.fround(Number(v));\n  if (c === 7) return BigInt.asUintN(64, $U(v));\n  const bits = c <= 2 ? 8 : c <= 4 ? 16 : 32;\n  return Number(c % 2 === 1 ? BigInt.asIntN(bits, BigInt(v)) : BigInt.asUintN(bits, BigInt(v)));\n}\nfunction $tidOf(v) { if (v instanceof $Box) return v.b; if (v instanceof $Map) return v.t; if (Array.isArray(v) && v.$rec) return v[0]; return K.ERR; }\nfunction $rec(tid, fields) { const o = [tid, ...fields]; o.$rec = true; return o; }\nfunction $implements(c, i) { const d = $d(c); return d[0] === \"rec\" && d[4].indexOf(i) >= 0; }\nfunction $fstr(f) {\n  if (Number.isNaN(f)) return \"NaN\";\n  if (f === Infinity) return \"Infinity\";\n  if (f === -Infinity) return \"-Infinity\";\n  if (f === 0 && Object.is(f, -0)) return \"-0.0\";\n  if (Number.isInteger(f) && Math.abs(f) < 1e16) return f.toFixed(1);\n  if (Math.abs(f) >= 1e16 || (f !== 0 && Math.abs(f) < 1e-6)) return f.toExponential().replace(\"e+\", \"e\");\n  return String(f);\n}\nfunction $quote(s) { return JSON.stringify(s); }\nfunction $fmt(v, t, nested, depth) {\n  if (depth > 64) return \"...\";\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return String(Math.trunc(v));\n    case \"num\": return $numstr(v, d[1]);\n    case \"float\": return $fstr(v);\n    case \"bool\": return v ? \"true\" : \"false\";\n    case \"str\": return nested ? $quote(v) : v;\n    case \"void\": case \"null\": return \"null\";\n    case \"fun\": return \"<fun>\";\n    case \"future\": return \"<future>\";\n    case \"any\": return v === null ? \"null\" : $fmt(v.v, v.b, nested, depth + 1);\n    case \"opt\": return v === null ? \"null\" : ($unboxed(d[1]) ? $fmt(v.v, d[1], nested, depth + 1) : $fmt(v, d[1], nested, depth + 1));\n    case \"enum\": return d[2][v] !== undefined ? d[2][v] : String(v);\n    case \"arr\": return \"[\" + v.map(x => $fmt(x, d[1], true, depth + 1)).join(\", \") + \"]\";\n    case \"map\": { const parts = []; for (const [k, val] of v.m.values()) parts.push($fmt(k, d[1], true, depth + 1) + \": \" + $fmt(val, d[2], true, depth + 1)); return \"{\" + parts.join(\", \") + \"}\"; }\n    case \"iface\": return v === null ? \"null\" : $fmt(v, v[0], nested, depth);\n    case \"rec\": {\n      if (v.$dead) return \"<destroyed \" + $tname(v[0]) + \">\";\n      if (v[0] !== t && $d(v[0])[0] === \"rec\") return $fmt(v, v[0], nested, depth);\n      if (d[1].includes(\".\")) return d[2].length ? d[1] + \"(\" + d[2].map((f, i) => $fmt(v[i + 1], f[1], true, depth + 1)).join(\", \") + \")\" : d[1];\n      const fs = d[2].map((f, i) => f[0] + \": \" + $fmt(v[i + 1], f[1], true, depth + 1));\n      const body = fs.length ? \"{ \" + fs.join(\", \") + \" }\" : \"{}\";\n      return d[1] ? d[1] + \" \" + body : body;\n    }\n    default: return \"<error>\";\n  }\n}\nfunction $eq(a, b, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"num\": return a == b;\n    case \"int\": case \"float\": case \"bool\": case \"enum\": case \"str\": case \"void\": case \"null\": return a === b;\n    case \"fun\": return a === b || (a !== null && b !== null && a.length === b.length && a.every((x, i) => x === b[i]));\n    case \"any\":\n      if (a === null || b === null) return a === b;\n      if (a.b !== b.b) { const n = x => { const k = $d(x.b)[0]; return k === \"int\" || k === \"float\" || k === \"num\"; }; return n(a) && n(b) && a.v == b.v; }\n      return $eq(a.v, b.v, a.b);\n    case \"opt\": if (a === null || b === null) return a === b; return $unboxed(d[1]) ? $eq(a.v, b.v, d[1]) : $eq(a, b, d[1]);\n    case \"arr\": return a.length === b.length && a.every((x, i) => $eq(x, b[i], d[1]));\n    case \"map\": { if (a.m.size !== b.m.size) return false; for (const [k, [, va]] of a.m) { const e = b.m.get(k); if (!e || !$eq(va, e[1], d[2])) return false; } return true; }\n    case \"rec\": if (a === b) return true; if (a === null || b === null || a[0] !== b[0]) return false; return d[2].every((f, i) => $eq(a[i + 1], b[i + 1], f[1]));\n    case \"iface\": if (a === null || b === null || a[0] !== b[0]) return a === b; return $eq(a, b, a[0]);\n    default: return a === b;\n  }\n}\nfunction $cmp(a, b, t) {\n  const k = $d(t)[0];\n  if (k === \"any\") { if (a === null || b === null) return 0; return a.b === b.b ? $cmp(a.v, b.v, a.b) : (a.v < b.v ? -1 : a.v > b.v ? 1 : 0); }\n  if (k === \"bool\") return (a ? 1 : 0) - (b ? 1 : 0);\n  if (k === \"str\") return $strCmp(a, b);\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction $strCmp(a, b) {\n  const n = Math.min(a.length, b.length);\n  for (let i = 0; i < n; i++) {\n    const x = a.charCodeAt(i), y = b.charCodeAt(i);\n    if (x === y) continue;\n    if (x >= 0xd800 && x <= 0xdfff && !(y >= 0xd800 && y <= 0xdfff)) return 1;\n    if (y >= 0xd800 && y <= 0xdfff && !(x >= 0xd800 && x <= 0xdfff)) return -1;\n    return x < y ? -1 : 1;\n  }\n  return a.length < b.length ? -1 : a.length > b.length ? 1 : 0;\n}\nfunction $isLetterCode(c) { if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) { return true } if (c < 128) { return false } if (c == 170 || c == 181 || c == 186) { return true } if (c >= 192 && c <= 591) { return c != 215 && c != 247 } if (c >= 880 && c <= 1023) { return c != 894 && c != 903 && c != 885 } if (c >= 1024 && c <= 1327) { return c < 1154 || c > 1161 } if (c >= 1488 && c <= 1514) { return true } if (c >= 1568 && c <= 1610) { return true } if (c >= 7680 && c <= 8188) { return true } if (c >= 12353 && c <= 12543) { return c != 12443 && c != 12444 && c != 12539 } if (c >= 13312 && c <= 40959) { return true } if (c >= 44032 && c <= 55203) { return true } return false }\nfunction $isNumberCode(c) { if (c >= 48 && c <= 57) { return true } return c == 178 || c == 179 || c == 185 || (c >= 188 && c <= 190) || (c >= 1632 && c <= 1641) || (c >= 65296 && c <= 65305) }\nfunction $isSpaceCode(c) { if (c == 32 || (c >= 9 && c <= 13)) { return true } if (c < 128) { return false } return c == 133 || c == 160 || c == 5760 || (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 || c == 8239 || c == 8287 || c == 12288 }\nfunction $charClass(s, k) { if (s.length === 0) return false; for (const ch of s) { const c = ch.codePointAt(0); if (!(k === 0 ? $isLetterCode(c) : k === 1 ? c >= 48 && c <= 57 : k === 2 ? $isLetterCode(c) || $isNumberCode(c) : $isSpaceCode(c))) return false; } return true; }\nfunction $trim(s) { let a = 0, b = s.length; while (a < b && $isSpaceCode(s.charCodeAt(a))) a++; while (b > a && $isSpaceCode(s.charCodeAt(b - 1))) b--; return a === 0 && b === s.length ? s : s.slice(a, b); }\nfunction $floatSyntax(t) { return /^[+-]?(inf|infinity|nan|(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?)$/i.test(t); }\nfunction $floatOf(t) { const m = /^([+-]?)(inf|infinity|nan)$/i.exec(t); if (m) return m[2].toLowerCase() === \"nan\" ? NaN : (m[1] === \"-\" ? -Infinity : Infinity); return Number(t); }\nfunction $intSyntax(t) { if (!/^[+-]?\\d+$/.test(t)) return false; const v = BigInt(t); return v >= -9223372036854775808n && v <= 9223372036854775807n; }\nconst $charsKey = [null, null, null, null], $charsVal = [null, null, null, null]; let $charsNext = 0;\nfunction $chars(s) { for (let i = 0; i < 4; i++) if ($charsKey[i] === s) return $charsVal[i]; const a = /^[\\x00-\\x7f]*$/.test(s) ? s.split(\"\") : Array.from(s); $charsKey[$charsNext] = s; $charsVal[$charsNext] = a; $charsNext = ($charsNext + 1) & 3; return a; }\nfunction $mk(m, k) { const kd = $d($d(m.t)[1]); if (kd[0] === \"any\") return k === null ? \"n\" : $d(k.b)[0] + \":\" + String(k.v); if (kd[0] === \"num\" && kd[1] === \"uint64\") return $U(k); return k; }\nfunction $box(v, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"any\": return v;\n    case \"null\": case \"void\": return null;\n    case \"opt\": if (v === null) return null; return $unboxed(d[1]) ? v : $box(v, d[1]);\n    case \"iface\": return v === null ? null : new $Box(v[0], v);\n    case \"rec\": return new $Box(v[0], v);\n    default: return new $Box(t, v);\n  }\n}\nfunction $dynMatch(actual, to) {\n  if (actual === to) return true;\n  const d = $d(to);\n  if (d[0] === \"iface\" || d[0] === \"rec\") return $implements(actual, to);\n  if (d[0] === \"any\") return true;\n  if (d[0] === \"opt\") return $dynMatch(actual, d[1]);\n  return false;\n}\nfunction $isType(v, from, to) {\n  if ($d(to)[0] === \"null\") return v === null;\n  const d = $d(from);\n  switch (d[0]) {\n    case \"any\": return v !== null && $dynMatch(v.b, to);\n    case \"opt\": if (v === null) return false; return $unboxed(d[1]) ? $dynMatch(d[1], to) : $isType(v, d[1], to);\n    case \"iface\": case \"rec\": return v !== null && $dynMatch(v[0], to);\n    default: return $dynMatch(from, to);\n  }\n}\nfunction $tname(t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return \"int\"; case \"num\": return d[1]; case \"float\": return \"float\"; case \"bool\": return \"bool\"; case \"str\": return \"string\";\n    case \"any\": return \"any\"; case \"void\": return \"void\"; case \"null\": return \"null\"; case \"fun\": return \"fun\";\n    case \"arr\": return \"[\" + $tname(d[1]) + \"]\";\n    case \"map\": return \"{\" + $tname(d[1]) + \": \" + $tname(d[2]) + \"}\";\n    case \"opt\": return $tname(d[1]) + \"?\";\n    case \"future\": return \"Future<\" + $tname(d[1]) + \">\";\n    case \"rec\": return d[1] || \"{\" + d[2].map(f => f[0] + \": \" + $tname(f[1])).join(\", \") + \"}\";\n    case \"iface\": case \"enum\": return d[1];\n    default: return \"<error>\";\n  }\n}\nfunction $payload(v, from, to) {\n  const d = $d(from);\n  if (d[0] === \"any\") { const td = $d(to); if (td[0] === \"any\") return v; if (td[0] === \"opt\") return $unboxed(td[1]) ? v : v.v; return v.v; }\n  if (d[0] === \"opt\") return $unboxed(d[1]) ? v.v : v;\n  return v;\n}\nfunction $f2i(x) { if (Number.isNaN(x) || !Number.isFinite(x)) return -9223372036854775808; return Math.trunc(x) + 0; }\nfunction $ov(r, l) { if (r > 9223372036854775807 || r < -9223372036854775808) $err(\"integer overflow\", l); return r; }\nfunction $bit(op, a, b, l) {\n  const x = BigInt.asIntN(64, BigInt(a));\n  let r;\n  switch (op) {\n    case \"&\": r = x & BigInt(b); break;\n    case \"|\": r = x | BigInt(b); break;\n    case \"^\": r = x ^ BigInt(b); break;\n    case \"~\": r = ~x; break;\n    default:\n      if (b < 0 || b > 63) $err(\"cannot shift by \" + b, l);\n      if (op === \"<<\") r = x << BigInt(b);\n      else if (op === \">>\") r = x >> BigInt(b);\n      else r = BigInt.asUintN(64, x) >> BigInt(b);\n  }\n  return Number(BigInt.asIntN(64, r));\n}\nfunction $idiv(a, b, l) { if (b === 0) $err(\"division by zero\", l); return $ov(Math.trunc(a / b) + 0, l); }\nfunction $imod(a, b, l) { if (b === 0) $err(\"division by zero\", l); return a % b; }\nfunction $idx(a, i, l) { if (i < 0 || i >= a.length || !Number.isInteger(i)) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); return a[i]; }\nfunction $sidx(a, i, v, l) { if (i < 0 || i >= a.length || !Number.isInteger(i)) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); a[i] = v; return v; }\nfunction $httpSplit(raw) {\n  let rest = raw;\n  for (;;) {\n    let p = rest.indexOf(\"\\r\\n\\r\\n\");\n    const head = p >= 0 ? rest.slice(0, p) : rest;\n    const body = p >= 0 ? rest.slice(p + 4) : \"\";\n    const lines = head.split(/\\r?\\n/);\n    const status = parseInt((lines[0] || \"\").split(/\\s+/)[1] || \"0\", 10) || 0;\n    const tunnel = (lines[0] || \"\").toLowerCase().includes(\"connection established\");\n    if ((Math.floor(status / 100) === 1 || tunnel) && body.startsWith(\"HTTP/\")) { rest = body; continue; }\n    return [String(status), body, lines.slice(1).join(\"\\n\")];\n  }\n}\nlet $rng = 0n;\nfunction $next() { let x = $rng; if (x === 0n) x = BigInt.asUintN(64, BigInt(Date.now()) * 1000003n) | 1n; x = BigInt.asUintN(64, x ^ (x << 13n)); x ^= x >> 7n; x = BigInt.asUintN(64, x ^ (x << 17n)); $rng = x; return x; }\nfunction $rand() { return Number($next() >> 11n) / 9007199254740992; }\nconst $start = process.hrtime.bigint();\nclass $JsonFloat { constructor(v) { this.v = v; } }\nfunction $jsonToAny(v) {\n  if (v === null) return null;\n  if (v instanceof $JsonFloat) return new $Box(K.FLOAT, v.v);\n  if (Array.isArray(v)) return new $Box(K.ARR_ANY, v.map($jsonToAny));\n  switch (typeof v) {\n    case \"number\": return new $Box(Number.isInteger(v) ? K.INT : K.FLOAT, v);\n    case \"string\": return new $Box(K.STR, v);\n    case \"boolean\": return new $Box(K.BOOL, v);\n    default: { const m = new $Map(K.MAP_STR_ANY); for (const k of Object.keys(v)) m.m.set(k, [k, $jsonToAny(v[k])]); return new $Box(K.MAP_STR_ANY, m); }\n  }\n}\nfunction $toJson(v, t) {\n  const d = $d(t);\n  switch (d[0]) {\n    case \"int\": return String(Math.trunc(v));\n    case \"num\": return typeof v === \"bigint\" ? String(v) : Number.isFinite(v) ? $numstr(v, d[1]) : \"null\";\n    case \"float\": return Number.isFinite(v) ? $fstr(v) : \"null\";\n    case \"bool\": return v ? \"true\" : \"false\";\n    case \"str\": return JSON.stringify(v);\n    case \"enum\": return JSON.stringify(d[2][v] || \"\");\n    case \"any\": return v === null ? \"null\" : $toJson(v.v, v.b);\n    case \"opt\": return v === null ? \"null\" : ($unboxed(d[1]) ? $toJson(v.v, d[1]) : $toJson(v, d[1]));\n    case \"arr\": return \"[\" + v.map(x => $toJson(x, d[1])).join(\",\") + \"]\";\n    case \"map\": { const p = []; for (const [k, val] of v.m.values()) p.push(JSON.stringify($fmt(k, d[1], false, 0)) + \":\" + $toJson(val, d[2])); return \"{\" + p.join(\",\") + \"}\"; }\n    case \"rec\": { if (v.$dead) return \"null\"; if (v[0] !== t && $d(v[0])[0] === \"rec\") return $toJson(v, v[0]); return \"{\" + d[2].map((f, i) => JSON.stringify(f[0]) + \":\" + $toJson(v[i + 1], f[1])).join(\",\") + \"}\"; }\n    case \"iface\": return v === null ? \"null\" : $toJson(v, v[0]);\n    default: return \"null\";\n  }\n}\nfunction $localTime() {\n  const n = new Date();\n  return [n.getFullYear(), n.getMonth() + 1, n.getDate(), n.getHours(), n.getMinutes(), n.getSeconds(), n.getMilliseconds(), n.getDay(), -n.getTimezoneOffset() * 60];\n}\nfunction $readLine(prompt) {\n  $write(prompt); $flush();\n  const buf = Buffer.alloc(1); const bytes = [];\n  for (;;) { let n = 0; try { n = $fs.readSync(0, buf, 0, 1, null); } catch (e) { break; } if (n === 0 || buf[0] === 10) break; bytes.push(buf[0]); }\n  return Buffer.from(bytes).toString(\"utf8\").replace(/\\r+$/, \"\");\n}\nconst $args = process.argv.slice(2);\nconst $R = {\n  StrConcat: (a, b) => a + b,\n  StrAppend: (a, b) => a + b,\n  StrEq: (a, b) => a === b,\n  StrCmp: (a, b) => $strCmp(a, b),\n  StrLen: s => $chars(s).length,\n  StrIndex: (s, i, l) => { const c = $chars(s); if (i < 0 || i >= c.length) $err(\"string index \" + i + \" out of bounds (length \" + c.length + \")\", l); return c[i]; },\n  StrSub: (s, a, b) => { const c = $chars(s); const n = c.length; const e = Math.max(0, Math.min(b, n)); const st = Math.max(0, Math.min(a, e)); return c.slice(st, e).join(\"\"); },\n  StrFind: (s, p) => { const i = s.indexOf(p); return i < 0 ? -1 : Array.from(s.slice(0, i)).length; },\n  StrContains: (s, p) => s.includes(p),\n  StrReplace: (s, a, b) => (a === \"\" ? s : s.split(a).join(b)),\n  StrSplit: (s, p) => (p === \"\" ? $chars(s).slice() : s.split(p)),\n  StrTrim: s => $trim(s),\n  StrUpper: s => s.toUpperCase(),\n  StrLower: s => s.replace(/\\u0130/g, \"i\").toLowerCase(),\n  StrStarts: (s, p) => s.startsWith(p),\n  StrEnds: (s, p) => s.endsWith(p),\n  StrRepeat: (s, n) => s.repeat(Math.max(0, n)),\n  StrChars: s => $chars(s).slice(),\n  StrToBytes: (s, t) => Array.from(new TextEncoder().encode(s)),\n  StrFromBytes: a => new TextDecoder().decode(Uint8Array.from(a)),\n  CharClass: (s, k) => $charClass(s, k),\n  StrCode: s => (s.length ? s.codePointAt(0) : -1),\n  StrFromCode: n => { try { return String.fromCodePoint(n); } catch (e) { return \"\"; } },\n  ToStr: (v, t) => $fmt(v, t, false, 0),\n  ParseInt: (s, l) => { const t = $trim(s); if ($intSyntax(t)) return parseInt(t, 10); if ($floatSyntax(t)) { const f = $floatOf(t); if (Number.isFinite(f)) return Math.max(-9223372036854775808, Math.min(9223372036854775807, Math.trunc(f))); } return $err(\"cannot convert \\\"\" + t + \"\\\" to int\", l); },\n  ParseFloat: (s, l) => { const t = $trim(s); if (!$floatSyntax(t)) $err(\"cannot convert \\\"\" + t + \"\\\" to float\", l); return $floatOf(t); },\n  IsIntStr: s => $intSyntax($trim(s)),\n  ParseIntRadix: (s, r, l) => { const v = $R.$radixInt($trim(s), $R.$radix(r, l)); return v === null ? $err(\"cannot convert \\\"\" + $trim(s) + \"\\\" to an int in base \" + r, l) : v; },\n  IsIntRadix: (s, r, l) => $R.$radixInt($trim(s), $R.$radix(r, l)) !== null,\n  IntToStrRadix: (v, r, l) => v.toString($R.$radix(r, l)),\n  $radix: (r, l) => (r >= 2 && r <= 36 ? r : $err(\"radix \" + r + \" is out of range, it must be between 2 and 36\", l)),\n  $radixInt: (t, r) => { const d = t.replace(/^[+-]/, \"\"); if (d === \"\" || [...d.toLowerCase()].some(c => { const n = parseInt(c, 36); return Number.isNaN(n) || n >= r; })) return null; const v = parseInt(t, r); return Number.isSafeInteger(v) ? v : null; },\n  IsFloatStr: s => $floatSyntax($trim(s)),\n  Print: s => { $write(s + \"\\n\"); return 0; },\n  PrintRaw: s => { $write(s); return 0; },\n  Input: p => $readLine(p),\n  PrintErr: s => { $flush(); process.stderr.write(s + \"\\n\"); return 0; },\n  ReadStdin: () => { $flush(); try { return $fs.readFileSync(0, \"utf8\"); } catch (e) { return \"\"; } },\n  ArrLen: a => a.length,\n  ArrGet: (a, i, l) => $idx(a, i, l),\n  ArrSet: (a, i, v, l) => $sidx(a, i, v, l),\n  ArrPush: (a, v) => { a.push(v); return 0; },\n  ValueGet: (a, i, k, l) => $idx(a, i, l)[k + 1],\n  ValueSet: (a, i, k, v, l) => { const o = $idx(a, i, l).slice(); o[k + 1] = v; a[i] = o; return v; },\n  ValueRef: (a, i) => i,\n  RefGet: (a, r, k) => a[r][k + 1],\n  RefSet: (a, r, k, v) => { const o = a[r].slice(); o[k + 1] = v; a[r] = o; return v; },\n  ArrPop: (a, l) => { if (!a.length) $err(\"pop from empty array\", l); return a.pop(); },\n  ArrInsert: (a, i, v, l) => { if (i < 0 || i > a.length) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); a.splice(i, 0, v); return 0; },\n  ArrRemove: (a, i, l) => { if (i < 0 || i >= a.length) $err(\"index \" + i + \" out of bounds (length \" + a.length + \")\", l); return a.splice(i, 1)[0]; },\n  ArrConcat: (a, b) => a.concat(b),\n  ArrSlice: (a, s, e) => { const n = a.length; const end = Math.max(0, Math.min(e, n)); const st = Math.max(0, Math.min(s, end)); return a.slice(st, end); },\n  ArrCopy: a => a.slice(),\n  ArrIndexOf: (a, v, t) => a.findIndex(x => $eq(x, v, t)),\n  ArrContains: (a, v, t) => a.some(x => $eq(x, v, t)),\n  ArrJoin: (a, sep, t) => a.map(x => $fmt(x, t, false, 0)).join(sep),\n  ArrReverse: a => { a.reverse(); return 0; },\n  ArrSort: (a, t) => { a.sort((x, y) => $cmp(x, y, t)); return 0; },\n  ArrClear: a => { a.length = 0; return 0; },\n  MapNew: t => new $Map(t),\n  MapSet: (m, k, v) => { m.m.set($mk(m, k), [k, v]); return v; },\n  MapGet: (m, k, l) => { const e = m.m.get($mk(m, k)); if (!e) $err(\"key \" + $fmt(k, $d(m.t)[1], true, 0) + \" not found in map\", l); return e[1]; },\n  MapGetOr: (m, k, d) => { const e = m.m.get($mk(m, k)); return e ? e[1] : d; },\n  ArrRepeat: (a, n) => { const out = []; for (let t = 0; t < n; t++) { for (const x of a) out.push(x); } return out; },\n  MapAddInt: (m, k, d, e, l) => { const key = $mk(m, k); const x = m.m.get(key); const v = $ov((x ? x[1] : d) + e, l); m.m.set(key, [k, v]); return v; },\n  MapFind: (m, k, t) => { const e = m.m.get($mk(m, k)); return e ? ($unboxed(t) ? $box(e[1], t) : e[1]) : null; },\n  MapHas: (m, k) => m.m.has($mk(m, k)),\n  MapRemove: (m, k) => m.m.delete($mk(m, k)),\n  MapKeys: (m) => Array.from(m.m.values()).map(e => e[0]),\n  MapValues: (m) => Array.from(m.m.values()).map(e => e[1]),\n  MapLen: m => m.m.size,\n  Box: (v, t) => $box(v, t),\n  IsType: (v, f, t) => $isType(v, f, t),\n  Destroy: (v, l) => { if (v === null) $err(\"cannot destroy null\", l); if (!v.$rec) $err(\"only struct objects can be destroyed\", l); if (v.$dead) $err(\"this object was already destroyed\", l); v.$dead = true; for (let i = 1; i < v.length; i++) v[i] = null; return 0; },\n  Alive: (v, l) => { if (v !== null && v.$dead) $err(\"this object was destroyed and can no longer be used\", l); return v; },\n  Cast: (v, f, t, l) => {\n    if (!$isType(v, f, t)) {\n      const fd = $d(f)[0];\n      const actual = fd === \"any\" ? (v === null ? \"null\" : $tname(v.b)) : (fd === \"opt\" && v === null) ? \"null\" : (fd === \"iface\" || fd === \"rec\") ? $tname(v[0]) : $tname(f);\n      $err(\"cannot cast value of type \" + actual + \" to \" + $tname(t), l);\n    }\n    return $payload(v, f, t);\n  },\n  Unwrap: (v, t, l) => { if (v === null) $err(\"unexpected null value\", l); const d = $d(t); return d[0] === \"opt\" && $unboxed(d[1]) ? v.v : v; },\n  Eq: (a, b, t) => $eq(a, b, t),\n  Cmp: (a, b, t) => $cmp(a, b, t),\n  TypeName: (v, t) => { const d = $d(t); if (d[0] === \"any\") return v === null ? \"null\" : $tname(v.b); if (d[0] === \"iface\" || (d[0] === \"rec\" && Array.isArray(v))) return $tname(v[0]); if (d[0] === \"opt\") { if (v === null) return \"null\"; const e = $d(d[1])[0]; return (e === \"iface\" || e === \"rec\") && Array.isArray(v) ? $tname(v[0]) : $tname(d[1]); } return $tname(t); },\n  AnyIndex: (v, k, kt, l) => {\n    if (v === null) $err(\"cannot index null\", l);\n    const d = $d(v.b); const inner = v.v;\n    if (d[0] === \"map\") { const kd = $d(d[1])[0]; let raw = kd === \"any\" ? $box(k, kt) : ($d(kt)[0] === \"any\" ? (k === null ? null : k.v) : k); const e = inner.m.get($mk(inner, raw)); return e ? $box(e[1], d[2]) : null; }\n    if (d[0] === \"arr\") { const i = $d(kt)[0] === \"int\" ? k : (k && k.b === K.INT ? k.v : $err(\"array index must be an int\", l)); return $box($idx(inner, i, l), d[1]); }\n    if (d[0] === \"rec\") { const name = $d(kt)[0] === \"str\" ? k : (k && k.b === K.STR ? k.v : $err(\"record field name must be a string\", l)); const i = d[2].findIndex(f => f[0] === name); return i < 0 ? null : $box(inner[i + 1], d[2][i][1]); }\n    if (d[0] === \"str\") { return new $Box(K.STR, $R.StrIndex(inner, k, l)); }\n    return $err(\"cannot index value of type \" + $tname(v.b), l);\n  },\n  AnyLen: (v, l) => { if (v === null) return 0; const d = $d(v.b)[0]; if (d === \"map\") return v.v.m.size; if (d === \"arr\") return v.v.length; if (d === \"str\") return $chars(v.v).length; return $err(\"value of type \" + $tname(v.b) + \" has no length\", l); },\n  FMath: (op, x) => [Math.sqrt, Math.floor, Math.ceil, x => (x < 0 ? -Math.round(-x) : Math.round(x)), Math.abs, Math.sin, Math.cos, Math.tan, Math.log, Math.log10, Math.exp, Math.asin, Math.acos, Math.atan][op](x),\n  FPow: (a, b) => Math.pow(a, b),\n  FAtan2: (a, b) => Math.atan2(a, b),\n  FMod: (a, b) => a % b,\n  IPow: (a, b) => (b < 0 ? 0 : $ov(Math.pow(a, b), -1)),\n  IAbs: a => $ov(Math.abs(a), -1),\n  IMin: (a, b) => (b < a ? b : a),\n  IMax: (a, b) => (b > a ? b : a),\n  FMin: (a, b) => (a !== a ? b : b !== b ? a : b < a ? b : a),\n  FMax: (a, b) => (a !== a ? b : b !== b ? a : b > a ? b : a),\n  Random: () => $rand(),\n  RandomInt: (a, b) => (b <= a ? a : a + Number($next() % (BigInt(b) - BigInt(a) + 1n))),\n  Seed: s => { let z = BigInt.asUintN(64, BigInt(s) + 0x9E3779B97F4A7C15n); z = BigInt.asUintN(64, (z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n); z = BigInt.asUintN(64, (z ^ (z >> 27n)) * 0x94D049BB133111EBn); z ^= z >> 31n; $rng = z === 0n ? 1n : z; return 0; },\n  NowMs: () => Date.now(),\n  NowSec: () => Date.now() / 1000,\n  ClockNs: () => Number(process.hrtime.bigint() - $start),\n  Sleep: ms => { $flush(); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.max(0, ms)); return 0; },\n  LocalTime: () => $localTime(),\n  HttpRequest: (m, url, body, headers) => {\n    const args = [\"-sS\", \"-i\", \"-X\", m.toUpperCase()];\n    if (!headers.some(h => h.toLowerCase().startsWith(\"user-agent:\"))) args.push(\"-H\", \"User-Agent: BurnLang/2.0\");\n    for (const h of headers) args.push(\"-H\", h);\n    if (body.length) args.push(\"--data-binary\", \"@-\");\n    args.push(url);\n    try { return $httpSplit($cp.execFileSync(\"curl\", args, { input: body, maxBuffer: 1 << 28 }).toString(\"utf8\")); }\n    catch (e) { return [\"0\", String(e.message || e), \"\"]; }\n  },\n  JsonParse: (s, l) => { try { return $jsonToAny(JSON.parse(s, (k, v, c) => typeof v === \"number\" && c && typeof c.source === \"string\" && /[.eE]/.test(c.source) ? new $JsonFloat(v) : v)); } catch (e) { return $err(\"invalid JSON: \" + e.message, l); } },\n  JsonStringify: (v, t) => $toJson(v, t),\n  ReadFile: (p, l) => { try { return $fs.readFileSync(p, \"utf8\"); } catch (e) { return $err(\"cannot read file \\\"\" + p + \"\\\": \" + e.message, l); } },\n  WriteFile: (p, c) => { try { $fs.writeFileSync(p, c); return true; } catch (e) { return false; } },\n  AppendFile: (p, c) => { try { $fs.appendFileSync(p, c); return true; } catch (e) { return false; } },\n  FileExists: p => $fs.existsSync(p),\n  Env: n => process.env[n] || \"\",\n  Args: () => $args.slice(),\n  Exec: (p, a, c) => {\n    if (!c) $flush();\n    const r = $cp.spawnSync(p, a, { stdio: c ? [\"inherit\", \"pipe\", \"pipe\"] : \"inherit\", maxBuffer: 1 << 28 });\n    if (r.error) return [\"-1\", \"\", String(r.error.message)];\n    const code = String(r.status === null ? 1 : r.status);\n    return c ? [code, r.stdout.toString(\"utf8\"), r.stderr.toString(\"utf8\")] : [code, \"\", \"\"];\n  },\n  FsOp: (op, a, b) => {\n    try {\n      switch (op) {\n        case \"mkdir\": $fs.mkdirSync(a, { recursive: true }); return true;\n        case \"remove\": $fs.rmSync(a, { recursive: true, force: true }); return true;\n        case \"rename\": $fs.renameSync(a, b); return true;\n        case \"copy\": $fs.copyFileSync(a, b); return true;\n        case \"isDir\": return $fs.statSync(a).isDirectory();\n        case \"isFile\": return $fs.statSync(a).isFile();\n        case \"chdir\": process.chdir(a); return true;\n        default: return false;\n      }\n    } catch (e) { return false; }\n  },\n  Mem: (op, a, b, c) => $mem(op, a, b, c),\n  NetOp: () => [\"-1\", \"an HTTP server needs a native or bvm program; JavaScript output cannot listen for connections\"],\n  ListDir: p => { try { return $fs.readdirSync(p).sort(); } catch (e) { return []; } },\n  Cwd: () => process.cwd(),\n  ExitNow: c => { $R.Unawaited(); $flush(); throw new BurnExit(c); },\n  Panic: (m, l) => $err(m, l),\n  Assert: (c, m, l) => { if (!c) $err(\"assertion failed: \" + m, l); return 0; },\n  ErrIndex: (l, i, n) => $err(\"index \" + i + \" out of bounds (length \" + n + \")\", l),\n  ErrDivZero: l => $err(\"division by zero\", l),\n  Fail: (m, l) => $err(m, l),\n  ErrOverflow: l => $err(\"integer overflow\", l),\n  NumFit: (v, c, l) => { const n = $NUMS[c]; if (c === 7) { const x = $U(v); if (x < 0n || x > 18446744073709551615n) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return x; } if (typeof v === \"bigint\") { if (v < BigInt(n[1]) || v > BigInt(n[2])) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return Number(v); } if (v < n[1] || v > n[2]) $err(\"integer overflow: \" + v + \" does not fit in \" + n[0], l); return v; },\n  NumConv: (v, c, l) => { const k = c & 15; const n = k === 0 ? [\"int\", -9223372036854775808, 9223372036854775807] : $NUMS[k]; if (k === 7) { const x = $U(v); if (x < 0n) $err(\"cannot convert \" + v + \" to \" + n[0], l); return x; } if (typeof v === \"bigint\") { if (v > (k === 0 ? 9223372036854775807n : BigInt(n[2]))) $err(\"cannot convert \" + v + \" to \" + n[0], l); return Number(v); } if (v < n[1] || v > n[2]) $err(\"cannot convert \" + v + \" to \" + n[0], l); return v; },\n  NumWrap: (v, c) => $nwrap(v, c),\n  UAdd: (a, b, l) => { const r = $U(a) + $U(b); if (r > 18446744073709551615n) $err(\"integer overflow: \" + a + \" + \" + b + \" does not fit in uint64\", l); return r; },\n  USub: (a, b, l) => { const x = $U(a), y = $U(b); if (y > x) $err(\"integer overflow: \" + a + \" - \" + b + \" does not fit in uint64\", l); return x - y; },\n  UMul: (a, b, l) => { const r = $U(a) * $U(b); if (r > 18446744073709551615n) $err(\"integer overflow: \" + a + \" * \" + b + \" does not fit in uint64\", l); return r; },\n  UDiv: (a, b, l) => { const y = $U(b); if (y === 0n) $err(\"division by zero\", l); return $U(a) / y; },\n  UMod: (a, b, l) => { const y = $U(b); if (y === 0n) $err(\"division by zero\", l); return $U(a) % y; },\n  U2F: v => Number(v),\n  F2Num: (v, c, l) => { const k = c & 15; const n = k === 0 ? [\"int\", -9223372036854775808, 9223372036854775807] : $NUMS[k]; const t = Math.trunc(v) + 0; if (Number.isNaN(v) || t < n[1] || t > n[2] || (k === 7 && t >= 18446744073709551616)) $err(\"cannot convert \" + $fstr(v) + \" to \" + n[0], l); return k === 7 ? BigInt(t) : t; },\n  F32Round: v => Math.fround(v),\n  ShiftCheck: (b, l) => { if (b < 0 || b > 63) $err(\"cannot shift by \" + b, l); return b; },\n  ErrShift: (l, b) => $err(\"cannot shift by \" + b, l),\n  ErrNull: l => $err(\"unexpected null value\", l),\n  ErrReturn: l => $err(\"function ended without returning a value\", l),\n  Await: f => { if (f.e !== null) { $unawaited.delete(f); $exc = f.e; $excLoc = f.l; return 0; } return f.v; },\n  Spawned: v => { const e = $exc; $exc = null; const f = {v: v, e: e, l: $excLoc}; if (e !== null) $unawaited.add(f); return f; },\n  Unawaited: () => { for (const f of $unawaited) { $unawaited.delete(f); $err(\"uncaught exception \" + $tname(f.e[0]) + \" in an async task that nothing awaited: \" + f.e[1], f.l); } return 0; },\n  GcCollect: () => 0,\n  ExcThrow: (e, l) => { $exc = e; $excLoc = l; return 0; },\n  ExcRethrow: e => { $exc = e; return 0; },\n  ExcPending: () => $exc !== null,\n  ExcTake: () => { const e = $exc; $exc = null; return e; },\n  ExcUncaught: () => { const x = $R.ExcTake(); if (x !== null) $err(\"uncaught exception \" + $tname(x[0]) + \": \" + x[1], $excLoc); return 0; },\n};\nlet $exc = null;\nlet $excLoc = -1;\n");
 }
 function f46(l0, l1) {
   let l2, l3, l4, l5;
@@ -7014,7 +7015,7 @@ function f280(l0) {
   L185: for (;;) {
     if (!((l2 < l1.length))) break;
     B185: {
-      (l3 = $idx(l1, l2, 3579));
+      (l3 = $idx(l1, l2, 3582));
       (l4 = $R.StrLower(l3));
       if ((($R.StrCmp(l4, "a") < 0) || ($R.StrCmp(l4, "z") > 0))) {
         return false;
@@ -8490,7 +8491,7 @@ function f394() {
   (l0 = []);
   $R.ArrPush(l0, $rec(179, ["date", "/**\n * Formats a number with at least two digits, adding a leading zero.\n *\n * @param n the number, usually a month or a day\n * @return the number as text, for example `\"07\"` for `7`\n * @since 26.1\n */\npriv fun pad2(n: int): string {\n    if (n < 10) {\n        return \"0${n}\"\n    }\n    return toString(n)\n}\n\n/**\n * Converts a calendar date to the number of days since 1970-01-01.\n *\n * Uses the proleptic Gregorian calendar, so it works for any year,\n * including years before 1970 (negative results) and before year 1.\n * A day past the end of the month simply counts on into the next month.\n *\n * @param year the year\n * @param month the month, from 1 to 12\n * @param day the day of the month\n * @return the number of days since 1970-01-01, negative for earlier dates\n * @see civilFromDays\n * @since 26.1\n */\npriv fun daysFromCivil(year: int, month: int, day: int): int {\n    var y = year\n    if (month <= 2) {\n        y -= 1\n    }\n    var era = y / 400\n    if (y < 0) {\n        era = (y - 399) / 400\n    }\n    var yoe = y - era * 400\n    var mp = month + 9\n    if (month > 2) {\n        mp = month - 3\n    }\n    var doy = (153 * mp + 2) / 5 + day - 1\n    var doe = yoe * 365 + yoe / 4 - yoe / 100 + doy\n    return era * 146097 + doe - 719468\n}\n\n/**\n * Converts a number of days since 1970-01-01 to a calendar date.\n *\n * This is the inverse of {@link daysFromCivil} and always returns a\n * valid date.\n *\n * @param days the number of days since 1970-01-01, negative for earlier dates\n * @return the date that many days after 1970-01-01\n * @see daysFromCivil\n * @since 26.1\n */\npriv fun civilFromDays(days: int): Date {\n    var z = days + 719468\n    var era = z / 146097\n    if (z < 0) {\n        era = (z - 146096) / 146097\n    }\n    var doe = z - era * 146097\n    var yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365\n    var y = yoe + era * 400\n    var doy = doe - (365 * yoe + yoe / 4 - yoe / 100)\n    var mp = (5 * doy + 2) / 153\n    var d = doy - (153 * mp + 2) / 5 + 1\n    var m = mp + 3\n    if (mp >= 10) {\n        m = mp - 9\n    }\n    if (m <= 2) {\n        y += 1\n    }\n    return new Date(y, m, d)\n}\n\n/**\n * A calendar date without a time of day.\n *\n * Dates use the proleptic Gregorian calendar. The constructor does not\n * validate its arguments: `new Date(2024, 2, 30)` is accepted, and the\n * day arithmetic such as {@link Date.addDays} normalizes it to\n * 2024-03-01.\n *\n * @param year the year, for example `2024`\n * @param month the month, from 1 to 12\n * @param day the day of the month, from 1 to 31\n * @see Date.create\n * @since 26.1\n * @example\n *     var d = new Date(2024, 3, 5)\n *     d.format()  // \"2024-03-05\"\n */\npub def struct Date(year: int, month: int, day: int) {\n    /**\n     * Returns today's date in the local time zone.\n     *\n     * @return today's date\n     * @see Date.today\n     * @since 26.1\n     * @example\n     *     var today = Date.now()\n     *     print(\"Year: ${today.year}\")\n     */\n    static fun now(): Date {\n        var t = __localTime()\n        return new Date(t[0], t[1], t[2])\n    }\n\n    /**\n     * Returns today's date in the local time zone as `YYYY-MM-DD` text.\n     *\n     * @return today's date, for example `\"2024-03-05\"`\n     * @see Date.now\n     * @see Date.formatDate\n     * @since 26.1\n     * @example\n     *     print(\"Today is \" + Date.today())\n     */\n    static fun today(): string {\n        return Date.formatDate(Date.now())\n    }\n\n    /**\n     * Creates a date from a year, a month and a day.\n     *\n     * Same as {@link Date.create}.\n     *\n     * @param year the year, for example `2024`\n     * @param month the month, from 1 to 12\n     * @param day the day of the month, from 1 to 31\n     * @return the new date, not validated\n     * @see Date.create\n     * @since 26.1\n     */\n    static fun createDate(year: int, month: int, day: int): Date {\n        return new Date(year, month, day)\n    }\n\n    /**\n     * Creates a date from a year, a month and a day.\n     *\n     * The arguments are not validated, see {@link Date}.\n     *\n     * @param year the year, for example `2024`\n     * @param month the month, from 1 to 12\n     * @param day the day of the month, from 1 to 31\n     * @return the new date\n     * @since 26.1\n     * @example\n     *     Date.create(1990, 5, 15).format()  // \"1990-05-15\"\n     */\n    static fun create(year: int, month: int, day: int): Date {\n        return new Date(year, month, day)\n    }\n\n    /**\n     * Formats a date as `YYYY-MM-DD` text.\n     *\n     * The month and the day always have two digits; the year is written\n     * as is, without padding.\n     *\n     * @param date the date to format\n     * @return the formatted date, for example `\"2024-03-05\"`\n     * @see Date.format\n     * @see Date.parse\n     * @since 26.1\n     * @example\n     *     Date.formatDate(Date.create(2024, 3, 5))  // \"2024-03-05\"\n     */\n    static fun formatDate(date: Date): string {\n        var y = \"${date.year}\"\n        if (date.year >= 0 && date.year < 1000) {\n            y = substring(\"000\" + y, len(y) - 1, len(y) + 3)\n        }\n        return \"${y}-${pad2(date.month)}-${pad2(date.day)}\"\n    }\n\n    /**\n     * Parses a date written as `YYYY-MM-DD`.\n     *\n     * Whitespace around the text is ignored and the parts do not need\n     * leading zeros, so `\"2024-3-5\"` also works. The month and the day are\n     * not range-checked. Negative years cannot be parsed.\n     *\n     * @param text the text to parse, for example `\"2024-03-05\"`\n     * @return the parsed date\n     * @throws when the text is not three whole numbers separated by `-`\n     * @see Date.formatDate\n     * @since 26.1\n     * @example\n     *     var d = Date.parse(\"2024-03-05\")\n     *     d.month  // 3\n     */\n    static fun parse(text: string): Date {\n        var parts = split(trim(text), \"-\")\n        if (len(parts) != 3) {\n            panic(\"invalid date \\\"${text}\\\", expected YYYY-MM-DD\")\n        }\n        return new Date(toInt(parts[0]), toInt(parts[1]), toInt(parts[2]))\n    }\n\n    /**\n     * Returns the current year in the local time zone.\n     *\n     * @return the current year, for example `2024`\n     * @since 26.1\n     */\n    static fun currentYear(): int {\n        return __localTime()[0]\n    }\n\n    /**\n     * Returns the current month in the local time zone.\n     *\n     * @return the current month, from 1 to 12\n     * @since 26.1\n     */\n    static fun currentMonth(): int {\n        return __localTime()[1]\n    }\n\n    /**\n     * Returns the current day of the month in the local time zone.\n     *\n     * @return the current day of the month, from 1 to 31\n     * @since 26.1\n     */\n    static fun currentDay(): int {\n        return __localTime()[2]\n    }\n\n    /**\n     * Tells whether a year is a leap year in the Gregorian calendar.\n     *\n     * A year is a leap year when it is divisible by 4, except for years\n     * divisible by 100 that are not divisible by 400.\n     *\n     * @param year the year, for example `2024`\n     * @return `true` if the year has 366 days\n     * @since 26.1\n     * @example\n     *     Date.isLeapYear(2024)  // true\n     *     Date.isLeapYear(1900)  // false\n     *     Date.isLeapYear(2000)  // true\n     */\n    static fun isLeapYear(year: int): bool {\n        return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\n    }\n\n    /**\n     * Returns the number of days in a month.\n     *\n     * February has 29 days in leap years, see {@link Date.isLeapYear}.\n     *\n     * @param year the year, for example `2024`\n     * @param month the month, from 1 to 12\n     * @return the number of days, from 28 to 31\n     * @see Date.isLeapYear\n     * @since 26.1\n     * @example\n     *     Date.daysInMonth(2024, 2)  // 29\n     *     Date.daysInMonth(2023, 4)  // 30\n     */\n    static fun daysInMonth(year: int, month: int): int {\n        if (month == 2) {\n            if (Date.isLeapYear(year)) {\n                return 29\n            }\n            return 28\n        }\n        if (month == 4 || month == 6 || month == 9 || month == 11) {\n            return 30\n        }\n        return 31\n    }\n\n    /**\n     * Returns the day of the week of a date as a number.\n     *\n     * The week starts on Saturday: 0 is Saturday, 1 is Sunday, 2 is Monday\n     * and so on up to 6 for Friday.\n     *\n     * @param date the date\n     * @return the day of the week, from 0 (Saturday) to 6 (Friday)\n     * @see Date.dayName\n     * @since 26.1\n     * @example\n     *     Date.dayOfWeek(Date.create(2024, 1, 1))  // 2, a Monday\n     */\n    static fun dayOfWeek(date: Date): int {\n        var d = daysFromCivil(date.year, date.month, date.day)\n        return ((d + 5) % 7 + 7) % 7\n    }\n\n    /**\n     * Returns the English name of the day of the week of a date.\n     *\n     * @param date the date\n     * @return the name of the day, from `\"Monday\"` to `\"Sunday\"`\n     * @see Date.dayOfWeek\n     * @since 26.1\n     * @example\n     *     Date.dayName(Date.create(2024, 1, 1))  // \"Monday\"\n     */\n    static fun dayName(date: Date): string {\n        var names = [\"Saturday\", \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]\n        return names[Date.dayOfWeek(date)]\n    }\n\n    /**\n     * Returns the date a number of days after another date.\n     *\n     * Month and year boundaries and leap years are handled; a negative\n     * number of days goes back in time.\n     *\n     * @param date the start date\n     * @param days the number of days to add, may be negative\n     * @return a new date; the given date is not changed\n     * @see Date.subtractDays\n     * @see Date.plusDays\n     * @since 26.1\n     * @example\n     *     Date.addDays(Date.create(2024, 2, 28), 2).format()  // \"2024-03-01\"\n     */\n    static fun addDays(date: Date, days: int): Date {\n        return civilFromDays(daysFromCivil(date.year, date.month, date.day) + days)\n    }\n\n    /**\n     * Returns the date a number of days before another date.\n     *\n     * @param date the start date\n     * @param days the number of days to subtract, may be negative\n     * @return a new date; the given date is not changed\n     * @see Date.addDays\n     * @since 26.1\n     * @example\n     *     Date.subtractDays(Date.create(2024, 1, 1), 1).format()  // \"2023-12-31\"\n     */\n    static fun subtractDays(date: Date, days: int): Date {\n        return civilFromDays(daysFromCivil(date.year, date.month, date.day) - days)\n    }\n\n    /**\n     * Returns the number of days from one date to another.\n     *\n     * @param from the start date\n     * @param to the end date\n     * @return the number of days, negative when `to` is before `from`\n     * @since 26.1\n     * @example\n     *     Date.daysBetween(Date.create(2024, 1, 1), Date.create(2025, 1, 1))  // 366\n     */\n    static fun daysBetween(from: Date, to: Date): int {\n        return daysFromCivil(to.year, to.month, to.day) - daysFromCivil(from.year, from.month, from.day)\n    }\n\n    /**\n     * Formats this date as `YYYY-MM-DD` text.\n     *\n     * @return the formatted date, for example `\"2024-03-05\"`\n     * @see Date.formatDate\n     * @since 26.1\n     * @example\n     *     Date.create(2024, 3, 5).format()  // \"2024-03-05\"\n     */\n    fun format(): string {\n        return Date.formatDate(self)\n    }\n\n    /**\n     * Returns the date a number of days after this date.\n     *\n     * @param days the number of days to add, may be negative\n     * @return a new date; this date is not changed\n     * @see Date.addDays\n     * @since 26.1\n     * @example\n     *     Date.create(2024, 12, 31).plusDays(1).format()  // \"2025-01-01\"\n     */\n    fun plusDays(days: int): Date {\n        return Date.addDays(self, days)\n    }\n\n    /**\n     * Tells whether this date is before another date.\n     *\n     * @param other the date to compare with\n     * @return `true` if this date is strictly earlier, `false` for the same day\n     * @see Date.isAfter\n     * @since 26.1\n     * @example\n     *     Date.create(2024, 1, 1).isBefore(Date.create(2024, 1, 2))  // true\n     */\n    fun isBefore(other: Date): bool {\n        return Date.daysBetween(self, other) > 0\n    }\n\n    /**\n     * Tells whether this date is after another date.\n     *\n     * @param other the date to compare with\n     * @return `true` if this date is strictly later, `false` for the same day\n     * @see Date.isBefore\n     * @since 26.1\n     * @example\n     *     Date.create(2024, 1, 1).isAfter(Date.create(2024, 1, 2))  // false\n     */\n    fun isAfter(other: Date): bool {\n        return Date.daysBetween(self, other) < 0\n    }\n}\n"]));
   $R.ArrPush(l0, $rec(179, ["time", "/**\n * Formats a number with leading zeros up to a given width.\n *\n * @param n the number, not negative\n * @param width the minimum number of digits\n * @return the number as text, for example `\"007\"` for `pad(7, 3)`\n * @since 26.1\n */\npriv fun pad(n: int, width: int): string {\n    var s = toString(n)\n    while (len(s) < width) {\n        s = \"0\" + s\n    }\n    return s\n}\n\n/**\n * A time of day or a duration, with millisecond precision.\n *\n * The fields are not validated or wrapped around: hours can go past 23,\n * which makes `Time` usable for durations as well.\n *\n * @param hours the hours, usually from 0 to 23\n * @param minutes the minutes, from 0 to 59\n * @param seconds the seconds, from 0 to 59\n * @param milliseconds the milliseconds, from 0 to 999\n * @see Time.create\n * @since 26.1\n * @example\n *     var t = new Time(9, 5, 30, 250)\n *     t.formatWithMs()  // \"09:05:30.250\"\n */\npub def struct Time(hours: int, minutes: int, seconds: int, milliseconds: int) {\n    /**\n     * Creates a time from its parts.\n     *\n     * @param hours the hours, usually from 0 to 23\n     * @param minutes the minutes, from 0 to 59\n     * @param seconds the seconds, from 0 to 59\n     * @param milliseconds the milliseconds, from 0 to 999\n     * @return the new time, not validated\n     * @see createTime\n     * @since 26.1\n     * @example\n     *     Time.create(14, 30, 0, 0).format()  // \"14:30:00\"\n     */\n    static fun create(hours: int, minutes: int, seconds: int, milliseconds: int): Time {\n        return new Time(hours, minutes, seconds, milliseconds)\n    }\n\n    /**\n     * Returns the current time of day in the local time zone.\n     *\n     * @return the current time\n     * @see currentTime\n     * @since 26.1\n     * @example\n     *     print(\"It is \" + Time.now().format())\n     */\n    static fun now(): Time {\n        var t = __localTime()\n        return new Time(t[3], t[4], t[5], t[6])\n    }\n\n    /**\n     * Converts a number of milliseconds to a time.\n     *\n     * The milliseconds are split into hours, minutes, seconds and\n     * milliseconds. Hours are not wrapped at 24. A negative number gives negative\n     * fields.\n     *\n     * @param ms the number of milliseconds, not negative\n     * @return the time\n     * @see Time.toMilliseconds\n     * @since 26.1\n     * @example\n     *     Time.fromMilliseconds(3723004).formatWithMs()  // \"01:02:03.004\"\n     */\n    static fun fromMilliseconds(ms: int): Time {\n        var rest = ms\n        var h = rest / 3600000\n        rest -= h * 3600000\n        var m = rest / 60000\n        rest -= m * 60000\n        var s = rest / 1000\n        rest -= s * 1000\n        return new Time(h, m, s, rest)\n    }\n\n    /**\n     * Converts a number of seconds to a time.\n     *\n     * The seconds are rounded to the nearest millisecond.\n     *\n     * @param seconds the number of seconds, not negative\n     * @return the time\n     * @see Time.toSeconds\n     * @since 26.1\n     * @example\n     *     Time.fromSeconds(90.5).formatWithMs()  // \"00:01:30.500\"\n     */\n    static fun fromSeconds(seconds: float): Time {\n        return Time.fromMilliseconds(round(seconds * 1000.0))\n    }\n\n    /**\n     * Parses a time written as `H:MM:SS` with optional milliseconds.\n     *\n     * Accepts `H`, `H:MM` or `H:MM:SS`, optionally followed by a fraction\n     * of a second such as `.5`, `.25` or `.250`. Missing parts are 0, and\n     * the parts do not need leading zeros. Nothing is range-checked.\n     *\n     * @param text the text to parse, for example `\"09:05:30.250\"`\n     * @return the parsed time\n     * @throws when a part is not a whole number\n     * @see Time.format\n     * @see parseTime\n     * @since 26.1\n     * @example\n     *     Time.parse(\"1:02:03.5\").formatWithMs()  // \"01:02:03.500\"\n     */\n    static fun parse(text: string): Time {\n        var main = text\n        var ms = 0\n        var dot = indexOf(text, \".\")\n        if (dot >= 0) {\n            main = substring(text, 0, dot)\n            var frac = substring(text, dot + 1)\n            ms = toInt(substring(frac + \"000\", 0, 3))\n            for i in 3..len(frac) {\n                toInt(charAt(frac, i))\n            }\n        }\n        var parts = split(main, \":\")\n        var h = 0\n        var m = 0\n        var s = 0\n        if (len(parts) >= 1) {\n            h = toInt(parts[0])\n        }\n        if (len(parts) >= 2) {\n            m = toInt(parts[1])\n        }\n        if (len(parts) >= 3) {\n            s = toInt(parts[2])\n        }\n        return new Time(h, m, s, ms)\n    }\n\n    /**\n     * Returns this time as a total number of milliseconds.\n     *\n     * @return the total number of milliseconds\n     * @see Time.fromMilliseconds\n     * @since 26.1\n     * @example\n     *     Time.create(0, 1, 30, 0).toMilliseconds()  // 90000\n     */\n    fun toMilliseconds(): int {\n        return self.hours * 3600000 + self.minutes * 60000 + self.seconds * 1000 + self.milliseconds\n    }\n\n    /**\n     * Returns this time as a total number of seconds.\n     *\n     * @return the total number of seconds, including the milliseconds as a fraction\n     * @see Time.fromSeconds\n     * @since 26.1\n     * @example\n     *     Time.create(0, 1, 30, 500).toSeconds()  // 90.5\n     */\n    fun toSeconds(): float {\n        return self.toMilliseconds() / 1000.0\n    }\n\n    /**\n     * Adds another time to this one.\n     *\n     * The result is not wrapped at 24 hours.\n     *\n     * @param other the time to add\n     * @return a new time; this time is not changed\n     * @see Time.subtract\n     * @since 26.1\n     * @example\n     *     Time.create(1, 45, 0, 0).add(Time.create(0, 30, 0, 0)).format()  // \"02:15:00\"\n     */\n    fun add(other: Time): Time {\n        return Time.fromMilliseconds(self.toMilliseconds() + other.toMilliseconds())\n    }\n\n    /**\n     * Subtracts another time from this one.\n     *\n     * If `other` is longer than this time, the result has negative fields,\n     * see {@link Time.fromMilliseconds}.\n     *\n     * @param other the time to subtract\n     * @return a new time; this time is not changed\n     * @see Time.add\n     * @since 26.1\n     * @example\n     *     Time.create(2, 15, 0, 0).subtract(Time.create(0, 30, 0, 0)).format()  // \"01:45:00\"\n     */\n    fun subtract(other: Time): Time {\n        return Time.fromMilliseconds(self.toMilliseconds() - other.toMilliseconds())\n    }\n\n    /**\n     * Formats this time as `HH:MM:SS` text.\n     *\n     * Each field has at least two digits. The milliseconds are left out,\n     * see {@link Time.formatWithMs}.\n     *\n     * @return the formatted time, for example `\"09:05:30\"`\n     * @see Time.formatWithMs\n     * @since 26.1\n     * @example\n     *     Time.create(9, 5, 30, 250).format()  // \"09:05:30\"\n     */\n    fun format(): string {\n        var total = self.toMilliseconds()\n        if (total < 0) {\n            return \"-\" + Time.fromMilliseconds(-total).format()\n        }\n        return \"${pad(self.hours, 2)}:${pad(self.minutes, 2)}:${pad(self.seconds, 2)}\"\n    }\n\n    /**\n     * Formats this time as `HH:MM:SS.mmm` text.\n     *\n     * @return the formatted time, for example `\"09:05:30.250\"`\n     * @see Time.format\n     * @since 26.1\n     * @example\n     *     Time.create(9, 5, 30, 7).formatWithMs()  // \"09:05:30.007\"\n     */\n    fun formatWithMs(): string {\n        var total = self.toMilliseconds()\n        if (total < 0) {\n            return \"-\" + Time.fromMilliseconds(-total).formatWithMs()\n        }\n        return \"${self.format()}.${pad(self.milliseconds, 3)}\"\n    }\n}\n\n/**\n * Creates a time from its parts.\n *\n * Same as {@link Time.create}.\n *\n * @param hours the hours, usually from 0 to 23\n * @param minutes the minutes, from 0 to 59\n * @param seconds the seconds, from 0 to 59\n * @param milliseconds the milliseconds, from 0 to 999\n * @return the new time, not validated\n * @see Time.create\n * @since 26.1\n */\npub fun createTime(hours: int, minutes: int, seconds: int, milliseconds: int): Time {\n    return Time.create(hours, minutes, seconds, milliseconds)\n}\n\n/**\n * Formats a number of seconds as `HH:MM:SS` text.\n *\n * The seconds are rounded to the nearest millisecond, and the\n * milliseconds are then left out.\n *\n * @param totalSeconds the number of seconds, not negative\n * @return the formatted time, for example `\"01:02:05\"`\n * @see parseTime\n * @since 26.1\n * @example\n *     formatTime(3725.0)  // \"01:02:05\"\n */\npub fun formatTime(totalSeconds: float): string {\n    return Time.fromSeconds(totalSeconds).format()\n}\n\n/**\n * Parses a time written as `H:MM:SS` and returns it in seconds.\n *\n * Accepts the same forms as {@link Time.parse}.\n *\n * @param text the text to parse, for example `\"01:02:05.5\"`\n * @return the total number of seconds\n * @throws when a part is not a whole number\n * @see formatTime\n * @since 26.1\n * @example\n *     parseTime(\"01:02:05.5\")  // 3725.5\n */\npub fun parseTime(text: string): float {\n    return Time.parse(text).toSeconds()\n}\n\n/**\n * Returns the current local time of day as `HH:MM:SS` text.\n *\n * @return the current time, for example `\"14:30:00\"`\n * @see Time.now\n * @since 26.1\n * @example\n *     print(\"It is \" + currentTime())\n */\npub fun currentTime(): string {\n    return Time.now().format()\n}\n\n/**\n * Converts hours to minutes.\n *\n * @param hours the number of hours\n * @return the number of minutes\n * @see minutesToHours\n * @since 26.1\n * @example\n *     hoursToMinutes(1.5)  // 90.0\n */\npub fun hoursToMinutes(hours: float): float {\n    return hours * 60.0\n}\n\n/**\n * Converts minutes to hours.\n *\n * @param minutes the number of minutes\n * @return the number of hours\n * @see hoursToMinutes\n * @since 26.1\n * @example\n *     minutesToHours(90.0)  // 1.5\n */\npub fun minutesToHours(minutes: float): float {\n    return minutes / 60.0\n}\n\n/**\n * Converts hours to seconds.\n *\n * @param hours the number of hours\n * @return the number of seconds\n * @see secondsToHours\n * @since 26.1\n * @example\n *     hoursToSeconds(2.0)  // 7200.0\n */\npub fun hoursToSeconds(hours: float): float {\n    return hours * 3600.0\n}\n\n/**\n * Converts seconds to hours.\n *\n * @param seconds the number of seconds\n * @return the number of hours\n * @see hoursToSeconds\n * @since 26.1\n * @example\n *     secondsToHours(5400.0)  // 1.5\n */\npub fun secondsToHours(seconds: float): float {\n    return seconds / 3600.0\n}\n\n/**\n * Converts minutes to seconds.\n *\n * @param minutes the number of minutes\n * @return the number of seconds\n * @see secondsToMinutes\n * @since 26.1\n * @example\n *     minutesToSeconds(2.5)  // 150.0\n */\npub fun minutesToSeconds(minutes: float): float {\n    return minutes * 60.0\n}\n\n/**\n * Converts seconds to minutes.\n *\n * @param seconds the number of seconds\n * @return the number of minutes\n * @see minutesToSeconds\n * @since 26.1\n * @example\n *     secondsToMinutes(150.0)  // 2.5\n */\npub fun secondsToMinutes(seconds: float): float {\n    return seconds / 60.0\n}\n\n/**\n * Converts seconds to milliseconds.\n *\n * @param seconds the number of seconds\n * @return the number of milliseconds\n * @see msToSeconds\n * @since 26.1\n * @example\n *     secondsToMs(1.25)  // 1250.0\n */\npub fun secondsToMs(seconds: float): float {\n    return seconds * 1000.0\n}\n\n/**\n * Converts milliseconds to seconds.\n *\n * @param ms the number of milliseconds\n * @return the number of seconds\n * @see secondsToMs\n * @since 26.1\n * @example\n *     msToSeconds(1250.0)  // 1.25\n */\npub fun msToSeconds(ms: float): float {\n    return ms / 1000.0\n}\n"]));
-  $R.ArrPush(l0, $rec(179, ["http", "import \"json\"\n\n/**\n * The response to an HTTP request.\n *\n * @param statusCode the HTTP status code, for example `200`, or `0` if the request failed\n * @param body the response body, or the error message if `statusCode` is `0`\n * @param headers the response header lines in the form `Name: value`, without the status line\n * @see HTTP.request\n * @since 26.1\n */\npub def type HTTPResponse {\n    int statusCode\n    string body\n    [string] headers\n}\n\n/**\n * The header lines sent with every request.\n *\n * Starts with a `BurnLang/26.1` user agent and an `Accept` header that\n * accepts any content type. Change it with {@link HTTP.setHeaders} and\n * {@link HTTP.addHeader}.\n *\n * @since 26.1\n */\npriv var defaultHeaders: [string] = [\"User-Agent: BurnLang/26.1\", \"Accept: */*\"]\n\n/**\n * A simple HTTP client.\n *\n * `http://` URLs are handled by the runtime itself, `https://` URLs are\n * sent through the `curl` command, which must be installed. Redirects are\n * not followed. Requests never stop the program: a failure is reported as\n * a response with status code `0`.\n *\n * @see HTTPResponse\n * @since 26.1\n * @example\n *     var response = HTTP.get(\"https://example.com\")\n *     if (response.statusCode == 200) {\n *         print(response.body)\n *     }\n */\npub def static struct HTTP {\n    /**\n     * Sends an HTTP request with the default headers.\n     *\n     * @param method the HTTP method, for example `\"GET\"` or `\"POST\"`\n     * @param url the `http://` or `https://` URL to request\n     * @param body the request body, or `\"\"` to send none\n     * @return the response, with status code `0` and the error message as body if the request failed\n     * @see HTTP.get\n     * @see HTTP.post\n     * @since 26.1\n     * @example\n     *     var response = HTTP.request(\"OPTIONS\", \"https://example.com\", \"\")\n     *     print(response.statusCode)\n     */\n    static fun request(method: string, url: string, body: string): HTTPResponse {\n        var raw = __httpRequest(method, url, body, defaultHeaders)\n        var headers: [string] = []\n        for line in split(raw[2], \"\\n\") {\n            if (len(trim(line)) > 0) {\n                push(headers, line)\n            }\n        }\n        return HTTPResponse { statusCode: toInt(raw[0]), body: raw[1], headers: headers }\n    }\n\n    /**\n     * Sends a `GET` request.\n     *\n     * @param url the URL to request\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://example.com\")\n     *     print(response.body)\n     */\n    static fun get(url: string): HTTPResponse {\n        return HTTP.request(\"GET\", url, \"\")\n    }\n\n    /**\n     * Sends a `POST` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     * @example\n     *     HTTP.addHeader(\"Content-Type: application/json\")\n     *     var response = HTTP.post(\"https://example.com/items\", JSON.stringify({\"name\": \"Ada\"}))\n     */\n    static fun post(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"POST\", url, body)\n    }\n\n    /**\n     * Sends a `PUT` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun put(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"PUT\", url, body)\n    }\n\n    /**\n     * Sends a `PATCH` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun patch(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"PATCH\", url, body)\n    }\n\n    /**\n     * Sends a `DELETE` request.\n     *\n     * @param url the URL to request\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun delete(url: string): HTTPResponse {\n        return HTTP.request(\"DELETE\", url, \"\")\n    }\n\n    /**\n     * Replaces the header lines sent with every request.\n     *\n     * The list is copied, so changing it later does not affect requests.\n     *\n     * @param headers the header lines in the form `Name: value`\n     * @return always `true`\n     * @see HTTP.addHeader\n     * @since 26.1\n     * @example\n     *     HTTP.setHeaders([\"User-Agent: my-app/1.0\", \"Accept: application/json\"])\n     */\n    static fun setHeaders(headers: [string]): bool {\n        defaultHeaders = copy(headers)\n        return true\n    }\n\n    /**\n     * Adds a header line to the headers sent with every request.\n     *\n     * @param header the header line in the form `Name: value`\n     * @see HTTP.setHeaders\n     * @since 26.1\n     * @example\n     *     HTTP.addHeader(\"Authorization: Bearer my-token\")\n     */\n    static fun addHeader(header: string) {\n        push(defaultHeaders, header)\n    }\n\n    /**\n     * Returns the value of a response header.\n     *\n     * The name is matched without regard to case, and the first matching\n     * header wins.\n     *\n     * @param response the response to search\n     * @param name the header name, for example `\"Content-Type\"`\n     * @return the trimmed header value, or `\"\"` if the response has no such header\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://example.com\")\n     *     var contentType = HTTP.getHeader(response, \"content-type\")\n     */\n    static fun getHeader(response: HTTPResponse, name: string): string {\n        var wanted = lower(name)\n        for header in response.headers {\n            var i = indexOf(header, \":\")\n            if (i > 0 && lower(trim(substring(header, 0, i))) == wanted) {\n                return trim(substring(header, i + 1))\n            }\n        }\n        return \"\"\n    }\n\n    /**\n     * Parses a response body as JSON.\n     *\n     * Same as {@link JSON.parse}.\n     *\n     * @param body the JSON text, usually `response.body`\n     * @return the parsed value\n     * @throws when the body is not valid JSON\n     * @see JSON.parse\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://api.example.com/user\")\n     *     var user = HTTP.parseJSON(response.body)\n     */\n    static fun parseJSON(body: string): any {\n        return JSON.parse(body)\n    }\n}\n"]));
+  $R.ArrPush(l0, $rec(179, ["http", "import \"json\"\nimport \"std/exception\"\nimport \"encoding\"\nimport \"url\"\n\n/**\n * The response to an HTTP request.\n *\n * @param statusCode the HTTP status code, for example `200`, or `0` if the request failed\n * @param body the response body, or the error message if `statusCode` is `0`\n * @param headers the response header lines in the form `Name: value`, without the status line\n * @see HTTP.request\n * @since 26.1\n */\npub def type HTTPResponse {\n    int statusCode\n    string body\n    [string] headers\n}\n\n/**\n * The header lines sent with every request.\n *\n * Starts with a `BurnLang/26.1` user agent and an `Accept` header that\n * accepts any content type. Change it with {@link HTTP.setHeaders} and\n * {@link HTTP.addHeader}.\n *\n * @since 26.1\n */\npriv var defaultHeaders: [string] = [\"User-Agent: BurnLang/26.1\", \"Accept: */*\"]\n\n/**\n * A simple HTTP client.\n *\n * `http://` URLs are handled by the runtime itself, `https://` URLs are\n * sent through the `curl` command, which must be installed. Redirects are\n * not followed. Requests never stop the program: a failure is reported as\n * a response with status code `0`.\n *\n * @see HTTPResponse\n * @since 26.1\n * @example\n *     var response = HTTP.get(\"https://example.com\")\n *     if (response.statusCode == 200) {\n *         print(response.body)\n *     }\n */\npub def static struct HTTP {\n    /**\n     * Sends an HTTP request with the default headers.\n     *\n     * @param method the HTTP method, for example `\"GET\"` or `\"POST\"`\n     * @param url the `http://` or `https://` URL to request\n     * @param body the request body, or `\"\"` to send none\n     * @return the response, with status code `0` and the error message as body if the request failed\n     * @see HTTP.get\n     * @see HTTP.post\n     * @since 26.1\n     * @example\n     *     var response = HTTP.request(\"OPTIONS\", \"https://example.com\", \"\")\n     *     print(response.statusCode)\n     */\n    static fun request(method: string, url: string, body: string): HTTPResponse {\n        var raw = __httpRequest(method, url, body, defaultHeaders)\n        var headers: [string] = []\n        for line in split(raw[2], \"\\n\") {\n            if (len(trim(line)) > 0) {\n                push(headers, line)\n            }\n        }\n        return HTTPResponse { statusCode: toInt(raw[0]), body: raw[1], headers: headers }\n    }\n\n    /**\n     * Sends a `GET` request.\n     *\n     * @param url the URL to request\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://example.com\")\n     *     print(response.body)\n     */\n    static fun get(url: string): HTTPResponse {\n        return HTTP.request(\"GET\", url, \"\")\n    }\n\n    /**\n     * Sends a `POST` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     * @example\n     *     HTTP.addHeader(\"Content-Type: application/json\")\n     *     var response = HTTP.post(\"https://example.com/items\", JSON.stringify({\"name\": \"Ada\"}))\n     */\n    static fun post(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"POST\", url, body)\n    }\n\n    /**\n     * Sends a `PUT` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun put(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"PUT\", url, body)\n    }\n\n    /**\n     * Sends a `PATCH` request with a body.\n     *\n     * @param url the URL to request\n     * @param body the request body\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun patch(url: string, body: string): HTTPResponse {\n        return HTTP.request(\"PATCH\", url, body)\n    }\n\n    /**\n     * Sends a `DELETE` request.\n     *\n     * @param url the URL to request\n     * @return the response\n     * @see HTTP.request\n     * @since 26.1\n     */\n    static fun delete(url: string): HTTPResponse {\n        return HTTP.request(\"DELETE\", url, \"\")\n    }\n\n    /**\n     * Replaces the header lines sent with every request.\n     *\n     * The list is copied, so changing it later does not affect requests.\n     *\n     * @param headers the header lines in the form `Name: value`\n     * @return always `true`\n     * @see HTTP.addHeader\n     * @since 26.1\n     * @example\n     *     HTTP.setHeaders([\"User-Agent: my-app/1.0\", \"Accept: application/json\"])\n     */\n    static fun setHeaders(headers: [string]): bool {\n        defaultHeaders = copy(headers)\n        return true\n    }\n\n    /**\n     * Adds a header line to the headers sent with every request.\n     *\n     * @param header the header line in the form `Name: value`\n     * @see HTTP.setHeaders\n     * @since 26.1\n     * @example\n     *     HTTP.addHeader(\"Authorization: Bearer my-token\")\n     */\n    static fun addHeader(header: string) {\n        push(defaultHeaders, header)\n    }\n\n    /**\n     * Returns the value of a response header.\n     *\n     * The name is matched without regard to case, and the first matching\n     * header wins.\n     *\n     * @param response the response to search\n     * @param name the header name, for example `\"Content-Type\"`\n     * @return the trimmed header value, or `\"\"` if the response has no such header\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://example.com\")\n     *     var contentType = HTTP.getHeader(response, \"content-type\")\n     */\n    static fun getHeader(response: HTTPResponse, name: string): string {\n        var wanted = lower(name)\n        for header in response.headers {\n            var i = indexOf(header, \":\")\n            if (i > 0 && lower(trim(substring(header, 0, i))) == wanted) {\n                return trim(substring(header, i + 1))\n            }\n        }\n        return \"\"\n    }\n\n    /**\n     * Parses a response body as JSON.\n     *\n     * Same as {@link JSON.parse}.\n     *\n     * @param body the JSON text, usually `response.body`\n     * @return the parsed value\n     * @throws when the body is not valid JSON\n     * @see JSON.parse\n     * @since 26.1\n     * @example\n     *     var response = HTTP.get(\"https://api.example.com/user\")\n     *     var user = HTTP.parseJSON(response.body)\n     */\n    static fun parseJSON(body: string): any {\n        return JSON.parse(body)\n    }\n}\n\n/**\n * A request that a {@link Server} received.\n *\n * @param method the method in capitals, for example `\"GET\"`\n * @param path the path without the query, for example `\"/users/7\"`\n * @param query the query without the `?`, or `\"\"`\n * @param headers the header lines in the form `Name: value`\n * @param body the body, as text\n * @param params the parts of the path that `:name` and `*` in the route matched\n * @since 26.1\n */\npub def struct Request {\n    string method = \"GET\"\n    string path = \"/\"\n    string query = \"\"\n    [string] headers = []\n    string body = \"\"\n    {string: string} params = {}\n\n    /**\n     * Returns a header's value. Header names are compared without case.\n     *\n     * @param name the header's name, for example `\"Content-Type\"`\n     * @return the value, or `null` if the request has no such header\n     * @since 26.1\n     * @example\n     *     var agent = req.header(\"User-Agent\") ?? \"unknown\"\n     */\n    fun header(name: string): string? {\n        var wanted = lower(name)\n        for line in headers {\n            var i = indexOf(line, \":\")\n            if (i > 0 && lower(trim(substring(line, 0, i))) == wanted) {\n                return trim(substring(line, i + 1, len(line)))\n            }\n        }\n        return null\n    }\n\n    /**\n     * Returns the part of the path that `:name` in the route matched; `*` matches the rest of the path.\n     *\n     * @param name the name after `:` in the route, or `\"*\"`\n     * @return the matched text, or `\"\"` if the route has no such part\n     * @since 26.1\n     * @example\n     *     server.get(\"/users/:id\", fun(req: Request): Response {\n     *         return Response.text(\"user ${req.param(\"id\")}\")\n     *     })\n     */\n    fun param(name: string): string {\n        return params[name] ?? \"\"\n    }\n\n    /**\n     * Returns a value of the query string, decoded.\n     *\n     * @param name the key, for example `\"page\"` for `?page=2`\n     * @return the value, or `null` if the query has no such key\n     * @since 26.1\n     * @example\n     *     var page = toInt(req.queryParam(\"page\") ?? \"1\")\n     */\n    fun queryParam(name: string): string? {\n        var values = parseQuery(query)\n        if (!has(values, name)) {\n            return null\n        }\n        return values[name]\n    }\n\n    /**\n     * Parses the body as JSON.\n     *\n     * @return the parsed value\n     * @throws JsonError when the body is not valid JSON\n     * @since 26.1\n     * @example\n     *     var data = req.json()\n     *     var name = JSON.get(data, \"name\")\n     */\n    fun json(): any {\n        return JSON.parse(body)\n    }\n}\n\n/**\n * The answer a {@link Server} handler gives.\n *\n * Make one with {@link Response.text}, {@link Response.json}, {@link Response.html} or {@link Response.status}, and add\n * headers with {@link Response.withHeader}. The server adds `Content-Length` and `Connection: close` itself.\n *\n * @param statusCode the HTTP status code\n * @param body the body\n * @param headers header lines in the form `Name: value`\n * @since 26.1\n */\npub def struct Response(statusCode: int, body: string, headers: [string]) {\n\n    /**\n     * Makes a plain text response.\n     *\n     * @param body the text\n     * @return a `200` response with `Content-Type: text/plain; charset=utf-8`\n     * @since 26.1\n     * @example\n     *     return Response.text(\"hello\")\n     */\n    static fun text(body: string): Response {\n        return new Response(200, body, [\"Content-Type: text/plain; charset=utf-8\"])\n    }\n\n    /**\n     * Makes a JSON response.\n     *\n     * @param value the value to send, turned into JSON with `toJSON`\n     * @return a `200` response with `Content-Type: application/json`\n     * @since 26.1\n     * @example\n     *     return Response.json({\"id\": 7, \"name\": \"Ada\"})\n     */\n    static fun json(value: any): Response {\n        return new Response(200, toJSON(value), [\"Content-Type: application/json\"])\n    }\n\n    /**\n     * Makes an HTML response.\n     *\n     * @param body the HTML\n     * @return a `200` response with `Content-Type: text/html; charset=utf-8`\n     * @since 26.1\n     * @example\n     *     return Response.html(\"<h1>Hello</h1>\")\n     */\n    static fun html(body: string): Response {\n        return new Response(200, body, [\"Content-Type: text/html; charset=utf-8\"])\n    }\n\n    /**\n     * Makes a plain text response with a status code.\n     *\n     * @param code the status code, for example `404`\n     * @param body the text, or `\"\"` for none, as for `204 No Content`\n     * @return the response, with `Content-Type: text/plain` when it has a body\n     * @since 26.1\n     * @example\n     *     return Response.status(404, \"no such user\")\n     */\n    static fun status(code: int, body: string): Response {\n        if (body == \"\") {\n            [string] none = []\n            return new Response(code, body, none)\n        }\n        return new Response(code, body, [\"Content-Type: text/plain; charset=utf-8\"])\n    }\n\n    /**\n     * Makes a redirect.\n     *\n     * @param location where to send the client\n     * @return a `302 Found` response with a `Location` header\n     * @since 26.1\n     * @example\n     *     return Response.redirect(\"/login\")\n     */\n    static fun redirect(location: string): Response {\n        return new Response(302, \"\", [\"Location: ${location}\"])\n    }\n\n    /**\n     * Adds a header and returns the same response, so calls can be chained.\n     *\n     * @param name the header's name\n     * @param value its value\n     * @return this response\n     * @since 26.1\n     * @example\n     *     return Response.text(\"hi\").withHeader(\"Cache-Control\", \"no-store\")\n     */\n    fun withHeader(name: string, value: string): Response {\n        headers.push(\"${name}: ${value}\")\n        return self\n    }\n}\n\n/**\n * The reason phrase of an HTTP status code.\n *\n * @param code the status code\n * @return the phrase, for example `\"Not Found\"` for `404`, or `\"\"` for an unknown code\n * @since 26.1\n * @example\n *     statusText(404)  // \"Not Found\"\n */\npub fun statusText(code: int): string {\n    var known: {int: string} = {100: \"Continue\", 200: \"OK\", 201: \"Created\", 202: \"Accepted\", 204: \"No Content\", 301: \"Moved Permanently\", 302: \"Found\", 303: \"See Other\", 304: \"Not Modified\", 307: \"Temporary Redirect\", 308: \"Permanent Redirect\", 400: \"Bad Request\", 401: \"Unauthorized\", 403: \"Forbidden\", 404: \"Not Found\", 405: \"Method Not Allowed\", 409: \"Conflict\", 410: \"Gone\", 413: \"Content Too Large\", 415: \"Unsupported Media Type\", 422: \"Unprocessable Content\", 429: \"Too Many Requests\", 500: \"Internal Server Error\", 501: \"Not Implemented\", 502: \"Bad Gateway\", 503: \"Service Unavailable\", 504: \"Gateway Timeout\"}\n    return known[code] ?? \"\"\n}\n\n/**\n * Raised by {@link Server.listen} when the server cannot listen, for example because the port is taken.\n *\n * @since 26.1\n */\npub def struct ServerError(message: string) : Exception(message) {}\n\n/** A route of a {@link Server}: the method (`\"*\"` for any), the parts of the path, and the handler. */\npriv def type Route {\n    string method\n    [string] parts\n    fun(Request): Response handler\n}\n\n/** The parts of a path between `/`s, without empty ones. */\npriv fun pathParts(path: string): [string] {\n    [string] out = []\n    for p in split(path, \"/\") {\n        if (p != \"\") {\n            out.push(p)\n        }\n    }\n    return out\n}\n\n/** The byte length of text, as `Content-Length` counts it. */\npriv fun byteLength(text: string): int {\n    return len(bytes(text))\n}\n\n/**\n * An HTTP/1.1 server.\n *\n * Add routes with {@link Server.get}, {@link Server.post} and the others, then call {@link Server.listen}. A route's\n * path can have `:name` parts, which match one part of the request's path, and end in `*`, which matches the rest;\n * the handler reads them with {@link Request.param}. Routes are tried in the order they were added.\n *\n * The server answers one request at a time, on the thread that called `listen`, and closes each connection after its\n * response. A handler that throws gets a `500` response, and the error is printed to standard error. It works in\n * native executables and on bvm; JavaScript output cannot listen for connections.\n *\n * @since 26.1\n * @example\n *     import \"std/http\"\n *\n *     fun main() {\n *         var server = new Server()\n *         server.get(\"/\", fun(req: Request): Response {\n *             return Response.text(\"hello\")\n *         })\n *         server.get(\"/users/:id\", fun(req: Request): Response {\n *             return Response.json({\"id\": req.param(\"id\")})\n *         })\n *         server.listen(8080)\n *     }\n */\npub def struct Server {\n    [Route] routes = []\n    string host = \"0.0.0.0\"\n    int timeoutMs = 10000\n    int maxBodyBytes = 16777216\n    bool stopping = false\n    int boundPort = 0\n    int listener = -1\n\n    /**\n     * Adds a route for any method.\n     *\n     * @param method the method, for example `\"PUT\"`, or `\"*\"` for any\n     * @param path the route, for example `\"/users/:id\"`\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     * @example\n     *     server.route(\"OPTIONS\", \"*\", fun(req: Request): Response {\n     *         return Response.status(204, \"\")\n     *     })\n     */\n    fun route(method: string, path: string, handler: fun(Request): Response) {\n        routes.push(Route { method: upper(method), parts: pathParts(path), handler: handler })\n    }\n\n    /**\n     * Adds a route for `GET` requests, which also answers `HEAD`.\n     *\n     * @param path the route\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     */\n    fun get(path: string, handler: fun(Request): Response) {\n        route(\"GET\", path, handler)\n    }\n\n    /**\n     * Adds a route for `POST` requests.\n     *\n     * @param path the route\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     */\n    fun post(path: string, handler: fun(Request): Response) {\n        route(\"POST\", path, handler)\n    }\n\n    /**\n     * Adds a route for `PUT` requests.\n     *\n     * @param path the route\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     */\n    fun put(path: string, handler: fun(Request): Response) {\n        route(\"PUT\", path, handler)\n    }\n\n    /**\n     * Adds a route for `PATCH` requests.\n     *\n     * @param path the route\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     */\n    fun patch(path: string, handler: fun(Request): Response) {\n        route(\"PATCH\", path, handler)\n    }\n\n    /**\n     * Adds a route for `DELETE` requests.\n     *\n     * @param path the route\n     * @param handler the function that answers matching requests\n     * @since 26.1\n     */\n    fun delete(path: string, handler: fun(Request): Response) {\n        route(\"DELETE\", path, handler)\n    }\n\n    /**\n     * Listens on a port and answers requests until {@link Server.stop} is called.\n     *\n     * It listens on every address unless `host` is set first, for example to `\"127.0.0.1\"` to accept only connections\n     * from the same machine.\n     *\n     * @param port the port, or `0` to let the system pick a free one (see {@link Server.port})\n     * @throws ServerError when it cannot listen, for example because the port is taken\n     * @since 26.1\n     * @example\n     *     var server = new Server()\n     *     server.host = \"127.0.0.1\"\n     *     server.listen(3000)\n     */\n    fun listen(port: int) {\n        open(port)\n        serve()\n    }\n\n    /**\n     * Starts listening without answering requests yet; {@link Server.serve} answers them. This lets a program learn the\n     * port before it blocks, for example to print it.\n     *\n     * @param port the port, or `0` to let the system pick one\n     * @throws ServerError when it cannot listen\n     * @since 26.1\n     * @example\n     *     server.open(0)\n     *     print(\"listening on http://localhost:${server.port()}\")\n     *     server.serve()\n     */\n    fun open(port: int) {\n        var r = __netOp(\"listen\", 0, \"${host}:${port}\")\n        if (r[0] == \"-1\") {\n            throw new ServerError(r[1])\n        }\n        listener = toInt(r[0])\n        boundPort = toInt(r[1])\n        stopping = false\n    }\n\n    /**\n     * Returns the port the server listens on, once {@link Server.open} or {@link Server.listen} has bound it.\n     *\n     * @return the port, or `0` before that\n     * @since 26.1\n     */\n    fun port(): int {\n        return boundPort\n    }\n\n    /**\n     * Answers requests on the port that {@link Server.open} bound, until {@link Server.stop} is called.\n     *\n     * @since 26.1\n     */\n    fun serve() {\n        while (!stopping && listener >= 0) {\n            var c = __netOp(\"accept\", listener, \"\")\n            if (c[0] == \"-1\") {\n                continue\n            }\n            var fd = toInt(c[0])\n            handle(fd)\n            __netOp(\"close\", fd, \"\")\n        }\n        if (listener >= 0) {\n            __netOp(\"close\", listener, \"\")\n            listener = -1\n        }\n    }\n\n    /**\n     * Stops the server after the response it is working on. Call it from a handler.\n     *\n     * @since 26.1\n     * @example\n     *     server.post(\"/quit\", fun(req: Request): Response {\n     *         server.stop()\n     *         return Response.text(\"bye\")\n     *     })\n     */\n    fun stop() {\n        stopping = true\n    }\n\n    /** Reads one request from connection `fd`, answers it, and reports problems on standard error. */\n    priv fun handle(fd: int) {\n        __netOp(\"timeout\", fd, \"${timeoutMs}\")\n        var text = \"\"\n        var headEnd = -1\n        while (headEnd < 0) {\n            var r = __netOp(\"read\", fd, \"\")\n            if (r[0] == \"-1\" || r[0] == \"0\") {\n                return\n            }\n            text += r[1]\n            headEnd = indexOf(text, \"\\r\\n\\r\\n\")\n            if (headEnd < 0 && len(text) > 65536) {\n                send(fd, Response.status(431, \"the request's headers are too large\"), false)\n                return\n            }\n        }\n        var head = substring(text, 0, headEnd)\n        var body = substring(text, headEnd + 4, len(text))\n        var lines = split(head, \"\\r\\n\")\n        var first = split(lines[0], \" \")\n        if (len(first) != 3 || !startsWith(first[2], \"HTTP/\")) {\n            send(fd, Response.status(400, \"the request line is not `METHOD /path HTTP/1.1`\"), false)\n            return\n        }\n        var req = new Request()\n        req.method = upper(first[0])\n        var target = first[1]\n        var q = indexOf(target, \"?\")\n        if (q >= 0) {\n            req.query = substring(target, q + 1, len(target))\n            target = substring(target, 0, q)\n        }\n        req.path = urlDecode(target, false) ?? target\n        for i in 1..len(lines) {\n            if (trim(lines[i]) != \"\") {\n                req.headers.push(lines[i])\n            }\n        }\n        var lengthText = req.header(\"Content-Length\") ?? \"0\"\n        if (!isInt(lengthText) || toInt(lengthText) < 0) {\n            send(fd, Response.status(400, \"Content-Length is not a number\"), false)\n            return\n        }\n        if (req.header(\"Transfer-Encoding\") != null) {\n            send(fd, Response.status(501, \"chunked request bodies are not supported; send Content-Length\"), false)\n            return\n        }\n        var want = toInt(lengthText)\n        if (want > maxBodyBytes) {\n            send(fd, Response.status(413, \"the body is larger than ${maxBodyBytes} bytes\"), false)\n            return\n        }\n        var have = byteLength(body)\n        while (have < want) {\n            var r = __netOp(\"read\", fd, \"\")\n            if (r[0] == \"-1\" || r[0] == \"0\") {\n                return\n            }\n            body += r[1]\n            have += toInt(r[0])\n        }\n        req.body = body\n        send(fd, answer(req), req.method == \"HEAD\")\n    }\n\n    /** The response of the first route that matches `req`: `404` when none matches the path, `405` when only the method differs. */\n    priv fun answer(req: Request): Response {\n        var parts = pathParts(req.path)\n        var pathMatched = false\n        for r in routes {\n            var params = matchParts(r.parts, parts)\n            if (params == null) {\n                continue\n            }\n            pathMatched = true\n            if (r.method != \"*\" && r.method != req.method && !(r.method == \"GET\" && req.method == \"HEAD\")) {\n                continue\n            }\n            req.params = params\n            try {\n                return r.handler(req)\n            } catch (e: Exception) {\n                eprint(\"error: ${req.method} ${req.path}: ${e.message}\")\n                return Response.status(500, \"internal server error\")\n            }\n        }\n        if (pathMatched) {\n            return Response.status(405, \"method not allowed\")\n        }\n        return Response.status(404, \"not found\")\n    }\n\n    /** Writes `res` to connection `fd`, without the body for a `HEAD` request. */\n    priv fun send(fd: int, res: Response, headOnly: bool) {\n        var out = \"HTTP/1.1 ${res.statusCode} ${statusText(res.statusCode)}\\r\\n\"\n        var hasType = false\n        for h in res.headers {\n            out += h + \"\\r\\n\"\n            if (startsWith(lower(h), \"content-type:\")) {\n                hasType = true\n            }\n        }\n        if (!hasType && res.body != \"\") {\n            out += \"Content-Type: text/plain; charset=utf-8\\r\\n\"\n        }\n        var noBody = res.statusCode == 204 || res.statusCode == 304 || res.statusCode < 200\n        if (!noBody) {\n            out += \"Content-Length: ${byteLength(res.body)}\\r\\n\"\n        }\n        out += \"Connection: close\\r\\n\\r\\n\"\n        if (!headOnly && !noBody) {\n            out += res.body\n        }\n        __netOp(\"write\", fd, out)\n    }\n}\n\n/** The values that `:name` and `*` parts of `route` match in `path`, or `null` if it does not match. */\npriv fun matchParts(route: [string], path: [string]): {string: string}? {\n    {string: string} params = {}\n    for i in 0..len(route) {\n        var r = route[i]\n        if (r == \"*\") {\n            [string] rest = []\n            for j in i..len(path) {\n                rest.push(path[j])\n            }\n            params[\"*\"] = join(rest, \"/\")\n            return params\n        }\n        if (i >= len(path)) {\n            return null\n        }\n        if (startsWith(r, \":\")) {\n            params[substring(r, 1, len(r))] = path[i]\n        } else if (r != path[i]) {\n            return null\n        }\n    }\n    if (len(route) != len(path)) {\n        return null\n    }\n    return params\n}\n"]));
   $R.ArrPush(l0, $rec(179, ["math", "/**\n * The ratio of a circle's circumference to its diameter, about `3.14159`.\n *\n * @see TAU\n * @since 26.1\n */\npub const PI = 3.141592653589793\n\n/**\n * Euler's number, the base of the natural logarithm, about `2.71828`.\n *\n * @since 26.1\n */\npub const E = 2.718281828459045\n\n/**\n * The ratio of a circle's circumference to its radius, equal to `2 * PI`.\n *\n * @see PI\n * @since 26.1\n */\npub const TAU = 6.283185307179586\n\n/**\n * Math helpers that complement the built-in math functions.\n *\n * Importing `std/math` also gives the basic functions `sqrt`, `pow`, `abs`,\n * `floor`, `ceil`, `round`, `min`, `max`, the trigonometric functions,\n * `log`, `log10` and `exp`.\n *\n * @since 26.1\n */\npub def static struct Math {\n    /**\n     * Limits a number to a range.\n     *\n     * If `low` is greater than `high`, the result is always `low`.\n     *\n     * @param x the number to limit\n     * @param low the lower bound\n     * @param high the upper bound\n     * @return `low` if `x` is below the range, `high` if it is above, `x` otherwise\n     * @since 26.1\n     * @example\n     *     Math.clamp(12.5, 0.0, 10.0)  // 10.0\n     *     Math.clamp(-3.0, 0.0, 10.0)  // 0.0\n     */\n    static fun clamp(x: float, low: float, high: float): float {\n        return max(low, min(high, x))\n    }\n\n    /**\n     * Interpolates linearly between two numbers.\n     *\n     * `t` is not limited to the range 0 to 1, so values outside it\n     * extrapolate.\n     *\n     * @param a the start value, returned for `t = 0`\n     * @param b the end value, returned for `t = 1`\n     * @param t the position between `a` and `b`\n     * @return `a + (b - a) * t`\n     * @since 26.1\n     * @example\n     *     Math.lerp(10.0, 20.0, 0.25)  // 12.5\n     */\n    static fun lerp(a: float, b: float, t: float): float {\n        return a + (b - a) * t\n    }\n\n    /**\n     * Converts an angle from degrees to radians.\n     *\n     * @param degrees the angle in degrees\n     * @return the angle in radians\n     * @see Math.toDegrees\n     * @since 26.1\n     * @example\n     *     Math.toRadians(180.0)  // 3.141592653589793\n     */\n    static fun toRadians(degrees: float): float {\n        return degrees * PI / 180.0\n    }\n\n    /**\n     * Converts an angle from radians to degrees.\n     *\n     * @param radians the angle in radians\n     * @return the angle in degrees\n     * @see Math.toRadians\n     * @since 26.1\n     * @example\n     *     Math.toDegrees(PI / 2.0)  // 90.0\n     */\n    static fun toDegrees(radians: float): float {\n        return radians * 180.0 / PI\n    }\n\n    /**\n     * Returns the sign of a number.\n     *\n     * @param x the number\n     * @return `1` if `x` is positive, `-1` if it is negative, `0` otherwise\n     * @since 26.1\n     * @example\n     *     Math.sign(-2.5)  // -1\n     */\n    static fun sign(x: float): int {\n        if (x > 0.0) {\n            return 1\n        }\n        if (x < 0.0) {\n            return -1\n        }\n        return 0\n    }\n\n    /**\n     * Returns the length of the hypotenuse of a right triangle.\n     *\n     * @param a the length of one side\n     * @param b the length of the other side\n     * @return `sqrt(a * a + b * b)`\n     * @since 26.1\n     * @example\n     *     Math.hypot(3.0, 4.0)  // 5.0\n     */\n    static fun hypot(a: float, b: float): float {\n        return sqrt(a * a + b * b)\n    }\n\n    /**\n     * Returns the greatest common divisor of two integers.\n     *\n     * Uses Euclid's algorithm on the absolute values.\n     *\n     * @param a the first integer\n     * @param b the second integer\n     * @return the greatest common divisor, never negative; `0` when both are `0`\n     * @see Math.lcm\n     * @since 26.1\n     * @example\n     *     Math.gcd(12, 18)  // 6\n     */\n    static fun gcd(a: int, b: int): int {\n        var x = a\n        var y = b\n        while (y != 0) {\n            var t = x % y\n            x = y\n            y = t\n        }\n        return abs(x)\n    }\n\n    /**\n     * Returns the least common multiple of two integers.\n     *\n     * @param a the first integer\n     * @param b the second integer\n     * @return the least common multiple, never negative; `0` when either is `0`\n     * @see Math.gcd\n     * @since 26.1\n     * @example\n     *     Math.lcm(4, 6)  // 12\n     */\n    static fun lcm(a: int, b: int): int {\n        if (a == 0 || b == 0) {\n            return 0\n        }\n        return abs(a / Math.gcd(a, b) * b)\n    }\n\n    /**\n     * Returns the factorial of a number.\n     *\n     * The factorial is the product of all integers from 1 to `n`. The\n     * result overflows for `n` greater than 20.\n     *\n     * @param n the number\n     * @return `n!`, or `1` when `n` is less than 2\n     * @since 26.1\n     * @example\n     *     Math.factorial(5)  // 120\n     */\n    static fun factorial(n: int): int {\n        var r = 1\n        for i in 2..=n {\n            r *= i\n        }\n        return r\n    }\n\n    /**\n     * Tells whether a number is prime.\n     *\n     * Uses trial division, so it is meant for small numbers.\n     *\n     * @param n the number\n     * @return `true` if `n` is prime; `false` for numbers below 2\n     * @since 26.1\n     * @example\n     *     Math.isPrime(97)  // true\n     *     Math.isPrime(91)  // false\n     */\n    static fun isPrime(n: int): bool {\n        if (n < 2) {\n            return false\n        }\n        var i = 2\n        while (i * i <= n) {\n            if (n % i == 0) {\n                return false\n            }\n            i += 1\n        }\n        return true\n    }\n\n    /**\n     * Returns the sum of a list of numbers.\n     *\n     * @param values the numbers to add\n     * @return the sum, `0.0` for an empty list\n     * @see Math.average\n     * @since 26.1\n     * @example\n     *     Math.sum([1.5, 2.5, 3.0])  // 7.0\n     */\n    static fun sum(values: [float]): float {\n        var total = 0.0\n        for v in values {\n            total += v\n        }\n        return total\n    }\n\n    /**\n     * Returns the arithmetic mean of a list of numbers.\n     *\n     * @param values the numbers\n     * @return the average, `0.0` for an empty list\n     * @see Math.sum\n     * @since 26.1\n     * @example\n     *     Math.average([1.0, 2.0, 6.0])  // 3.0\n     */\n    static fun average(values: [float]): float {\n        if (len(values) == 0) {\n            return 0.0\n        }\n        return Math.sum(values) / len(values)\n    }\n\n    /**\n     * Returns the middle value of a list of numbers.\n     *\n     * @param values the numbers, in any order\n     * @return the middle value, or the mean of the two middle values for an even count; `0.0` for an empty list\n     * @since 26.1\n     * @example\n     *     Math.median([3.0, 1.0, 4.0, 2.0])  // 2.5\n     */\n    static fun median(values: [float]): float {\n        var n = len(values)\n        if (n == 0) {\n            return 0.0\n        }\n        var sorted = copy(values)\n        sort(sorted)\n        if (n % 2 == 1) {\n            return sorted[n / 2]\n        }\n        return (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0\n    }\n\n    /**\n     * Returns the population standard deviation of a list of numbers.\n     *\n     * @param values the numbers\n     * @return how far the numbers spread around their average, `0.0` for fewer than two numbers\n     * @see Math.average\n     * @since 26.1\n     * @example\n     *     Math.stdDev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])  // 2.0\n     */\n    static fun stdDev(values: [float]): float {\n        if (len(values) < 2) {\n            return 0.0\n        }\n        var mean = Math.average(values)\n        var total = 0.0\n        for v in values {\n            total += (v - mean) * (v - mean)\n        }\n        return sqrt(total / len(values))\n    }\n\n    /**\n     * Rounds a number to a number of decimals.\n     *\n     * @param x the number\n     * @param decimals how many digits to keep after the decimal point\n     * @return the rounded number\n     * @since 26.1\n     * @example\n     *     Math.roundTo(3.14159, 2)  // 3.14\n     */\n    static fun roundTo(x: float, decimals: int): float {\n        var scale = pow(10.0, toFloat(decimals))\n        if (!(abs(x * scale) < 9007199254740992.0)) {\n            return x\n        }\n        return round(x * scale) / scale\n    }\n\n    /**\n     * Keeps an integer within a range.\n     *\n     * @param x the number\n     * @param low the lower bound\n     * @param high the upper bound\n     * @return `low` if `x` is below the range, `high` if it is above, `x` otherwise\n     * @see Math.clamp\n     * @since 26.1\n     * @example\n     *     Math.clampInt(12, 0, 10)  // 10\n     */\n    static fun clampInt(x: int, low: int, high: int): int {\n        if (x < low) {\n            return low\n        }\n        if (x > high) {\n            return high\n        }\n        return x\n    }\n\n    /**\n     * The remainder of a division that is never negative for a positive divisor, unlike `%`.\n     *\n     * @param a the number to divide\n     * @param b the divisor, not `0`\n     * @return `a` modulo `b`, between `0` and `b - 1` for a positive `b`\n     * @since 26.1\n     * @example\n     *     Math.mod(-1, 5)  // 4\n     */\n    static fun mod(a: int, b: int): int {\n        var r = a % b\n        if (r != 0 && (r < 0) != (b < 0)) {\n            r += b\n        }\n        return r\n    }\n\n    /**\n     * Tells whether a float is NaN (\"not a number\"), such as the result of `0.0 / 0.0`.\n     *\n     * @param x the number\n     * @return `true` for NaN\n     * @since 26.1\n     * @example\n     *     Math.isNaN(0.0 / 0.0)  // true\n     */\n    static fun isNaN(x: float): bool {\n        return x != x\n    }\n\n    /**\n     * Tells whether a float is an ordinary number: not infinite and not NaN.\n     *\n     * @param x the number\n     * @return `true` unless `x` is infinite or NaN\n     * @since 26.1\n     * @example\n     *     Math.isFinite(1.0 / 0.0)  // false\n     */\n    static fun isFinite(x: float): bool {\n        return x == x && x - x == 0.0\n    }\n\n    /**\n     * Returns the base-2 logarithm.\n     *\n     * @param x the number, greater than `0`\n     * @return the power of 2 that gives `x`\n     * @since 26.1\n     * @example\n     *     Math.log2(8.0)  // 3.0\n     */\n    static fun log2(x: float): float {\n        return log(x) / 0.6931471805599453\n    }\n\n    /**\n     * Raises an integer to a power exactly, unlike `pow`, which works on floats.\n     *\n     * @param base the number\n     * @param exponent the power, `0` or more\n     * @return `base` multiplied by itself `exponent` times; a runtime error if the result does not fit in an `int` or `exponent` is negative\n     * @since 26.1\n     * @example\n     *     Math.powInt(3, 4)  // 81\n     */\n    static fun powInt(base: int, exponent: int): int {\n        if (exponent < 0) {\n            panic(\"Math.powInt: negative exponent ${exponent}\")\n        }\n        var result = 1\n        var b = base\n        var e = exponent\n        while (e > 0) {\n            if (e % 2 == 1) {\n                result *= b\n            }\n            e /= 2\n            if (e > 0) {\n                b *= b\n            }\n        }\n        return result\n    }\n}\n"]));
   $R.ArrPush(l0, $rec(179, ["strings", "/**\n * Pads text on the left until it is at least a given length.\n *\n * Text that is already long enough is returned unchanged. With a fill of\n * more than one character the result can be longer than `width`. An empty\n * fill returns the text unchanged.\n *\n * @param text the text to pad\n * @param width the minimum length, in characters\n * @param fill the text to add in front\n * @return the padded text\n * @see padRight\n * @since 26.1\n * @example\n *     padLeft(\"42\", 5, \"0\")  // \"00042\"\n */\npub fun padLeft(text: string, width: int, fill: string): string {\n    return padding(len(text), width, fill) + text\n}\n\n/**\n * Pads text on the right until it is at least a given length.\n *\n * Text that is already long enough is returned unchanged. With a fill of\n * more than one character the result can be longer than `width`. An empty\n * fill returns the text unchanged.\n *\n * @param text the text to pad\n * @param width the minimum length, in characters\n * @param fill the text to add at the end\n * @return the padded text\n * @see padLeft\n * @since 26.1\n * @example\n *     padRight(\"ab\", 5, \".\")  // \"ab...\"\n */\npub fun padRight(text: string, width: int, fill: string): string {\n    return text + padding(len(text), width, fill)\n}\n\npriv fun padding(have: int, width: int, fill: string): string {\n    var f = len(fill)\n    if (have >= width || f == 0) {\n        return \"\"\n    }\n    return repeat(fill, (width - have + f - 1) / f)\n}\n\n/**\n * Tells whether text is empty.\n *\n * @param text the text to test\n * @return `true` if the text has no characters\n * @see isBlank\n * @since 26.1\n * @example\n *     isEmpty(\"\")   // true\n *     isEmpty(\" \")  // false\n */\npub fun isEmpty(text: string): bool {\n    return len(text) == 0\n}\n\n/**\n * Tells whether text is empty or contains only whitespace.\n *\n * @param text the text to test\n * @return `true` if nothing is left after trimming whitespace\n * @see isEmpty\n * @since 26.1\n * @example\n *     isBlank(\"  \\t\")  // true\n */\npub fun isBlank(text: string): bool {\n    return len(trim(text)) == 0\n}\n\n/**\n * Makes the first character of text uppercase.\n *\n * The rest of the text is left unchanged.\n *\n * @param text the text to capitalize\n * @return the capitalized text, or `\"\"` for empty text\n * @since 26.1\n * @example\n *     capitalize(\"hello world\")  // \"Hello world\"\n */\npub fun capitalize(text: string): string {\n    if (len(text) == 0) {\n        return text\n    }\n    return upper(substring(text, 0, 1)) + substring(text, 1)\n}\n\n/**\n * Counts the occurrences of a piece of text.\n *\n * Occurrences do not overlap: `\"aa\"` occurs twice in `\"aaaa\"`.\n *\n * @param text the text to search\n * @param part the text to count\n * @return the number of occurrences, `0` when `part` is empty\n * @since 26.1\n * @example\n *     countOf(\"banana\", \"an\")  // 2\n */\npub fun countOf(text: string, part: string): int {\n    if (len(part) == 0) {\n        return 0\n    }\n    return len(split(text, part)) - 1\n}\n\n/**\n * Splits text into lines.\n *\n * Both `\\n` and `\\r\\n` line endings are recognized. A line break at the\n * end of the text ends the last line and does not start an empty one, so\n * text with and without a final line break gives the same lines, and an\n * empty text has no lines.\n *\n * @param text the text to split\n * @return the lines, without their line endings\n * @since 26.1\n * @example\n *     lines(\"one\\r\\ntwo\\nthree\\n\")  // [\"one\", \"two\", \"three\"]\n *     lines(\"a\\n\\nb\")              // [\"a\", \"\", \"b\"]\n */\npub fun lines(text: string): [string] {\n    var parts = split(replace(text, \"\\r\\n\", \"\\n\"), \"\\n\")\n    if (len(parts) > 0 && len(parts[len(parts) - 1]) == 0) {\n        pop(parts)\n    }\n    return parts\n}\n\n/**\n * Splits text into words separated by whitespace.\n *\n * Spaces, tabs, line breaks and other whitespace characters separate\n * words, and runs of them count as one separator.\n *\n * @param text the text to split\n * @return the non-empty words\n * @since 26.1\n * @example\n *     words(\"  the quick\\tbrown\\nfox \")  // [\"the\", \"quick\", \"brown\", \"fox\"]\n */\npub fun words(text: string): [string] {\n    var out: [string] = []\n    var word = \"\"\n    for ch in text {\n        if (isWhitespace(ch)) {\n            if (len(word) > 0) {\n                push(out, word)\n                word = \"\"\n            }\n        } else {\n            word += ch\n        }\n    }\n    if (len(word) > 0) {\n        push(out, word)\n    }\n    return out\n}\n\n/**\n * Tells whether text consists only of the digits `0` to `9`.\n *\n * Signs, decimal points and spaces are not digits.\n *\n * @param text the text to test\n * @return `true` if the text is not empty and every character is a digit\n * @see isAlpha\n * @since 26.1\n * @example\n *     isDigits(\"2024\")  // true\n *     isDigits(\"-1\")    // false\n */\npub fun isDigits(text: string): bool {\n    if (len(text) == 0) {\n        return false\n    }\n    for c in text {\n        if (c < \"0\" || c > \"9\") {\n            return false\n        }\n    }\n    return true\n}\n\n/**\n * Tells whether text consists only of ASCII letters.\n *\n * Letters are `a` to `z` and `A` to `Z`; accented letters do not count.\n *\n * @param text the text to test\n * @return `true` if the text is not empty and every character is a letter\n * @see isDigits\n * @since 26.1\n * @example\n *     isAlpha(\"Burn\")   // true\n *     isAlpha(\"Burn2\")  // false\n */\npub fun isAlpha(text: string): bool {\n    if (len(text) == 0) {\n        return false\n    }\n    for c in text {\n        var lc = lower(c)\n        if (lc < \"a\" || lc > \"z\") {\n            return false\n        }\n    }\n    return true\n}\n\n/**\n * Removes whitespace from the start of text.\n *\n * @param text the text\n * @return the text without leading spaces, tabs and line breaks\n * @see trimEnd\n * @since 26.1\n * @example\n *     trimStart(\"  hi \")  // \"hi \"\n */\npub fun trimStart(text: string): string {\n    var n = len(text)\n    var i = 0\n    while (i < n && isWhitespace(text[i])) {\n        i += 1\n    }\n    return substring(text, i, n)\n}\n\n/**\n * Removes whitespace from the end of text.\n *\n * @param text the text\n * @return the text without trailing spaces, tabs and line breaks\n * @see trimStart\n * @since 26.1\n * @example\n *     trimEnd(\"  hi \")  // \"  hi\"\n */\npub fun trimEnd(text: string): string {\n    var n = len(text)\n    while (n > 0 && isWhitespace(text[n - 1])) {\n        n -= 1\n    }\n    return substring(text, 0, n)\n}\n\n/**\n * Removes a prefix if text starts with it.\n *\n * @param text the text\n * @param prefix the part to remove\n * @return the text without the prefix, or the text unchanged\n * @since 26.1\n * @example\n *     removePrefix(\"v1.2\", \"v\")  // \"1.2\"\n */\npub fun removePrefix(text: string, prefix: string): string {\n    if (startsWith(text, prefix)) {\n        return substring(text, len(prefix), len(text))\n    }\n    return text\n}\n\n/**\n * Removes a suffix if text ends with it.\n *\n * @param text the text\n * @param suffix the part to remove\n * @return the text without the suffix, or the text unchanged\n * @since 26.1\n * @example\n *     removeSuffix(\"main.bn\", \".bn\")  // \"main\"\n */\npub fun removeSuffix(text: string, suffix: string): string {\n    if (endsWith(text, suffix)) {\n        return substring(text, 0, len(text) - len(suffix))\n    }\n    return text\n}\n\n/**\n * Finds the last place where a part occurs in text.\n *\n * @param text the text to search\n * @param part the text to look for\n * @return the character position of the last occurrence, or `-1`\n * @since 26.1\n * @example\n *     lastIndexOf(\"a/b/c\", \"/\")  // 3\n */\npub fun lastIndexOf(text: string, part: string): int {\n    var m = len(part)\n    var i = len(text) - m\n    while (i >= 0) {\n        if (substring(text, i, i + m) == part) {\n            return i\n        }\n        i -= 1\n    }\n    return -1\n}\n\n/**\n * Splits text at the first occurrence of a separator.\n *\n * @param text the text to split\n * @param separator where to split\n * @return the part before and the part after the separator, or `null` if the separator does not occur\n * @since 26.1\n * @example\n *     splitOnce(\"key=a=b\", \"=\")  // [\"key\", \"a=b\"]\n */\npub fun splitOnce(text: string, separator: string): [string]? {\n    var at = indexOf(text, separator)\n    if (at < 0) {\n        return null\n    }\n    return [substring(text, 0, at), substring(text, at + len(separator), len(text))]\n}\n\n/**\n * Centers text in a field of a given width.\n *\n * When the padding cannot be split evenly, the extra character goes on the right.\n *\n * @param text the text to center\n * @param width the width of the field in characters\n * @param fill the character to pad with, usually `\" \"`\n * @return the padded text, or the text unchanged if it is already as wide\n * @since 26.1\n * @example\n *     center(\"hi\", 6, \"*\")  // \"**hi**\"\n */\npub fun center(text: string, width: int, fill: string): string {\n    var n = len(text)\n    if (n >= width || len(fill) == 0) {\n        return text\n    }\n    var left = (width - n) / 2\n    return repeat(fill, left) + text + repeat(fill, width - n - left)\n}\n\n/**\n * Shortens text to a maximum length, ending it with a marker when it was cut.\n *\n * @param text the text to shorten\n * @param width the maximum length in characters, marker included\n * @param marker what to end shortened text with, such as `\"...\"`\n * @return the text, at most `width` characters long\n * @since 26.1\n * @example\n *     truncate(\"hello world\", 8, \"...\")  // \"hello...\"\n */\npub fun truncate(text: string, width: int, marker: string): string {\n    if (len(text) <= width) {\n        return text\n    }\n    if (width <= len(marker)) {\n        return substring(marker, 0, max(width, 0))\n    }\n    return substring(text, 0, width - len(marker)) + marker\n}\n\n/**\n * Breaks text into lines of at most a given width, at spaces.\n *\n * Words longer than the width get a line of their own. Line breaks in the text start a new line.\n *\n * @param text the text to wrap\n * @param width the maximum line length in characters\n * @return the lines\n * @since 26.1\n * @example\n *     wrap(\"the quick brown fox\", 10)  // [\"the quick\", \"brown fox\"]\n */\npub fun wrap(text: string, width: int): [string] {\n    var out: [string] = []\n    for paragraph in lines(text) {\n        var line = \"\"\n        for w in words(paragraph) {\n            if (len(line) == 0) {\n                line = w\n            } else if (len(line) + 1 + len(w) <= width) {\n                line += \" \" + w\n            } else {\n                push(out, line)\n                line = w\n            }\n        }\n        push(out, line)\n    }\n    return out\n}\n\npriv fun wordParts(text: string): [string] {\n    var out: [string] = []\n    var word = \"\"\n    var prevLower = false\n    for ch in text {\n        if (isAlphanumeric(ch)) {\n            var isUpperCh = ch != lower(ch)\n            if (isUpperCh && prevLower && len(word) > 0) {\n                push(out, lower(word))\n                word = \"\"\n            }\n            word += ch\n            prevLower = !isUpperCh\n        } else {\n            if (len(word) > 0) {\n                push(out, lower(word))\n                word = \"\"\n            }\n            prevLower = false\n        }\n    }\n    if (len(word) > 0) {\n        push(out, lower(word))\n    }\n    return out\n}\n\n/**\n * Writes the words of text in camelCase.\n *\n * Words are separated by anything that is not a letter or digit, and by a change from a lowercase to an uppercase\n * letter.\n *\n * @param text the text\n * @return the words joined, each but the first capitalized\n * @since 26.1\n * @example\n *     toCamelCase(\"user_id value\")  // \"userIdValue\"\n */\npub fun toCamelCase(text: string): string {\n    var out = \"\"\n    for i, w in wordParts(text) {\n        if (i == 0) {\n            out += w\n        } else {\n            out += capitalize(w)\n        }\n    }\n    return out\n}\n\n/**\n * Writes the words of text in snake_case.\n *\n * @param text the text\n * @return the words in lowercase, joined with `_`\n * @see toCamelCase\n * @since 26.1\n * @example\n *     toSnakeCase(\"userIdValue\")  // \"user_id_value\"\n */\npub fun toSnakeCase(text: string): string {\n    return join(wordParts(text), \"_\")\n}\n\n/**\n * Writes the words of text in kebab-case.\n *\n * @param text the text\n * @return the words in lowercase, joined with `-`\n * @see toCamelCase\n * @since 26.1\n * @example\n *     toKebabCase(\"User ID value\")  // \"user-id-value\"\n */\npub fun toKebabCase(text: string): string {\n    return join(wordParts(text), \"-\")\n}\n\n/**\n * Capitalizes every word of text.\n *\n * @param text the text\n * @return the text with the first letter of every word in uppercase\n * @since 26.1\n * @example\n *     toTitleCase(\"the old man\")  // \"The Old Man\"\n */\npub fun toTitleCase(text: string): string {\n    var out = \"\"\n    var start = true\n    for ch in text {\n        if (isWhitespace(ch)) {\n            start = true\n            out += ch\n        } else if (start) {\n            out += upper(ch)\n            start = false\n        } else {\n            out += ch\n        }\n    }\n    return out\n}\n\n/**\n * Counts the single-character edits (insertions, deletions, substitutions) that turn one text into another.\n *\n * Useful to suggest the closest of several names.\n *\n * @param a the first text\n * @param b the second text\n * @return the Levenshtein distance\n * @since 26.1\n * @example\n *     editDistance(\"kitten\", \"sitting\")  // 3\n */\npub fun editDistance(a: string, b: string): int {\n    var n = len(b)\n    var prev: [int] = []\n    for j in 0..n + 1 {\n        push(prev, j)\n    }\n    var i = 0\n    for ca in a {\n        i += 1\n        var cur: [int] = [i]\n        var j = 0\n        for cb in b {\n            j += 1\n            var cost = 1\n            if (ca == cb) {\n                cost = 0\n            }\n            push(cur, min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + cost))\n        }\n        prev = cur\n    }\n    return prev[n]\n}\n\n/**\n * Writes a number with a fixed number of digits after the decimal point.\n *\n * @param value the number\n * @param decimals how many digits to write after the point, `0` or more\n * @return the number rounded to that many decimals\n * @since 26.1\n * @example\n *     formatFloat(3.14159, 2)  // \"3.14\"\n *     formatFloat(2.0, 3)      // \"2.000\"\n */\npub fun formatFloat(value: float, decimals: int): string {\n    if (value != value) {\n        return \"NaN\"\n    }\n    var sign = \"\"\n    var x = value\n    if (x < 0.0) {\n        sign = \"-\"\n        x = -x\n    }\n    var scale = 1.0\n    for _ in 0..decimals {\n        scale *= 10.0\n    }\n    if (!(x * scale < 9007199254740992.0)) {\n        return sign + str(x)\n    }\n    var scaled = round(x * scale)\n    var digits = str(scaled)\n    if (decimals <= 0) {\n        if (digits == \"0\") {\n            return \"0\"\n        }\n        return sign + digits\n    }\n    while (len(digits) <= decimals) {\n        digits = \"0\" + digits\n    }\n    var whole = substring(digits, 0, len(digits) - decimals)\n    var frac = substring(digits, len(digits) - decimals, len(digits))\n    if (scaled == 0) {\n        sign = \"\"\n    }\n    return sign + whole + \".\" + frac\n}\n\n/**\n * Writes an integer with a separator between groups of three digits.\n *\n * @param n the number\n * @param separator what to put between the groups, such as `\",\"` or `\"_\"`\n * @return the grouped number\n * @since 26.1\n * @example\n *     groupDigits(1234567, \",\")  // \"1,234,567\"\n */\npub fun groupDigits(n: int, separator: string): string {\n    var digits = str(n)\n    var sign = \"\"\n    if (startsWith(digits, \"-\")) {\n        sign = \"-\"\n        digits = substring(digits, 1, len(digits))\n    }\n    var out = \"\"\n    var count = len(digits)\n    for i, ch in digits {\n        if (i > 0 && (count - i) % 3 == 0) {\n            out += separator\n        }\n        out += ch\n    }\n    return sign + out\n}\n\n/**\n * Writes a number of bytes in the largest unit that keeps it at 1 or more: B, KB, MB, GB or TB (powers of 1024).\n *\n * @param bytes the number of bytes\n * @return the size with one decimal, such as `\"1.5 MB\"`; plain bytes have none\n * @since 26.1\n * @example\n *     formatBytes(1536)  // \"1.5 KB\"\n */\npub fun formatBytes(bytes: int): string {\n    var units = [\"B\", \"KB\", \"MB\", \"GB\", \"TB\"]\n    var size = toFloat(bytes)\n    var u = 0\n    while ((size >= 1024.0 || size <= -1024.0) && u < len(units) - 1) {\n        size /= 1024.0\n        u += 1\n    }\n    if (u == 0) {\n        return \"${bytes} B\"\n    }\n    if ((size >= 1023.95 || size <= -1023.95) && u < len(units) - 1) {\n        size /= 1024.0\n        u += 1\n    }\n    return \"${formatFloat(size, 1)} ${units[u]}\"\n}\n"]));
   $R.ArrPush(l0, $rec(179, ["json", "import \"std/exception\"\n\n/**\n * Helpers to read and write JSON.\n *\n * Parsed JSON is returned as `any`: objects become `{string: any}` maps,\n * arrays become `[any]` lists, and numbers, strings, booleans and `null`\n * become the matching Burn values.\n *\n * @since 26.1\n */\npub def static struct JSON {\n    /**\n     * Parses JSON text.\n     *\n     * @param text the JSON text\n     * @return the parsed value\n     * @throws JsonError when the text is not valid JSON; it can be caught with `try`\n     * @see JSON.stringify\n     * @since 26.1\n     * @example\n     *     var data = JSON.parse(\"{\\\"name\\\": \\\"Ada\\\", \\\"tags\\\": [\\\"x\\\", \\\"y\\\"]}\")\n     *     JSON.get(data, \"name\")  // \"Ada\"\n     */\n    static fun parse(text: string): any {\n        var problem = jsonProblem(text)\n        if (problem != null) {\n            throw problem\n        }\n        return parseJSON(text)\n    }\n\n    /**\n     * Converts a value to compact JSON text.\n     *\n     * @param value the value to convert\n     * @return the JSON text, without spaces or line breaks\n     * @see JSON.parse\n     * @since 26.1\n     * @example\n     *     JSON.stringify([1, 2, 3])  // \"[1,2,3]\"\n     */\n    static fun stringify(value: any): string {\n        return toJSON(value)\n    }\n\n    /**\n     * Returns the value stored under a key of a JSON object.\n     *\n     * @param value the JSON object\n     * @param key the key to look up\n     * @return the value for `key`, or `null` if the object has no such key\n     * @throws when `value` cannot be indexed, for example a number\n     * @see JSON.at\n     * @since 26.1\n     * @example\n     *     var data = JSON.parse(\"{\\\"id\\\": 7}\")\n     *     JSON.get(data, \"id\")  // 7\n     */\n    static fun get(value: any, key: string): any {\n        return value[key]\n    }\n\n    /**\n     * Returns the element at a position of a JSON array.\n     *\n     * @param value the JSON array\n     * @param index the position, from 0 to the length minus 1\n     * @return the element at `index`\n     * @throws when the index is out of bounds or `value` cannot be indexed\n     * @see JSON.get\n     * @since 26.1\n     * @example\n     *     var list = JSON.parse(\"[10, 20, 30]\")\n     *     JSON.at(list, 1)  // 20\n     */\n    static fun at(value: any, index: int): any {\n        return value[index]\n    }\n\n    /**\n     * Tells whether a parsed JSON value is an object.\n     *\n     * @param value the value to test\n     * @return `true` if `value` is a `{string: any}` map\n     * @see JSON.isArray\n     * @since 26.1\n     * @example\n     *     JSON.isObject(JSON.parse(\"{}\"))  // true\n     */\n    static fun isObject(value: any): bool {\n        return value is {string: any}\n    }\n\n    /**\n     * Tells whether a parsed JSON value is an array.\n     *\n     * @param value the value to test\n     * @return `true` if `value` is an `[any]` list\n     * @see JSON.isObject\n     * @since 26.1\n     * @example\n     *     JSON.isArray(JSON.parse(\"[1, 2]\"))  // true\n     */\n    static fun isArray(value: any): bool {\n        return value is [any]\n    }\n}\n\n/**\n * Thrown by `JSON.parse` when the text is not valid JSON.\n *\n * @since 26.1\n * @example\n *     try {\n *         JSON.parse(\"{\\\"a\\\": }\")\n *     } catch (e: JsonError) {\n *         print(e.offset)  // 6\n *     }\n */\npub def struct JsonError(message: string, offset: int) : Exception(message) {}\n\npriv def struct JsonScan(b: [uint8]) {\n    int at = 0\n    string problem = \"\"\n}\n\npriv fun jsonProblem(text: string): JsonError? {\n    var s = new JsonScan(bytes(text))\n    jsonSpace(s)\n    if (jsonValue(s, 0)) {\n        jsonSpace(s)\n        if (s.at < len(s.b)) {\n            s.problem = \"trailing characters\"\n        }\n    }\n    if (s.problem == \"\") {\n        return null\n    }\n    return new JsonError(\"invalid JSON: ${s.problem} at offset ${s.at}\", s.at)\n}\n\npriv fun jsonSpace(s: JsonScan): void {\n    var n = len(s.b)\n    while (s.at < n) {\n        var c = s.b[s.at]\n        if (c != 32 && c != 10 && c != 13 && c != 9) {\n            return\n        }\n        s.at += 1\n    }\n}\n\npriv fun jsonFail(s: JsonScan, problem: string): bool {\n    s.problem = problem\n    return false\n}\n\npriv fun jsonWord(s: JsonScan, word: string): bool {\n    var w = bytes(word)\n    if (s.at + len(w) > len(s.b)) {\n        return jsonFail(s, \"unexpected end\")\n    }\n    for i in 0..len(w) {\n        if (s.b[s.at + i] != w[i]) {\n            return jsonFail(s, \"unexpected character\")\n        }\n    }\n    s.at += len(w)\n    return true\n}\n\npriv fun jsonDigit(c: uint8): bool {\n    return c >= 48 && c <= 57\n}\n\npriv fun jsonDigits(s: JsonScan): bool {\n    var start = s.at\n    while (s.at < len(s.b) && jsonDigit(s.b[s.at])) {\n        s.at += 1\n    }\n    if (s.at == start) {\n        return jsonFail(s, \"invalid number\")\n    }\n    return true\n}\n\npriv fun jsonNumber(s: JsonScan): bool {\n    var n = len(s.b)\n    if (s.b[s.at] == 45) {\n        s.at += 1\n    }\n    if (s.at < n && s.b[s.at] == 48) {\n        s.at += 1\n        if (s.at < n && jsonDigit(s.b[s.at])) {\n            return jsonFail(s, \"invalid number\")\n        }\n    } else if (!jsonDigits(s)) {\n        return false\n    }\n    if (s.at < n && s.b[s.at] == 46) {\n        s.at += 1\n        if (!jsonDigits(s)) {\n            return false\n        }\n    }\n    if (s.at < n && (s.b[s.at] == 101 || s.b[s.at] == 69)) {\n        s.at += 1\n        if (s.at < n && (s.b[s.at] == 43 || s.b[s.at] == 45)) {\n            s.at += 1\n        }\n        if (!jsonDigits(s)) {\n            return false\n        }\n    }\n    return true\n}\n\npriv fun jsonHex(s: JsonScan): int {\n    if (s.at + 4 > len(s.b)) {\n        jsonFail(s, \"unexpected end\")\n        return -1\n    }\n    var v = 0\n    for i in 0..4 {\n        var c = toInt(s.b[s.at + i])\n        var d = -1\n        if (c >= 48 && c <= 57) {\n            d = c - 48\n        } else if (c >= 97 && c <= 102) {\n            d = c - 87\n        } else if (c >= 65 && c <= 70) {\n            d = c - 55\n        }\n        if (d < 0) {\n            jsonFail(s, \"invalid escape\")\n            return -1\n        }\n        v = v * 16 + d\n    }\n    s.at += 4\n    return v\n}\n\npriv fun jsonString(s: JsonScan): bool {\n    var n = len(s.b)\n    s.at += 1\n    while (s.at < n) {\n        var c = s.b[s.at]\n        if (c == 34) {\n            s.at += 1\n            return true\n        }\n        if (c < 32) {\n            return jsonFail(s, \"control character in string\")\n        }\n        if (c != 92) {\n            s.at += 1\n            continue\n        }\n        s.at += 1\n        if (s.at >= n) {\n            break\n        }\n        var e = s.b[s.at]\n        if (e == 117) {\n            s.at += 1\n            if (jsonHex(s) < 0) {\n                return false\n            }\n        } else if (e == 34 || e == 92 || e == 47 || e == 98 || e == 102 || e == 110 || e == 114 || e == 116) {\n            s.at += 1\n        } else {\n            return jsonFail(s, \"invalid escape\")\n        }\n    }\n    return jsonFail(s, \"unterminated string\")\n}\n\npriv fun jsonValue(s: JsonScan, depth: int): bool {\n    if (depth > 10000) {\n        return jsonFail(s, \"nested too deeply\")\n    }\n    if (s.at >= len(s.b)) {\n        return jsonFail(s, \"unexpected end\")\n    }\n    var c = s.b[s.at]\n    if (c == 123 || c == 91) {\n        var close: uint8 = 93\n        if (c == 123) {\n            close = 125\n        }\n        s.at += 1\n        jsonSpace(s)\n        if (s.at < len(s.b) && s.b[s.at] == close) {\n            s.at += 1\n            return true\n        }\n        while (true) {\n            if (c == 123) {\n                if (s.at >= len(s.b) || s.b[s.at] != 34) {\n                    return jsonFail(s, \"expected a string key\")\n                }\n                if (!jsonString(s)) {\n                    return false\n                }\n                jsonSpace(s)\n                if (s.at >= len(s.b) || s.b[s.at] != 58) {\n                    return jsonFail(s, \"expected `:`\")\n                }\n                s.at += 1\n                jsonSpace(s)\n            }\n            if (!jsonValue(s, depth + 1)) {\n                return false\n            }\n            jsonSpace(s)\n            if (s.at >= len(s.b)) {\n                return jsonFail(s, \"unexpected end\")\n            }\n            if (s.b[s.at] == close) {\n                s.at += 1\n                return true\n            }\n            if (s.b[s.at] != 44) {\n                return jsonFail(s, \"expected `,`\")\n            }\n            s.at += 1\n            jsonSpace(s)\n        }\n    }\n    if (c == 34) {\n        return jsonString(s)\n    }\n    if (c == 116) {\n        return jsonWord(s, \"true\")\n    }\n    if (c == 102) {\n        return jsonWord(s, \"false\")\n    }\n    if (c == 110) {\n        return jsonWord(s, \"null\")\n    }\n    if (c == 45 || jsonDigit(c)) {\n        return jsonNumber(s)\n    }\n    return jsonFail(s, \"unexpected character\")\n}\n"]));
@@ -13070,6 +13071,9 @@ function f547(l0) {
   if ($R.StrEq(l0, "__cwd")) {
     return "reading the working directory";
   }
+  if ($R.StrEq(l0, "__netOp")) {
+    return "serving network connections";
+  }
   if ($R.StrEq(l0, "__localTime")) {
     return "reading the local time zone";
   }
@@ -13421,7 +13425,7 @@ function f561(l0, l1) {
   return "FAtan2";
 }
 function f562(l0, l1, l2, l3, l4, l5, l6) {
-  let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51, l52, l53, l54, l55, l56, l57, l58, l59, l60, l61, l62, l63, l64, l65, l66, l67, l68, l69, l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80, l81, l82, l83, l84, l85, l86, l87, l88, l89, l90, l91, l92, l93, l94, l95, l96, l97, l98, l99, l100, l101, l102, l103, l104, l105, l106, l107, l108, l109, l110, l111, l112, l113, l114, l115, l116, l117, l118, l119, l120, l121, l122, l123, l124, l125, l126, l127, l128, l129, l130, l131, l132, l133, l134, l135, l136, l137, l138, l139, l140, l141, l142, l143, l144, l145, l146, l147, l148, l149, l150, l151, l152, l153, l154, l155, l156, l157, l158, l159, l160, l161, l162, l163, l164, l165, l166, l167, l168, l169, l170, l171, l172, l173, l174, l175, l176, l177, l178, l179, l180, l181, l182, l183, l184, l185, l186, l187, l188, l189, l190, l191, l192, l193, l194, l195, l196, l197, l198, l199, l200;
+  let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51, l52, l53, l54, l55, l56, l57, l58, l59, l60, l61, l62, l63, l64, l65, l66, l67, l68, l69, l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80, l81, l82, l83, l84, l85, l86, l87, l88, l89, l90, l91, l92, l93, l94, l95, l96, l97, l98, l99, l100, l101, l102, l103, l104, l105, l106, l107, l108, l109, l110, l111, l112, l113, l114, l115, l116, l117, l118, l119, l120, l121, l122, l123, l124, l125, l126, l127, l128, l129, l130, l131, l132, l133, l134, l135, l136, l137, l138, l139, l140, l141, l142, l143, l144, l145, l146, l147, l148, l149, l150, l151, l152, l153, l154, l155, l156, l157, l158, l159, l160, l161, l162, l163, l164, l165, l166, l167, l168, l169, l170, l171, l172, l173, l174, l175, l176, l177, l178, l179, l180, l181, l182, l183, l184, l185, l186, l187, l188, l189, l190, l191, l192, l193, l194, l195, l196, l197, l198, l199, l200, l201, l202, l203;
   if ((!f545(l1))) {
     return null;
   }
@@ -14258,11 +14262,20 @@ function f562(l0, l1, l2, l3, l4, l5, l6) {
     (l180 = f550(l0, $idx(l10, 2, 1847), 6));
     return f582("FsOp", [l176, l179, l180], 5);
   }
+  if ($R.StrEq(l1, "__netOp")) {
+    if ((!f551(l0, l1, l14, 3, 3, l5))) {
+      return f589();
+    }
+    (l181 = f550(l0, $idx(l10, 0, 1848), 6));
+    (l182 = f550(l0, $idx(l10, 1, 1849), 3));
+    (l183 = f550(l0, $idx(l10, 2, 1850), 6));
+    return f582("NetOp", [l181, l182, l183], 10);
+  }
   if ($R.StrEq(l1, "__listDir")) {
     if ((!f551(l0, l1, l14, 1, 1, l5))) {
       return f589();
     }
-    return f582("ListDir", [f550(l0, $idx(l10, 0, 1848), 6)], 10);
+    return f582("ListDir", [f550(l0, $idx(l10, 0, 1851), 6)], 10);
   }
   if ($R.StrEq(l1, "__cwd")) {
     if ((!f551(l0, l1, l14, 0, 0, l5))) {
@@ -14274,45 +14287,45 @@ function f562(l0, l1, l2, l3, l4, l5, l6) {
     if ((!f551(l0, l1, l14, 2, 2, l5))) {
       return f589();
     }
-    (l181 = f550(l0, $idx(l10, 0, 1849), 6));
-    (l182 = f550(l0, $idx(l10, 1, 1850), 3));
-    return f582("Fail", [l181, l182], 1);
+    (l184 = f550(l0, $idx(l10, 0, 1852), 6));
+    (l185 = f550(l0, $idx(l10, 1, 1853), 3));
+    return f582("Fail", [l184, l185], 1);
   }
   if ($R.StrEq(l1, "__cfun")) {
     f471(l0, l5, "`__cfun` gives the address of a function for C code, so it needs an `unsafe` block");
     if ((!f551(l0, l1, l14, 1, 1, l5))) {
       return f589();
     }
-    (l183 = $idx(l10, 0, 1851)[2]);
-    if ((l183 !== null)) {
-      (l184 = l183[1]);
-      if ($R.IsType(l184, 117, 125)) {
-        (l185 = f462(l0, f438(l0), l184[1]));
-        if ((l185 !== null)) {
-          (l186 = l185[1]);
-          if ($R.IsType(l186, 187, 188)) {
-            (l187 = $idx(l0[17], l186[1], 1852)[5]);
-            (l188 = false);
-            (l189 = $idx(l0[17], l186[1], 1853)[12]);
-            (l190 = 0);
+    (l186 = $idx(l10, 0, 1854)[2]);
+    if ((l186 !== null)) {
+      (l187 = l186[1]);
+      if ($R.IsType(l187, 117, 125)) {
+        (l188 = f462(l0, f438(l0), l187[1]));
+        if ((l188 !== null)) {
+          (l189 = l188[1]);
+          if ($R.IsType(l189, 187, 188)) {
+            (l190 = $idx(l0[17], l189[1], 1855)[5]);
+            (l191 = false);
+            (l192 = $idx(l0[17], l189[1], 1856)[12]);
+            (l193 = 0);
             L396: for (;;) {
-              if (!((l190 < l189.length))) break;
+              if (!((l193 < l192.length))) break;
               B396: {
-                (l191 = $idx(l189, l190, 1854));
-                if ($R.StrEq(l191[1], "Extern")) {
-                  (l188 = true);
+                (l194 = $idx(l192, l193, 1857));
+                if ($R.StrEq(l194[1], "Extern")) {
+                  (l191 = true);
                 }
               }
-              (l190 = (l190 + 1));
+              (l193 = (l193 + 1));
             }
-            if ((l188 && (l187 !== null))) {
-              return f582("CFun", [f581(l186[1])], 3);
+            if ((l191 && (l190 !== null))) {
+              return f582("CFun", [f581(l189[1])], 3);
             }
           }
         }
       }
     }
-    f467(l0, $idx(l10, 0, 1855)[3], "`__cfun` needs the name of a function marked @Extern: a C function, or a Burn function that C can call");
+    f467(l0, $idx(l10, 0, 1858)[3], "`__cfun` needs the name of a function marked @Extern: a C function, or a Burn function that C can call");
     return f589();
   }
   if ($R.StrEq(l1, "__str")) {
@@ -14320,19 +14333,19 @@ function f562(l0, l1, l2, l3, l4, l5, l6) {
     if ((!f551(l0, l1, l14, 1, 1, l5))) {
       return f589();
     }
-    return f582("Retain", [f550(l0, $idx(l10, 0, 1856), 3)], 6);
+    return f582("Retain", [f550(l0, $idx(l10, 0, 1859), 3)], 6);
   }
   if ($R.StrEq(l1, "__addr")) {
     f471(l0, l5, "`__addr` gives the address of a value in memory, so it needs an `unsafe` block");
     if ((!f551(l0, l1, l14, 1, 1, l5))) {
       return f589();
     }
-    (l192 = f549(l0, $idx(l10, 0, 1857), null));
-    if (((f616(l0[2], l192[2]) || (l192[2] === 1)) || (l192[2] === 2))) {
-      f467(l0, $idx(l10, 0, 1858)[3], $R.StrConcat("`__addr` needs a value that lives in memory, like a string, an array or a struct, not ", f432(l0, l192[2])));
+    (l195 = f549(l0, $idx(l10, 0, 1860), null));
+    if (((f616(l0[2], l195[2]) || (l195[2] === 1)) || (l195[2] === 2))) {
+      f467(l0, $idx(l10, 0, 1861)[3], $R.StrConcat("`__addr` needs a value that lives in memory, like a string, an array or a struct, not ", f432(l0, l195[2])));
       return f589();
     }
-    return f580($rec(308, [[], l192]), 3);
+    return f580($rec(308, [[], l195]), 3);
   }
   if ((($R.StrEq(l1, "__mem") || $R.StrEq(l1, "__memLoadFloat")) || $R.StrEq(l1, "__memStoreFloat"))) {
     f471(l0, l5, $R.StrConcat($R.StrConcat("`", l1), "` reads and writes raw memory, so it needs an `unsafe` block"));
@@ -14341,40 +14354,40 @@ function f562(l0, l1, l2, l3, l4, l5, l6) {
     if ((!f551(l0, l1, l14, 4, 4, l5))) {
       return f589();
     }
-    (l193 = []);
-    (l194 = l10);
-    (l195 = 0);
+    (l196 = []);
+    (l197 = l10);
+    (l198 = 0);
     L397: for (;;) {
-      if (!((l195 < l194.length))) break;
+      if (!((l198 < l197.length))) break;
       B397: {
-        (l196 = $idx(l194, l195, 1859));
-        $R.ArrPush(l193, f550(l0, l196, 3));
+        (l199 = $idx(l197, l198, 1862));
+        $R.ArrPush(l196, f550(l0, l199, 3));
       }
-      (l195 = (l195 + 1));
+      (l198 = (l198 + 1));
     }
-    return f582("Mem", l193, 3);
+    return f582("Mem", l196, 3);
   }
   if ($R.StrEq(l1, "__memLoadFloat")) {
     if ((!f551(l0, l1, l14, 1, 1, l5))) {
       return f589();
     }
-    return f582("Mem", [f581(11), f550(l0, $idx(l10, 0, 1860), 3), f581(0), f581(0)], 4);
+    return f582("Mem", [f581(11), f550(l0, $idx(l10, 0, 1863), 3), f581(0), f581(0)], 4);
   }
   if ($R.StrEq(l1, "__memStoreFloat")) {
     if ((!f551(l0, l1, l14, 2, 2, l5))) {
       return f589();
     }
-    return f582("Mem", [f581(12), f550(l0, $idx(l10, 0, 1861), 3), f550(l0, $idx(l10, 1, 1862), 4), f581(0)], 1);
+    return f582("Mem", [f581(12), f550(l0, $idx(l10, 0, 1864), 3), f550(l0, $idx(l10, 1, 1865), 4), f581(0)], 1);
   }
   if ($R.StrEq(l1, "__httpRequest")) {
     if ((!f551(l0, l1, l14, 4, 4, l5))) {
       return f589();
     }
-    (l197 = f550(l0, $idx(l10, 0, 1863), 6));
-    (l198 = f550(l0, $idx(l10, 1, 1864), 6));
-    (l199 = f550(l0, $idx(l10, 2, 1865), 6));
-    (l200 = f550(l0, $idx(l10, 3, 1866), 10));
-    return f582("HttpRequest", [l197, l198, l199, l200], 10);
+    (l200 = f550(l0, $idx(l10, 0, 1866), 6));
+    (l201 = f550(l0, $idx(l10, 1, 1867), 6));
+    (l202 = f550(l0, $idx(l10, 2, 1868), 6));
+    (l203 = f550(l0, $idx(l10, 3, 1869), 10));
+    return f582("HttpRequest", [l200, l201, l202, l203], 10);
   }
   return null;
 }
@@ -14395,7 +14408,7 @@ function f563(l0, l1) {
     return null;
   }
   if ((($R.IsType(l2, 277, 297) && $R.StrEq(l2[1], "Alive")) && (l2[2].length > 0))) {
-    return f563(l0, $idx(l2[2], 0, 1868));
+    return f563(l0, $idx(l2[2], 0, 1871));
   }
   return null;
 }
@@ -14418,7 +14431,7 @@ function f565(l0, l1, l2, l3) {
 }
 function f566(l0) {
   if ((l0[55].length > 0)) {
-    $R.ArrPop(l0[55], 1872);
+    $R.ArrPop(l0[55], 1875);
   }
 }
 function f567(l0, l1, l2) {
@@ -14482,7 +14495,7 @@ function f568(l0, l1, l2, l3) {
   L400: for (;;) {
     if (!((l6 < l5.length))) break;
     B400: {
-      (l7 = $idx(l5, l6, 1874));
+      (l7 = $idx(l5, l6, 1877));
       $R.ArrPush(l4, l7);
     }
     (l6 = (l6 + 1));
@@ -14492,20 +14505,20 @@ function f568(l0, l1, l2, l3) {
   L401: for (;;) {
     if (!((l9 < l8.length))) break;
     B401: {
-      (l10 = $idx(l8, l9, 1875));
+      (l10 = $idx(l8, l9, 1878));
       if ((!f564(l0, l10[2]))) {
         break B401;
       }
       (l11 = l10[1]);
       if ((($R.IsType(l11, 277, 297) && $R.StrEq(l11[1], "Alive")) && (l11[2].length > 0))) {
-        (l11 = $idx(l11[2], 0, 1876)[1]);
+        (l11 = $idx(l11[2], 0, 1879)[1]);
       }
       (l12 = (-1));
       if ($R.IsType(l11, 277, 285)) {
         (l12 = l11[1]);
       } else {
         if ($R.IsType(l11, 277, 286)) {
-          (l12 = $ov(2147483648 + l11[1], 1877));
+          (l12 = $ov(2147483648 + l11[1], 1880));
         }
       }
       if ((l12 >= 0)) {
@@ -14526,9 +14539,9 @@ function f569(l0, l1, l2, l3) {
   L402: for (;;) {
     if (!((l4 < l5))) break;
     B402: {
-      (l7 = $idx(l0[53], l4, 1881));
+      (l7 = $idx(l0[53], l4, 1884));
       if (($R.IsType(l7, 213, 216) && (l7[3] < 0))) {
-        $sidx(l0[53], l4, $rec(216, [l7[1], l7[2], l2]), 1882);
+        $sidx(l0[53], l4, $rec(216, [l7[1], l7[2], l2]), 1885);
       }
     }
     (l4 = (l4 + 1));
@@ -14545,12 +14558,12 @@ function f570(l0, l1, l2) {
   L403: for (;;) {
     if (!((l5 < l4.length))) break;
     B403: {
-      (l6 = $idx(l4, l5, 1884));
+      (l6 = $idx(l4, l5, 1887));
       if (((l6 < 1073741824) || (l6 >= 2147483648))) {
         break B403;
       }
-      (l7 = $ov(l6 - 1073741824, 1885));
-      (l8 = $idx(l0[53], l7, 1886));
+      (l7 = $ov(l6 - 1073741824, 1888));
+      (l8 = $idx(l0[53], l7, 1889));
       if (($R.IsType(l8, 213, 216) && ((l7 >= l1) || ((l2 >= 0) && (l8[3] === l2))))) {
         $R.MapRemove(l3, l6);
       }
@@ -14565,7 +14578,7 @@ function f571(l0) {
     return l1[1];
   }
   if ($R.IsType(l1, 277, 286)) {
-    return $ov(2147483648 + l1[1], 1888);
+    return $ov(2147483648 + l1[1], 1891);
   }
   return (-1);
 }
@@ -14573,7 +14586,7 @@ function f572(l0) {
   if (((l0[38].length === 0) || f437(l0)[10])) {
     return false;
   }
-  return $idx(l0[17], f437(l0)[1], 1890)[4];
+  return $idx(l0[17], f437(l0)[1], 1893)[4];
 }
 function f573(l0, l1, l2, l3, l4) {
   if ((((!l3) && f572(l0)) && f564(l0, l2))) {
@@ -14592,7 +14605,7 @@ function f575(l0, l1) {
   L404: for (;;) {
     if (!((l3 < l2.length))) break;
     B404: {
-      (l4 = $idx(l2, l3, 1894));
+      (l4 = $idx(l2, l3, 1897));
       if ($R.StrEq(l4[1], l1)) {
         return l4[2];
       }
@@ -14603,7 +14616,7 @@ function f575(l0, l1) {
 }
 function f576(l0) {
   if ((l0 >= 1099511627776)) {
-    return $ov(l0 - 1099511627776, 1896);
+    return $ov(l0 - 1099511627776, 1899);
   }
   return l0;
 }
@@ -14630,7 +14643,7 @@ function f579(l0, l1) {
   L405: for (;;) {
     if (!((l3 < l2.length))) break;
     B405: {
-      (l4 = $idx(l2, l3, 1900));
+      (l4 = $idx(l2, l3, 1903));
       if ($R.StrEq(l4[1], l1)) {
         return l4;
       }
@@ -14693,7 +14706,7 @@ function f594(l0, l1) {
       if ((l3 > 0)) {
         (l2 = $R.StrConcat(l2, l1));
       }
-      (l2 = $R.StrConcat(l2, $idx(l0, l3, 1916)));
+      (l2 = $R.StrConcat(l2, $idx(l0, l3, 1919)));
     }
     (l3 = (l3 + 1));
   }
@@ -14710,7 +14723,7 @@ function f595(l0) {
       if ((l2 > 0)) {
         (l1 = $R.StrConcat(l1, ","));
       }
-      (l1 = $R.StrConcat(l1, $R.ToStr($idx(l0, l2, 1918), 3)));
+      (l1 = $R.StrConcat(l1, $R.ToStr($idx(l0, l2, 1921), 3)));
     }
     (l2 = (l2 + 1));
   }
@@ -14731,7 +14744,7 @@ function f598(l0, l1) {
   L408: for (;;) {
     if (!((l2 < l3))) break;
     B408: {
-      if ($R.StrEq($idx(l0[2], l2, 1922)[1], l1)) {
+      if ($R.StrEq($idx(l0[2], l2, 1925)[1], l1)) {
         return l2;
       }
     }
@@ -14746,7 +14759,7 @@ function f599(l0) {
   L409: for (;;) {
     if (!((l2 < l1.length))) break;
     B409: {
-      (l3 = $idx(l1, l2, 1924));
+      (l3 = $idx(l1, l2, 1927));
       f600(l0, l3);
     }
     (l2 = (l2 + 1));
@@ -14778,7 +14791,7 @@ function f600(l0, l1) {
   return l4;
 }
 function f601(l0, l1) {
-  return $idx(l0[1], l1, 1927);
+  return $idx(l0[1], l1, 1930);
 }
 function f602(l0) {
   return l0[1].length;
@@ -14827,8 +14840,8 @@ function f610(l0, l1) {
 function f611(l0, l1) {
   let l2;
   (l2 = f601(l0, l1));
-  if (($R.IsType(l2, 326, 342) && ($idx(l0[4], l2[1], 1938)[6].length > 0))) {
-    return $idx(l0[4], l2[1], 1939);
+  if (($R.IsType(l2, 326, 342) && ($idx(l0[4], l2[1], 1941)[6].length > 0))) {
+    return $idx(l0[4], l2[1], 1942);
   }
   return null;
 }
@@ -14836,7 +14849,7 @@ function f612(l0, l1) {
   let l2;
   (l2 = f601(l0, l1));
   if ($R.IsType(l2, 326, 341)) {
-    return $idx(l0[3], l2[1], 1941);
+    return $idx(l0[3], l2[1], 1944);
   }
   return null;
 }
@@ -14868,7 +14881,7 @@ function f617(l0, l1, l2) {
   (l3 = f601(l0, l1));
   (l4 = f601(l0, l2));
   if (($R.IsType(l3, 326, 341) && $R.IsType(l4, 326, 342))) {
-    return $R.ArrContains($idx(l0[3], l3[1], 1947)[11], l4[1], 3);
+    return $R.ArrContains($idx(l0[3], l3[1], 1950)[11], l4[1], 3);
   }
   if (($R.IsType(l3, 326, 341) && $R.IsType(l4, 326, 341))) {
     return f618(l0, l3[1], l4[1]);
@@ -14877,7 +14890,7 @@ function f617(l0, l1, l2) {
 }
 function f618(l0, l1, l2) {
   let l3, l4, l5;
-  (l3 = $idx(l0[3], l1, 1949)[6]);
+  (l3 = $idx(l0[3], l1, 1952)[6]);
   (l4 = 0);
   L411: for (;;) {
     if (!((l3 !== null))) break;
@@ -14886,11 +14899,11 @@ function f618(l0, l1, l2) {
       if ((l5 === l2)) {
         return true;
       }
-      (l4 = $ov(l4 + 1, 1950));
+      (l4 = $ov(l4 + 1, 1953));
       if ((l4 > l0[3].length)) {
         return false;
       }
-      (l3 = $idx(l0[3], l5, 1951)[6]);
+      (l3 = $idx(l0[3], l5, 1954)[6]);
     }
   }
   return false;
@@ -14898,7 +14911,7 @@ function f618(l0, l1, l2) {
 function f619(l0, l1) {
   let l2, l3, l4;
   (l2 = []);
-  (l3 = $idx(l0[3], l1, 1953)[6]);
+  (l3 = $idx(l0[3], l1, 1956)[6]);
   L412: for (;;) {
     if (!((l3 !== null))) break;
     B412: {
@@ -14907,14 +14920,14 @@ function f619(l0, l1) {
         break L412;
       }
       $R.ArrPush(l2, l4);
-      (l3 = $idx(l0[3], l4, 1954)[6]);
+      (l3 = $idx(l0[3], l4, 1957)[6]);
     }
   }
   return l2;
 }
 function f620(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14;
-  return (() => { (l2 = f601(l0, l1)); if ($R.IsType(l2, 326, 327)) {   (l14 = "<error>"); } else {   if ($R.IsType(l2, 326, 328)) {     (l14 = "void");   } else {     if ($R.IsType(l2, 326, 329)) {       (l14 = "null");     } else {       if ($R.IsType(l2, 326, 330)) {         (l14 = "int");       } else {         if ($R.IsType(l2, 326, 331)) {           (l14 = "float");         } else {           if ($R.IsType(l2, 326, 332)) {             (l14 = "bool");           } else {             if ($R.IsType(l2, 326, 333)) {               (l14 = "string");             } else {               if ($R.IsType(l2, 326, 334)) {                 (l14 = "any");               } else {                 if ($R.IsType(l2, 326, 335)) {                   (l3 = l2[1]);                   (l14 = $idx(g91, l3, 1956));                 } else {                   if ($R.IsType(l2, 326, 336)) {                     (l4 = l2[1]);                     (l14 = $R.StrConcat($R.StrConcat("[", f620(l0, l4)), "]"));                   } else {                     if ($R.IsType(l2, 326, 337)) {                       (l5 = l2[1]);                       (l6 = l2[2]);                       (l14 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("{", f620(l0, l5)), ": "), f620(l0, l6)), "}"));                     } else {                       if ($R.IsType(l2, 326, 338)) {                         (l7 = l2[1]);                         (l14 = f621(l0, l7));                       } else {                         if ($R.IsType(l2, 326, 339)) {                           (l8 = l2[1]);                           (l9 = l2[2]);                           (l14 = f622(l0, l8, l9));                         } else {                           if ($R.IsType(l2, 326, 340)) {                             (l10 = l2[1]);                             (l14 = $R.StrConcat($R.StrConcat("Future<", f620(l0, l10)), ">"));                           } else {                             if ($R.IsType(l2, 326, 341)) {                               (l11 = l2[1]);                               (l14 = f623(l0, l11));                             } else {                               if ($R.IsType(l2, 326, 342)) {                                 (l12 = l2[1]);                                 (l14 = $idx(l0[4], l12, 1957)[1]);                               } else {                                 (l13 = l2[1]);                                 (l14 = $idx(l0[5], l13, 1958)[1]);                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l14; })();
+  return (() => { (l2 = f601(l0, l1)); if ($R.IsType(l2, 326, 327)) {   (l14 = "<error>"); } else {   if ($R.IsType(l2, 326, 328)) {     (l14 = "void");   } else {     if ($R.IsType(l2, 326, 329)) {       (l14 = "null");     } else {       if ($R.IsType(l2, 326, 330)) {         (l14 = "int");       } else {         if ($R.IsType(l2, 326, 331)) {           (l14 = "float");         } else {           if ($R.IsType(l2, 326, 332)) {             (l14 = "bool");           } else {             if ($R.IsType(l2, 326, 333)) {               (l14 = "string");             } else {               if ($R.IsType(l2, 326, 334)) {                 (l14 = "any");               } else {                 if ($R.IsType(l2, 326, 335)) {                   (l3 = l2[1]);                   (l14 = $idx(g91, l3, 1959));                 } else {                   if ($R.IsType(l2, 326, 336)) {                     (l4 = l2[1]);                     (l14 = $R.StrConcat($R.StrConcat("[", f620(l0, l4)), "]"));                   } else {                     if ($R.IsType(l2, 326, 337)) {                       (l5 = l2[1]);                       (l6 = l2[2]);                       (l14 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("{", f620(l0, l5)), ": "), f620(l0, l6)), "}"));                     } else {                       if ($R.IsType(l2, 326, 338)) {                         (l7 = l2[1]);                         (l14 = f621(l0, l7));                       } else {                         if ($R.IsType(l2, 326, 339)) {                           (l8 = l2[1]);                           (l9 = l2[2]);                           (l14 = f622(l0, l8, l9));                         } else {                           if ($R.IsType(l2, 326, 340)) {                             (l10 = l2[1]);                             (l14 = $R.StrConcat($R.StrConcat("Future<", f620(l0, l10)), ">"));                           } else {                             if ($R.IsType(l2, 326, 341)) {                               (l11 = l2[1]);                               (l14 = f623(l0, l11));                             } else {                               if ($R.IsType(l2, 326, 342)) {                                 (l12 = l2[1]);                                 (l14 = $idx(l0[4], l12, 1960)[1]);                               } else {                                 (l13 = l2[1]);                                 (l14 = $idx(l0[5], l13, 1961)[1]);                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l14; })();
 }
 function f621(l0, l1) {
   if ($R.IsType(f601(l0, l1), 326, 339)) {
@@ -14933,7 +14946,7 @@ function f622(l0, l1, l2) {
       if ((l4 > 0)) {
         (l3 = $R.StrConcat(l3, ", "));
       }
-      (l3 = $R.StrConcat(l3, f620(l0, $idx(l1, l4, 1961))));
+      (l3 = $R.StrConcat(l3, f620(l0, $idx(l1, l4, 1964))));
     }
     (l4 = (l4 + 1));
   }
@@ -14944,7 +14957,7 @@ function f622(l0, l1, l2) {
 }
 function f623(l0, l1) {
   let l2, l3, l4, l5, l6;
-  (l2 = $idx(l0[3], l1, 1963));
+  (l2 = $idx(l0[3], l1, 1966));
   if ((!l2[9])) {
     return l2[1];
   }
@@ -14957,7 +14970,7 @@ function f623(l0, l1) {
       if ((l4 > 0)) {
         (l3 = $R.StrConcat(l3, ", "));
       }
-      (l3 = $R.StrConcat(l3, $R.StrConcat($R.StrConcat($idx(l2[2], l4, 1964)[1], ": "), f620(l0, $idx(l2[2], l4, 1965)[2]))));
+      (l3 = $R.StrConcat(l3, $R.StrConcat($R.StrConcat($idx(l2[2], l4, 1967)[1], ": "), f620(l0, $idx(l2[2], l4, 1968)[2]))));
     }
     (l4 = (l4 + 1));
   }
@@ -14974,9 +14987,9 @@ function f625(l0, l1, l2) {
   if (f436(l0)) {
     return 0;
   }
-  (l3 = $idx(l0[17], l1, 1967)[13]);
+  (l3 = $idx(l0[17], l1, 1970)[13]);
   if ((l3 !== null)) {
-    (l4 = $idx(l0[17], l1, 1968)[1]);
+    (l4 = $idx(l0[17], l1, 1971)[1]);
     if ($R.StrEq(l3, "")) {
       f472(l0, l2, $R.StrConcat($R.StrConcat("`", l4), "` is deprecated"));
     } else {
@@ -15013,7 +15026,7 @@ function f627(l0, l1, l2, l3) {
       f467(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l2), "` is private to struct `"), l1[1]), "`"));
     }
   }
-  (l8 = $idx(l0[18], l5, 1971));
+  (l8 = $idx(l0[18], l5, 1974));
   f454(l0, l3, l8[5]);
   (l9 = l8[2]);
   if ((l9 !== null)) {
@@ -15029,17 +15042,17 @@ function f627(l0, l1, l2, l3) {
 }
 function f628(l0, l1, l2) {
   let l3, l4, l5, l6, l7, l8, l9, l10;
-  (l3 = $R.MapFind($idx(l0[2][3], l1, 1973)[12], l2, 3));
+  (l3 = $R.MapFind($idx(l0[2][3], l1, 1976)[12], l2, 3));
   if ((l3 !== null)) {
     (l4 = f52(l0, l3.v));
-    (l5 = $idx(l0[17], l3.v, 1974));
+    (l5 = $idx(l0[17], l3.v, 1977));
     (l6 = []);
     (l7 = 1);
     (l8 = l5[2].length);
     L415: for (;;) {
       if (!((l7 < l8))) break;
       B415: {
-        $R.ArrPush(l6, $idx(l5[2], l7, 1975)[2]);
+        $R.ArrPush(l6, $idx(l5[2], l7, 1978)[2]);
       }
       (l7 = (l7 + 1));
     }
@@ -15053,7 +15066,7 @@ function f628(l0, l1, l2) {
 }
 function f629(l0, l1, l2, l3, l4, l5, l6) {
   let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17;
-  (l7 = $idx(l0[2][3], l1, 1977));
+  (l7 = $idx(l0[2][3], l1, 1980));
   (l8 = f439(l0, l3[2]));
   (l9 = f628(l0, l1, l3[1]));
   if ((l9 === null)) {
@@ -15062,7 +15075,7 @@ function f629(l0, l1, l2, l3, l4, l5, l6) {
   (l10 = $R.MapFind(l7[12], l3[1], 3));
   if ((l10 !== null)) {
     f625(l0, l10.v, l8);
-    (l11 = $idx(l0[17], l10.v, 1978));
+    (l11 = $idx(l0[17], l10.v, 1981));
     if ((l11[10] && (!$R.Eq(l11[7], f626(l0), 505)))) {
       f467(l0, l8, $R.StrConcat($R.StrConcat("method `", l3[1]), "` is private"));
     }
@@ -15078,7 +15091,7 @@ function f629(l0, l1, l2, l3, l4, l5, l6) {
   L416: for (;;) {
     if (!((l14 < l13.length))) break;
     B416: {
-      (l15 = $idx(l13, l14, 1979));
+      (l15 = $idx(l13, l14, 1982));
       $R.ArrPush(l12, l15);
     }
     (l14 = (l14 + 1));
@@ -15094,7 +15107,7 @@ function f630(l0, l1, l2, l3, l4, l5) {
   if ((l6 !== null)) {
     return f629(l0, l1, l6.v, l2, l3, l4, l5);
   }
-  (l7 = $R.MapFind($idx(l0[2][3], l1, 1985)[12], l2[1], 3));
+  (l7 = $R.MapFind($idx(l0[2][3], l1, 1988)[12], l2[1], 3));
   if ((l7 === null)) {
     return null;
   }
@@ -15111,9 +15124,9 @@ function f631(l0) {
   L417: for (;;) {
     if (!((l3 < l2.length))) break;
     B417: {
-      (l4 = $idx(l2, l3, 1987));
+      (l4 = $idx(l2, l3, 1990));
       if (((l4 >= 1073741824) && (l4 < 2147483648))) {
-        $R.ArrPush(l1, $ov(l4 - 1073741824, 1988));
+        $R.ArrPush(l1, $ov(l4 - 1073741824, 1991));
       }
     }
     (l3 = (l3 + 1));
@@ -15129,8 +15142,8 @@ function f632(l0, l1, l2) {
   L418: for (;;) {
     if (!((l5 < l4.length))) break;
     B418: {
-      (l6 = $idx(l4, l5, 1990));
-      (l7 = $idx(l0[53], l6, 1991));
+      (l6 = $idx(l4, l5, 1993));
+      (l7 = $idx(l0[53], l6, 1994));
       if ((($R.IsType(l7, 213, 214) && (l7[1] === l1)) && $R.StrEq(l7[2], l2))) {
         (l3 = $R.Box(l7[3], 3));
       }
@@ -15149,8 +15162,8 @@ function f633(l0, l1) {
   L419: for (;;) {
     if (!((l3 < l2.length))) break;
     B419: {
-      (l4 = $idx(l2, l3, 1993));
-      (l5 = $idx(l0[53], l4, 1994));
+      (l4 = $idx(l2, l3, 1996));
+      (l5 = $idx(l0[53], l4, 1997));
       if (($R.IsType(l5, 213, 215) && (l5[1] === l1))) {
         return l5[2];
       }
@@ -15182,8 +15195,8 @@ function f635(l0, l1) {
   L420: for (;;) {
     if (!((l4 < l3.length))) break;
     B420: {
-      (l5 = $idx(l3, l4, 1997));
-      if ((((l5 >= 1073741824) && (l5 < 2147483648)) && (f634($idx(l0[53], $ov(l5 - 1073741824, 1998), 1999)) === l1))) {
+      (l5 = $idx(l3, l4, 2000));
+      if ((((l5 >= 1073741824) && (l5 < 2147483648)) && (f634($idx(l0[53], $ov(l5 - 1073741824, 2001), 2002)) === l1))) {
         $R.MapRemove(l2, l5);
       }
     }
@@ -15194,7 +15207,7 @@ function f636(l0, l1, l2) {
   let l3;
   (l3 = l0[53].length);
   $R.ArrPush(l0[53], l1);
-  $R.MapSet(f437(l0)[5], $ov(1073741824 + l3, 1878), l2);
+  $R.MapSet(f437(l0)[5], $ov(1073741824 + l3, 1881), l2);
 }
 function f637(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10;
@@ -15212,8 +15225,8 @@ function f637(l0, l1, l2, l3) {
   L421: for (;;) {
     if (!((l7 < l6.length))) break;
     B421: {
-      (l8 = $idx(l6, l7, 2001));
-      (l9 = $idx(l0[53], l8, 2002));
+      (l8 = $idx(l6, l7, 2004));
+      (l9 = $idx(l0[53], l8, 2005));
       if (($R.IsType(l9, 213, 216) && (l9[1] === l1))) {
         (l10 = f430(l0, l9[2]));
         f468(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l2), "` was given to the async call on line "), $R.ToStr(l10, 3)), ", which may still be changing it"), $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`await` the call before using `", l2), "` again, or pass a copy: `copy("), l2), ")`"));
@@ -15243,16 +15256,16 @@ function f639(l0) {
   L422: for (;;) {
     if (!((l2 < l3))) break;
     B422: {
-      (l5 = $ov(l2 + 1, 2005));
+      (l5 = $ov(l2 + 1, 2008));
       (l6 = l1.length);
       L423: for (;;) {
         if (!((l5 < l6))) break;
         B423: {
-          (l8 = $idx(l1, l2, 2006));
-          (l9 = $idx(l1, l5, 2007));
+          (l8 = $idx(l1, l2, 2009));
+          (l9 = $idx(l1, l5, 2010));
           if ((($R.StrCmp(l9[1], l8[1]) < 0) || ($R.StrEq(l9[1], l8[1]) && (l9[2] < l8[2])))) {
-            $sidx(l1, l2, l9, 2008);
-            $sidx(l1, l5, l8, 2009);
+            $sidx(l1, l2, l9, 2011);
+            $sidx(l1, l5, l8, 2012);
           }
         }
         (l5 = (l5 + 1));
@@ -15270,18 +15283,18 @@ function f640(l0) {
   L424: for (;;) {
     if (!((l2 < l3))) break;
     B424: {
-      (l5 = $ov(l2 + 1, 2011));
+      (l5 = $ov(l2 + 1, 2014));
       (l6 = l1.length);
       L425: for (;;) {
         if (!((l5 < l6))) break;
         B425: {
-          (l8 = $idx(l1, l2, 2012));
-          (l9 = $idx(l1, l5, 2013));
+          (l8 = $idx(l1, l2, 2015));
+          (l9 = $idx(l1, l5, 2016));
           (l10 = f619(l0[2], l8).length);
           (l11 = f619(l0[2], l9).length);
           if (((l11 < l10) || ((l11 === l10) && (l9 < l8)))) {
-            $sidx(l1, l2, l9, 2014);
-            $sidx(l1, l5, l8, 2015);
+            $sidx(l1, l2, l9, 2017);
+            $sidx(l1, l5, l8, 2018);
           }
         }
         (l5 = (l5 + 1));
@@ -15305,7 +15318,7 @@ function f642(l0, l1) {
   L426: for (;;) {
     if (!((l4 < l3.length))) break;
     B426: {
-      (l5 = $idx(l3, l4, 2018));
+      (l5 = $idx(l3, l4, 2021));
       if ((l5[1] === l1)) {
         $R.ArrPush(l2, l5[2]);
       }
@@ -15421,7 +15434,7 @@ function f645(l0, l1) {
   if ($R.MapHas(l0[30], l1)) {
     return true;
   }
-  (l2 = $R.MapFind(l0[60], $idx(l0[2][3], l1, 2020)[17], 223));
+  (l2 = $R.MapFind(l0[60], $idx(l0[2][3], l1, 2023)[17], 223));
   return ((l2 !== null) && $R.MapHas(l0[31], l2[1]));
 }
 function f646(l0, l1) {
@@ -15723,7 +15736,7 @@ function f651(l0, l1) {
 }
 function f652(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49;
-  (l4 = $idx(l0[2][3], l1, 2022));
+  (l4 = $idx(l0[2][3], l1, 2025));
   (l5 = $R.MapFind(l0[25], l1, 198));
   (l6 = []);
   if ((l5 === null)) {
@@ -15736,8 +15749,8 @@ function f652(l0, l1, l2, l3) {
   L453: for (;;) {
     if (!((l10 < l11))) break;
     B453: {
-      (l13 = $idx(l7[2], l10, 2023));
-      $R.MapSet(l9, l13[1], $rec(209, [$idx(l2, l10, 2024), false, l13[3], (-1), (-1), 0]));
+      (l13 = $idx(l7[2], l10, 2026));
+      $R.MapSet(l9, l13[1], $rec(209, [$idx(l2, l10, 2027), false, l13[3], (-1), (-1), 0]));
     }
     (l10 = (l10 + 1));
   }
@@ -15750,7 +15763,7 @@ function f652(l0, l1, l2, l3) {
     (l17 = $R.MapFind(l0[25], l16.v, 198));
     if ((l17 !== null)) {
       (l18 = l17);
-      (l19 = $idx(l0[2][3], l16.v, 2025)[1]);
+      (l19 = $idx(l0[2][3], l16.v, 2028)[1]);
       (l22 = (() => { (l20 = l7[3]); if ((l20 === null)) {   (l21 = []); } else {   (l21 = l20); }  return l21; })());
       if (((l7[3] !== null) && (l22.length !== l18[2].length))) {
         (l23 = l18[2].length);
@@ -15766,10 +15779,10 @@ function f652(l0, l1, l2, l3) {
       L454: for (;;) {
         if (!((l26 < l27))) break;
         B454: {
-          (l29 = $idx(l18[2], l26, 2026)[2]);
+          (l29 = $idx(l18[2], l26, 2029)[2]);
           (l30 = f589());
           if ((l26 < l22.length)) {
-            (l30 = f715(l0, $idx(l22, l26, 2027), l29));
+            (l30 = f715(l0, $idx(l22, l26, 2030), l29));
           }
           (l31 = f448(l0, l29));
           $R.ArrPush(l3, $rec(313, [f586(l31, l30, l29)]));
@@ -15782,7 +15795,7 @@ function f652(l0, l1, l2, l3) {
       L455: for (;;) {
         if (!((l32 < l33))) break;
         B455: {
-          f734(l0, $idx(l22, l32, 2028), null);
+          f734(l0, $idx(l22, l32, 2031), null);
         }
         (l32 = (l32 + 1));
       }
@@ -15791,7 +15804,7 @@ function f652(l0, l1, l2, l3) {
       L456: for (;;) {
         if (!((l36 < l35.length))) break;
         B456: {
-          (l37 = $idx(l35, l36, 2029));
+          (l37 = $idx(l35, l36, 2032));
           $R.ArrPush(l6, l37);
         }
         (l36 = (l36 + 1));
@@ -15804,20 +15817,20 @@ function f652(l0, l1, l2, l3) {
   L457: for (;;) {
     if (!((l39 < l40))) break;
     B457: {
-      if ($idx(l7[6], l39, 2030)) {
-        $R.ArrPush(l6, f585($idx(l2, l39, 2031), $idx(l7[2], l39, 2032)[2]));
-        (l38 = $ov(l38 + 1, 2033));
+      if ($idx(l7[6], l39, 2033)) {
+        $R.ArrPush(l6, f585($idx(l2, l39, 2034), $idx(l7[2], l39, 2035)[2]));
+        (l38 = $ov(l38 + 1, 2036));
       }
     }
     (l39 = (l39 + 1));
   }
-  (l42 = $ov(l7[5] + l38, 2034));
+  (l42 = $ov(l7[5] + l38, 2037));
   (l43 = l42);
   (l44 = l4[2].length);
   L458: for (;;) {
     if (!((l43 < l44))) break;
     B458: {
-      (l46 = $idx(l4[2], l43, 2035));
+      (l46 = $idx(l4[2], l43, 2038));
       (l47 = l46[3]);
       if ((l47 !== null)) {
         $R.ArrPush(l6, f715(l0, l47, l46[2]));
@@ -15841,7 +15854,7 @@ function f652(l0, l1, l2, l3) {
 function f653(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18;
   (l2 = f438(l0));
-  (l3 = $R.MapFind($idx(l0[16], l2, 2037)[3], l1[1], 191));
+  (l3 = $R.MapFind($idx(l0[16], l2, 2040)[3], l1[1], 191));
   if (((l3 === null) || (!f593(l3[3], f439(l0, l1[2]))))) {
     return [];
   }
@@ -15860,9 +15873,9 @@ function f653(l0, l1) {
   L459: for (;;) {
     if (!((l9 < l8.length))) break;
     B459: {
-      (l10 = $idx(l8, l9, 2038));
-      (l11 = $R.MapFind($idx(l0[2][3], l5, 2039)[8], l10[1][1], 3));
-      if (((l11 === null) || (!f593($idx(l0[18], l11.v, 2040)[5], f439(l0, l10[1][2]))))) {
+      (l10 = $idx(l8, l9, 2041));
+      (l11 = $R.MapFind($idx(l0[2][3], l5, 2042)[8], l10[1][1], 3));
+      if (((l11 === null) || (!f593($idx(l0[18], l11.v, 2043)[5], f439(l0, l10[1][2]))))) {
         break B459;
       }
       (l12 = null);
@@ -15886,7 +15899,7 @@ function f653(l0, l1) {
         }
       }
       (l17 = f716(l0, l14, l15, f439(l0, l10[3][2])));
-      ($idx(l0[18], l11.v, 2041)[2] = $R.Box(l15, 3));
+      ($idx(l0[18], l11.v, 2044)[2] = $R.Box(l15, 3));
       (l18 = "var");
       if (l10[4]) {
         (l18 = "const");
@@ -15905,7 +15918,7 @@ function f654(l0, l1) {
   L460: for (;;) {
     if (!((l3 < l2.length))) break;
     B460: {
-      (l4 = $idx(l2, l3, 2043));
+      (l4 = $idx(l2, l3, 2046));
       f734(l0, l4, null);
     }
     (l3 = (l3 + 1));
@@ -15937,7 +15950,7 @@ function f655(l0, l1, l2, l3, l4, l5) {
     f467(l0, l7, $R.StrConcat($R.StrConcat("`", f432(l0, l10)), "` is not a struct"));
     return f654(l0, l3);
   }
-  (l12 = $idx(l0[2][3], l11[1], 2045));
+  (l12 = $idx(l0[2][3], l11[1], 2048));
   if ((!l12[3])) {
     return f679(l0, l10, l3, l4, l7);
   }
@@ -15969,7 +15982,7 @@ function f656(l0, l1) {
 }
 function f657(l0, l1, l2) {
   let l3;
-  (l3 = $idx(l0[2][3], l1, 2048));
+  (l3 = $idx(l0[2][3], l1, 2051));
   return (($R.MapHas(l3[12], l2) || (f532(l0, l1, l2) !== null)) || (f598(l3, l2) >= 0));
 }
 function f658(l0, l1, l2) {
@@ -15982,7 +15995,7 @@ function f658(l0, l1, l2) {
   }
   (l6 = l5[2]);
   (l7 = f601(l0[2], l6));
-  if ((((!$R.IsType(l7, 326, 341)) || (!$idx(l0[2][3], l7[1], 2050)[3])) || $idx(l0[2][3], l7[1], 2051)[5])) {
+  if ((((!$R.IsType(l7, 326, 341)) || (!$idx(l0[2][3], l7[1], 2053)[3])) || $idx(l0[2][3], l7[1], 2054)[5])) {
     f467(l0, l4, $R.StrConcat($R.StrConcat($R.StrConcat("functions can only be added to struct objects, but `", l1[1]), "` is "), f432(l0, l6)));
     return [];
   }
@@ -15992,7 +16005,7 @@ function f658(l0, l1, l2) {
     return [];
   }
   (l9 = l2[1][1]);
-  (l10 = $idx(l0[2][3], l8, 2052));
+  (l10 = $idx(l0[2][3], l8, 2055));
   (l11 = f439(l0, l2[1][2]));
   if (f657(l0, l8, l9)) {
     f468(l0, l11, $R.StrConcat($R.StrConcat($R.StrConcat(l10[1], " already has a member named `"), l9), "`"), "functions added to an object cannot replace its members; pick another name");
@@ -16006,7 +16019,7 @@ function f658(l0, l1, l2) {
   (l14 = $R.MapFind(l0[45], l13, 3));
   if ((l14 === null)) {
     (l15 = f528(l0, f438(l0), l2, $R.Box(l6, 3), false, true));
-    ($idx(l0[17], l15, 2053)[1] = $R.StrConcat($R.StrConcat(l1[1], "."), l9));
+    ($idx(l0[17], l15, 2056)[1] = $R.StrConcat($R.StrConcat(l1[1], "."), l9));
     $R.MapSet(l0[45], l13, l15);
     $R.MapSet(l0[57], l15, true);
     (l14 = $R.Box(l15, 3));
@@ -16025,7 +16038,7 @@ function f659(l0, l1, l2, l3) {
   }
   (l7 = l6[2]);
   (l8 = f601(l0[2], l7));
-  (l9 = (($R.IsType(l8, 326, 341) && $idx(l0[2][3], l8[1], 2055)[3]) && (!$idx(l0[2][3], l8[1], 2056)[5])));
+  (l9 = (($R.IsType(l8, 326, 341) && $idx(l0[2][3], l8[1], 2058)[3]) && (!$idx(l0[2][3], l8[1], 2059)[5])));
   if ((!l9)) {
     if ($R.IsType(l8, 326, 338)) {
       f468(l0, l5, $R.StrConcat($R.StrConcat("`", l1[1]), "` may be null"), "check it with `if (x != null)` first");
@@ -16046,7 +16059,7 @@ function f659(l0, l1, l2, l3) {
   }
   (l11 = []);
   (l12 = $rec(39, ["destroy", l1[2]]));
-  (l13 = ($R.MapHas($idx(l0[2][3], l10, 2057)[12], "destroy") || $R.MapHas(l0[50], $R.StrConcat($R.ToStr(l10, 3), " destroy"))));
+  (l13 = ($R.MapHas($idx(l0[2][3], l10, 2060)[12], "destroy") || $R.MapHas(l0[50], $R.StrConcat($R.ToStr(l10, 3), " destroy"))));
   if (l13) {
     (l14 = f630(l0, l10, l12, l6, l2, l3));
     if ((l14 !== null)) {
@@ -16054,7 +16067,7 @@ function f659(l0, l1, l2, l3) {
     }
   } else {
     if ((l2.length > 0)) {
-      (l15 = $idx(l0[2][3], l10, 2058)[1]);
+      (l15 = $idx(l0[2][3], l10, 2061)[1]);
       f468(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l15), "` has no `destroy` function, so `destroy "), l1[1]), "()` takes no arguments"), $R.StrConcat($R.StrConcat("add `fun destroy(...)` to `", l15), "` to run code when its objects are destroyed"));
       f654(l0, l2);
     }
@@ -16073,7 +16086,7 @@ function f660(l0, l1) {
   L461: for (;;) {
     if (!((l4 < l3.length))) break;
     B461: {
-      (l5 = $idx(l3, l4, 2060));
+      (l5 = $idx(l3, l4, 2063));
       if ($R.IsType(l5, 312, 313)) {
         $R.ArrPush(l2, $rec(313, [f662(l5[1], l1)]));
       } else {
@@ -16118,7 +16131,7 @@ function f661(l0, l1) {
   L462: for (;;) {
     if (!((l4 < l3.length))) break;
     B462: {
-      (l5 = $idx(l3, l4, 2062));
+      (l5 = $idx(l3, l4, 2065));
       $R.ArrPush(l2, f662(l5, l1));
     }
     (l4 = (l4 + 1));
@@ -16179,10 +16192,10 @@ function f662(l0, l1) {
       L463: for (;;) {
         if (!((l9 < l8.length))) break;
         B463: {
-          (l10 = $idx(l8, l9, 2064));
+          (l10 = $idx(l8, l9, 2067));
           if ($R.IsType(l10[1], 277, 285)) {
-            $R.ArrPush(l6, $idx(l4, l7, 2065));
-            (l7 = $ov(l7 + 1, 2066));
+            $R.ArrPush(l6, $idx(l4, l7, 2068));
+            (l7 = $ov(l7 + 1, 2069));
           } else {
             $R.ArrPush(l6, l10);
           }
@@ -16226,8 +16239,8 @@ function f663(l0) {
   if ((l0[5].length !== 2)) {
     return null;
   }
-  (l1 = $idx(l0[5], 0, 2068));
-  (l2 = $idx(l0[5], 1, 2069));
+  (l1 = $idx(l0[5], 0, 2071));
+  (l2 = $idx(l0[5], 1, 2072));
   if (((!$R.IsType(l1, 312, 313)) || (!$R.IsType(l2, 312, 316)))) {
     return null;
   }
@@ -16250,13 +16263,13 @@ function f663(l0) {
   L464: for (;;) {
     if (!((l9 < l8.length))) break;
     B464: {
-      (l10 = $idx(l8, l9, 2070));
+      (l10 = $idx(l8, l9, 2073));
       (l11 = l10[1]);
       if ($R.IsType(l11, 277, 285)) {
         if ((l11[1] !== l7)) {
           return null;
         }
-        (l7 = $ov(l7 + 1, 2071));
+        (l7 = $ov(l7 + 1, 2074));
       } else {
         if ($R.IsType(l11, 277, 303)) {
           if ((l11[2].length > 0)) {
@@ -16358,13 +16371,13 @@ function f666(l0, l1, l2, l3, l4, l5, l6) {
   (l8 = 0);
   if ((l3 !== null)) {
     (l8 = 1);
-    $R.ArrPush(l7, f716(l0, l3, $idx(l1, 0, 2074), l4));
+    $R.ArrPush(l7, f716(l0, l3, $idx(l1, 0, 2077), l4));
   }
   (l9 = l8);
   if ((l9 > l1.length)) {
     (l9 = l1.length);
   }
-  (l10 = $ov(l1.length - l9, 2075));
+  (l10 = $ov(l1.length - l9, 2078));
   if ((l2.length !== l10)) {
     (l11 = "s");
     if ((l10 === 1)) {
@@ -16381,10 +16394,10 @@ function f666(l0, l1, l2, l3, l4, l5, l6) {
   L469: for (;;) {
     if (!((l13 < l14))) break;
     B469: {
-      if (($ov(l13 + l8, 2076) < l1.length)) {
-        $R.ArrPush(l7, f715(l0, $idx(l2, l13, 2077), $idx(l1, $ov(l13 + l8, 2078), 2079)));
+      if (($ov(l13 + l8, 2079) < l1.length)) {
+        $R.ArrPush(l7, f715(l0, $idx(l2, l13, 2080), $idx(l1, $ov(l13 + l8, 2081), 2082)));
       } else {
-        f734(l0, $idx(l2, l13, 2080), null);
+        f734(l0, $idx(l2, l13, 2083), null);
       }
     }
     (l13 = (l13 + 1));
@@ -16407,7 +16420,7 @@ function f667(l0, l1) {
   if ((l3 < 0)) {
     return null;
   }
-  (l4 = $R.MapFind($idx(l0[16], l1[6], 2082)[3], $R.StrSub(l1[1], 0, l3), 191));
+  (l4 = $R.MapFind($idx(l0[16], l1[6], 2085)[3], $R.StrSub(l1[1], 0, l3), 191));
   if ((l4 === null)) {
     return null;
   }
@@ -16415,14 +16428,14 @@ function f667(l0, l1) {
 }
 function f668(l0, l1, l2) {
   let l3, l4, l5, l6, l7, l8, l9;
-  (l3 = $idx(l0[17], l1, 2084));
+  (l3 = $idx(l0[17], l1, 2087));
   (l4 = []);
   (l5 = l3[2]);
   (l6 = 0);
   L471: for (;;) {
     if (!((l6 < l5.length))) break;
     B471: {
-      (l7 = $idx(l5, l6, 2085));
+      (l7 = $idx(l5, l6, 2088));
       if ((!$R.StrEq(l7[1], "self"))) {
         $R.ArrPush(l4, $R.StrConcat($R.StrConcat(l7[1], ": "), f432(l0, l7[2])));
       }
@@ -16443,7 +16456,7 @@ function f669(l0, l1, l2, l3, l4, l5) {
   let l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17;
   f625(l0, l1, l5);
   (l6 = f52(l0, l1));
-  (l7 = $idx(l0[17], l1, 2087));
+  (l7 = $idx(l0[17], l1, 2090));
   if (f531(l0, l1)) {
     f471(l0, l5, $R.StrConcat($R.StrConcat("`", l7[1]), "` is an unsafe function, so calling it needs an `unsafe` block"));
   }
@@ -16453,7 +16466,7 @@ function f669(l0, l1, l2, l3, l4, l5) {
   L472: for (;;) {
     if (!((l10 < l9.length))) break;
     B472: {
-      (l11 = $idx(l9, l10, 2088));
+      (l11 = $idx(l9, l10, 2091));
       $R.ArrPush(l8, l11[2]);
     }
     (l10 = (l10 + 1));
@@ -16488,12 +16501,12 @@ function f670(l0) {
   if ((l0[38].length === 0)) {
     return null;
   }
-  (l1 = $idx(l0[17], f437(l0)[1], 2090));
+  (l1 = $idx(l0[17], f437(l0)[1], 2093));
   (l2 = $R.StrFind(l1[1], "."));
   if ((l2 < 0)) {
     return null;
   }
-  (l3 = $R.MapFind($idx(l0[16], l1[6], 2091)[3], $R.StrSub(l1[1], 0, l2), 191));
+  (l3 = $R.MapFind($idx(l0[16], l1[6], 2094)[3], $R.StrSub(l1[1], 0, l2), 191));
   if ((l3 === null)) {
     return null;
   }
@@ -16513,7 +16526,7 @@ function f671(l0, l1, l2, l3) {
     L473: for (;;) {
       if (!((l7 < l6.length))) break;
       B473: {
-        (l8 = $idx(l6, l7, 2093));
+        (l8 = $idx(l6, l7, 2096));
         f734(l0, l8, null);
       }
       (l7 = (l7 + 1));
@@ -16559,14 +16572,14 @@ function f673(l0, l1) {
   if ((l4 === null)) {
     return null;
   }
-  if ($R.IsType($idx(l0[33], l4.v, 2096)[1], 63, 68)) {
+  if ($R.IsType($idx(l0[33], l4.v, 2099)[1], 63, 68)) {
     return $R.Box(l4.v, 3);
   }
   return null;
 }
 function f674(l0, l1, l2, l3, l4, l5, l6) {
   let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51;
-  (l7 = $idx(l0[33], l1, 2098)[1]);
+  (l7 = $idx(l0[33], l1, 2101)[1]);
   if ((!$R.IsType(l7, 63, 68))) {
     return f589();
   }
@@ -16583,7 +16596,7 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
   L474: for (;;) {
     if (!((l12 < l11.length))) break;
     B474: {
-      (l13 = $idx(l11, l12, 2099));
+      (l13 = $idx(l11, l12, 2102));
       if (((l10 === null) && $R.StrEq(l13[1][1], l2[1]))) {
         (l10 = l13);
       }
@@ -16602,7 +16615,7 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
   L475: for (;;) {
     if (!((l17 < l16.length))) break;
     B475: {
-      (l18 = $idx(l16, l17, 2102));
+      (l18 = $idx(l16, l17, 2105));
       $R.ArrPush(l15, (-1));
     }
     (l17 = (l17 + 1));
@@ -16616,18 +16629,18 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
     B476: {
       (l26 = null);
       if ((l23 < l22.length)) {
-        (l27 = $idx(l22, l23, 2103)[2][1]);
+        (l27 = $idx(l22, l23, 2106)[2][1]);
         if (($R.IsType(l27, 71, 72) && (l27[2].length === 0))) {
           (l28 = 0);
           (l29 = l14.length);
           L477: for (;;) {
             if (!((l28 < l29))) break;
             B477: {
-              if ($R.StrEq($idx(l14, l28, 2104)[1], l27[1])) {
-                (l31 = f734(l0, $idx(l3, l23, 2105), null));
+              if ($R.StrEq($idx(l14, l28, 2107)[1], l27[1])) {
+                (l31 = f734(l0, $idx(l3, l23, 2108), null));
                 (l26 = l31);
-                if (((($idx(l15, l28, 2106) < 0) && (l31[2] !== 2)) && (l31[2] !== 0))) {
-                  $sidx(l15, l28, l31[2], 2107);
+                if (((($idx(l15, l28, 2109) < 0) && (l31[2] !== 2)) && (l31[2] !== 0))) {
+                  $sidx(l15, l28, l31[2], 2110);
                 }
                 break L477;
               }
@@ -16645,8 +16658,8 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
   L478: for (;;) {
     if (!((l32 < l33))) break;
     B478: {
-      if (($idx(l15, l32, 2108) < 0)) {
-        (l35 = f466(l0, l5, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("cannot tell what `", $idx(l14, l32, 2109)[1]), "` is in `"), l7[1][1]), "."), l2[1]), "` here")));
+      if (($idx(l15, l32, 2111) < 0)) {
+        (l35 = f466(l0, l5, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("cannot tell what `", $idx(l14, l32, 2112)[1]), "` is in `"), l7[1][1]), "."), l2[1]), "` here")));
         $R.ArrPush(l35[2][6], $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("give the value a declared type, such as `", l7[1][1]), "<...> x = "), l7[1][1]), "."), l2[1]), f675(l4)), "`, or return it from a function that declares one"));
         f433(l0, l35);
         (l36 = 0);
@@ -16654,8 +16667,8 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
         L479: for (;;) {
           if (!((l36 < l37))) break;
           B479: {
-            if (($idx(l19, l36, 2110) === null)) {
-              f734(l0, $idx(l3, l36, 2111), null);
+            if (($idx(l19, l36, 2113) === null)) {
+              f734(l0, $idx(l3, l36, 2114), null);
             }
           }
           (l36 = (l36 + 1));
@@ -16676,13 +16689,13 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
   L480: for (;;) {
     if (!((l42 < l43))) break;
     B480: {
-      if ($R.StrEq($idx(l40[6], l42, 2112)[1], l2[1])) {
+      if ($R.StrEq($idx(l40[6], l42, 2115)[1], l2[1])) {
         (l41 = l42);
       }
     }
     (l42 = (l42 + 1));
   }
-  (l45 = $idx(l0[2][3], $idx(l40[6], l41, 2113)[3], 2114));
+  (l45 = $idx(l0[2][3], $idx(l40[6], l41, 2116)[3], 2117));
   if ((l3.length !== l45[2].length)) {
     return f685(l0, l39, l2, l3, l4, l5);
   }
@@ -16692,12 +16705,12 @@ function f674(l0, l1, l2, l3, l4, l5, l6) {
   L481: for (;;) {
     if (!((l47 < l48))) break;
     B481: {
-      (l50 = $idx(l45[2], l47, 2115)[2]);
-      (l51 = $idx(l19, l47, 2116));
+      (l50 = $idx(l45[2], l47, 2118)[2]);
+      (l51 = $idx(l19, l47, 2119));
       if ((l51 !== null)) {
-        $R.ArrPush(l46, f716(l0, l51, l50, f439(l0, $idx(l3, l47, 2117)[2])));
+        $R.ArrPush(l46, f716(l0, l51, l50, f439(l0, $idx(l3, l47, 2120)[2])));
       } else {
-        $R.ArrPush(l46, f716(l0, f734(l0, $idx(l3, l47, 2118), $R.Box(l50, 3)), l50, f439(l0, $idx(l3, l47, 2119)[2])));
+        $R.ArrPush(l46, f716(l0, f734(l0, $idx(l3, l47, 2121), $R.Box(l50, 3)), l50, f439(l0, $idx(l3, l47, 2122)[2])));
       }
     }
     (l47 = (l47 + 1));
@@ -16743,24 +16756,24 @@ function f676(l0, l1, l2, l3, l4) {
       (l18 = f805(l0, l13, l8));
       if (((((l18 !== null) && (l14 === null)) && (l16 === null)) && (l15 === null))) {
         (l19 = null);
-        if (($idx(l0[28], l18.v, 2122)[5] !== null)) {
+        if (($idx(l0[28], l18.v, 2125)[5] !== null)) {
           (l19 = f461(l0, l10.v));
         }
         return f806(l0, l18.v, l19, l2, l3, f439(l0, l1[2]), l4);
       }
       if ((l15 !== null)) {
-        (l20 = $idx(l0[19], l15.v, 2123)[2]);
-        if (((!l17) || (l20 === $ov(l2.length + 1, 2124)))) {
+        (l20 = $idx(l0[19], l15.v, 2126)[2]);
+        if (((!l17) || (l20 === $ov(l2.length + 1, 2127)))) {
           return f629(l0, l13, l15.v, $rec(39, [l8, l1[2]]), f461(l0, l10.v), l2, l3);
         }
       }
       if ((l14 !== null)) {
-        if (((!l17) || ($idx(l0[17], l14.v, 2125)[2].length === $ov(l2.length + 1, 2126)))) {
+        if (((!l17) || ($idx(l0[17], l14.v, 2128)[2].length === $ov(l2.length + 1, 2129)))) {
           return f669(l0, l14.v, f461(l0, l10.v), l2, l3, l6);
         }
       }
       if ((l16 !== null)) {
-        if (((!l17) || ($idx(l0[17], l16.v, 2127)[2].length === l2.length))) {
+        if (((!l17) || ($idx(l0[17], l16.v, 2130)[2].length === l2.length))) {
           return f669(l0, l16.v, null, l2, l3, l6);
         }
       }
@@ -16806,7 +16819,7 @@ function f676(l0, l1, l2, l3, l4) {
   (l30 = f481(l0, l24, l8));
   if ((l30 !== null)) {
     (l31 = f546(l30[2]));
-    if (((l31 !== null) && $R.Eq(l31, $idx(l0[16], l30[1], 2128)[9], 513))) {
+    if (((l31 !== null) && $R.Eq(l31, $idx(l0[16], l30[1], 2131)[9], 513))) {
       (l32 = f558(l0, l30[2], null, l2, l3, l4));
       if ((l32 !== null)) {
         return l32;
@@ -16835,7 +16848,7 @@ function f676(l0, l1, l2, l3, l4) {
   L482: for (;;) {
     if (!((l36 < l35.length))) break;
     B482: {
-      (l37 = $idx(l35, l36, 2129));
+      (l37 = $idx(l35, l36, 2132));
       f734(l0, l37, null);
     }
     (l36 = (l36 + 1));
@@ -16864,7 +16877,7 @@ function f678(l0, l1, l2, l3) {
   L483: for (;;) {
     if (!((l6 < l5.length))) break;
     B483: {
-      (l7 = $idx(l5, l6, 2132));
+      (l7 = $idx(l5, l6, 2135));
       f734(l0, l7, null);
     }
     (l6 = (l6 + 1));
@@ -16881,7 +16894,7 @@ function f679(l0, l1, l2, l3, l4) {
     f467(l0, l4, $R.StrConcat($R.StrConcat("`", f432(l0, l1)), "` cannot be constructed like a function"));
     return f589();
   }
-  (l6 = $idx(l0[2][3], l5[1], 2134));
+  (l6 = $idx(l0[2][3], l5[1], 2137));
   if (l0[6]) {
     (l7 = "type");
     if (l6[3]) {
@@ -16902,10 +16915,10 @@ function f679(l0, l1, l2, l3, l4) {
   L484: for (;;) {
     if (!((l10 < l11))) break;
     B484: {
-      (l13 = $idx(l6[2], l10, 2135));
+      (l13 = $idx(l6[2], l10, 2138));
       (l14 = l13[3]);
       if ((l10 < l2.length)) {
-        $R.ArrPush(l9, f715(l0, $idx(l2, l10, 2136), l13[2]));
+        $R.ArrPush(l9, f715(l0, $idx(l2, l10, 2139), l13[2]));
       } else {
         if ((l14 !== null)) {
           $R.ArrPush(l9, f680(l0, l14, l13[2], l6[15]));
@@ -16940,7 +16953,7 @@ function f681(l0, l1) {
   L485: for (;;) {
     if (!((l3 < l2.length))) break;
     B485: {
-      (l4 = $idx(l2, l3, 2100));
+      (l4 = $idx(l2, l3, 2103));
       f734(l0, l4, null);
     }
     (l3 = (l3 + 1));
@@ -16960,13 +16973,13 @@ function f682(l0, l1, l2, l3, l4, l5) {
     }
     (l9 = f601(l0[2], l8.v));
     if ($R.IsType(l9, 326, 341)) {
-      (l10 = $idx(l0[2][3], l9[1], 2139));
+      (l10 = $idx(l0[2][3], l9[1], 2142));
       (l11 = $R.MapFind(l10[13], l2[1], 3));
       if ((l11 !== null)) {
         return f669(l0, l11.v, null, l3, l4, l6);
       }
       (l12 = f805(l0, l9[1], l2[1]));
-      if (((l12 !== null) && ($idx(l0[28], l12.v, 2140)[5] === null))) {
+      if (((l12 !== null) && ($idx(l0[28], l12.v, 2143)[5] === null))) {
         return f806(l0, l12.v, null, l3, l4, l6, l5);
       }
       (l13 = $R.MapFind(l10[12], l2[1], 3));
@@ -16982,7 +16995,7 @@ function f682(l0, l1, l2, l3, l4, l5) {
         L486: for (;;) {
           if (!((l16 < l15.length))) break;
           B486: {
-            (l17 = $idx(l15, l16, 2141));
+            (l17 = $idx(l15, l16, 2144));
             $R.ArrPush(l14, l17);
           }
           (l16 = (l16 + 1));
@@ -16992,7 +17005,7 @@ function f682(l0, l1, l2, l3, l4, l5) {
         L487: for (;;) {
           if (!((l19 < l18.length))) break;
           B487: {
-            (l20 = $idx(l18, l19, 2142));
+            (l20 = $idx(l18, l19, 2145));
             $R.ArrPush(l14, l20);
           }
           (l19 = (l19 + 1));
@@ -17016,7 +17029,7 @@ function f682(l0, l1, l2, l3, l4, l5) {
   (l23 = l22[2]);
   (l24 = f601(l0[2], l23));
   if ($R.IsType(l24, 326, 341)) {
-    (l25 = $idx(l0[2][3], l24[1], 2143));
+    (l25 = $idx(l0[2][3], l24[1], 2146));
     if (((l25[3] && $R.StrEq(l2[1], "destroy")) && ($R.MapHas(l25[12], "destroy") || $R.MapHas(l0[50], $R.StrConcat($R.StrConcat($R.ToStr(l24[1], 3), " "), l2[1]))))) {
       (l26 = f466(l0, l6, "a destructor cannot be called directly"));
       (l27 = l1[1]);
@@ -17031,7 +17044,7 @@ function f682(l0, l1, l2, l3, l4, l5) {
       return f589();
     }
     (l29 = f805(l0, l24[1], l2[1]));
-    if ((((l29 !== null) && ($idx(l0[28], l29.v, 2144)[5] !== null)) && (!$R.MapHas(l25[12], l2[1])))) {
+    if ((((l29 !== null) && ($idx(l0[28], l29.v, 2147)[5] !== null)) && (!$R.MapHas(l25[12], l2[1])))) {
       return f806(l0, l29.v, l22, l3, l4, l6, l5);
     }
     (l30 = f630(l0, l24[1], l2, l22, l3, l4));
@@ -17044,14 +17057,14 @@ function f682(l0, l1, l2, l3, l4, l5) {
       L488: for (;;) {
         if (!((l32 < l31.length))) break;
         B488: {
-          (l33 = $idx(l31, l32, 2145));
-          (l34 = $idx(l0[2][4], l33, 2146));
+          (l33 = $idx(l31, l32, 2148));
+          (l34 = $idx(l0[2][4], l33, 2149));
           (l35 = l34[2]);
           (l36 = 0);
           L489: for (;;) {
             if (!((l36 < l35.length))) break;
             B489: {
-              (l37 = $idx(l35, l36, 2147));
+              (l37 = $idx(l35, l36, 2150));
               if ($R.StrEq(l37[1], l2[1])) {
                 return f683(l0, l34, l37, f584(l22, l34[5]), l3, l4, l6);
               }
@@ -17075,7 +17088,7 @@ function f682(l0, l1, l2, l3, l4, l5) {
         L490: for (;;) {
           if (!((l42 < l41.length))) break;
           B490: {
-            (l43 = $idx(l41, l42, 2148));
+            (l43 = $idx(l41, l42, 2151));
             if ((($R.IsType(l43, 213, 214) && (l43[1] === l38.v)) && $R.StrEq(l43[2], l2[1]))) {
               (l40 = true);
             }
@@ -17090,13 +17103,13 @@ function f682(l0, l1, l2, l3, l4, l5) {
       }
     }
     (l44 = f598(l25, l2[1]));
-    if (((l44 >= 0) && $R.IsType(f601(l0[2], $idx(l25[2], l44, 2149)[2]), 326, 339))) {
+    if (((l44 >= 0) && $R.IsType(f601(l0[2], $idx(l25[2], l44, 2152)[2]), 326, 339))) {
       f684(l0, l25, l44, l6);
       (l45 = l22);
       if (l25[3]) {
         (l45 = f638(l0, l22, l6));
       }
-      return f671(l0, f580($rec(301, [l45, l44]), $idx(l25[2], l44, 2153)[2]), l3, l4);
+      return f671(l0, f580($rec(301, [l45, l44]), $idx(l25[2], l44, 2156)[2]), l3, l4);
     }
     if ($R.MapHas(l25[13], l2[1])) {
       f467(l0, l6, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l2[1]), "` is a static method; call it as `"), l25[1]), "."), l2[1]), "(...)`"));
@@ -17104,13 +17117,13 @@ function f682(l0, l1, l2, l3, l4, l5) {
     }
   } else {
     if ($R.IsType(l24, 326, 342)) {
-      (l46 = $idx(l0[2][4], l24[1], 2154));
+      (l46 = $idx(l0[2][4], l24[1], 2157));
       (l47 = l46[2]);
       (l48 = 0);
       L491: for (;;) {
         if (!((l48 < l47.length))) break;
         B491: {
-          (l49 = $idx(l47, l48, 2155));
+          (l49 = $idx(l47, l48, 2158));
           if ($R.StrEq(l49[1], l2[1])) {
             return f683(l0, l46, l49, l22, l3, l4, l6);
           }
@@ -17146,14 +17159,14 @@ function f682(l0, l1, l2, l3, l4, l5) {
   }
   (l54 = f438(l0));
   (l55 = f795(l0, l2[1]));
-  if (((l55 !== null) && ($idx(l0[28], l55.v, 2156)[1][2].length > 0))) {
+  if (((l55 !== null) && ($idx(l0[28], l55.v, 2159)[1][2].length > 0))) {
     return f806(l0, l55.v, l22, l3, l4, l6, l5);
   }
   (l56 = f462(l0, l54, l2[1]));
   if ((l56 !== null)) {
     (l57 = l56[1]);
-    if (($R.IsType(l57, 187, 188) && ($idx(l0[17], l57[1], 2157)[2].length > 0))) {
-      (l58 = $idx($idx(l0[17], l57[1], 2158)[2], 0, 2158)[2]);
+    if (($R.IsType(l57, 187, 188) && ($idx(l0[17], l57[1], 2160)[2].length > 0))) {
+      (l58 = $idx($idx(l0[17], l57[1], 2161)[2], 0, 2161)[2]);
       if ((((l58 === l23) || f617(l0[2], l23, l58)) || (l58 === 7))) {
         return f669(l0, l57[1], l22, l3, l4, l6);
       }
@@ -17181,7 +17194,7 @@ function f683(l0, l1, l2, l3, l4, l5, l6) {
   L492: for (;;) {
     if (!((l9 < l8.length))) break;
     B492: {
-      (l10 = $idx(l8, l9, 2160));
+      (l10 = $idx(l8, l9, 2163));
       $R.ArrPush(l7, l10);
     }
     (l9 = (l9 + 1));
@@ -17196,8 +17209,8 @@ function f683(l0, l1, l2, l3, l4, l5, l6) {
   return f580($rec(296, [l2[6], l12]), l2[3]);
 }
 function f684(l0, l1, l2, l3) {
-  if (($idx(l1[2], l2, 2150)[4] && (!$R.Eq(f626(l0), $R.Box(l1[17], 3), 505)))) {
-    f467(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("field `", $idx(l1[2], l2, 2151)[1]), "` of "), l1[1]), " is private"));
+  if (($idx(l1[2], l2, 2153)[4] && (!$R.Eq(f626(l0), $R.Box(l1[17], 3), 505)))) {
+    f467(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("field `", $idx(l1[2], l2, 2154)[1]), "` of "), l1[1]), " is private"));
   }
 }
 function f685(l0, l1, l2, l3, l4, l5) {
@@ -17213,7 +17226,7 @@ function f685(l0, l1, l2, l3, l4, l5) {
   L493: for (;;) {
     if (!((l10 < l9.length))) break;
     B493: {
-      (l11 = $idx(l9, l10, 2162));
+      (l11 = $idx(l9, l10, 2165));
       if (((l8 === null) && $R.StrEq(l11[1], l2[1]))) {
         (l8 = l11);
       }
@@ -17227,7 +17240,7 @@ function f685(l0, l1, l2, l3, l4, l5) {
     L494: for (;;) {
       if (!((l14 < l13.length))) break;
       B494: {
-        (l15 = $idx(l13, l14, 2163));
+        (l15 = $idx(l13, l14, 2166));
         $R.ArrPush(l12, l15[1]);
       }
       (l14 = (l14 + 1));
@@ -17243,14 +17256,14 @@ function f685(l0, l1, l2, l3, l4, l5) {
   }
   (l17 = l8);
   f454(l0, l7, l17[2]);
-  (l18 = $idx(l0[2][3], l17[3], 2164));
+  (l18 = $idx(l0[2][3], l17[3], 2167));
   (l19 = []);
   (l20 = l18[2]);
   (l21 = 0);
   L495: for (;;) {
     if (!((l21 < l20.length))) break;
     B495: {
-      (l22 = $idx(l20, l21, 2165));
+      (l22 = $idx(l20, l21, 2168));
       $R.ArrPush(l19, $R.StrConcat($R.StrConcat(l22[1], ": "), f432(l0, l22[2])));
     }
     (l21 = (l21 + 1));
@@ -17282,7 +17295,7 @@ function f685(l0, l1, l2, l3, l4, l5) {
     L496: for (;;) {
       if (!((l29 < l28.length))) break;
       B496: {
-        (l30 = $idx(l28, l29, 2166));
+        (l30 = $idx(l28, l29, 2169));
         $R.ArrPush(l27, l30[2]);
       }
       (l29 = (l29 + 1));
@@ -17308,14 +17321,14 @@ function f687(l0, l1, l2, l3, l4) {
     }
     (l8 = f601(l0[2], l7.v));
     if ($R.IsType(l8, 326, 343)) {
-      (l9 = $idx(l0[2][5], l8[1], 2169));
+      (l9 = $idx(l0[2][5], l8[1], 2172));
       (l10 = 0);
       (l11 = l9[2].length);
       L497: for (;;) {
         if (!((l10 < l11))) break;
         B497: {
-          if ($R.StrEq($idx(l9[2], l10, 2170)[1], l2[1])) {
-            f454(l0, l5, $idx(l9[2], l10, 2171)[2]);
+          if ($R.StrEq($idx(l9[2], l10, 2173)[1], l2[1])) {
+            f454(l0, l5, $idx(l9[2], l10, 2174)[2]);
             if (l0[6]) {
               f453(l0, l5, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat(l9[1], "."), l2[1]), " = "), $R.ToStr(l10, 3)));
             }
@@ -17330,7 +17343,7 @@ function f687(l0, l1, l2, l3, l4) {
       L498: for (;;) {
         if (!((l15 < l14.length))) break;
         B498: {
-          (l16 = $idx(l14, l15, 2172));
+          (l16 = $idx(l14, l15, 2175));
           $R.ArrPush(l13, l16[1]);
         }
         (l15 = (l15 + 1));
@@ -17344,11 +17357,11 @@ function f687(l0, l1, l2, l3, l4) {
       return f589();
     }
     if ($R.IsType(l8, 326, 341)) {
-      (l18 = $idx(l0[2][3], l8[1], 2173));
+      (l18 = $idx(l0[2][3], l8[1], 2176));
       if ($R.MapHas(l18[8], l2[1])) {
         (l19 = f627(l0, l18, l2[1], l5));
-        if (((l19 !== null) && ($idx(l19, 1, 2174) !== 0))) {
-          return f730(l0, $idx(l19, 0, 2175), $idx(l19, 1, 2176));
+        if (((l19 !== null) && ($idx(l19, 1, 2177) !== 0))) {
+          return f730(l0, $idx(l19, 0, 2178), $idx(l19, 1, 2179));
         }
         return f589();
       }
@@ -17365,7 +17378,7 @@ function f687(l0, l1, l2, l3, l4) {
       L499: for (;;) {
         if (!((l23 < l22.length))) break;
         B499: {
-          (l24 = $idx(l22, l23, 2177));
+          (l24 = $idx(l22, l23, 2180));
           $R.ArrPush(l21, l24);
         }
         (l23 = (l23 + 1));
@@ -17375,7 +17388,7 @@ function f687(l0, l1, l2, l3, l4) {
       L500: for (;;) {
         if (!((l26 < l25.length))) break;
         B500: {
-          (l27 = $idx(l25, l26, 2178));
+          (l27 = $idx(l25, l26, 2181));
           $R.ArrPush(l21, l27);
         }
         (l26 = (l26 + 1));
@@ -17399,19 +17412,19 @@ function f687(l0, l1, l2, l3, l4) {
   (l31 = l2[1]);
   (l32 = f601(l0[2], l30));
   if ($R.IsType(l32, 326, 341)) {
-    (l33 = $idx(l0[2][3], l32[1], 2179));
+    (l33 = $idx(l0[2][3], l32[1], 2182));
     (l34 = f598(l33, l31));
     if ((l34 >= 0)) {
       f684(l0, l33, l34, l5);
-      f454(l0, l5, $idx(l33[2], l34, 2180)[5]);
+      f454(l0, l5, $idx(l33[2], l34, 2183)[5]);
       if (l0[6]) {
-        f453(l0, l5, f450(l0, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(field) ", l33[1]), "."), l31), ": "), f432(l0, $idx(l33[2], l34, 2181)[2])), $idx(l33[2], l34, 2182)[5]));
+        f453(l0, l5, f450(l0, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(field) ", l33[1]), "."), l31), ": "), f432(l0, $idx(l33[2], l34, 2184)[2])), $idx(l33[2], l34, 2185)[5]));
       }
       (l35 = l29);
       if (l33[3]) {
         (l35 = f638(l0, l29, l5));
       }
-      return f712(l0, l35, l34, $idx(l33[2], l34, 2183)[2]);
+      return f712(l0, l35, l34, $idx(l33[2], l34, 2186)[2]);
     }
     if ($R.MapHas(l33[8], l31)) {
       f467(l0, l5, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l31), "` is static; use `"), l33[1]), "."), l31), "`"));
@@ -17427,7 +17440,7 @@ function f687(l0, l1, l2, l3, l4) {
     L501: for (;;) {
       if (!((l38 < l37.length))) break;
       B501: {
-        (l39 = $idx(l37, l38, 2184));
+        (l39 = $idx(l37, l38, 2187));
         $R.ArrPush(l36, l39[1]);
       }
       (l38 = (l38 + 1));
@@ -17526,7 +17539,7 @@ function f689(l0, l1, l2) {
   L502: for (;;) {
     if (!((l4 < l3.length))) break;
     B502: {
-      (l5 = $idx(l3, l4, 2187));
+      (l5 = $idx(l3, l4, 2190));
       f691(l5, l1, l2);
     }
     (l4 = (l4 + 1));
@@ -17539,7 +17552,7 @@ function f690(l0, l1, l2) {
   L503: for (;;) {
     if (!((l4 < l3.length))) break;
     B503: {
-      (l5 = $idx(l3, l4, 2189));
+      (l5 = $idx(l3, l4, 2192));
       f692(l5, l1, l2);
     }
     (l4 = (l4 + 1));
@@ -17606,7 +17619,7 @@ function f691(l0, l1, l2) {
                   f689(l3[1][1], l1, l2);
                 } else {
                   if ($R.IsType(l3, 82, 93)) {
-                    f689(l3[2][4][1], $ov(l1 + 1, 2191), l2);
+                    f689(l3[2][4][1], $ov(l1 + 1, 2194), l2);
                   } else {
                     if ($R.IsType(l3, 82, 94)) {
                       $R.MapSet(l2[2], l3[1][1], true);
@@ -17628,7 +17641,7 @@ function f691(l0, l1, l2) {
                             L504: for (;;) {
                               if (!((l12 < l11.length))) break;
                               B504: {
-                                (l13 = $idx(l11, l12, 2192));
+                                (l13 = $idx(l11, l12, 2195));
                                 f689(l13[3][1], l1, l2);
                               }
                               (l12 = (l12 + 1));
@@ -17644,13 +17657,13 @@ function f691(l0, l1, l2) {
                               L505: for (;;) {
                                 if (!((l16 < l15.length))) break;
                                 B505: {
-                                  (l17 = $idx(l15, l16, 2193));
+                                  (l17 = $idx(l15, l16, 2196));
                                   (l18 = f133(l17[2]));
                                   (l19 = 0);
                                   L506: for (;;) {
                                     if (!((l19 < l18.length))) break;
                                     B506: {
-                                      (l20 = $idx(l18, l19, 2194));
+                                      (l20 = $idx(l18, l19, 2197));
                                       $R.MapSet(l2[2], l20[1], true);
                                       if ((l1 > 0)) {
                                         $R.MapSet(l2[1], l20[1], true);
@@ -17694,7 +17707,7 @@ function f692(l0, l1, l2) {
       L507: for (;;) {
         if (!((l5 < l4.length))) break;
         B507: {
-          (l6 = $idx(l4, l5, 2196));
+          (l6 = $idx(l4, l5, 2199));
           if ($R.IsType(l6, 106, 108)) {
             f692(l6[1], l1, l2);
           }
@@ -17781,7 +17794,7 @@ function f692(l0, l1, l2) {
                                       L509: for (;;) {
                                         if (!((l12 < l11.length))) break;
                                         B509: {
-                                          (l13 = $idx(l11, l12, 2197));
+                                          (l13 = $idx(l11, l12, 2200));
                                           f692(l13[2], l1, l2);
                                         }
                                         (l12 = (l12 + 1));
@@ -17793,7 +17806,7 @@ function f692(l0, l1, l2) {
                                         L510: for (;;) {
                                           if (!((l15 < l14.length))) break;
                                           B510: {
-                                            (l16 = $idx(l14, l15, 2198));
+                                            (l16 = $idx(l14, l15, 2201));
                                             f692(l16[1], l1, l2);
                                             f692(l16[2], l1, l2);
                                           }
@@ -17801,7 +17814,7 @@ function f692(l0, l1, l2) {
                                         }
                                       } else {
                                         if ($R.IsType(l3, 117, 138)) {
-                                          f689(l3[1][4][1], $ov(l1 + 1, 2199), l2);
+                                          f689(l3[1][4][1], $ov(l1 + 1, 2202), l2);
                                         } else {
                                           if ($R.IsType(l3, 117, 141)) {
                                             f690(l3[3], l1, l2);
@@ -17816,13 +17829,13 @@ function f692(l0, l1, l2) {
                                               L511: for (;;) {
                                                 if (!((l19 < l18.length))) break;
                                                 B511: {
-                                                  (l20 = $idx(l18, l19, 2200));
+                                                  (l20 = $idx(l18, l19, 2203));
                                                   (l21 = l20[1]);
                                                   (l22 = 0);
                                                   L512: for (;;) {
                                                     if (!((l22 < l21.length))) break;
                                                     B512: {
-                                                      (l23 = $idx(l21, l22, 2201));
+                                                      (l23 = $idx(l21, l22, 2204));
                                                       if ($R.IsType(l23, 109, 110)) {
                                                         f692(l23[1], l1, l2);
                                                       } else {
@@ -17882,7 +17895,7 @@ function f693(l0) {
   L513: for (;;) {
     if (!((l8 < l7.length))) break;
     B513: {
-      (l9 = $idx(l7, l8, 2203));
+      (l9 = $idx(l7, l8, 2206));
       if ($R.MapHas(l4[2], l9)) {
         $R.MapSet(l6, l9, true);
       } else {
@@ -17911,7 +17924,7 @@ function f695(l0, l1) {
   L514: for (;;) {
     if (!((l4 < l3.length))) break;
     B514: {
-      (l5 = $idx(l3, l4, 2206));
+      (l5 = $idx(l3, l4, 2209));
       $R.ArrPush(l2, f697(l5, l1));
     }
     (l4 = (l4 + 1));
@@ -17926,7 +17939,7 @@ function f696(l0, l1) {
   L515: for (;;) {
     if (!((l4 < l3.length))) break;
     B515: {
-      (l5 = $idx(l3, l4, 2208));
+      (l5 = $idx(l3, l4, 2211));
       if ($R.IsType(l5, 312, 313)) {
         $R.ArrPush(l2, $rec(313, [f697(l5[1], l1)]));
       } else {
@@ -17984,7 +17997,7 @@ function f697(l0, l1) {
         L516: for (;;) {
           if (!((l8 < l7.length))) break;
           B516: {
-            (l9 = $idx(l7, l8, 2210));
+            (l9 = $idx(l7, l8, 2213));
             (l10 = l9[1]);
             if (($R.IsType(l10, 277, 285) && (l10[1] === l2[1]))) {
               $R.ArrPush(l6, l9);
@@ -18079,7 +18092,7 @@ function f699(l0, l1) {
   (l3 = f597("<cell>", 0, $rec(325, [0, 0, 0])));
   (l3[2] = [$rec(344, ["<value>", l1, null, false, $rec(325, [0, 0, 0])])]);
   (l4 = f608(l0[2], l3));
-  (l5 = $idx(l0[2][3], l4, 2213)[17]);
+  (l5 = $idx(l0[2][3], l4, 2216)[17]);
   $R.MapSet(l0[49], l1, l5);
   return l5;
 }
@@ -18092,18 +18105,18 @@ function f700(l0, l1) {
   L517: for (;;) {
     if (!((l4 < l5))) break;
     B517: {
-      $R.ArrPush(l3, $rec(344, [$R.StrConcat($R.StrConcat("<", $R.ToStr(l4, 3)), ">"), $idx(l1, l4, 2215), null, false, l2]));
+      $R.ArrPush(l3, $rec(344, [$R.StrConcat($R.StrConcat("<", $R.ToStr(l4, 3)), ">"), $idx(l1, l4, 2218), null, false, l2]));
     }
     (l4 = (l4 + 1));
   }
   (l7 = f597("<closure>", 0, l2));
   (l7[2] = l3);
   (l8 = f608(l0[2], l7));
-  return $idx(l0[2][3], l8, 2216)[17];
+  return $idx(l0[2][3], l8, 2219)[17];
 }
 function f701(l0, l1) {
   let l2, l3;
-  (l2 = $idx(f437(l0)[3], l1, 2218));
+  (l2 = $idx(f437(l0)[3], l1, 2221));
   (l3 = f699(l0, l2));
   $R.MapSet(f437(l0)[14], l1, l3);
   return l3;
@@ -18119,8 +18132,8 @@ function f702(l0, l1, l2) {
   L518: for (;;) {
     if (!((l5 < l4.length))) break;
     B518: {
-      (l6 = $idx(l4, l5, 2220));
-      $sidx(l1, l6, (() => { (l7 = $R.MapFind(l2, l6, 3)); if ((l7 === null)) {   (l8 = $idx(l1, l6, 2222)); } else {   (l8 = l7.v); }  return l8; })(), 2221);
+      (l6 = $idx(l4, l5, 2223));
+      $sidx(l1, l6, (() => { (l7 = $R.MapFind(l2, l6, 3)); if ((l7 === null)) {   (l8 = $idx(l1, l6, 2225)); } else {   (l8 = l7.v); }  return l8; })(), 2224);
     }
     (l5 = (l5 + 1));
   }
@@ -18138,7 +18151,7 @@ function f703(l0, l1, l2) {
   L519: for (;;) {
     if (!((l6 < l5.length))) break;
     B519: {
-      (l7 = $idx(l5, l6, 2224));
+      (l7 = $idx(l5, l6, 2227));
       $R.ArrPush(l4, f585(l7[1], l7[3]));
     }
     (l6 = (l6 + 1));
@@ -18150,7 +18163,7 @@ function f704(l0, l1) {
   (l2 = f53(l0, l1));
   (l3 = $R.MapFind(l0[48], l1, 3));
   if ((l3 === null)) {
-    (l4 = $idx(l0[17], l1, 2226));
+    (l4 = $idx(l0[17], l1, 2229));
     (l5 = l4[2]);
     (l8 = (() => { (l6 = l4[3]); if ((l6 === null)) {   (l7 = 1); } else {   (l7 = l6.v); }  return l7; })());
     if (l4[4]) {
@@ -18165,8 +18178,8 @@ function f704(l0, l1) {
     L520: for (;;) {
       if (!((l15 < l16))) break;
       B520: {
-        $R.ArrPush(l13, f585(l15, $idx(l5, l15, 2227)[2]));
-        $R.ArrPush(l14, $idx(l5, l15, 2228)[2]);
+        $R.ArrPush(l13, f585(l15, $idx(l5, l15, 2230)[2]));
+        $R.ArrPush(l14, $idx(l5, l15, 2231)[2]);
       }
       (l15 = (l15 + 1));
     }
@@ -18177,7 +18190,7 @@ function f704(l0, l1) {
       (l19 = [$rec(313, [l18]), $rec(316, [null])]);
     }
     (l20 = l0[17].length);
-    $R.ArrPush(l0[17], $rec(196, [l11, l5, $R.Box(l8, 3), false, null, l4[6], null, 2, l4[9], true, true, [], null, null, null, $rec(324, [l11, $ov(l5.length + 1, 2229), l14, l8, l19, false, l4[9], 0, [], null])]));
+    $R.ArrPush(l0[17], $rec(196, [l11, l5, $R.Box(l8, 3), false, null, l4[6], null, 2, l4[9], true, true, [], null, null, null, $rec(324, [l11, $ov(l5.length + 1, 2232), l14, l8, l19, false, l4[9], 0, [], null])]));
     $R.MapSet(l0[47], l20, $rec(218, [l12, []]));
     $R.MapSet(l0[48], l1, l20);
     (l3 = $R.Box(l20, 3));
@@ -18228,7 +18241,7 @@ function f706(l0, l1) {
     L521: for (;;) {
       if (!((l10 < l9.length))) break;
       B521: {
-        (l11 = $idx(l9, l10, 2232));
+        (l11 = $idx(l9, l10, 2235));
         $R.ArrPush(l8, f498(l0, l11[2], l7));
       }
       (l10 = (l10 + 1));
@@ -18245,7 +18258,7 @@ function f706(l0, l1) {
     return f580($rec(278, [0]), l14);
   }
   (l15 = f528(l0, l7, l1, null, false, false));
-  ($idx(l0[17], l15, 2233)[1] = $R.StrConcat($R.StrConcat("<lambda:", $R.ToStr(f430(l0, l2), 3)), ">"));
+  ($idx(l0[17], l15, 2236)[1] = $R.StrConcat($R.StrConcat("<lambda:", $R.ToStr(f430(l0, l2), 3)), ">"));
   $R.MapSet(l0[45], l4, l15);
   $R.MapSet(l0[47], l15, $rec(218, [3, []]));
   f56(l0, l15);
@@ -18255,7 +18268,7 @@ function f706(l0, l1) {
 function f707(l0, l1) {
   let l2;
   (l2 = f601(l0[2], l1));
-  return ($R.IsType(l2, 326, 341) && $idx(l0[2][3], l2[1], 2235)[10]);
+  return ($R.IsType(l2, 326, 341) && $idx(l0[2][3], l2[1], 2238)[10]);
 }
 function f708(l0) {
   return f580($rec(280, [f576(l0)]), 3);
@@ -18285,7 +18298,7 @@ function f711(l0, l1, l2) {
   L522: for (;;) {
     if (!((l7 < l6.length))) break;
     B522: {
-      (l8 = $idx(l6, l7, 2240));
+      (l8 = $idx(l6, l7, 2243));
       $R.ArrPush(l5, $rec(313, [f582("ArrPush", [f585(l4, l1), l8], 1)]));
     }
     (l7 = (l7 + 1));
@@ -18296,11 +18309,11 @@ function f712(l0, l1, l2, l3) {
   let l4, l5;
   (l4 = l1[1]);
   if (((($R.IsType(l4, 277, 297) && $R.StrEq(l4[1], "ArrGet")) && (l4[2].length === 3)) && f707(l0, l1[2]))) {
-    (l5 = f713(l0, $idx(l4[2], 1, 2242)));
+    (l5 = f713(l0, $idx(l4[2], 1, 2245)));
     if ((l5 >= 0)) {
-      return f582("RefGet", [$idx(l4[2], 0, 2243), f585(l5, 3), f581(l2)], l3);
+      return f582("RefGet", [$idx(l4[2], 0, 2246), f585(l5, 3), f581(l2)], l3);
     }
-    return f582("ValueGet", [$idx(l4[2], 0, 2244), $idx(l4[2], 1, 2245), f581(l2), $idx(l4[2], 2, 2246)], l3);
+    return f582("ValueGet", [$idx(l4[2], 0, 2247), $idx(l4[2], 1, 2248), f581(l2), $idx(l4[2], 2, 2249)], l3);
   }
   return f580($rec(301, [l1, l2]), l3);
 }
@@ -18316,7 +18329,7 @@ function f714(l0, l1, l2) {
   let l3, l4, l5, l6, l7, l8, l9, l10;
   (l3 = l1[1]);
   if ($R.IsType(l3, 277, 285)) {
-    return $rec(358, [l3[1], $idx(f437(l0)[3], l3[1], 2249)]);
+    return $rec(358, [l3[1], $idx(f437(l0)[3], l3[1], 2252)]);
   }
   if ($R.IsType(l3, 277, 286)) {
     return $rec(359, [l3[1], l1[2]]);
@@ -18332,27 +18345,27 @@ function f714(l0, l1, l2) {
     return $rec(360, [f753(l0, l3[1], true, l2), l3[2], l1[2]]);
   }
   if ((($R.IsType(l3, 277, 297) && $R.StrEq(l3[1], "ArrGet")) && (l3[2].length === 3))) {
-    (l5 = $idx(l3[2], 2, 2250)[1]);
+    (l5 = $idx(l3[2], 2, 2253)[1]);
     (l6 = 0);
     if ($R.IsType(l5, 277, 280)) {
       (l6 = l5[1]);
     }
-    return $rec(361, [f753(l0, $idx(l3[2], 0, 2251), true, l2), f753(l0, $idx(l3[2], 1, 2252), true, l2), l1[2], l6]);
+    return $rec(361, [f753(l0, $idx(l3[2], 0, 2254), true, l2), f753(l0, $idx(l3[2], 1, 2255), true, l2), l1[2], l6]);
   }
   if ((($R.IsType(l3, 277, 297) && $R.StrEq(l3[1], "ValueGet")) && (l3[2].length === 4))) {
-    (l7 = $idx(l3[2], 2, 2253)[1]);
-    (l8 = $idx(l3[2], 3, 2254)[1]);
+    (l7 = $idx(l3[2], 2, 2256)[1]);
+    (l8 = $idx(l3[2], 3, 2257)[1]);
     (l9 = 0);
     if ($R.IsType(l8, 277, 280)) {
       (l9 = l8[1]);
     }
     if ($R.IsType(l7, 277, 278)) {
-      (l10 = $rec(361, [f753(l0, $idx(l3[2], 0, 2255), true, l2), f753(l0, $idx(l3[2], 1, 2256), true, l2), 0, l9]));
+      (l10 = $rec(361, [f753(l0, $idx(l3[2], 0, 2258), true, l2), f753(l0, $idx(l3[2], 1, 2259), true, l2), 0, l9]));
       return $rec(363, [l10, l7[1], l1[2], 0]);
     }
   }
   if ((($R.IsType(l3, 277, 297) && $R.StrEq(l3[1], "MapGet")) && (l3[2].length === 3))) {
-    return $rec(362, [f753(l0, $idx(l3[2], 0, 2257), true, l2), f753(l0, $idx(l3[2], 1, 2258), true, l2), l1[2]]);
+    return $rec(362, [f753(l0, $idx(l3[2], 0, 2260), true, l2), f753(l0, $idx(l3[2], 1, 2261), true, l2), l1[2]]);
   }
   return null;
 }
@@ -18469,7 +18482,7 @@ function f717(l0, l1, l2) {
       L523: for (;;) {
         if (!((l12 < l11.length))) break;
         B523: {
-          (l13 = $idx(l11, l12, 2262));
+          (l13 = $idx(l11, l12, 2265));
           (l14 = f717(l0, l13, l5[1]));
           if ((l14 === null)) {
             return null;
@@ -18486,8 +18499,8 @@ function f717(l0, l1, l2) {
 }
 function f718(l0, l1, l2, l3, l4, l5) {
   let l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25;
-  (l6 = $idx(l0[2][3], l4, 2264));
-  (l7 = $idx(l0[2][3], l5, 2265));
+  (l6 = $idx(l0[2][3], l4, 2267));
+  (l7 = $idx(l0[2][3], l5, 2268));
   if ((((!l6[9]) || l7[3]) || (l6[2].length !== l7[2].length))) {
     return null;
   }
@@ -18496,7 +18509,7 @@ function f718(l0, l1, l2, l3, l4, l5) {
   L524: for (;;) {
     if (!((l9 < l8.length))) break;
     B524: {
-      (l10 = $idx(l8, l9, 2266));
+      (l10 = $idx(l8, l9, 2269));
       if ((f598(l6, l10[1]) < 0)) {
         return null;
       }
@@ -18511,8 +18524,8 @@ function f718(l0, l1, l2, l3, l4, l5) {
     L525: for (;;) {
       if (!((l14 < l13.length))) break;
       B525: {
-        (l15 = $idx(l13, l14, 2267));
-        (l16 = f717(l0, $idx(l11[2], f598(l6, l15[1]), 2268), l15[2]));
+        (l15 = $idx(l13, l14, 2270));
+        (l16 = f717(l0, $idx(l11[2], f598(l6, l15[1]), 2271), l15[2]));
         if ((l16 === null)) {
           return null;
         }
@@ -18529,9 +18542,9 @@ function f718(l0, l1, l2, l3, l4, l5) {
   L526: for (;;) {
     if (!((l20 < l19.length))) break;
     B526: {
-      (l21 = $idx(l19, l20, 2269));
+      (l21 = $idx(l19, l20, 2272));
       (l22 = f598(l6, l21[1]));
-      (l23 = f580($rec(301, [f585(l17, l2), l22]), $idx(l6[2], l22, 2270)[2]));
+      (l23 = f580($rec(301, [f585(l17, l2), l22]), $idx(l6[2], l22, 2273)[2]));
       (l24 = f717(l0, l23, l21[2]));
       if ((l24 === null)) {
         return null;
@@ -18559,12 +18572,12 @@ function f719(l0, l1) {
 }
 function f720(l0, l1, l2, l3, l4) {
   let l5, l6, l7, l8, l9, l10, l11, l12, l13, l14;
-  (l5 = $idx(l0[2][5], l3, 2273));
+  (l5 = $idx(l0[2][5], l3, 2276));
   (l6 = l5[2].length);
   (l7 = l1[1]);
   if ($R.IsType(l7, 277, 278)) {
     if (((l7[1] < 0) || (l7[1] >= l6))) {
-      f468(l0, l4, $R.StrConcat($R.StrConcat($R.ToStr(l7[1], 3), " is not a case of enum "), l5[1]), $R.StrConcat("its cases are numbered 0 to ", $R.ToStr($ov(l6 - 1, 2274), 3)));
+      f468(l0, l4, $R.StrConcat($R.StrConcat($R.ToStr(l7[1], 3), " is not a case of enum "), l5[1]), $R.StrConcat("its cases are numbered 0 to ", $R.ToStr($ov(l6 - 1, 2277), 3)));
     }
     return f584(l1, l2);
   }
@@ -18572,7 +18585,7 @@ function f720(l0, l1, l2, l3, l4) {
   (l9 = f585(l8, 3));
   (l10 = f587($rec(259, [2]), l9, f581(0), 5));
   (l11 = f587($rec(259, [5]), f585(l8, 3), f581(l6), 5));
-  (l12 = f721(l0, f445(l0, "cannot convert "), f721(l0, f585(l8, 3), f445(l0, $R.StrConcat($R.StrConcat($R.StrConcat(" to enum ", l5[1]), ", whose cases are numbered 0 to "), $R.ToStr($ov(l6 - 1, 2275), 3))))));
+  (l12 = f721(l0, f445(l0, "cannot convert "), f721(l0, f585(l8, 3), f445(l0, $R.StrConcat($R.StrConcat($R.StrConcat(" to enum ", l5[1]), ", whose cases are numbered 0 to "), $R.ToStr($ov(l6 - 1, 2278), 3))))));
   (l13 = $rec(313, [f582("Fail", [l12, f447(l0, l4)], 1)]));
   (l14 = $rec(314, [f580($rec(292, [l10, l11]), 5), [l13], []]));
   return f580($rec(308, [[$rec(313, [f586(l8, l1, 3)]), l14], f585(l8, l2)]), l2);
@@ -18584,7 +18597,7 @@ function f721(l0, l1, l2) {
   (l5 = l3[1]);
   (l6 = l4[1]);
   if (($R.IsType(l5, 277, 283) && $R.IsType(l6, 277, 283))) {
-    return f445(l0, $R.StrConcat($idx(l0[39], l5[1], 2277), $idx(l0[39], l6[1], 2278)));
+    return f445(l0, $R.StrConcat($idx(l0[39], l5[1], 2280), $idx(l0[39], l6[1], 2281)));
   }
   return f582("StrConcat", [l3, l4], 6);
 }
@@ -18652,7 +18665,7 @@ function f725(l0, l1, l2, l3) {
 }
 function f726(l0, l1) {
   let l2, l3, l4;
-  (l2 = $idx(f437(l0)[3], l1, 2284));
+  (l2 = $idx(f437(l0)[3], l1, 2287));
   (l3 = f585(l1, l2));
   (l4 = $R.MapFind(f437(l0)[5], l1, 3));
   if (((l4 !== null) && (l4.v !== l2))) {
@@ -18684,9 +18697,9 @@ function f727(l0, l1, l2) {
 function f728(l0, l1) {
   let l2, l3;
   if ((l1 >= 2147483648)) {
-    return (() => { (l2 = $idx(l0[18], $ov(l1 - 2147483648, 2287), 2288)[2]); if ((l2 === null)) {   (l3 = 0); } else {   (l3 = l2.v); }  return l3; })();
+    return (() => { (l2 = $idx(l0[18], $ov(l1 - 2147483648, 2290), 2291)[2]); if ((l2 === null)) {   (l3 = 0); } else {   (l3 = l2.v); }  return l3; })();
   }
-  return $idx(f437(l0)[3], l1, 2289);
+  return $idx(f437(l0)[3], l1, 2292);
 }
 function f729(l0) {
   let l1, l2, l3, l4, l5, l6;
@@ -18699,13 +18712,13 @@ function f729(l0) {
   L527: for (;;) {
     if (!((l3 < l2.length))) break;
     B527: {
-      (l4 = $idx(l2, l3, 1980));
+      (l4 = $idx(l2, l3, 1983));
       (l5 = false);
       if ((l4 >= 2147483648)) {
         (l5 = true);
       } else {
         if ((l4 >= 1073741824)) {
-          (l6 = $idx(l0[53], $ov(l4 - 1073741824, 1981), 1982));
+          (l6 = $idx(l0[53], $ov(l4 - 1073741824, 1984), 1985));
           if (($R.IsType(l6, 213, 215) && (l6[1] >= 2147483648))) {
             (l5 = true);
           }
@@ -18720,7 +18733,7 @@ function f729(l0) {
 }
 function f730(l0, l1, l2) {
   let l3, l4, l5;
-  (l3 = $idx(l0[18], l1, 2291)[6]);
+  (l3 = $idx(l0[18], l1, 2294)[6]);
   if ((l3 !== null)) {
     return f580(l3[1], l3[2]);
   }
@@ -18728,7 +18741,7 @@ function f730(l0, l1, l2) {
   if ((l0[38].length === 0)) {
     return l4;
   }
-  (l5 = $R.MapFind(f437(l0)[5], $ov(2147483648 + l1, 2292), 3));
+  (l5 = $R.MapFind(f437(l0)[5], $ov(2147483648 + l1, 2295), 3));
   if (((l5 !== null) && (l5.v !== l2))) {
     return f725(l0, l4, l2, l5.v);
   }
@@ -18760,8 +18773,8 @@ function f733(l0) {
   L528: for (;;) {
     if (!((l3 < l2.length))) break;
     B528: {
-      (l4 = $idx(l2, l3, 2295));
-      (l1 = $wrap("+", $wrap("*", l1, 10, false), $ov($R.StrCode(l4) - 48, 2296), false));
+      (l4 = $idx(l2, l3, 2298));
+      (l1 = $wrap("+", $wrap("*", l1, 10, false), $ov($R.StrCode(l4) - 48, 2299), false));
     }
     (l3 = (l3 + 1));
   }
@@ -18794,7 +18807,7 @@ function f735(l0, l1, l2) {
       return f580($rec(278, [f733(l4[1])]), 18);
     }
     if (((l2 !== null) && f839(l0, l2.v))) {
-      return f580($rec(281, [$R.ParseFloat(l4[1], 2299)]), l2.v);
+      return f580($rec(281, [$R.ParseFloat(l4[1], 2302)]), l2.v);
     }
     if (l4[2]) {
       return f581(f733(l4[1]));
@@ -18820,7 +18833,7 @@ function f735(l0, l1, l2) {
     L529: for (;;) {
       if (!((l8 < l7.length))) break;
       B529: {
-        (l9 = $idx(l7, l8, 2300));
+        (l9 = $idx(l7, l8, 2303));
         (l10 = f589());
         if ($R.IsType(l9, 106, 107)) {
           (l10 = f445(l0, l9[1]));
@@ -18963,7 +18976,7 @@ function f736(l0, l1, l2, l3) {
         f467(l0, l3, "this negation overflows `int`");
         return f589();
       }
-      return f581($ov(-l8[1], 2302));
+      return f581($ov(-l8[1], 2305));
     }
     (l9 = f446(l0, l3));
     return f580($rec(289, [$rec(272, [l9]), l6]), 3);
@@ -19036,18 +19049,18 @@ function f739(l0, l1) {
     return false;
   }
   (l3 = 0);
-  (l4 = $ov(l2 - 1, 2306));
+  (l4 = $ov(l2 - 1, 2309));
   L530: for (;;) {
     if (!((l3 < l4))) break;
     B530: {
-      (l6 = $idx(l0[38], l3, 2307));
+      (l6 = $idx(l0[38], l3, 2310));
       if ((!l6[10])) {
         (l7 = l6[4]);
         (l8 = 0);
         L531: for (;;) {
           if (!((l8 < l7.length))) break;
           B531: {
-            (l9 = $idx(l7, l8, 2308));
+            (l9 = $idx(l7, l8, 2311));
             if ($R.MapHas(l9, l1)) {
               return true;
             }
@@ -19074,14 +19087,14 @@ function f740(l0, l1) {
   if ((l4 < 0)) {
     return null;
   }
-  return [l2.v, l4, $idx(l3[2], l4, 2310)[2]];
+  return [l2.v, l4, $idx(l3[2], l4, 2313)[2]];
 }
 function f741(l0, l1, l2) {
   let l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41;
   (l3 = f457(l0, l1));
   if (((l3 !== null) && (l3[4] >= 0))) {
     (l4 = f437(l0));
-    (l5 = $idx(l4[3], l3[4], 2312));
+    (l5 = $idx(l4[3], l3[4], 2315));
     (l6 = f601(l0[2], l5));
     if ($R.IsType(l6, 326, 336)) {
       f454(l0, l2, l3[3]);
@@ -19099,16 +19112,16 @@ function f741(l0, l1, l2) {
   }
   (l8 = f740(l0, l1));
   if ((l8 !== null)) {
-    (l9 = f612(l0[2], $idx(l8, 0, 2313)));
+    (l9 = f612(l0[2], $idx(l8, 0, 2316)));
     if ((l9 !== null)) {
-      f684(l0, l9, $idx(l8, 1, 2314), l2);
+      f684(l0, l9, $idx(l8, 1, 2317), l2);
       if (l0[6]) {
-        (l10 = $idx(l9[2], $idx(l8, 1, 2315), 2316)[5]);
+        (l10 = $idx(l9[2], $idx(l8, 1, 2318), 2319)[5]);
         f454(l0, l2, l10);
-        f453(l0, l2, f450(l0, $R.StrConcat($R.StrConcat($R.StrConcat("(field) ", l1), ": "), f432(l0, $idx(l8, 2, 2317))), l10));
+        f453(l0, l2, f450(l0, $R.StrConcat($R.StrConcat($R.StrConcat("(field) ", l1), ": "), f432(l0, $idx(l8, 2, 2320))), l10));
       }
     }
-    return f580($rec(301, [f461(l0, $idx(l8, 0, 2318)), $idx(l8, 1, 2319)]), $idx(l8, 2, 2320));
+    return f580($rec(301, [f461(l0, $idx(l8, 0, 2321)), $idx(l8, 1, 2322)]), $idx(l8, 2, 2323));
   }
   (l11 = f626(l0));
   if ((l11 !== null)) {
@@ -19116,20 +19129,20 @@ function f741(l0, l1, l2) {
     if (((l12 !== null) && $R.MapHas(l12[8], l1))) {
       (l13 = f627(l0, l12, l1, l2));
       if ((l13 !== null)) {
-        if (($idx(l13, 1, 2321) === 0)) {
+        if (($idx(l13, 1, 2324) === 0)) {
           return f589();
         }
-        return f730(l0, $idx(l13, 0, 2322), $idx(l13, 1, 2323));
+        return f730(l0, $idx(l13, 0, 2325), $idx(l13, 1, 2326));
       }
     }
   }
   (l14 = f438(l0));
   (l15 = f464(l0, l1, l2));
   if ($R.IsType(l15, 686, 189)) {
-    (l16 = $idx(l0[18], l15[1], 2324));
+    (l16 = $idx(l0[18], l15[1], 2327));
     (l17 = l16[2]);
     if ((l17 !== null)) {
-      f637(l0, $ov(2147483648 + l15[1], 2325), l1, l2);
+      f637(l0, $ov(2147483648 + l15[1], 2328), l1, l2);
       f573(l0, l1, l17.v, l16[3], l2);
       if (l0[6]) {
         f454(l0, l2, l16[5]);
@@ -19145,9 +19158,9 @@ function f741(l0, l1, l2) {
     return f589();
   }
   if ($R.IsType(l15, 686, 188)) {
-    f454(l0, l2, $idx(l0[17], l15[1], 2326)[9]);
+    f454(l0, l2, $idx(l0[17], l15[1], 2329)[9]);
     f53(l0, l15[1]);
-    if ($idx(l0[17], l15[1], 2327)[4]) {
+    if ($idx(l0[17], l15[1], 2330)[4]) {
       f467(l0, l2, "async functions cannot be used as values yet; call them directly");
     }
     if (f531(l0, l15[1])) {
@@ -19192,13 +19205,13 @@ function f741(l0, l1, l2) {
                     L532: for (;;) {
                       if (!((l23 < l22.length))) break;
                       B532: {
-                        (l24 = $idx(l22, l23, 2328));
+                        (l24 = $idx(l22, l23, 2331));
                         (l25 = $R.MapKeys(l24, 10));
                         (l26 = 0);
                         L533: for (;;) {
                           if (!((l26 < l25.length))) break;
                           B533: {
-                            (l27 = $idx(l25, l26, 2329));
+                            (l27 = $idx(l25, l26, 2332));
                             if ((!$R.StrStarts(l27, g61))) {
                               $R.ArrPush(l21, l27);
                             }
@@ -19209,12 +19222,12 @@ function f741(l0, l1, l2) {
                       (l23 = (l23 + 1));
                     }
                   }
-                  (l28 = $R.MapKeys($idx(l0[16], l14, 2330)[2], 10));
+                  (l28 = $R.MapKeys($idx(l0[16], l14, 2333)[2], 10));
                   (l29 = 0);
                   L534: for (;;) {
                     if (!((l29 < l28.length))) break;
                     B534: {
-                      (l30 = $idx(l28, l29, 2331));
+                      (l30 = $idx(l28, l29, 2334));
                       $R.ArrPush(l21, l30);
                     }
                     (l29 = (l29 + 1));
@@ -19224,14 +19237,14 @@ function f741(l0, l1, l2) {
                   L535: for (;;) {
                     if (!((l32 < l31.length))) break;
                     B535: {
-                      (l33 = $idx(l31, l32, 2332));
-                      (l34 = $R.MapKeys($idx(l0[16], l33, 2333)[2], 10));
+                      (l33 = $idx(l31, l32, 2335));
+                      (l34 = $R.MapKeys($idx(l0[16], l33, 2336)[2], 10));
                       (l35 = 0);
                       L536: for (;;) {
                         if (!((l35 < l34.length))) break;
                         B536: {
-                          (l36 = $idx(l34, l35, 2334));
-                          (l37 = $R.MapFind($idx(l0[16], l33, 2335)[2], l36, 190));
+                          (l36 = $idx(l34, l35, 2337));
+                          (l37 = $R.MapFind($idx(l0[16], l33, 2338)[2], l36, 190));
                           if (((l37 !== null) && (l37[2] !== 2))) {
                             $R.ArrPush(l21, l36);
                           }
@@ -19246,7 +19259,7 @@ function f741(l0, l1, l2) {
                   L537: for (;;) {
                     if (!((l39 < l38.length))) break;
                     B537: {
-                      (l40 = $idx(l38, l39, 2336));
+                      (l40 = $idx(l38, l39, 2339));
                       $R.ArrPush(l21, l40);
                     }
                     (l39 = (l39 + 1));
@@ -19296,7 +19309,7 @@ function f743(l0, l1, l2) {
   if (((l1 === (-9223372036854775808)) && (l2 === (-1)))) {
     return null;
   }
-  return $R.Box($idiv(l1, l2, 2339), 3);
+  return $R.Box($idiv(l1, l2, 2342), 3);
 }
 function f744(l0, l1, l2, l3, l4) {
   let l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28;
@@ -19509,12 +19522,12 @@ function f746(l0, l1, l2, l3, l4) {
           return f581($bit("^", l15, l12, 0));
         }
         if ((l1 === 16)) {
-          return f581($bit("<<", l15, l12, 2346));
+          return f581($bit("<<", l15, l12, 2349));
         }
         if ((l1 === 17)) {
-          return f581($bit(">>", l15, l12, 2347));
+          return f581($bit(">>", l15, l12, 2350));
         }
-        return f581($bit(">>>", l15, l12, 2348));
+        return f581($bit(">>>", l15, l12, 2351));
       }
     }
     (l16 = 4294967295);
@@ -19620,7 +19633,7 @@ function f747(l0, l1, l2, l3, l4, l5) {
     (l22 = f466(l0, l4, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l20), "` works on the bits of ints; use `"), l21), "` to combine bools")));
     (l23 = f748(l19, l20));
     if ((l23 >= 0)) {
-      f91(l22[2], $R.StrConcat($R.StrConcat("use `", l21), "`"), $ov(l18[2] + l23, 2350), $ov($ov(l18[2] + l23, 2351) + 1, 2351), l21, true);
+      f91(l22[2], $R.StrConcat($R.StrConcat("use `", l21), "`"), $ov(l18[2] + l23, 2353), $ov($ov(l18[2] + l23, 2354) + 1, 2354), l21, true);
     }
     f433(l0, l22);
     return f589();
@@ -19633,7 +19646,7 @@ function f748(l0, l1) {
   (l3 = $R.StrToBytes(l1, 514));
   (l4 = 0);
   L540: for (;;) {
-    if (!(($ov(l4 + l3.length, 2353) <= l2.length))) break;
+    if (!(($ov(l4 + l3.length, 2356) <= l2.length))) break;
     B540: {
       (l5 = true);
       (l6 = 0);
@@ -19641,7 +19654,7 @@ function f748(l0, l1) {
       L541: for (;;) {
         if (!((l6 < l7))) break;
         B541: {
-          if (($idx(l2, $ov(l4 + l6, 2354), 2355) !== $idx(l3, l6, 2356))) {
+          if (($idx(l2, $ov(l4 + l6, 2357), 2358) !== $idx(l3, l6, 2359))) {
             (l5 = false);
             break L541;
           }
@@ -19651,7 +19664,7 @@ function f748(l0, l1) {
       if (l5) {
         return l4;
       }
-      (l4 = $ov(l4 + 1, 2357));
+      (l4 = $ov(l4 + 1, 2360));
     }
   }
   return (-1);
@@ -19780,7 +19793,7 @@ function f754(l0, l1, l2, l3) {
     (l6 = l5[1]);
     (l7 = f457(l0, l6));
     if (((l7 !== null) && (l7[4] >= 0))) {
-      (l8 = $idx(f437(l0)[3], l7[4], 2364));
+      (l8 = $idx(f437(l0)[3], l7[4], 2367));
       (l9 = f601(l0[2], l8));
       if ($R.IsType(l9, 326, 336)) {
         return $rec(361, [f585(l7[4], l8), f585(l7[5], 3), l9[1], l7[6]]);
@@ -19796,16 +19809,16 @@ function f754(l0, l1, l2, l3) {
         f433(l0, l10);
       }
       f454(l0, l4, l7[3]);
-      return $rec(358, [l7[1], $idx(f437(l0)[3], l7[1], 2365)]);
+      return $rec(358, [l7[1], $idx(f437(l0)[3], l7[1], 2368)]);
     }
     (l12 = f740(l0, l6));
     if ((l12 !== null)) {
-      (l13 = f612(l0[2], $idx(l12, 0, 2366)));
+      (l13 = f612(l0[2], $idx(l12, 0, 2369)));
       if ((l13 !== null)) {
-        f684(l0, l13, $idx(l12, 1, 2367), l4);
-        f454(l0, l4, $idx(l13[2], $idx(l12, 1, 2368), 2369)[5]);
+        f684(l0, l13, $idx(l12, 1, 2370), l4);
+        f454(l0, l4, $idx(l13[2], $idx(l12, 1, 2371), 2372)[5]);
       }
-      return $rec(360, [f461(l0, $idx(l12, 0, 2370)), $idx(l12, 1, 2371), $idx(l12, 2, 2372)]);
+      return $rec(360, [f461(l0, $idx(l12, 0, 2373)), $idx(l12, 1, 2374), $idx(l12, 2, 2375)]);
     }
     (l14 = f626(l0));
     if ((l14 !== null)) {
@@ -19816,7 +19829,7 @@ function f754(l0, l1, l2, l3) {
     }
     (l16 = f464(l0, l6, l4));
     if ($R.IsType(l16, 686, 189)) {
-      (l17 = $idx(l0[18], l16[1], 2373));
+      (l17 = $idx(l0[18], l16[1], 2376));
       if (l17[3]) {
         f467(l0, l4, $R.StrConcat($R.StrConcat("cannot assign to constant `", l6), "`"));
       }
@@ -19842,7 +19855,7 @@ function f754(l0, l1, l2, l3) {
     if ((l21 !== null)) {
       (l22 = f601(l0[2], l21.v));
       if ($R.IsType(l22, 326, 341)) {
-        (l23 = $idx(l0[2][3], l22[1], 2374));
+        (l23 = $idx(l0[2][3], l22[1], 2377));
         if ($R.MapHas(l23[8], l19[1])) {
           return f755(l0, l23, l19[1], l20);
         }
@@ -19861,11 +19874,11 @@ function f754(l0, l1, l2, l3) {
     }
     (l26 = f601(l0[2], l25[2]));
     if ($R.IsType(l26, 326, 341)) {
-      (l27 = $idx(l0[2][3], l26[1], 2375));
+      (l27 = $idx(l0[2][3], l26[1], 2378));
       (l28 = f598(l27, l19[1]));
       if ((l28 >= 0)) {
         f684(l0, l27, l28, l20);
-        f454(l0, l20, $idx(l27[2], l28, 2376)[5]);
+        f454(l0, l20, $idx(l27[2], l28, 2379)[5]);
         (l29 = l25);
         if (l27[3]) {
           (l29 = f638(l0, l25, l20));
@@ -19876,9 +19889,9 @@ function f754(l0, l1, l2, l3) {
             f468(l0, f439(l0, l5[1][2]), "cannot change a field of a value that is not stored in a variable, field or array", "store it in a variable first: values are copied, so this change would be lost");
             return $rec(364, []);
           }
-          return $rec(363, [l30, l28, $idx(l27[2], l28, 2377)[2], l25[2]]);
+          return $rec(363, [l30, l28, $idx(l27[2], l28, 2380)[2], l25[2]]);
         }
-        return $rec(360, [l29, l28, $idx(l27[2], l28, 2378)[2]]);
+        return $rec(360, [l29, l28, $idx(l27[2], l28, 2381)[2]]);
       }
       f467(l0, l20, $R.StrConcat($R.StrConcat($R.StrConcat(l27[1], " has no field `"), l19[1]), "`"));
       return $rec(364, []);
@@ -19923,11 +19936,11 @@ function f754(l0, l1, l2, l3) {
 function f755(l0, l1, l2, l3) {
   let l4;
   (l4 = f627(l0, l1, l2, l3));
-  if (((l4 !== null) && ($idx(l4, 1, 2380) !== 0))) {
-    if ($idx(l0[18], $idx(l4, 0, 2381), 2382)[3]) {
+  if (((l4 !== null) && ($idx(l4, 1, 2383) !== 0))) {
+    if ($idx(l0[18], $idx(l4, 0, 2384), 2385)[3]) {
       f467(l0, l3, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("cannot assign to constant `", l1[1]), "."), l2), "`"));
     }
-    return $rec(359, [$idx(l4, 0, 2383), $idx(l4, 1, 2384)]);
+    return $rec(359, [$idx(l4, 0, 2386), $idx(l4, 1, 2387)]);
   }
   return $rec(364, []);
 }
@@ -19956,7 +19969,7 @@ function f758(l0, l1, l2, l3, l4, l5, l6) {
   if ((!$R.IsType(l7, 326, 341))) {
     return f589();
   }
-  (l8 = $idx(l0[2][3], l7[1], 2388)[2].length);
+  (l8 = $idx(l0[2][3], l7[1], 2391)[2].length);
   (l9 = f448(l0, l5));
   (l10 = f448(l0, l4));
   (l11 = [$rec(313, [f586(l10, l3, l4)]), $rec(313, [f586(l9, f756(l0, l1), l5)])]);
@@ -19969,7 +19982,7 @@ function f758(l0, l1, l2, l3, l4, l5, l6) {
       if ((l13 === l2)) {
         $R.ArrPush(l12, f585(l10, l4));
       } else {
-        $R.ArrPush(l12, f580($rec(301, [f585(l9, l5), l13]), $idx($idx(l0[2][3], l7[1], 2389)[2], l13, 2389)[2]));
+        $R.ArrPush(l12, f580($rec(301, [f585(l9, l5), l13]), $idx($idx(l0[2][3], l7[1], 2392)[2], l13, 2392)[2]));
       }
     }
     (l13 = (l13 + 1));
@@ -19988,7 +20001,7 @@ function f759(l0, l1, l2, l3) {
   if ($R.IsType(l1, 357, 359)) {
     (l6 = l2[2]);
     (l7 = f716(l0, l2, l1[2], l3));
-    f731(l0, $ov(2147483648 + l1[1], 2391), l6);
+    f731(l0, $ov(2147483648 + l1[1], 2394), l6);
     return f580($rec(288, [l1[1], l7]), l1[2]);
   }
   if ($R.IsType(l1, 357, 360)) {
@@ -20034,10 +20047,10 @@ function f760(l0, l1, l2) {
   if (((!($R.IsType(l7, 277, 297) && $R.StrEq(l7[1], "MapGetOr"))) || (l7[2].length !== 3))) {
     return null;
   }
-  if (((((!f761($idx(l7[2], 0, 2393), l0)) || (!f761($idx(l7[2], 1, 2394), l1))) || (!f942($idx(l7[2], 2, 2395)))) || (!f942(l6)))) {
+  if (((((!f761($idx(l7[2], 0, 2396), l0)) || (!f761($idx(l7[2], 1, 2397), l1))) || (!f942($idx(l7[2], 2, 2398)))) || (!f942(l6)))) {
     return null;
   }
-  return f582("MapAddInt", [l0, l1, $idx(l7[2], 2, 2396), l6, f580($rec(280, [l4[1]]), 3)], 3);
+  return f582("MapAddInt", [l0, l1, $idx(l7[2], 2, 2399), l6, f580($rec(280, [l4[1]]), 3)], 3);
 }
 function f761(l0, l1) {
   let l2, l3;
@@ -20061,7 +20074,7 @@ function f763(l0, l1, l2, l3, l4) {
   (l6 = l0[53].length);
   (l7 = f754(l0, l1, (l2 !== null), l5));
   if ($R.IsType(l7, 357, 359)) {
-    f574(l0, $idx(l0[18], l7[1], 2400)[1], f439(l0, l1[2]));
+    f574(l0, $idx(l0[18], l7[1], 2403)[1], f439(l0, l1[2]));
   }
   (l8 = f762(l7));
   (l9 = f589());
@@ -20084,7 +20097,7 @@ function f763(l0, l1, l2, l3, l4) {
     f569(l0, l6, l7[1], l9[2]);
   } else {
     if ($R.IsType(l7, 357, 359)) {
-      f569(l0, l6, $ov(2147483648 + l7[1], 2401), l9[2]);
+      f569(l0, l6, $ov(2147483648 + l7[1], 2404), l9[2]);
     }
   }
   if ((l5.length === 0)) {
@@ -20108,7 +20121,7 @@ function f765(l0, l1) {
   L543: for (;;) {
     if (!((l4 < l3.length))) break;
     B543: {
-      (l5 = $idx(l3, l4, 2404));
+      (l5 = $idx(l3, l4, 2407));
       if ((((l2 === null) && (l5 !== 2)) && (l5 !== 0))) {
         (l2 = $R.Box(l5, 3));
       }
@@ -20124,7 +20137,7 @@ function f765(l0, l1) {
   L544: for (;;) {
     if (!((l7 < l8))) break;
     B544: {
-      (l10 = $idx(l1, l7, 2405));
+      (l10 = $idx(l1, l7, 2408));
       if (((l10 === 2) || (l10 === 0))) {
         break B544;
       }
@@ -20147,7 +20160,7 @@ function f766(l0, l1) {
   L545: for (;;) {
     if (!((l5 < l4.length))) break;
     B545: {
-      (l6 = $idx(l4, l5, 2407));
+      (l6 = $idx(l4, l5, 2410));
       if ((l6 === 2)) {
         (l3 = true);
         break B545;
@@ -20199,25 +20212,25 @@ function f767(l0, l1, l2, l3, l4) {
   let l5, l6, l7, l8, l9, l10;
   (l5 = f765(l0, l1));
   if ((l5 !== null)) {
-    (l6 = f466(l0, $idx(l2, $idx(l5, 0, 2409), 2410), $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat(l3, " "), f432(l0, $idx(l5, 1, 2411))), " and "), f432(l0, $idx(l5, 2, 2412)))));
+    (l6 = f466(l0, $idx(l2, $idx(l5, 0, 2412), 2413), $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat(l3, " "), f432(l0, $idx(l5, 1, 2414))), " and "), f432(l0, $idx(l5, 2, 2415)))));
     $R.ArrPush(l6[2][6], $R.StrConcat($R.StrConcat("use values of one type; if the mix is intended, declare the type as `", l4), "`"));
     f433(l0, l6);
     return 0;
   }
   (l7 = l3);
   (l8 = $R.StrToBytes(l3, 514));
-  (l9 = $ov(l8.length - 1, 2413));
+  (l9 = $ov(l8.length - 1, 2416));
   L546: for (;;) {
     if (!((l9 >= 0))) break;
     B546: {
-      if (($idx(l8, l9, 2414) === 32)) {
+      if (($idx(l8, l9, 2417) === 32)) {
         (l7 = $R.StrFromBytes($R.ArrSlice(l8, 0, l9)));
         break L546;
       }
-      (l9 = $ov(l9 - 1, 2415));
+      (l9 = $ov(l9 - 1, 2418));
     }
   }
-  (l10 = f466(l0, $idx(l2, 0, 2416), $R.StrConcat($R.StrConcat("cannot tell the type of ", l7), ": it only holds `null`")));
+  (l10 = f466(l0, $idx(l2, 0, 2419), $R.StrConcat($R.StrConcat("cannot tell the type of ", l7), ": it only holds `null`")));
   $R.ArrPush(l10[2][6], "declare the type, for example `var items: [string?] = [null]`");
   f433(l0, l10);
 }
@@ -20234,7 +20247,7 @@ function f768(l0, l1, l2) {
   L547: for (;;) {
     if (!((l7 < l6.length))) break;
     B547: {
-      (l8 = $idx(l6, l7, 2418));
+      (l8 = $idx(l6, l7, 2421));
       $R.ArrPush(l5, l8);
     }
     (l7 = (l7 + 1));
@@ -20245,7 +20258,7 @@ function f768(l0, l1, l2) {
   L548: for (;;) {
     if (!((l11 < l10.length))) break;
     B548: {
-      (l12 = $idx(l10, l11, 2419));
+      (l12 = $idx(l10, l11, 2422));
       $R.ArrPush(l9, l12);
     }
     (l11 = (l11 + 1));
@@ -20255,9 +20268,9 @@ function f768(l0, l1, l2) {
   L549: for (;;) {
     if (!((l14 < l13.length))) break;
     B549: {
-      (l15 = $idx(l13, l14, 2420));
+      (l15 = $idx(l13, l14, 2423));
       if ($R.ArrContains(l9, l15, 3)) {
-        return $R.Box($idx(l0[2][3], l15, 2421)[17], 3);
+        return $R.Box($idx(l0[2][3], l15, 2424)[17], 3);
       }
     }
     (l14 = (l14 + 1));
@@ -20273,7 +20286,7 @@ function f770(l0, l1, l2) {
   (l3 = f601(l0[2], l1));
   (l4 = []);
   if ($R.IsType(l3, 326, 341)) {
-    (l4 = $idx(l0[2][3], l3[1], 2424)[11]);
+    (l4 = $idx(l0[2][3], l3[1], 2427)[11]);
   } else {
     if ($R.IsType(l3, 326, 342)) {
       (l4 = [l3[1]]);
@@ -20286,8 +20299,8 @@ function f770(l0, l1, l2) {
   L550: for (;;) {
     if (!((l6 < l5.length))) break;
     B550: {
-      (l7 = $idx(l5, l6, 2425));
-      (l8 = $idx(l0[2][4], l7, 2426)[5]);
+      (l7 = $idx(l5, l6, 2428));
+      (l8 = $idx(l0[2][4], l7, 2429)[5]);
       if ((((l1 === l8) || f617(l0[2], l1, l8)) && ((l2 === l8) || f617(l0[2], l2, l8)))) {
         return $R.Box(l8, 3);
       }
@@ -20319,7 +20332,7 @@ function f771(l0, l1, l2, l3) {
     L551: for (;;) {
       if (!((l9 < l8.length))) break;
       B551: {
-        (l10 = $idx(l8, l9, 2428));
+        (l10 = $idx(l8, l9, 2431));
         $R.ArrPush(l7, f715(l0, l10, l4.v));
       }
       (l9 = (l9 + 1));
@@ -20335,10 +20348,10 @@ function f771(l0, l1, l2, l3) {
   L552: for (;;) {
     if (!((l16 < l15.length))) break;
     B552: {
-      (l17 = $idx(l15, l16, 2429));
+      (l17 = $idx(l15, l16, 2432));
       if (f772(l17)) {
         $R.ArrPush(l12, null);
-        (l14 = $ov(l14 + 1, 2430));
+        (l14 = $ov(l14 + 1, 2433));
       } else {
         (l18 = f734(l0, l17, null));
         $R.ArrPush(l12, l18);
@@ -20358,9 +20371,9 @@ function f771(l0, l1, l2, l3) {
   L553: for (;;) {
     if (!((l22 < l23))) break;
     B553: {
-      (l25 = $idx(l12, l22, 2431));
+      (l25 = $idx(l12, l22, 2434));
       if ((l25 === null)) {
-        (l25 = f734(l0, $idx(l1, l22, 2432), l19));
+        (l25 = f734(l0, $idx(l1, l22, 2435), l19));
       }
       $R.ArrPush(l20, l25);
       $R.ArrPush(l21, l25[2]);
@@ -20385,7 +20398,7 @@ function f771(l0, l1, l2, l3) {
     L554: for (;;) {
       if (!((l32 < l31.length))) break;
       B554: {
-        (l33 = $idx(l31, l32, 2433));
+        (l33 = $idx(l31, l32, 2436));
         $R.ArrPush(l30, f439(l0, l33[2]));
       }
       (l32 = (l32 + 1));
@@ -20393,7 +20406,7 @@ function f771(l0, l1, l2, l3) {
     f767(l0, l21, l30, "this array mixes", "[any]");
   }
   if ((l29 === 1)) {
-    f467(l0, f439(l0, $idx(l1, 0, 2434)[2]), "arrays cannot contain void values");
+    f467(l0, f439(l0, $idx(l1, 0, 2437)[2]), "arrays cannot contain void values");
   }
   (l34 = []);
   (l35 = 0);
@@ -20401,7 +20414,7 @@ function f771(l0, l1, l2, l3) {
   L555: for (;;) {
     if (!((l35 < l36))) break;
     B555: {
-      $R.ArrPush(l34, f716(l0, $idx(l20, l35, 2435), l29, f439(l0, $idx(l1, l35, 2436)[2])));
+      $R.ArrPush(l34, f716(l0, $idx(l20, l35, 2438), l29, f439(l0, $idx(l1, l35, 2439)[2])));
     }
     (l35 = (l35 + 1));
   }
@@ -20432,7 +20445,7 @@ function f773(l0) {
   L556: for (;;) {
     if (!((l5 < l4.length))) break;
     B556: {
-      (l6 = $idx(l4, l5, 2439));
+      (l6 = $idx(l4, l5, 2442));
       $R.ArrPush(l3, l6);
     }
     (l5 = (l5 + 1));
@@ -20442,15 +20455,15 @@ function f773(l0) {
   L557: for (;;) {
     if (!((l8 < l7.length))) break;
     B557: {
-      (l9 = $idx(l7, l8, 2440));
+      (l9 = $idx(l7, l8, 2443));
       (l10 = []);
-      (l11 = $R.MapKeys($idx(l0[16], l9, 2441)[3], 10));
+      (l11 = $R.MapKeys($idx(l0[16], l9, 2444)[3], 10));
       (l12 = 0);
       L558: for (;;) {
         if (!((l12 < l11.length))) break;
         B558: {
-          (l13 = $idx(l11, l12, 2442));
-          (l14 = $R.MapFind($idx(l0[16], l9, 2443)[3], l13, 191));
+          (l13 = $idx(l11, l12, 2445));
+          (l14 = $R.MapFind($idx(l0[16], l9, 2446)[3], l13, 191));
           if ((l14 !== null)) {
             $R.ArrPush(l10, l14);
           }
@@ -20462,16 +20475,16 @@ function f773(l0) {
       L559: for (;;) {
         if (!((l15 < l16))) break;
         B559: {
-          (l18 = $ov(l15 + 1, 2444));
+          (l18 = $ov(l15 + 1, 2447));
           (l19 = l10.length);
           L560: for (;;) {
             if (!((l18 < l19))) break;
             B560: {
-              (l21 = $idx(l10, l15, 2445));
-              (l22 = $idx(l10, l18, 2446));
+              (l21 = $idx(l10, l15, 2448));
+              (l22 = $idx(l10, l18, 2449));
               if (((l22[3][1] < l21[3][1]) || ((l22[3][1] === l21[3][1]) && (l22[3][2] < l21[3][2])))) {
-                $sidx(l10, l15, l22, 2447);
-                $sidx(l10, l18, l21, 2448);
+                $sidx(l10, l15, l22, 2450);
+                $sidx(l10, l18, l21, 2451);
               }
             }
             (l18 = (l18 + 1));
@@ -20484,7 +20497,7 @@ function f773(l0) {
       L561: for (;;) {
         if (!((l24 < l23.length))) break;
         B561: {
-          (l25 = $idx(l23, l24, 2449));
+          (l25 = $idx(l23, l24, 2452));
           if ((((l9 === l1) || (l25[2] !== 2)) && (!$R.ArrContains(l2, l25[1], 3)))) {
             $R.ArrPush(l2, l25[1]);
           }
@@ -20504,7 +20517,7 @@ function f774(l0, l1, l2, l3, l4) {
   L562: for (;;) {
     if (!((l8 < l7.length))) break;
     B562: {
-      (l9 = $idx(l7, l8, 2451));
+      (l9 = $idx(l7, l8, 2454));
       if ($R.MapHas(l6, l9[1][1])) {
         f467(l0, f439(l0, l9[1][2]), $R.StrConcat($R.StrConcat("field `", l9[1][1]), "` is given twice"));
       }
@@ -20536,15 +20549,15 @@ function f774(l0, l1, l2, l3, l4) {
   }
   if ((l10 !== null)) {
     (l14 = f601(l0[2], l10.v));
-    if (($R.IsType(l14, 326, 341) && $idx(l0[2][3], l14[1], 2452)[3])) {
-      (l15 = $idx(l0[2][3], l14[1], 2453)[1]);
+    if (($R.IsType(l14, 326, 341) && $idx(l0[2][3], l14[1], 2455)[3])) {
+      (l15 = $idx(l0[2][3], l14[1], 2456)[1]);
       f468(l0, l4, $R.StrConcat($R.StrConcat("`", l15), "` is a struct, so its objects are created with `new`"), $R.StrConcat($R.StrConcat("write `new ", l15), "(...)`"));
       (l16 = l2);
       (l17 = 0);
       L563: for (;;) {
         if (!((l17 < l16.length))) break;
         B563: {
-          (l18 = $idx(l16, l17, 2454));
+          (l18 = $idx(l16, l17, 2457));
           f734(l0, l18[2], null);
         }
         (l17 = (l17 + 1));
@@ -20564,7 +20577,7 @@ function f774(l0, l1, l2, l3, l4) {
       L564: for (;;) {
         if (!((l21 < l20.length))) break;
         B564: {
-          (l22 = $idx(l20, l21, 2455));
+          (l22 = $idx(l20, l21, 2458));
           (l23 = f716(l0, f445(l0, l22[1][1]), l14[1], f439(l0, l22[1][2])));
           $R.ArrPush(l19, $rec(366, [l23, f715(l0, l22[2], l14[2])]));
         }
@@ -20578,7 +20591,7 @@ function f774(l0, l1, l2, l3, l4) {
       L565: for (;;) {
         if (!((l25 < l24.length))) break;
         B565: {
-          (l26 = $idx(l24, l25, 2456));
+          (l26 = $idx(l24, l25, 2459));
           f734(l0, l26[2], null);
         }
         (l25 = (l25 + 1));
@@ -20593,7 +20606,7 @@ function f774(l0, l1, l2, l3, l4) {
       L566: for (;;) {
         if (!((l29 < l28.length))) break;
         B566: {
-          (l30 = $idx(l28, l29, 2457));
+          (l30 = $idx(l28, l29, 2460));
           f734(l0, l30[2], null);
         }
         (l29 = (l29 + 1));
@@ -20611,7 +20624,7 @@ function f774(l0, l1, l2, l3, l4) {
   L567: for (;;) {
     if (!((l33 < l32.length))) break;
     B567: {
-      (l34 = $idx(l32, l33, 2458));
+      (l34 = $idx(l32, l33, 2461));
       $R.ArrPush(l31, f734(l0, l34[2], null));
     }
     (l33 = (l33 + 1));
@@ -20622,12 +20635,12 @@ function f774(l0, l1, l2, l3, l4) {
   L568: for (;;) {
     if (!((l37 < l36.length))) break;
     B568: {
-      (l38 = $idx(l36, l37, 2459));
+      (l38 = $idx(l36, l37, 2462));
       (l39 = f601(l0[2], l38));
       if ((!$R.IsType(l39, 326, 341))) {
         break B568;
       }
-      (l40 = $idx(l0[2][3], l39[1], 2460));
+      (l40 = $idx(l0[2][3], l39[1], 2463));
       if (((l40[3] || l40[9]) || (l40[2].length !== l31.length))) {
         break B568;
       }
@@ -20637,13 +20650,13 @@ function f774(l0, l1, l2, l3, l4) {
       L569: for (;;) {
         if (!((l42 < l43))) break;
         B569: {
-          (l45 = f598(l40, $idx(l2, l42, 2461)[1][1]));
+          (l45 = f598(l40, $idx(l2, l42, 2464)[1][1]));
           if ((l45 < 0)) {
             (l41 = false);
             break L569;
           }
-          (l46 = $idx(l40[2], l45, 2462)[2]);
-          (l47 = $idx(l31, l42, 2463)[2]);
+          (l46 = $idx(l40[2], l45, 2465)[2]);
+          (l47 = $idx(l31, l42, 2466)[2]);
           (l48 = ((((((l47 === l46) || (l47 === 0)) || ((l47 === 3) && (l46 === 4))) || ((l47 === 2) && f613(l0[2], l46))) || (l46 === 7)) || (f615(l0[2], l46) === l47)));
           if ((!l48)) {
             (l41 = false);
@@ -20659,14 +20672,14 @@ function f774(l0, l1, l2, l3, l4) {
     (l37 = (l37 + 1));
   }
   if ((l35.length === 1)) {
-    (l49 = $idx(l0[2][3], $idx(l35, 0, 2464), 2465));
+    (l49 = $idx(l0[2][3], $idx(l35, 0, 2467), 2468));
     (l50 = []);
     (l51 = l49[2]);
     (l52 = 0);
     L570: for (;;) {
       if (!((l52 < l51.length))) break;
       B570: {
-        (l53 = $idx(l51, l52, 2466));
+        (l53 = $idx(l51, l52, 2469));
         $R.ArrPush(l50, null);
       }
       (l52 = (l52 + 1));
@@ -20676,8 +20689,8 @@ function f774(l0, l1, l2, l3, l4) {
     L571: for (;;) {
       if (!((l54 < l55))) break;
       B571: {
-        (l57 = f598(l49, $idx(l2, l54, 2467)[1][1]));
-        $sidx(l50, l57, f716(l0, $idx(l31, l54, 2469), $idx(l49[2], l57, 2470)[2], f439(l0, $idx(l2, l54, 2471)[2][2])), 2468);
+        (l57 = f598(l49, $idx(l2, l54, 2470)[1][1]));
+        $sidx(l50, l57, f716(l0, $idx(l31, l54, 2472), $idx(l49[2], l57, 2473)[2], f439(l0, $idx(l2, l54, 2474)[2][2])), 2471);
       }
       (l54 = (l54 + 1));
     }
@@ -20687,7 +20700,7 @@ function f774(l0, l1, l2, l3, l4) {
     L572: for (;;) {
       if (!((l60 < l59.length))) break;
       B572: {
-        (l61 = $idx(l59, l60, 2472));
+        (l61 = $idx(l59, l60, 2475));
         $R.ArrPush(l58, (() => { (l62 = l61); if ((l62 === null)) {   (l63 = f589()); } else {   (l63 = l62); }  return l63; })());
       }
       (l60 = (l60 + 1));
@@ -20705,9 +20718,9 @@ function f774(l0, l1, l2, l3, l4) {
   L573: for (;;) {
     if (!((l67 < l68))) break;
     B573: {
-      (l70 = $idx(l2, l67, 2473)[1][1]);
-      (l71 = $idx(l31, l67, 2474));
-      (l72 = f439(l0, $idx(l2, l67, 2475)[2][2]));
+      (l70 = $idx(l2, l67, 2476)[1][1]);
+      (l71 = $idx(l31, l67, 2477));
+      (l72 = f439(l0, $idx(l2, l67, 2478)[2][2]));
       (l73 = l71[2]);
       if ((l71[2] === 2)) {
         (l74 = f466(l0, l72, $R.StrConcat($R.StrConcat("cannot tell the type of `", l70), "` from `null`")));
@@ -20731,21 +20744,21 @@ function f774(l0, l1, l2, l3, l4) {
     (l77[2] = l66);
     (l77[9] = true);
     (l78 = f608(l0[2], l77));
-    (l76 = $R.Box($idx(l0[2][3], l78, 2476)[17], 3));
+    (l76 = $R.Box($idx(l0[2][3], l78, 2479)[17], 3));
     $R.MapSet(l0[46], l75, l76.v);
   }
   return f580($rec(300, [l76.v, l65]), l76.v);
 }
 function f775(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29;
-  (l4 = $idx(l0[2][3], l1, 2478));
+  (l4 = $idx(l0[2][3], l1, 2481));
   (l5 = []);
   (l6 = l4[2]);
   (l7 = 0);
   L574: for (;;) {
     if (!((l7 < l6.length))) break;
     B574: {
-      (l8 = $idx(l6, l7, 2479));
+      (l8 = $idx(l6, l7, 2482));
       $R.ArrPush(l5, null);
     }
     (l7 = (l7 + 1));
@@ -20755,13 +20768,13 @@ function f775(l0, l1, l2, l3) {
   L575: for (;;) {
     if (!((l10 < l9.length))) break;
     B575: {
-      (l11 = $idx(l9, l10, 2480));
+      (l11 = $idx(l9, l10, 2483));
       (l12 = f598(l4, l11[1][1]));
       (l13 = f439(l0, l11[1][2]));
       if ((l12 >= 0)) {
         f684(l0, l4, l12, l13);
-        f454(l0, l13, $idx(l4[2], l12, 2481)[5]);
-        $sidx(l5, l12, f715(l0, l11[2], $idx(l4[2], l12, 2483)[2]), 2482);
+        f454(l0, l13, $idx(l4[2], l12, 2484)[5]);
+        $sidx(l5, l12, f715(l0, l11[2], $idx(l4[2], l12, 2486)[2]), 2485);
       } else {
         (l14 = []);
         (l15 = l4[2]);
@@ -20769,7 +20782,7 @@ function f775(l0, l1, l2, l3) {
         L576: for (;;) {
           if (!((l16 < l15.length))) break;
           B576: {
-            (l17 = $idx(l15, l16, 2484));
+            (l17 = $idx(l15, l16, 2487));
             $R.ArrPush(l14, l17[1]);
           }
           (l16 = (l16 + 1));
@@ -20793,12 +20806,12 @@ function f775(l0, l1, l2, l3) {
   L577: for (;;) {
     if (!((l22 < l23))) break;
     B577: {
-      (l25 = $idx(l5, l22, 2485));
+      (l25 = $idx(l5, l22, 2488));
       if ((l25 !== null)) {
         $R.ArrPush(l20, l25);
         break B577;
       }
-      (l26 = $idx(l4[2], l22, 2486));
+      (l26 = $idx(l4[2], l22, 2489));
       (l27 = l26[3]);
       if ((l27 !== null)) {
         $R.ArrPush(l20, f680(l0, l27, l26[2], l4[15]));
@@ -20832,7 +20845,7 @@ function f776(l0, l1, l2) {
   L578: for (;;) {
     if (!((l6 < l5.length))) break;
     B578: {
-      (l7 = $idx(l5, l6, 2488));
+      (l7 = $idx(l5, l6, 2491));
       $R.ArrPush(l4, $rec(313, [f582("MapSet", [f585(l3, l1), l7[1], l7[2]], l7[2][2])]));
     }
     (l6 = (l6 + 1));
@@ -20850,7 +20863,7 @@ function f777(l0, l1, l2, l3) {
       L579: for (;;) {
         if (!((l7 < l6.length))) break;
         B579: {
-          (l8 = $idx(l6, l7, 2490));
+          (l8 = $idx(l6, l7, 2493));
           (l9 = f715(l0, l8[1], l4[1]));
           $R.ArrPush(l5, $rec(366, [l9, f715(l0, l8[2], l4[2])]));
         }
@@ -20870,9 +20883,9 @@ function f777(l0, l1, l2, l3) {
   L580: for (;;) {
     if (!((l17 < l16.length))) break;
     B580: {
-      (l18 = $idx(l16, l17, 2491));
+      (l18 = $idx(l16, l17, 2494));
       if (f772(l18[2])) {
-        (l15 = $ov(l15 + 1, 2492));
+        (l15 = $ov(l15 + 1, 2495));
       }
     }
     (l17 = (l17 + 1));
@@ -20883,7 +20896,7 @@ function f777(l0, l1, l2, l3) {
   L581: for (;;) {
     if (!((l21 < l20.length))) break;
     B581: {
-      (l22 = $idx(l20, l21, 2493));
+      (l22 = $idx(l20, l21, 2496));
       if (((l15 > 0) && (!f772(l22[2])))) {
         (l23 = f734(l0, l22[2], null));
         $R.ArrPush(l19, l23);
@@ -20903,9 +20916,9 @@ function f777(l0, l1, l2, l3) {
   L582: for (;;) {
     if (!((l25 < l26))) break;
     B582: {
-      (l28 = $idx(l1, l25, 2494));
+      (l28 = $idx(l1, l25, 2497));
       (l29 = f734(l0, l28[1], null));
-      (l30 = $idx(l19, l25, 2495));
+      (l30 = $idx(l19, l25, 2498));
       if ((l30 === null)) {
         (l30 = f734(l0, l28[2], l24));
       }
@@ -20927,7 +20940,7 @@ function f777(l0, l1, l2, l3) {
     L583: for (;;) {
       if (!((l35 < l34.length))) break;
       B583: {
-        (l36 = $idx(l34, l35, 2496));
+        (l36 = $idx(l34, l35, 2499));
         $R.ArrPush(l33, f439(l0, l36[1][2]));
       }
       (l35 = (l35 + 1));
@@ -20945,7 +20958,7 @@ function f777(l0, l1, l2, l3) {
     L584: for (;;) {
       if (!((l41 < l40.length))) break;
       B584: {
-        (l42 = $idx(l40, l41, 2497));
+        (l42 = $idx(l40, l41, 2500));
         $R.ArrPush(l39, f439(l0, l42[2][2]));
       }
       (l41 = (l41 + 1));
@@ -20959,8 +20972,8 @@ function f777(l0, l1, l2, l3) {
   L585: for (;;) {
     if (!((l44 < l45))) break;
     B585: {
-      (l47 = f716(l0, $idx(l10, l44, 2498), l31, f439(l0, $idx(l1, l44, 2499)[1][2])));
-      $R.ArrPush(l43, $rec(366, [l47, f716(l0, $idx(l11, l44, 2500), l37, f439(l0, $idx(l1, l44, 2501)[2][2]))]));
+      (l47 = f716(l0, $idx(l10, l44, 2501), l31, f439(l0, $idx(l1, l44, 2502)[1][2])));
+      $R.ArrPush(l43, $rec(366, [l47, f716(l0, $idx(l11, l44, 2503), l37, f439(l0, $idx(l1, l44, 2504)[2][2]))]));
     }
     (l44 = (l44 + 1));
   }
@@ -21012,7 +21025,7 @@ function f779(l0, l1) {
   (l3 = f457(l0, l2[1]));
   if ((l3 !== null)) {
     f454(l0, f439(l0, l1[2]), l3[3]);
-    return f585(l3[1], $idx(f437(l0)[3], l3[1], 2504));
+    return f585(l3[1], $idx(f437(l0)[3], l3[1], 2507));
   }
   if ((f740(l0, l2[1]) !== null)) {
     return null;
@@ -21021,7 +21034,7 @@ function f779(l0, l1) {
   if ((l4 !== null)) {
     (l5 = l4[1]);
     if ($R.IsType(l5, 187, 189)) {
-      (l6 = $idx(l0[18], l5[1], 2505)[2]);
+      (l6 = $idx(l0[18], l5[1], 2508)[2]);
       if ((l6 !== null)) {
         f454(l0, f439(l0, l1[2]), l4[3]);
         return f580($rec(286, [l5[1]]), l6.v);
@@ -21043,8 +21056,8 @@ function f780(l0, l1) {
   L586: for (;;) {
     if (!((l6 < l5.length))) break;
     B586: {
-      (l7 = $idx(l5, l6, 2507));
-      (l8 = $idx(l0[2][3], l7[3], 2508));
+      (l7 = $idx(l5, l6, 2510));
+      (l8 = $idx(l0[2][3], l7[3], 2511));
       if ((l8[2].length !== 1)) {
         return null;
       }
@@ -21069,7 +21082,7 @@ function f781(l0, l1) {
   if (((l2 === null) || (l2[2].length === 0))) {
     return 0;
   }
-  return $idx(l2[2], 0, 2510)[2];
+  return $idx(l2[2], 0, 2513)[2];
 }
 function f782(l0, l1, l2) {
   let l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24;
@@ -21104,18 +21117,18 @@ function f782(l0, l1, l2) {
       f433(l0, l15);
       return f589();
     }
-    (l16 = f781(l0, $idx(l11, 1, 2512)));
-    (l17 = f781(l0, $idx(l12, 1, 2513)));
-    (l18 = f580($rec(301, [f584(l9, $idx(l11, 1, 2514)), 0]), l16));
+    (l16 = f781(l0, $idx(l11, 1, 2515)));
+    (l17 = f781(l0, $idx(l12, 1, 2516)));
+    (l18 = f580($rec(301, [f584(l9, $idx(l11, 1, 2517)), 0]), l16));
     (l19 = f717(l0, l18, l17));
     if ((l19 === null)) {
       f467(l0, l2, $R.StrConcat($R.StrConcat($R.StrConcat("`?` cannot return the error: it is ", f432(l0, l16)), ", but the function's errors are "), f432(l0, l17)));
       return f589();
     }
-    (l20 = f582("IsType", [l9, f583(l7), f583($idx(l11, 1, 2515))], 5));
-    $R.ArrPush(l10, $rec(314, [l20, f794(l0, [$rec(316, [f580($rec(300, [$idx(l12, 1, 2516), [l19]]), l6)])]), []]));
-    (l21 = f781(l0, $idx(l11, 0, 2517)));
-    return f580($rec(308, [l10, f580($rec(301, [f584(l9, $idx(l11, 0, 2518)), 0]), l21)]), l21);
+    (l20 = f582("IsType", [l9, f583(l7), f583($idx(l11, 1, 2518))], 5));
+    $R.ArrPush(l10, $rec(314, [l20, f794(l0, [$rec(316, [f580($rec(300, [$idx(l12, 1, 2519), [l19]]), l6)])]), []]));
+    (l21 = f781(l0, $idx(l11, 0, 2520)));
+    return f580($rec(308, [l10, f580($rec(301, [f584(l9, $idx(l11, 0, 2521)), 0]), l21)]), l21);
   }
   (l22 = f601(l0[2], l7));
   if ($R.IsType(l22, 326, 338)) {
@@ -21138,10 +21151,10 @@ function f783(l0, l1, l2) {
   if (($R.IsType(l3, 71, 72) && (l3[2].length === 0))) {
     (l4 = $R.StrSplit(l3[1], "."));
     if (((l4.length === 2) || (l4.length === 3))) {
-      (l5 = $idx(l4, $ov(l4.length - 1, 2520), 2521));
+      (l5 = $idx(l4, $ov(l4.length - 1, 2523), 2524));
       (l6 = f615(l0[2], l2));
       (l7 = $R.MapFind(l0[60], l6, 223));
-      (l8 = f494(l0, f438(l0), $R.StrSub(l3[1], 0, $ov($ov($R.StrLen(l3[1]) - $R.StrLen(l5), 2522) - 1, 2522))));
+      (l8 = f494(l0, f438(l0), $R.StrSub(l3[1], 0, $ov($ov($R.StrLen(l3[1]) - $R.StrLen(l5), 2525) - 1, 2525))));
       if ((((l7 !== null) && (l8 !== null)) && (l7[1] === l8.v))) {
         (l9 = f611(l0[2], l6));
         if ((l9 !== null)) {
@@ -21150,9 +21163,9 @@ function f783(l0, l1, l2) {
           L587: for (;;) {
             if (!((l11 < l10.length))) break;
             B587: {
-              (l12 = $idx(l10, l11, 2523));
+              (l12 = $idx(l10, l11, 2526));
               if ($R.StrEq(l12[1], l5)) {
-                return $idx(l0[2][3], l12[3], 2524)[17];
+                return $idx(l0[2][3], l12[3], 2527)[17];
               }
             }
             (l11 = (l11 + 1));
@@ -21237,15 +21250,15 @@ function f786(l0, l1) {
     L588: for (;;) {
       if (!((l7 < l6.length))) break;
       B588: {
-        (l8 = $idx(l6, l7, 2528));
+        (l8 = $idx(l6, l7, 2531));
         (l9 = []);
         (l10 = []);
-        (l11 = $R.StrChars($idx(l8, 1, 2529)));
+        (l11 = $R.StrChars($idx(l8, 1, 2532)));
         (l12 = 0);
         L589: for (;;) {
           if (!((l12 < l11.length))) break;
           B589: {
-            (l13 = $idx(l11, l12, 2530));
+            (l13 = $idx(l11, l12, 2533));
             if ($R.StrEq(l13, "s")) {
               $R.ArrPush(l9, l4);
               $R.ArrPush(l10, 6);
@@ -21257,14 +21270,14 @@ function f786(l0, l1) {
           (l12 = (l12 + 1));
         }
         (l14 = 1);
-        if ($R.StrEq($idx(l8, 0, 2531), "enter")) {
+        if ($R.StrEq($idx(l8, 0, 2534), "enter")) {
           (l14 = 3);
         } else {
-          if ($R.StrEq($idx(l8, 0, 2532), "line")) {
+          if ($R.StrEq($idx(l8, 0, 2535), "line")) {
             (l14 = 5);
           }
         }
-        (l15 = $R.StrConcat("burn.debug.", $idx(l8, 0, 2533)));
+        (l15 = $R.StrConcat("burn.debug.", $idx(l8, 0, 2536)));
         (l16 = $rec(244, [l15]));
         $R.ArrPush(l0[43], l0[17].length);
         $R.ArrPush(l0[17], $rec(196, [l15, l9, $R.Box(l14, 3), false, null, 0, null, 2, l2, true, true, [], null, l16, null, $rec(324, [l15, l9.length, l10, l14, [], false, l2, 0, [], l16])]));
@@ -21272,18 +21285,18 @@ function f786(l0, l1) {
       (l7 = (l7 + 1));
     }
   }
-  return $idx(l0[43], l1, 2534);
+  return $idx(l0[43], l1, 2537);
 }
 function f787(l0, l1, l2) {
   let l3, l4, l5;
   (l3 = f786(l0, l1));
-  return f580($rec(294, [l3, l2]), (() => { (l4 = $idx(l0[17], l3, 2536)[3]); if ((l4 === null)) {   (l5 = 1); } else {   (l5 = l4.v); }  return l5; })());
+  return f580($rec(294, [l3, l2]), (() => { (l4 = $idx(l0[17], l3, 2539)[3]); if ((l4 === null)) {   (l5 = 1); } else {   (l5 = l4.v); }  return l5; })());
 }
 function f788(l0) {
   if ((((!l0[42]) || (l0[38].length === 0)) || f436(l0))) {
     return false;
   }
-  return (!$idx(l0[1][2], f437(l0)[2], 2538)[6]);
+  return (!$idx(l0[1][2], f437(l0)[2], 2541)[6]);
 }
 function f789(l0, l1) {
   let l2;
@@ -21314,17 +21327,17 @@ function f792(l0, l1) {
   (l4 = []);
   (l5 = []);
   (l6 = f437(l0)[4]);
-  (l7 = $ov(l6.length - 1, 2543));
+  (l7 = $ov(l6.length - 1, 2546));
   L590: for (;;) {
     if (!((l7 >= 0))) break;
     B590: {
-      (l8 = $idx(l6, l7, 2544));
+      (l8 = $idx(l6, l7, 2547));
       (l9 = $R.MapKeys(l8, 10));
       (l10 = 0);
       L591: for (;;) {
         if (!((l10 < l9.length))) break;
         B591: {
-          (l11 = $idx(l9, l10, 2545));
+          (l11 = $idx(l9, l10, 2548));
           (l12 = $R.MapFind(l8, l11, 209));
           if ((((l12 !== null) && f791(l11)) && (!$R.MapHas(l3, l11)))) {
             $R.MapSet(l3, l11, true);
@@ -21334,7 +21347,7 @@ function f792(l0, l1) {
         }
         (l10 = (l10 + 1));
       }
-      (l7 = $ov(l7 - 1, 2546));
+      (l7 = $ov(l7 - 1, 2549));
     }
   }
   (l13 = f445(l0, ""));
@@ -21343,11 +21356,11 @@ function f792(l0, l1) {
   L592: for (;;) {
     if (!((l14 < l15))) break;
     B592: {
-      (l17 = $idx(l5, l14, 2547));
+      (l17 = $idx(l5, l14, 2550));
       if ((f633(l0, l17) !== null)) {
         break B592;
       }
-      (l13 = f721(l0, l13, f445(l0, $R.StrConcat($idx(l4, l14, 2548), "\t"))));
+      (l13 = f721(l0, l13, f445(l0, $R.StrConcat($idx(l4, l14, 2551), "\t"))));
       (l13 = f721(l0, l13, f726(l0, l17)));
       (l13 = f721(l0, l13, f445(l0, "\n")));
     }
@@ -21359,7 +21372,7 @@ function f792(l0, l1) {
     L593: for (;;) {
       if (!((l18 < l19))) break;
       B593: {
-        (l21 = $idx(l0[18], l18, 2549));
+        (l21 = $idx(l0[18], l18, 2552));
         (l22 = l21[2]);
         if ((((((l22 !== null) && (l21[4] === f437(l0)[2])) && (l21[5][2] < l1[2])) && f791(l21[1])) && (!$R.MapHas(l3, l21[1])))) {
           (l13 = f721(l0, l13, f445(l0, $R.StrConcat(l21[1], "\t"))));
@@ -21378,12 +21391,12 @@ function f793(l0, l1) {
     return null;
   }
   (l2 = f439(l0, l1));
-  (l3 = $idx(l0[1][1], l2[1], 2551));
+  (l3 = $idx(l0[1][1], l2[1], 2554));
   (l4 = f95(l3, l2[2]));
   (l5 = f581(l2[1]));
-  (l6 = f581($idx(l4, 0, 2552)));
+  (l6 = f581($idx(l4, 0, 2555)));
   (l7 = f787(l0, 1, [f585(f437(l0)[18], 3), l5, l6]));
-  (l8 = f787(l0, 2, [l5, l6, f581($idx(l4, 1, 2553)), f792(l0, l2)]));
+  (l8 = f787(l0, 2, [l5, l6, f581($idx(l4, 1, 2556)), f792(l0, l2)]));
   return $rec(314, [l7, [$rec(313, [l8])], []]);
 }
 function f794(l0, l1) {
@@ -21398,7 +21411,7 @@ function f794(l0, l1) {
   L594: for (;;) {
     if (!((l5 < l4.length))) break;
     B594: {
-      (l6 = $idx(l4, l5, 2555));
+      (l6 = $idx(l4, l5, 2558));
       if ($R.IsType(l6, 312, 316)) {
         (l7 = l6[1]);
         if (((l7 !== null) && f591(l7))) {
@@ -21427,7 +21440,7 @@ function f795(l0, l1) {
 }
 function f796(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22;
-  (l4 = $idx(l0[28], l1, 2558));
+  (l4 = $idx(l0[28], l1, 2561));
   (l5 = f427(l4[4], l2));
   if ((l5 !== null)) {
     return l5.v;
@@ -21439,7 +21452,7 @@ function f796(l0, l1, l2, l3) {
   L595: for (;;) {
     if (!((l10 < l9.length))) break;
     B595: {
-      (l11 = $idx(l9, l10, 2559));
+      (l11 = $idx(l9, l10, 2562));
       $R.MapSet(l8, l11, $R.MapGetOr(l4[6], l11, 0));
     }
     (l10 = (l10 + 1));
@@ -21450,7 +21463,7 @@ function f796(l0, l1, l2, l3) {
     if (!((l12 < l13))) break;
     B596: {
       if ((l12 < l2.length)) {
-        $R.MapSet(l8, $idx(l6[11], l12, 2560)[1], $idx(l2, l12, 2561));
+        $R.MapSet(l8, $idx(l6[11], l12, 2563)[1], $idx(l2, l12, 2564));
       }
     }
     (l12 = (l12 + 1));
@@ -21461,7 +21474,7 @@ function f796(l0, l1, l2, l3) {
   L597: for (;;) {
     if (!((l17 < l16.length))) break;
     B597: {
-      (l18 = $idx(l16, l17, 2562));
+      (l18 = $idx(l16, l17, 2565));
       $R.ArrPush(l15, f432(l0, l18));
     }
     (l17 = (l17 + 1));
@@ -21474,15 +21487,15 @@ function f796(l0, l1, l2, l3) {
   (l0[62] = $rec(222, [$R.StrConcat($R.StrConcat($R.StrConcat(l20, "<"), f594(l15, ", ")), ">"), l3]));
   $R.ArrPush(l0[34], l8);
   (l21 = f528(l0, l4[2], l6, l4[5], l4[3], (!$R.StrEq(l4[7], ""))));
-  (l0[34] = $R.ArrSlice(l0[34], 0, $ov(l0[34].length - 1, 2563)));
+  (l0[34] = $R.ArrSlice(l0[34], 0, $ov(l0[34].length - 1, 2566)));
   (l0[62] = l19);
   (l22 = l6[1][1]);
   if ((!$R.StrEq(l4[7], ""))) {
     (l22 = $R.StrConcat($R.StrConcat(l4[7], "."), l22));
-    ($idx(l0[17], l21, 2564)[11] = (l4[5] === null));
+    ($idx(l0[17], l21, 2567)[11] = (l4[5] === null));
   }
-  ($idx(l0[17], l21, 2565)[1] = $R.StrConcat($R.StrConcat($R.StrConcat(l22, "<"), f594(l15, ", ")), ">"));
-  $R.MapSet(l0[61], l21, $rec(222, [$idx(l0[17], l21, 2566)[1], l3]));
+  ($idx(l0[17], l21, 2568)[1] = $R.StrConcat($R.StrConcat($R.StrConcat(l22, "<"), f594(l15, ", ")), ">"));
+  $R.MapSet(l0[61], l21, $rec(222, [$idx(l0[17], l21, 2569)[1], l3]));
   $R.ArrPush(l4[4], $rec(200, [l2, l21]));
   return l21;
 }
@@ -21527,18 +21540,18 @@ function f798(l0, l1, l2, l3, l4, l5) {
     L598: for (;;) {
       if (!((l9 < l8.length))) break;
       B598: {
-        (l10 = $idx(l8, l9, 2569));
-        $R.ArrPush(l6, $idx(l0[2][3], l10, 2570)[17]);
+        (l10 = $idx(l8, l9, 2572));
+        $R.ArrPush(l6, $idx(l0[2][3], l10, 2573)[17]);
       }
       (l9 = (l9 + 1));
     }
-    (l11 = $idx(l0[2][3], l7[1], 2571)[11]);
+    (l11 = $idx(l0[2][3], l7[1], 2574)[11]);
     (l12 = 0);
     L599: for (;;) {
       if (!((l12 < l11.length))) break;
       B599: {
-        (l13 = $idx(l11, l12, 2572));
-        $R.ArrPush(l6, $idx(l0[2][4], l13, 2573)[5]);
+        (l13 = $idx(l11, l12, 2575));
+        $R.ArrPush(l6, $idx(l0[2][4], l13, 2576)[5]);
       }
       (l12 = (l12 + 1));
     }
@@ -21549,20 +21562,20 @@ function f798(l0, l1, l2, l3, l4, l5) {
   L600: for (;;) {
     if (!((l16 < l15.length))) break;
     B600: {
-      (l17 = $idx(l15, l16, 2574));
+      (l17 = $idx(l15, l16, 2577));
       (l18 = $R.MapFind(l0[60], l17, 223));
       if ((l18 === null)) {
         break B600;
       }
       (l14 = true);
-      (l19 = f415($idx(l0[33], l18[1], 2575)[1])[1]);
+      (l19 = f415($idx(l0[33], l18[1], 2578)[1])[1]);
       if (($R.StrEq(l19, l1) && (l18[2].length === l2.length))) {
         (l20 = 0);
         (l21 = l2.length);
         L601: for (;;) {
           if (!((l20 < l21))) break;
           B601: {
-            f799(l0, $idx(l2, l20, 2576), $idx(l18[2], l20, 2577), l4, l5);
+            f799(l0, $idx(l2, l20, 2579), $idx(l18[2], l20, 2580), l4, l5);
           }
           (l20 = (l20 + 1));
         }
@@ -21577,24 +21590,24 @@ function f798(l0, l1, l2, l3, l4, l5) {
   (l23 = f601(l0[2], l3));
   if ((l2.length === 1)) {
     if (((($R.StrEq(l1, "Future") || $R.StrEq(l1, "Task")) || $R.StrEq(l1, "Promise")) && $R.IsType(l23, 326, 340))) {
-      f799(l0, $idx(l2, 0, 2578), l23[1], l4, l5);
+      f799(l0, $idx(l2, 0, 2581), l23[1], l4, l5);
     } else {
       if (((($R.StrEq(l1, "Array") || $R.StrEq(l1, "List")) || $R.StrEq(l1, "array")) && $R.IsType(l23, 326, 336))) {
-        f799(l0, $idx(l2, 0, 2579), l23[1], l4, l5);
+        f799(l0, $idx(l2, 0, 2582), l23[1], l4, l5);
       } else {
         if (($R.StrEq(l1, "Optional") || $R.StrEq(l1, "Option"))) {
           if ($R.IsType(l23, 326, 338)) {
-            f799(l0, $idx(l2, 0, 2580), l23[1], l4, l5);
+            f799(l0, $idx(l2, 0, 2583), l23[1], l4, l5);
           } else {
-            f799(l0, $idx(l2, 0, 2581), l3, l4, l5);
+            f799(l0, $idx(l2, 0, 2584), l3, l4, l5);
           }
         }
       }
     }
   } else {
     if ((((l2.length === 2) && (($R.StrEq(l1, "Map") || $R.StrEq(l1, "map")) || $R.StrEq(l1, "Dict"))) && $R.IsType(l23, 326, 337))) {
-      f799(l0, $idx(l2, 0, 2582), l23[1], l4, l5);
-      f799(l0, $idx(l2, 1, 2583), l23[2], l4, l5);
+      f799(l0, $idx(l2, 0, 2585), l23[1], l4, l5);
+      f799(l0, $idx(l2, 1, 2586), l23[2], l4, l5);
     }
   }
 }
@@ -21643,7 +21656,7 @@ function f799(l0, l1, l2, l3, l4) {
               L602: for (;;) {
                 if (!((l8 < l9))) break;
                 B602: {
-                  f799(l0, $idx(l5[1], l8, 2585), $idx(l6[1], l8, 2586), l3, l4);
+                  f799(l0, $idx(l5[1], l8, 2588), $idx(l6[1], l8, 2589), l3, l4);
                 }
                 (l8 = (l8 + 1));
               }
@@ -21669,12 +21682,12 @@ function f800(l0, l1) {
     (l5 = f437(l0)[5]);
     (f437(l0)[5] = f801(l5));
   }
-  (l0[59] = $ov(l0[59] + 1, 2588));
+  (l0[59] = $ov(l0[59] + 1, 2591));
   (l6 = 2);
   if ((!$R.IsType(l1[1], 117, 124))) {
     (l6 = f734(l0, l1, null)[2]);
   }
-  (l0[59] = $ov(l0[59] - 1, 2589));
+  (l0[59] = $ov(l0[59] - 1, 2592));
   if (l2) {
     (f437(l0)[11] = l3);
     (f437(l0)[5] = l5);
@@ -21689,7 +21702,7 @@ function f801(l0) {
   L603: for (;;) {
     if (!((l4 < l3.length))) break;
     B603: {
-      (l5 = $idx(l3, l4, 2591));
+      (l5 = $idx(l3, l4, 2594));
       $R.MapSet(l2, l5, $R.MapGetOr(l0, l5, 0));
     }
     (l4 = (l4 + 1));
@@ -21704,7 +21717,7 @@ function f802(l0, l1, l2, l3, l4, l5) {
   L604: for (;;) {
     if (!((l8 < l7.length))) break;
     B604: {
-      (l9 = $idx(l7, l8, 2593));
+      (l9 = $idx(l7, l8, 2596));
       if ((!$R.MapHas(l3, l9))) {
         $R.ArrPush(l6, $R.StrConcat($R.StrConcat("`", l9), "`"));
       }
@@ -21726,7 +21739,7 @@ function f803(l0, l1) {
   L605: for (;;) {
     if (!((l3 < l2.length))) break;
     B605: {
-      (l4 = $idx(l2, l3, 2595));
+      (l4 = $idx(l2, l3, 2598));
       if ((!$R.MapHas(l1, l4))) {
         return false;
       }
@@ -21743,7 +21756,7 @@ function f804(l0, l1) {
   L606: for (;;) {
     if (!((l4 < l3.length))) break;
     B606: {
-      (l5 = $idx(l3, l4, 2597));
+      (l5 = $idx(l3, l4, 2600));
       $R.ArrPush(l2, $R.MapGetOr(l1, l5, 0));
     }
     (l4 = (l4 + 1));
@@ -21764,32 +21777,32 @@ function f805(l0, l1, l2) {
           return $R.Box(l6.v, 3);
         }
       }
-      (l3 = $idx(l0[2][3], l3.v, 2599)[6]);
-      (l4 = $ov(l4 + 1, 2600));
+      (l3 = $idx(l0[2][3], l3.v, 2602)[6]);
+      (l4 = $ov(l4 + 1, 2603));
     }
   }
   return null;
 }
 function f806(l0, l1, l2, l3, l4, l5, l6) {
   let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24;
-  (l7 = $idx(l0[28], l1, 2602)[1]);
+  (l7 = $idx(l0[28], l1, 2605)[1]);
   (l8 = []);
   (l9 = l7[11]);
   (l10 = 0);
   L608: for (;;) {
     if (!((l10 < l9.length))) break;
     B608: {
-      (l11 = $idx(l9, l10, 2603));
+      (l11 = $idx(l9, l10, 2606));
       $R.ArrPush(l8, l11[1]);
     }
     (l10 = (l10 + 1));
   }
   (l13 = ((l12 = $R.MapNew(519)), l12));
   (l14 = 0);
-  if (((l2 !== null) && $R.StrEq($idx(l0[28], l1, 2604)[7], ""))) {
+  if (((l2 !== null) && $R.StrEq($idx(l0[28], l1, 2607)[7], ""))) {
     (l14 = 1);
     if ((l7[2].length > 0)) {
-      f799(l0, $idx(l7[2], 0, 2605)[2], l2[2], l8, l13);
+      f799(l0, $idx(l7[2], 0, 2608)[2], l2[2], l8, l13);
     }
   }
   (l15 = 0);
@@ -21797,12 +21810,12 @@ function f806(l0, l1, l2, l3, l4, l5, l6) {
   L609: for (;;) {
     if (!((l15 < l16))) break;
     B609: {
-      if (($ov(l15 + l14, 2606) >= l7[2].length)) {
+      if (($ov(l15 + l14, 2609) >= l7[2].length)) {
         break B609;
       }
-      (l18 = $idx(l7[2], $ov(l15 + l14, 2607), 2608));
+      (l18 = $idx(l7[2], $ov(l15 + l14, 2610), 2611));
       if (f425(l18[2], l8)) {
-        (l19 = f800(l0, $idx(l3, l15, 2609)));
+        (l19 = f800(l0, $idx(l3, l15, 2612)));
         f799(l0, l18[2], l19, l8, l13);
       }
     }
@@ -21812,14 +21825,14 @@ function f806(l0, l1, l2, l3, l4, l5, l6) {
   if ((((l20 !== null) && (l6 !== null)) && (!f803(l8, l13)))) {
     f799(l0, l20, l6.v, l8, l13);
   }
-  f454(l0, l5, f429(l0, $idx(l0[28], l1, 2610)[2], l7[1][2]));
+  f454(l0, l5, f429(l0, $idx(l0[28], l1, 2613)[2], l7[1][2]));
   if (f802(l0, $R.StrConcat($R.StrConcat("this call to `", l7[1][1]), "`"), l8, l13, l4, "[int] items = []")) {
     (l21 = l3);
     (l22 = 0);
     L610: for (;;) {
       if (!((l22 < l21.length))) break;
       B610: {
-        (l23 = $idx(l21, l22, 2611));
+        (l23 = $idx(l21, l22, 2614));
         f734(l0, l23, null);
       }
       (l22 = (l22 + 1));
@@ -21839,15 +21852,15 @@ function f807(l0, l1) {
   if (f495(l0, l2, l1[1])) {
     return null;
   }
-  (l4 = $idx(l0[33], l3.v, 2613)[1]);
-  f454(l0, f439(l0, l1[2]), f429(l0, $idx(l0[33], l3.v, 2614)[2], f415(l4)[2]));
+  (l4 = $idx(l0[33], l3.v, 2616)[1]);
+  f454(l0, f439(l0, l1[2]), f429(l0, $idx(l0[33], l3.v, 2617)[2], f415(l4)[2]));
   (l5 = []);
   (l6 = f416(l4));
   (l7 = 0);
   L611: for (;;) {
     if (!((l7 < l6.length))) break;
     B611: {
-      (l8 = $idx(l6, l7, 2615));
+      (l8 = $idx(l6, l7, 2618));
       $R.ArrPush(l5, l8[1]);
     }
     (l7 = (l7 + 1));
@@ -21908,15 +21921,15 @@ function f810(l0, l1, l2, l3, l4) {
       (l13 = null);
       if ((l6[5].length === 0)) {
         if ((l10 < l6[4].length)) {
-          (l13 = $idx(l6[4], l10, 2619)[2]);
+          (l13 = $idx(l6[4], l10, 2622)[2]);
         }
       } else {
         if ((l10 < l6[5].length)) {
-          (l13 = $idx(l6[5], l10, 2620)[2]);
+          (l13 = $idx(l6[5], l10, 2623)[2]);
         }
       }
       if (((l13 !== null) && f425(l13, l6[3]))) {
-        (l14 = f800(l0, $idx(l4, l10, 2621)));
+        (l14 = f800(l0, $idx(l4, l10, 2624)));
         f799(l0, l13, l14, l6[3], l9);
       }
     }
@@ -21941,13 +21954,13 @@ function f811(l0, l1, l2, l3) {
   L613: for (;;) {
     if (!((l10 < l9.length))) break;
     B613: {
-      (l11 = $idx(l9, l10, 2623));
+      (l11 = $idx(l9, l10, 2626));
       (l12 = l5[4]);
       (l13 = 0);
       L614: for (;;) {
         if (!((l13 < l12.length))) break;
         B614: {
-          (l14 = $idx(l12, l13, 2624));
+          (l14 = $idx(l12, l13, 2627));
           if ($R.StrEq(l14[1][1], l11[1][1])) {
             if (f425(l14[2], l5[3])) {
               (l15 = f800(l0, l11[2]));
@@ -21966,7 +21979,7 @@ function f811(l0, l1, l2, l3) {
   L615: for (;;) {
     if (!((l17 < l16.length))) break;
     B615: {
-      (l18 = $idx(l16, l17, 2625));
+      (l18 = $idx(l16, l17, 2628));
       if (((!f425(l18[2], l5[3])) || (l18[3] !== null))) {
         break B615;
       }
@@ -21976,7 +21989,7 @@ function f811(l0, l1, l2, l3) {
       L616: for (;;) {
         if (!((l21 < l20.length))) break;
         B616: {
-          (l22 = $idx(l20, l21, 2626));
+          (l22 = $idx(l20, l21, 2629));
           if ($R.StrEq(l22[1][1], l18[1][1])) {
             (l19 = true);
           }
@@ -21992,7 +22005,7 @@ function f811(l0, l1, l2, l3) {
       L617: for (;;) {
         if (!((l25 < l24.length))) break;
         B617: {
-          (l26 = $idx(l24, l25, 2627));
+          (l26 = $idx(l24, l25, 2630));
           if (((!$R.MapHas(l8, l26)) && f425(l18[2], [l26]))) {
             (l23 = true);
           }
@@ -22023,18 +22036,18 @@ function f815(l0, l1) {
 function f816(l0) {
   let l1, l2, l3, l4;
   (l1 = []);
-  (l2 = $ov(l0.length - 1, 2633));
+  (l2 = $ov(l0.length - 1, 2636));
   L618: for (;;) {
     if (!((l2 >= 0))) break;
     B618: {
-      (l3 = $idx(l0, l2, 2634));
+      (l3 = $idx(l0, l2, 2637));
       (l4 = l3[1]);
       if ((l4 === null)) {
         (l1 = l3[2]);
       } else {
         (l1 = [$rec(314, [l4, l3[2], l1])]);
       }
-      (l2 = $ov(l2 - 1, 2635));
+      (l2 = $ov(l2 - 1, 2638));
     }
   }
   return l1;
@@ -22053,7 +22066,7 @@ function f817(l0, l1, l2, l3) {
   L619: for (;;) {
     if (!((l8 < l7.length))) break;
     B619: {
-      (l9 = $idx(l7, l8, 2637));
+      (l9 = $idx(l7, l8, 2640));
       $R.ArrPush(l6, l9);
     }
     (l8 = (l8 + 1));
@@ -22083,16 +22096,16 @@ function f818(l0, l1, l2, l3, l4) {
     return f589();
   }
   (l8 = f448(l0, l7));
-  (l9 = $ov(l5[2].length - 1, 2639));
+  (l9 = $ov(l5[2].length - 1, 2642));
   L620: for (;;) {
     if (!((l9 >= 0))) break;
     B620: {
-      (l10 = $idx(l5[2], l9, 2640));
+      (l10 = $idx(l5[2], l9, 2643));
       (l11 = l10[3]);
       if ((l11 !== null)) {
         $R.ArrPush(l10[2], $rec(313, [f586(l8, f716(l0, l11, l7, l10[4]), l7)]));
       }
-      (l9 = $ov(l9 - 1, 2641));
+      (l9 = $ov(l9 - 1, 2644));
     }
   }
   (l12 = l5[1]);
@@ -22101,7 +22114,7 @@ function f818(l0, l1, l2, l3, l4) {
   L621: for (;;) {
     if (!((l14 < l13.length))) break;
     B621: {
-      (l15 = $idx(l13, l14, 2642));
+      (l15 = $idx(l13, l14, 2645));
       $R.ArrPush(l12, l15);
     }
     (l14 = (l14 + 1));
@@ -22118,7 +22131,7 @@ function f819(l0, l1) {
   L622: for (;;) {
     if (!((l6 < l5.length))) break;
     B622: {
-      (l7 = $idx(l5, l6, 2644));
+      (l7 = $idx(l5, l6, 2647));
       (l8 = l7[3]);
       if ((l8 === null)) {
         break B622;
@@ -22185,14 +22198,14 @@ function f820(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12;
   (l2 = f601(l0[2], l1));
   if ($R.IsType(l2, 326, 343)) {
-    (l3 = $idx(l0[2][5], l2[1], 2646));
+    (l3 = $idx(l0[2][5], l2[1], 2649));
     (l4 = []);
     (l5 = l3[2]);
     (l6 = 0);
     L623: for (;;) {
       if (!((l6 < l5.length))) break;
       B623: {
-        (l7 = $idx(l5, l6, 2647));
+        (l7 = $idx(l5, l6, 2650));
         $R.ArrPush(l4, l7[1]);
       }
       (l6 = (l6 + 1));
@@ -22208,7 +22221,7 @@ function f820(l0, l1) {
       L624: for (;;) {
         if (!((l11 < l10.length))) break;
         B624: {
-          (l12 = $idx(l10, l11, 2648));
+          (l12 = $idx(l10, l11, 2651));
           $R.ArrPush(l9, l12[1]);
         }
         (l11 = (l11 + 1));
@@ -22242,7 +22255,7 @@ function f822(l0, l1) {
   L625: for (;;) {
     if (!((l3 < l2.length))) break;
     B625: {
-      (l4 = $idx(l2, l3, 2651));
+      (l4 = $idx(l2, l3, 2654));
       if ($R.StrEq(l4[1], l1)) {
         return l4[2];
       }
@@ -22271,7 +22284,7 @@ function f823(l0, l1, l2) {
 function f824(l0) {
   let l1;
   (l1 = f437(l0)[4]);
-  (f437(l0)[4] = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 2654)));
+  (f437(l0)[4] = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 2657)));
 }
 function f825(l0, l1, l2, l3, l4) {
   let l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51, l52, l53, l54, l55, l56, l57, l58, l59, l60, l61, l62, l63, l64, l65, l66, l67, l68, l69, l70, l71, l72, l73, l74, l75;
@@ -22297,7 +22310,7 @@ function f825(l0, l1, l2, l3, l4) {
   L626: for (;;) {
     if (!((l17 < l16.length))) break;
     B626: {
-      (l18 = $idx(l16, l17, 2656));
+      (l18 = $idx(l16, l17, 2659));
       (l19 = f439(l0, l18[4]));
       if ((l15 !== null)) {
         f433(l0, f443(l0, l19, $R.StrConcat($R.StrConcat("unreachable arm: the `else` on line ", $R.ToStr(f430(l0, l15), 3)), " already handles everything")));
@@ -22314,7 +22327,7 @@ function f825(l0, l1, l2, l3, l4) {
       L627: for (;;) {
         if (!((l28 < l27.length))) break;
         B627: {
-          (l29 = $idx(l27, l28, 2657));
+          (l29 = $idx(l27, l28, 2660));
           if ((l6 === null)) {
             if ($R.IsType(l29, 109, 110)) {
               (l30 = f908(l0, l29[1]));
@@ -22352,7 +22365,7 @@ function f825(l0, l1, l2, l3, l4) {
       L628: for (;;) {
         if (!((l37 < l36.length))) break;
         B628: {
-          (l38 = $idx(l36, l37, 2658));
+          (l38 = $idx(l36, l37, 2661));
           (l39 = l35);
           if ((l39 === null)) {
             (l35 = l38);
@@ -22375,7 +22388,7 @@ function f825(l0, l1, l2, l3, l4) {
       L629: for (;;) {
         if (!((l42 < l41.length))) break;
         B629: {
-          (l43 = $idx(l41, l42, 2661));
+          (l43 = $idx(l41, l42, 2664));
           (l44 = null);
           (l45 = 0);
           if ((l6 !== null)) {
@@ -22434,7 +22447,7 @@ function f825(l0, l1, l2, l3, l4) {
         L630: for (;;) {
           if (!((l59 < l58.length))) break;
           B630: {
-            (l60 = $idx(l58, l59, 2662));
+            (l60 = $idx(l58, l59, 2665));
             $R.ArrPush(l40, l60);
           }
           (l59 = (l59 + 1));
@@ -22481,7 +22494,7 @@ function f825(l0, l1, l2, l3, l4) {
         if (!((l66 < l67))) break;
         B631: {
           if ((f822(l13, $R.StrConcat("i:", $R.ToStr(l66, 3))) === null)) {
-            $R.ArrPush(l63, $R.StrConcat($R.StrConcat(l9[1], "."), $idx(l9[2], l66, 2663)));
+            $R.ArrPush(l63, $R.StrConcat($R.StrConcat(l9[1], "."), $idx(l9[2], l66, 2666)));
           }
         }
         (l66 = (l66 + 1));
@@ -22497,7 +22510,7 @@ function f825(l0, l1, l2, l3, l4) {
         L632: for (;;) {
           if (!((l70 < l69.length))) break;
           B632: {
-            (l71 = $idx(l69, l70, 2664));
+            (l71 = $idx(l69, l70, 2667));
             if ((f822(l13, $R.StrConcat("b:", $R.ToStr(l71, 5))) === null)) {
               $R.ArrPush(l63, $R.ToStr(l71, 5));
             }
@@ -22516,21 +22529,21 @@ function f825(l0, l1, l2, l3, l4) {
   }
   (f437(l0)[5] = l10);
   if ((l11.length > 0)) {
-    (l72 = $idx(l11, $ov(l11.length - 1, 2665), 2666));
+    (l72 = $idx(l11, $ov(l11.length - 1, 2668), 2669));
     (l73 = 0);
-    (l74 = $ov(l11.length - 1, 2667));
+    (l74 = $ov(l11.length - 1, 2670));
     L633: for (;;) {
       if (!((l73 < l74))) break;
       B633: {
-        (l72 = f826(l72, $idx(l11, l73, 2668)));
+        (l72 = f826(l72, $idx(l11, l73, 2671)));
       }
       (l73 = (l73 + 1));
     }
     (f437(l0)[5] = l72);
   }
   if (((l64 && (!l14)) && (l12.length > 0))) {
-    if (($idx(l2, $ov(l2.length - 1, 2669), 2670)[2] === null)) {
-      ($idx(l12, $ov(l12.length - 1, 2671), 2672)[1] = null);
+    if (($idx(l2, $ov(l2.length - 1, 2672), 2673)[2] === null)) {
+      ($idx(l12, $ov(l12.length - 1, 2674), 2675)[1] = null);
     }
   }
   return $rec(373, [l5, l12, l64, l63]);
@@ -22543,7 +22556,7 @@ function f826(l0, l1) {
   L634: for (;;) {
     if (!((l5 < l4.length))) break;
     B634: {
-      (l6 = $idx(l4, l5, 2674));
+      (l6 = $idx(l4, l5, 2677));
       (l7 = $R.MapFind(l0, l6, 3));
       (l8 = $R.MapFind(l1, l6, 3));
       if ((((l7 !== null) && (l8 !== null)) && (l7.v === l8.v))) {
@@ -22565,7 +22578,7 @@ function f827(l0, l1) {
     return $R.StrConcat("b:", $R.ToStr(l2[1], 5));
   }
   if ($R.IsType(l2, 277, 283)) {
-    return $R.StrConcat("s:", $idx(l0[39], l2[1], 2676));
+    return $R.StrConcat("s:", $idx(l0[39], l2[1], 2679));
   }
   return null;
 }
@@ -22677,7 +22690,7 @@ function f830(l0, l1) {
   L635: for (;;) {
     if (!((l2 < l3))) break;
     B635: {
-      if ($R.StrEq($idx(l0[6], l2, 2680)[1], l1)) {
+      if ($R.StrEq($idx(l0[6], l2, 2683)[1], l1)) {
         return l2;
       }
     }
@@ -22729,7 +22742,7 @@ function f832(l0, l1) {
   L636: for (;;) {
     if (!((l3 < l2.length))) break;
     B636: {
-      (l4 = $idx(l2, l3, 2683));
+      (l4 = $idx(l2, l3, 2686));
       if ((l4[1] === l1)) {
         return true;
       }
@@ -22749,8 +22762,8 @@ function f833(l0, l1) {
 function f834(l0, l1, l2, l3, l4, l5, l6) {
   let l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46;
   (l7 = f812());
-  (l8 = $idx(l2[6], l3[1], 2686));
-  (l9 = $idx(l0[2][3], l8[3], 2687));
+  (l8 = $idx(l2[6], l3[1], 2689));
+  (l9 = $idx(l0[2][3], l8[3], 2690));
   f454(l0, f439(l0, l3[2][2]), l8[2]);
   (l10 = l9[17]);
   (l11 = l1[2]);
@@ -22760,7 +22773,7 @@ function f834(l0, l1, l2, l3, l4, l5, l6) {
   L637: for (;;) {
     if (!((l14 < l13.length))) break;
     B637: {
-      (l15 = $idx(l13, l14, 2688));
+      (l15 = $idx(l13, l14, 2691));
       if ((l15 !== null)) {
         (l16 = f728(l0, l15.v));
         if ((f727(l0, l16, l10) && (!f832(l7[1], l15.v)))) {
@@ -22781,7 +22794,7 @@ function f834(l0, l1, l2, l3, l4, l5, l6) {
       L638: for (;;) {
         if (!((l22 < l21.length))) break;
         B638: {
-          (l23 = $idx(l21, l22, 2689));
+          (l23 = $idx(l21, l22, 2692));
           $R.ArrPush(l20, l23[1]);
         }
         (l22 = (l22 + 1));
@@ -22802,7 +22815,7 @@ function f834(l0, l1, l2, l3, l4, l5, l6) {
       L639: for (;;) {
         if (!((l27 < l26.length))) break;
         B639: {
-          (l28 = $idx(l26, l27, 2690));
+          (l28 = $idx(l26, l27, 2693));
           (l29 = l28[1]);
           if ((($R.IsType(l29, 117, 125) && (!$R.StrEq(l29[1], "_"))) && (f456(l0, l29[1]) === null))) {
             $R.ArrPush(l17, $rec(369, [$rec(39, [l29[1], l28[2]]), 0, null]));
@@ -22817,8 +22830,8 @@ function f834(l0, l1, l2, l3, l4, l5, l6) {
     L640: for (;;) {
       if (!((l30 < l31))) break;
       B640: {
-        (l33 = $idx(l19, l30, 2691));
-        (l34 = $idx(l9[2], l30, 2692));
+        (l33 = $idx(l19, l30, 2694));
+        (l34 = $idx(l9[2], l30, 2695));
         (l35 = f725(l0, l1, l11, l10));
         (l36 = f580($rec(301, [l35, l30]), l34[2]));
         (l37 = f611(l0[2], f615(l0[2], l34[2])));
@@ -22833,7 +22846,7 @@ function f834(l0, l1, l2, l3, l4, l5, l6) {
             L641: for (;;) {
               if (!((l41 < l40.length))) break;
               B641: {
-                (l42 = $idx(l40, l41, 2693));
+                (l42 = $idx(l40, l41, 2696));
                 $R.ArrPush(l17, l42);
               }
               (l41 = (l41 + 1));
@@ -22872,7 +22885,7 @@ function f835(l0, l1) {
   return (-1);
 }
 function f836(l0, l1) {
-  return $ov(f835(l0, l1) + 1, 2696);
+  return $ov(f835(l0, l1) + 1, 2699);
 }
 function f837(l0, l1) {
   let l2, l3;
@@ -22882,10 +22895,10 @@ function f837(l0, l1) {
   }
   if (($R.IsType(l2, 326, 335) && (l2[1] !== 7))) {
     (l3 = 0);
-    if ($idx(g97, l2[1], 2698)) {
+    if ($idx(g97, l2[1], 2701)) {
       (l3 = 1);
     }
-    return [$idx(g96, l2[1], 2699), l3];
+    return [$idx(g96, l2[1], 2702), l3];
   }
   return null;
 }
@@ -22898,17 +22911,17 @@ function f839(l0, l1) {
   return ((l1 === 4) || (l1 === 19));
 }
 function f840(l0) {
-  if ($idx(g97, l0, 2703)) {
-    return f874(f893($ov($idx(g96, l0, 2704) - 1, 2704)));
+  if ($idx(g97, l0, 2706)) {
+    return f874(f893($ov($idx(g96, l0, 2707) - 1, 2707)));
   }
   return f873(0);
 }
 function f841(l0) {
   let l1, l2, l3, l4;
-  if ($idx(g97, l0, 2706)) {
-    return (() => { (l1 = f880(f893($ov($idx(g96, l0, 2707) - 1, 2707)), f873(1))); if ((l1 === null)) {   (l2 = f873(0)); } else {   (l2 = l1); }  return l2; })();
+  if ($idx(g97, l0, 2709)) {
+    return (() => { (l1 = f880(f893($ov($idx(g96, l0, 2710) - 1, 2710)), f873(1))); if ((l1 === null)) {   (l2 = f873(0)); } else {   (l2 = l1); }  return l2; })();
   }
-  return (() => { (l3 = f880(f893($idx(g96, l0, 2708)), f873(1))); if ((l3 === null)) {   (l4 = f873(0)); } else {   (l4 = l3); }  return l4; })();
+  return (() => { (l3 = f880(f893($idx(g96, l0, 2711)), f873(1))); if ((l3 === null)) {   (l4 = f873(0)); } else {   (l4 = l3); }  return l4; })();
 }
 function f842(l0, l1) {
   let l2, l3, l4;
@@ -22918,11 +22931,11 @@ function f842(l0, l1) {
   if ((l0 === 7)) {
     return l1;
   }
-  (l2 = $idx(g96, l0, 2710));
-  (l3 = $ov($bit("<<", 1, l2, 2711) - 1, 2711));
+  (l2 = $idx(g96, l0, 2713));
+  (l3 = $ov($bit("<<", 1, l2, 2714) - 1, 2714));
   (l4 = $bit("&", l1, l3, 0));
-  if (($idx(g97, l0, 2713) && ($bit("&", $bit(">>", l4, $ov(l2 - 1, 2714), 2715), 1, 0) === 1))) {
-    return $ov(l4 - $bit("<<", 1, l2, 2716), 2717);
+  if (($idx(g97, l0, 2716) && ($bit("&", $bit(">>", l4, $ov(l2 - 1, 2717), 2718), 1, 0) === 1))) {
+    return $ov(l4 - $bit("<<", 1, l2, 2719), 2720);
   }
   return l4;
 }
@@ -22941,15 +22954,15 @@ function f844(l0, l1, l2) {
   if (((l3 === null) || (l4 === null))) {
     return false;
   }
-  (l5 = ($idx(l3, 1, 2720) === 1));
-  (l6 = ($idx(l4, 1, 2721) === 1));
+  (l5 = ($idx(l3, 1, 2723) === 1));
+  (l6 = ($idx(l4, 1, 2724) === 1));
   if (((!l5) && l6)) {
-    return ($idx(l3, 0, 2722) < $idx(l4, 0, 2723));
+    return ($idx(l3, 0, 2725) < $idx(l4, 0, 2726));
   }
   if ((l5 && (!l6))) {
     return false;
   }
-  return ($idx(l3, 0, 2724) <= $idx(l4, 0, 2725));
+  return ($idx(l3, 0, 2727) <= $idx(l4, 0, 2728));
 }
 function f845(l0, l1) {
   if ((l1 === 18)) {
@@ -22972,7 +22985,7 @@ function f847(l0, l1) {
   let l2;
   (l2 = f601(l0[2], l1));
   if (($R.IsType(l2, 326, 335) && (l2[1] !== 7))) {
-    return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($idx(g91, l2[1], 2729), " holds values from "), f891(f840(l2[1]))), " to "), f891(f841(l2[1])));
+    return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($idx(g91, l2[1], 2732), " holds values from "), f891(f840(l2[1]))), " to "), f891(f841(l2[1])));
   }
   return "int holds values from -9223372036854775808 to 9223372036854775807";
 }
@@ -23156,15 +23169,15 @@ function f856(l0, l1, l2, l3, l4) {
   (l12 = f837(l0, l6));
   if (((l11 !== null) && (l12 !== null))) {
     (l13 = 0);
-    if (($idx(l11, 1, 2739) === 1)) {
-      (l13 = $idx(l11, 0, 2740));
-      if (($ov($idx(l12, 0, 2741) + 1, 2741) > l13)) {
-        (l13 = $ov($idx(l12, 0, 2742) + 1, 2742));
+    if (($idx(l11, 1, 2742) === 1)) {
+      (l13 = $idx(l11, 0, 2743));
+      if (($ov($idx(l12, 0, 2744) + 1, 2744) > l13)) {
+        (l13 = $ov($idx(l12, 0, 2745) + 1, 2745));
       }
     } else {
-      (l13 = $idx(l12, 0, 2743));
-      if (($ov($idx(l11, 0, 2744) + 1, 2744) > l13)) {
-        (l13 = $ov($idx(l11, 0, 2745) + 1, 2745));
+      (l13 = $idx(l12, 0, 2746));
+      if (($ov($idx(l11, 0, 2747) + 1, 2747) > l13)) {
+        (l13 = $ov($idx(l11, 0, 2748) + 1, 2748));
       }
     }
     (l14 = null);
@@ -23209,7 +23222,7 @@ function f859(l0, l1, l2, l3, l4, l5) {
   (l7 = true);
   (l8 = f837(l0, l4));
   if ((l8 !== null)) {
-    (l7 = ($idx(l8, 1, 2749) === 1));
+    (l7 = ($idx(l8, 1, 2752) === 1));
   }
   (l9 = l2[1]);
   (l10 = l3[1]);
@@ -23288,19 +23301,19 @@ function f860(l0, l1) {
   if ((l1 === (-1))) {
     return $wrap("-", 0, l0, false);
   }
-  return $idiv(l0, l1, 2751);
+  return $idiv(l0, l1, 2754);
 }
 function f861(l0, l1) {
   if ((l1 === (-1))) {
     return 0;
   }
-  return $imod(l0, l1, 2753);
+  return $imod(l0, l1, 2756);
 }
 function f862(l0) {
   if ((l0 === 64)) {
     return (-1);
   }
-  return $ov($bit("<<", 1, l0, 2755) - 1, 2755);
+  return $ov($bit("<<", 1, l0, 2758) - 1, 2758);
 }
 function f863(l0, l1, l2, l3, l4) {
   let l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22;
@@ -23323,8 +23336,8 @@ function f863(l0, l1, l2, l3, l4) {
   (l11 = true);
   (l12 = f837(l0, l8));
   if ((l12 !== null)) {
-    (l10 = $idx(l12, 0, 2757));
-    (l11 = ($idx(l12, 1, 2758) === 1));
+    (l10 = $idx(l12, 0, 2760));
+    (l11 = ($idx(l12, 1, 2761) === 1));
   }
   (l13 = l7[1]);
   if (((l5 && $R.IsType(l13, 277, 278)) && ((l13[1] < 0) || (l13[1] >= 64)))) {
@@ -23348,12 +23361,12 @@ function f863(l0, l1, l2, l3, l4) {
           (l18 = $bit("^", l16, l17, 0));
         } else {
           if ((l1 === 16)) {
-            (l18 = $bit("<<", l16, l17, 2762));
+            (l18 = $bit("<<", l16, l17, 2765));
           } else {
             if (((l1 === 17) && l11)) {
-              (l18 = $bit(">>", l16, l17, 2763));
+              (l18 = $bit(">>", l16, l17, 2766));
             } else {
-              (l18 = $bit(">>>", $bit("&", l16, f862(l10), 0), l17, 2764));
+              (l18 = $bit(">>>", $bit("&", l16, f862(l10), 0), l17, 2767));
             }
           }
         }
@@ -23387,7 +23400,7 @@ function f863(l0, l1, l2, l3, l4) {
   if (((!l11) || (l10 === 64))) {
     return f587($rec(270, [l19]), l6, l7, l8);
   }
-  (l21 = f580($rec(278, [$ov($bit("<<", 1, l10, 2765) - 1, 2765)]), l8));
+  (l21 = f580($rec(278, [$ov($bit("<<", 1, l10, 2768) - 1, 2768)]), l8));
   (l22 = f587($rec(265, []), l6, l21, l8));
   return f851(l0, f587($rec(270, [l19]), l22, l7, l8), l8);
 }
@@ -23418,7 +23431,7 @@ function f865(l0, l1, l2) {
   if ((l4 === 7)) {
     return f580($rec(289, [$rec(273, []), l1]), 19);
   }
-  if (((l4 >= 0) && $idx(g97, l4, 2768))) {
+  if (((l4 >= 0) && $idx(g97, l4, 2771))) {
     (l5 = l1[1]);
     if ($R.IsType(l5, 277, 278)) {
       return f849(l0, f874(f873(l5[1])), l3, l2);
@@ -23436,11 +23449,11 @@ function f866(l0, l1) {
   (l2 = l1[2]);
   (l3 = f835(l0, l2));
   (l4 = l1[1]);
-  if ((((l3 >= 0) && (l3 !== 6)) && (!$idx(g97, l3, 2770)))) {
-    (l5 = $idx(g96, l3, 2771));
-    (l6 = f580($rec(278, [$ov($bit("<<", 1, l5, 2772) - 1, 2772)]), l2));
+  if ((((l3 >= 0) && (l3 !== 6)) && (!$idx(g97, l3, 2773)))) {
+    (l5 = $idx(g96, l3, 2774));
+    (l6 = f580($rec(278, [$ov($bit("<<", 1, l5, 2775) - 1, 2775)]), l2));
     if ($R.IsType(l4, 277, 278)) {
-      return f580($rec(278, [$bit("&", $bit("~", l4[1], 0, 0), $ov($bit("<<", 1, l5, 2773) - 1, 2774), 0)]), l2);
+      return f580($rec(278, [$bit("&", $bit("~", l4[1], 0, 0), $ov($bit("<<", 1, l5, 2776) - 1, 2777), 0)]), l2);
     }
     return f587($rec(267, []), l1, l6, l2);
   }
@@ -23481,7 +23494,7 @@ function f870(l0) {
   L642: for (;;) {
     if (!((l2 < l1.length))) break;
     B642: {
-      (l3 = $idx(l1, l2, 2780));
+      (l3 = $idx(l1, l2, 2783));
       if ((l3 !== 0)) {
         return false;
       }
@@ -23501,7 +23514,7 @@ function f872(l0) {
   L643: for (;;) {
     if (!((l2 < l3))) break;
     B643: {
-      $sidx(l1, l2, $bit("&", $bit(">>>", l0, $ov(16 * l2, 2784), 2785), 65535, 0), 2783);
+      $sidx(l1, l2, $bit("&", $bit(">>>", l0, $ov(16 * l2, 2787), 2788), 65535, 0), 2786);
     }
     (l2 = (l2 + 1));
   }
@@ -23524,13 +23537,13 @@ function f875(l0, l1) {
   L644: for (;;) {
     if (!((l2 >= 0))) break;
     B644: {
-      if (($idx(l0, l2, 2789) !== $idx(l1, l2, 2790))) {
-        if (($idx(l0, l2, 2791) < $idx(l1, l2, 2792))) {
+      if (($idx(l0, l2, 2792) !== $idx(l1, l2, 2793))) {
+        if (($idx(l0, l2, 2794) < $idx(l1, l2, 2795))) {
           return (-1);
         }
         return 1;
       }
-      (l2 = $ov(l2 - 1, 2793));
+      (l2 = $ov(l2 - 1, 2796));
     }
   }
   return 0;
@@ -23544,8 +23557,8 @@ function f876(l0, l1) {
   L645: for (;;) {
     if (!((l4 < l5))) break;
     B645: {
-      (l7 = $ov($ov($idx(l0, l4, 2795) + $idx(l1, l4, 2796), 2795) + l3, 2795));
-      $sidx(l2, l4, $bit("&", l7, 65535, 0), 2797);
+      (l7 = $ov($ov($idx(l0, l4, 2798) + $idx(l1, l4, 2799), 2798) + l3, 2798));
+      $sidx(l2, l4, $bit("&", l7, 65535, 0), 2800);
       (l3 = $bit(">>", l7, 16, 4294967295));
     }
     (l4 = (l4 + 1));
@@ -23564,13 +23577,13 @@ function f877(l0, l1) {
   L646: for (;;) {
     if (!((l4 < l5))) break;
     B646: {
-      (l7 = $ov($ov($idx(l0, l4, 2799) - $idx(l1, l4, 2800), 2799) - l3, 2799));
+      (l7 = $ov($ov($idx(l0, l4, 2802) - $idx(l1, l4, 2803), 2802) - l3, 2802));
       (l3 = 0);
       if ((l7 < 0)) {
-        (l7 = $ov(l7 + 65536, 2801));
+        (l7 = $ov(l7 + 65536, 2804));
         (l3 = 1);
       }
-      $sidx(l2, l4, l7, 2802);
+      $sidx(l2, l4, l7, 2805);
     }
     (l4 = (l4 + 1));
   }
@@ -23578,7 +23591,7 @@ function f877(l0, l1) {
 }
 function f878(l0, l1) {
   let l2, l3, l4;
-  if (($idx(l1, 7, 2804) < 32768)) {
+  if (($idx(l1, 7, 2807) < 32768)) {
     return true;
   }
   if ((!l0)) {
@@ -23589,13 +23602,13 @@ function f878(l0, l1) {
   L647: for (;;) {
     if (!((l2 < l3))) break;
     B647: {
-      if (($idx(l1, l2, 2805) !== 0)) {
+      if (($idx(l1, l2, 2808) !== 0)) {
         return false;
       }
     }
     (l2 = (l2 + 1));
   }
-  return ($idx(l1, 7, 2806) === 32768);
+  return ($idx(l1, 7, 2809) === 32768);
 }
 function f879(l0, l1) {
   let l2;
@@ -23631,7 +23644,7 @@ function f881(l0, l1) {
   L649: for (;;) {
     if (!((l6 < l7))) break;
     B649: {
-      if (($idx(l0[2], l6, 2810) === 0)) {
+      if (($idx(l0[2], l6, 2813) === 0)) {
         break B649;
       }
       (l9 = 0);
@@ -23639,7 +23652,7 @@ function f881(l0, l1) {
       L650: for (;;) {
         if (!((l9 < l10))) break;
         B650: {
-          ((l12 = $ov(l6 + l9, 2811)), $sidx(l2, l12, $ov($idx(l2, l12, 2812) + $ov($idx(l0[2], l6, 2813) * $idx(l1[2], l9, 2814), 2813), 2812), 2812));
+          ((l12 = $ov(l6 + l9, 2814)), $sidx(l2, l12, $ov($idx(l2, l12, 2815) + $ov($idx(l0[2], l6, 2816) * $idx(l1[2], l9, 2817), 2816), 2815), 2815));
         }
         (l9 = (l9 + 1));
       }
@@ -23652,8 +23665,8 @@ function f881(l0, l1) {
   L651: for (;;) {
     if (!((l14 < l15))) break;
     B651: {
-      (l17 = $ov($idx(l2, l14, 2815) + l13, 2815));
-      $sidx(l2, l14, $bit("&", l17, 65535, 0), 2816);
+      (l17 = $ov($idx(l2, l14, 2818) + l13, 2818));
+      $sidx(l2, l14, $bit("&", l17, 65535, 0), 2819);
       (l13 = $bit(">>", l17, 16, 4294967295));
     }
     (l14 = (l14 + 1));
@@ -23663,7 +23676,7 @@ function f881(l0, l1) {
   L652: for (;;) {
     if (!((l18 < l19))) break;
     B652: {
-      if (($idx(l2, l18, 2817) !== 0)) {
+      if (($idx(l2, l18, 2820) !== 0)) {
         return null;
       }
     }
@@ -23685,8 +23698,8 @@ function f882(l0) {
   L653: for (;;) {
     if (!((l3 < l4))) break;
     B653: {
-      (l6 = $bit("|", $bit("<<", $idx(l0, l3, 2819), 1, 4294967295), l2, 0));
-      $sidx(l1, l3, $bit("&", l6, 65535, 0), 2821);
+      (l6 = $bit("|", $bit("<<", $idx(l0, l3, 2822), 1, 4294967295), l2, 0));
+      $sidx(l1, l3, $bit("&", l6, 65535, 0), 2824);
       (l2 = $bit(">>", l6, 16, 4294967295));
     }
     (l3 = (l3 + 1));
@@ -23694,7 +23707,7 @@ function f882(l0) {
   return l1;
 }
 function f883(l0, l1) {
-  return $bit("&", $bit(">>", $idx(l0, $idiv(l1, 16, 2823), 2824), $imod(l1, 16, 2825), 2826), 1, 0);
+  return $bit("&", $bit(">>", $idx(l0, $idiv(l1, 16, 2826), 2827), $imod(l1, 16, 2828), 2829), 1, 0);
 }
 function f884(l0, l1, l2) {
   let l3, l4, l5;
@@ -23705,12 +23718,12 @@ function f884(l0, l1, l2) {
     if (!((l5 >= 0))) break;
     B654: {
       (l4 = f882(l4));
-      $sidx(l4, 0, $bit("|", $idx(l4, 0, 2829), f883(l0, l5), 0), 2828);
+      $sidx(l4, 0, $bit("|", $idx(l4, 0, 2832), f883(l0, l5), 0), 2831);
       if ((f875(l4, l1) >= 0)) {
         (l4 = f877(l4, l1));
-        $sidx(l3, $idiv(l5, 16, 2830), $bit("|", $idx(l3, $idiv(l5, 16, 2832), 2833), $bit("<<", 1, $imod(l5, 16, 2834), 2835), 0), 2831);
+        $sidx(l3, $idiv(l5, 16, 2833), $bit("|", $idx(l3, $idiv(l5, 16, 2835), 2836), $bit("<<", 1, $imod(l5, 16, 2837), 2838), 0), 2834);
       }
-      (l5 = $ov(l5 - 1, 2836));
+      (l5 = $ov(l5 - 1, 2839));
     }
   }
   if (l2) {
@@ -23734,7 +23747,7 @@ function f887(l0, l1) {
   }
   (l2 = f875(l0[2], l1[2]));
   if (l0[1]) {
-    return $ov(-l2, 2840);
+    return $ov(-l2, 2843);
   }
   return l2;
 }
@@ -23749,7 +23762,7 @@ function f889(l0) {
   L655: for (;;) {
     if (!((l2 < l3))) break;
     B655: {
-      (l1 = $bit("|", l1, $bit("<<", $idx(l0[2], l2, 2843), $ov(16 * l2, 2844), 2845), 0));
+      (l1 = $bit("|", l1, $bit("<<", $idx(l0[2], l2, 2846), $ov(16 * l2, 2847), 2848), 0));
     }
     (l2 = (l2 + 1));
   }
@@ -23769,13 +23782,13 @@ function f891(l0) {
   (l1 = $R.ArrSlice(l0[2], 0, 8));
   (l2 = "");
   (l3 = f869());
-  $sidx(l3, 0, 10, 2849);
+  $sidx(l3, 0, 10, 2852);
   L656: for (;;) {
     if (!((!f870(l1)))) break;
     B656: {
       (l4 = f884(l1, l3, true));
       (l1 = f884(l1, l3, false));
-      (l2 = $R.StrConcat($R.ToStr($idx(l4, 0, 2850), 3), l2));
+      (l2 = $R.StrConcat($R.ToStr($idx(l4, 0, 2853), 3), l2));
     }
   }
   if (l0[1]) {
@@ -23784,12 +23797,12 @@ function f891(l0) {
   return l2;
 }
 function f892(l0) {
-  return $R.ParseFloat(f891(l0), 2852);
+  return $R.ParseFloat(f891(l0), 2855);
 }
 function f893(l0) {
   let l1;
   (l1 = f869());
-  $sidx(l1, $idiv(l0, 16, 2854), $bit("<<", 1, $imod(l0, 16, 2856), 2857), 2855);
+  $sidx(l1, $idiv(l0, 16, 2857), $bit("<<", 1, $imod(l0, 16, 2859), 2860), 2858);
   return f871(false, l1);
 }
 function f894(l0) {
@@ -23834,7 +23847,7 @@ function f897(l0) {
   L657: for (;;) {
     if (!((l2 < l1.length))) break;
     B657: {
-      (l3 = $idx(l1, l2, 2862));
+      (l3 = $idx(l1, l2, 2865));
       if ($R.IsType(l3, 312, 317)) {
         return true;
       }
@@ -23853,7 +23866,7 @@ function f898(l0) {
   L658: for (;;) {
     if (!((l2 < l1.length))) break;
     B658: {
-      (l3 = $idx(l1, l2, 2864));
+      (l3 = $idx(l1, l2, 2867));
       if (f896(l3)) {
         return true;
       }
@@ -23869,7 +23882,7 @@ function f899(l0, l1) {
   L659: for (;;) {
     if (!((l3 < l2.length))) break;
     B659: {
-      (l4 = $idx(l2, l3, 2866));
+      (l4 = $idx(l2, l3, 2869));
       f900(l4, l1);
     }
     (l3 = (l3 + 1));
@@ -23953,7 +23966,7 @@ function f900(l0, l1) {
                         L660: for (;;) {
                           if (!((l12 < l11.length))) break;
                           B660: {
-                            (l13 = $idx(l11, l12, 2868));
+                            (l13 = $idx(l11, l12, 2871));
                             f899(l13[3][1], l1);
                           }
                           (l12 = (l12 + 1));
@@ -23969,13 +23982,13 @@ function f900(l0, l1) {
                           L661: for (;;) {
                             if (!((l16 < l15.length))) break;
                             B661: {
-                              (l17 = $idx(l15, l16, 2869));
+                              (l17 = $idx(l15, l16, 2872));
                               (l18 = f133(l17[2]));
                               (l19 = 0);
                               L662: for (;;) {
                                 if (!((l19 < l18.length))) break;
                                 B662: {
-                                  (l20 = $idx(l18, l19, 2870));
+                                  (l20 = $idx(l18, l19, 2873));
                                   $R.MapSet(l1, l20[1], true);
                                 }
                                 (l19 = (l19 + 1));
@@ -24007,7 +24020,7 @@ function f901(l0, l1) {
   L663: for (;;) {
     if (!((l3 < l2.length))) break;
     B663: {
-      (l4 = $idx(l2, l3, 2872));
+      (l4 = $idx(l2, l3, 2875));
       f902(l4, l1);
     }
     (l3 = (l3 + 1));
@@ -24081,7 +24094,7 @@ function f902(l0, l1) {
                                   L664: for (;;) {
                                     if (!((l6 < l5.length))) break;
                                     B664: {
-                                      (l7 = $idx(l5, l6, 2874));
+                                      (l7 = $idx(l5, l6, 2877));
                                       f902(l7[2], l1);
                                     }
                                     (l6 = (l6 + 1));
@@ -24093,7 +24106,7 @@ function f902(l0, l1) {
                                     L665: for (;;) {
                                       if (!((l9 < l8.length))) break;
                                       B665: {
-                                        (l10 = $idx(l8, l9, 2875));
+                                        (l10 = $idx(l8, l9, 2878));
                                         f902(l10[1], l1);
                                         f902(l10[2], l1);
                                       }
@@ -24106,7 +24119,7 @@ function f902(l0, l1) {
                                       L666: for (;;) {
                                         if (!((l12 < l11.length))) break;
                                         B666: {
-                                          (l13 = $idx(l11, l12, 2876));
+                                          (l13 = $idx(l11, l12, 2879));
                                           if ($R.IsType(l13, 106, 108)) {
                                             f902(l13[1], l1);
                                           }
@@ -24124,13 +24137,13 @@ function f902(l0, l1) {
                                         L667: for (;;) {
                                           if (!((l16 < l15.length))) break;
                                           B667: {
-                                            (l17 = $idx(l15, l16, 2877));
+                                            (l17 = $idx(l15, l16, 2880));
                                             (l18 = l17[1]);
                                             (l19 = 0);
                                             L668: for (;;) {
                                               if (!((l19 < l18.length))) break;
                                               B668: {
-                                                (l20 = $idx(l18, l19, 2878));
+                                                (l20 = $idx(l18, l19, 2881));
                                                 if ($R.IsType(l20, 109, 110)) {
                                                   f902(l20[1], l1);
                                                 } else {
@@ -24185,7 +24198,7 @@ function f903(l0) {
   L669: for (;;) {
     if (!((l4 < l3.length))) break;
     B669: {
-      (l5 = $idx(l3, l4, 2880));
+      (l5 = $idx(l3, l4, 2883));
       $R.MapSet(l2, l5, $R.MapGetOr(l0, l5, 0));
     }
     (l4 = (l4 + 1));
@@ -24199,7 +24212,7 @@ function f904(l0, l1) {
   L670: for (;;) {
     if (!((l3 < l2.length))) break;
     B670: {
-      (l4 = $idx(l2, l3, 2659));
+      (l4 = $idx(l2, l3, 2662));
       if (((l4[1] < 2147483648) && $R.MapHas(f437(l0)[14], l4[1]))) {
         break B670;
       }
@@ -24215,7 +24228,7 @@ function f905(l0, l1) {
   L671: for (;;) {
     if (!((l3 < l2.length))) break;
     B671: {
-      (l4 = $idx(l2, l3, 2882));
+      (l4 = $idx(l2, l3, 2885));
       (l5 = f456(l0, l4));
       if ((l5 !== null)) {
         $R.MapRemove(f437(l0)[5], l5[1]);
@@ -24226,8 +24239,8 @@ function f905(l0, l1) {
       if ((l6 !== null)) {
         (l7 = l6[1]);
         if ($R.IsType(l7, 187, 189)) {
-          $R.MapRemove(f437(l0)[5], $ov(2147483648 + l7[1], 2883));
-          f635(l0, $ov(2147483648 + l7[1], 2884));
+          $R.MapRemove(f437(l0)[5], $ov(2147483648 + l7[1], 2886));
+          f635(l0, $ov(2147483648 + l7[1], 2887));
         }
       }
     }
@@ -24250,8 +24263,8 @@ function f906(l0, l1) {
   (l4 = f462(l0, f438(l0), l2[1]));
   if ((l4 !== null)) {
     (l5 = l4[1]);
-    if (($R.IsType(l5, 187, 189) && ($idx(l0[18], l5[1], 2886)[2] !== null))) {
-      return $R.Box($ov(2147483648 + l5[1], 2887), 3);
+    if (($R.IsType(l5, 187, 189) && ($idx(l0[18], l5[1], 2889)[2] !== null))) {
+      return $R.Box($ov(2147483648 + l5[1], 2890), 3);
     }
   }
   return null;
@@ -24264,7 +24277,7 @@ function f907(l0, l1) {
   L672: for (;;) {
     if (!((l4 < l3.length))) break;
     B672: {
-      (l5 = $idx(l3, l4, 2889));
+      (l5 = $idx(l3, l4, 2892));
       $R.ArrPush(l2, l5);
     }
     (l4 = (l4 + 1));
@@ -24365,7 +24378,7 @@ function f909(l0, l1) {
   L673: for (;;) {
     if (!((l7 < l6.length))) break;
     B673: {
-      (l8 = $idx(l6, l7, 2892));
+      (l8 = $idx(l6, l7, 2895));
       if ((f898(l4) && (!l5))) {
         f472(l0, f439(l0, l8[2]), "unreachable code");
         (l5 = true);
@@ -24379,7 +24392,7 @@ function f909(l0, l1) {
       L674: for (;;) {
         if (!((l11 < l10.length))) break;
         B674: {
-          (l12 = $idx(l10, l11, 2893));
+          (l12 = $idx(l10, l11, 2896));
           $R.ArrPush(l4, l12);
         }
         (l11 = (l11 + 1));
@@ -24388,7 +24401,7 @@ function f909(l0, l1) {
     (l7 = (l7 + 1));
   }
   (l13 = f437(l0)[4]);
-  (f437(l0)[4] = $R.ArrSlice(l13, 0, $ov(l13.length - 1, 2894)));
+  (f437(l0)[4] = $R.ArrSlice(l13, 0, $ov(l13.length - 1, 2897)));
   return l4;
 }
 function f910(l0, l1) {
@@ -24399,7 +24412,7 @@ function f910(l0, l1) {
   L675: for (;;) {
     if (!((l5 < l4.length))) break;
     B675: {
-      (l6 = $idx(l4, l5, 2896));
+      (l6 = $idx(l4, l5, 2899));
       (l7 = $R.MapFind(l0, l6, 3));
       (l8 = $R.MapFind(l1, l6, 3));
       if ((((l7 !== null) && (l8 !== null)) && (l7.v === l8.v))) {
@@ -24413,7 +24426,7 @@ function f910(l0, l1) {
 function f911(l0) {
   let l1;
   (l1 = f437(l0)[4]);
-  (f437(l0)[4] = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 2898)));
+  (f437(l0)[4] = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 2901)));
 }
 function f912(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51, l52;
@@ -24438,7 +24451,7 @@ function f912(l0, l1) {
       (l12 = f443(l0, l9, "comparison result is unused"));
       (l13 = f748(l11, "=="));
       if ((l13 >= 0)) {
-        f91(l12[2], "to assign a value, use `=`", $ov(l10[2] + l13, 2900), $ov($ov(l10[2] + l13, 2901) + 2, 2901), "=", false);
+        f91(l12[2], "to assign a value, use `=`", $ov(l10[2] + l13, 2903), $ov($ov(l10[2] + l13, 2904) + 2, 2904), "=", false);
       }
       f433(l0, l12);
     }
@@ -24490,9 +24503,9 @@ function f912(l0, l1) {
     (l26 = f908(l0, l3[1]));
     (l27 = f903(f437(l0)[5]));
     f904(l0, l26[2]);
-    ((l28 = f437(l0)), (l28[8] = $ov(l28[8] + 1, 2902)));
+    ((l28 = f437(l0)), (l28[8] = $ov(l28[8] + 1, 2905)));
     (l29 = f909(l0, l3[2][1]));
-    ((l30 = f437(l0)), (l30[8] = $ov(l30[8] - 1, 2903)));
+    ((l30 = f437(l0)), (l30[8] = $ov(l30[8] - 1, 2906)));
     (f437(l0)[5] = l27);
     if ((!f897(l29))) {
       f904(l0, l26[3]);
@@ -24514,7 +24527,7 @@ function f912(l0, l1) {
       L676: for (;;) {
         if (!((l37 < l36.length))) break;
         B676: {
-          (l38 = $idx(l36, l37, 2904));
+          (l38 = $idx(l36, l37, 2907));
           $R.ArrPush(l34, l38);
         }
         (l37 = (l37 + 1));
@@ -24540,9 +24553,9 @@ function f912(l0, l1) {
       (l45 = l46[2]);
     }
     f904(l0, l45);
-    ((l47 = f437(l0)), (l47[8] = $ov(l47[8] + 1, 2905)));
+    ((l47 = f437(l0)), (l47[8] = $ov(l47[8] + 1, 2908)));
     (l48 = f909(l0, l3[4][1]));
-    ((l49 = f437(l0)), (l49[8] = $ov(l49[8] - 1, 2906)));
+    ((l49 = f437(l0)), (l49[8] = $ov(l49[8] - 1, 2909)));
     (l50 = []);
     if ((l42 !== null)) {
       (l50 = [$rec(313, [f734(l0, l42, null)])]);
@@ -24609,7 +24622,7 @@ function f913(l0, l1) {
   L677: for (;;) {
     if (!((l2 < l3))) break;
     B677: {
-      if ($R.StrEq($idx(l0[1][2], l2, 2915)[5], "std:exception")) {
+      if ($R.StrEq($idx(l0[1][2], l2, 2918)[5], "std:exception")) {
         if (f495(l0, l2, "Exception")) {
           return f493(l0, l2, "Exception", l1);
         }
@@ -24658,7 +24671,7 @@ function f916(l0, l1, l2, l3, l4) {
   L678: for (;;) {
     if (!((l9 < l8.length))) break;
     B678: {
-      (l10 = $idx(l8, l9, 2919));
+      (l10 = $idx(l8, l9, 2922));
       f899(l10[3][1], l7);
     }
     (l9 = (l9 + 1));
@@ -24681,7 +24694,7 @@ function f916(l0, l1, l2, l3, l4) {
     L679: for (;;) {
       if (!((l18 < l19))) break;
       B679: {
-        (l21 = $idx(l2, l18, 2920));
+        (l21 = $idx(l2, l18, 2923));
         (f437(l0)[5] = f903(l11));
         (l22 = l5.v);
         (l23 = l21[2]);
@@ -24718,7 +24731,7 @@ function f916(l0, l1, l2, l3, l4) {
         L680: for (;;) {
           if (!((l32 < l31.length))) break;
           B680: {
-            (l33 = $idx(l31, l32, 2921));
+            (l33 = $idx(l31, l32, 2924));
             $R.ArrPush(l28, l33);
           }
           (l32 = (l32 + 1));
@@ -24734,20 +24747,20 @@ function f916(l0, l1, l2, l3, l4) {
       (l18 = (l18 + 1));
     }
     (l34 = [$rec(313, [f582("ExcRethrow", [l14], 1)])]);
-    (l35 = $ov(l15.length - 1, 2922));
+    (l35 = $ov(l15.length - 1, 2925));
     L681: for (;;) {
       if (!((l35 >= 0))) break;
       B681: {
         if ((l35 === l17)) {
-          (l34 = $idx(l16, l35, 2923));
+          (l34 = $idx(l16, l35, 2926));
         } else {
           if (((l17 < 0) || (l35 < l17))) {
-            if (($idx(l15, l35, 2924) !== 0)) {
-              (l34 = [$rec(314, [f582("IsType", [l14, f583(l5.v), f583($idx(l15, l35, 2925))], 5), $idx(l16, l35, 2926), l34])]);
+            if (($idx(l15, l35, 2927) !== 0)) {
+              (l34 = [$rec(314, [f582("IsType", [l14, f583(l5.v), f583($idx(l15, l35, 2928))], 5), $idx(l16, l35, 2929), l34])]);
             }
           }
         }
-        (l35 = $ov(l35 - 1, 2927));
+        (l35 = $ov(l35 - 1, 2930));
       }
     }
     (l12 = [$rec(314, [f582("TryMark", [f581(l13)], 5), l12, l34])]);
@@ -24767,7 +24780,7 @@ function f917(l0, l1, l2) {
   L682: for (;;) {
     if (!((l4 < l3.length))) break;
     B682: {
-      (l5 = $idx(l3, l4, 2929));
+      (l5 = $idx(l3, l4, 2932));
       if (((l5 !== 0) && ((l5 === l2) || f617(l0[2], l2, l5)))) {
         return true;
       }
@@ -24787,13 +24800,13 @@ function f918(l0, l1) {
   L683: for (;;) {
     if (!((l4 < l3.length))) break;
     B683: {
-      (l5 = $idx(l3, l4, 2907));
-      (l6 = $idx(l0[1][2], l2[2], 2908)[3]);
+      (l5 = $idx(l3, l4, 2910));
+      (l6 = $idx(l0[1][2], l2[2], 2911)[3]);
       (l7 = 0);
       L684: for (;;) {
         if (!((l7 < l6.length))) break;
         B684: {
-          (l8 = $idx(l6, l7, 2909));
+          (l8 = $idx(l6, l7, 2912));
           if (((!l8[5]) || (l8[2] !== l5[2][1]))) {
             break B684;
           }
@@ -24802,8 +24815,8 @@ function f918(l0, l1) {
           if ((l10 !== null)) {
             (l9 = $R.StrConcat(g61, l10[1]));
           }
-          $R.MapSet($idx(l2[4], $ov(l2[4].length - 1, 2910), 2911), l9, $rec(209, [l8[1], true, f439(l0, l5[2]), (-1), (-1), 0]));
-          (l0[3] = $ov(l0[3] + 1, 2912));
+          $R.MapSet($idx(l2[4], $ov(l2[4].length - 1, 2913), 2914), l9, $rec(209, [l8[1], true, f439(l0, l5[2]), (-1), (-1), 0]));
+          (l0[3] = $ov(l0[3] + 1, 2915));
         }
         (l7 = (l7 + 1));
       }
@@ -24818,11 +24831,11 @@ function f919(l0, l1, l2) {
   }
   (l3 = f437(l0));
   (l4 = l3[17]);
-  (l3[16] = $ov(l3[16] + 1, 2931));
+  (l3[16] = $ov(l3[16] + 1, 2934));
   (l5 = f909(l0, l1[1]));
-  (l3[16] = $ov(l3[16] - 1, 2932));
+  (l3[16] = $ov(l3[16] - 1, 2935));
   if ((l3[17] === l4)) {
-    f472(l0, $rec(325, [l2[1], l2[2], $ov(l2[2] + 6, 2933)]), "this `unsafe` block has nothing in it that needs `unsafe`");
+    f472(l0, $rec(325, [l2[1], l2[2], $ov(l2[2] + 6, 2936)]), "this `unsafe` block has nothing in it that needs `unsafe`");
   }
   return l5;
 }
@@ -24848,26 +24861,26 @@ function f920(l0, l1, l2) {
       (l5 = f734(l0, l1, null));
       if (((l5[2] !== 1) && (l5[2] !== 0))) {
         (l6 = f437(l0)[1]);
-        (l7 = $idx(l0[17], l6, 2935)[1]);
+        (l7 = $idx(l0[17], l6, 2938)[1]);
         (l8 = f432(l0, l5[2]));
-        (l9 = f474(l0, $idx(l0[17], l6, 2936)[9]));
+        (l9 = f474(l0, $idx(l0[17], l6, 2939)[9]));
         (l10 = (-1));
         if ((l9 !== null)) {
           (l11 = f431(l0, l9[1]));
           (l12 = l9[3]);
           L685: for (;;) {
-            if (!(((l12 < l11.length) && (($idx(l11, l12, 2937) === 32) || ($idx(l11, l12, 2938) === 58))))) break;
+            if (!(((l12 < l11.length) && (($idx(l11, l12, 2940) === 32) || ($idx(l11, l12, 2941) === 58))))) break;
             B685: {
-              (l12 = $ov(l12 + 1, 2939));
+              (l12 = $ov(l12 + 1, 2942));
             }
           }
-          if (((l12 > l9[3]) && $R.StrEq(f440(l0, $rec(325, [l9[1], l12, $ov(l12 + 4, 2940)])), "void"))) {
+          if (((l12 > l9[3]) && $R.StrEq(f440(l0, $rec(325, [l9[1], l12, $ov(l12 + 4, 2943)])), "void"))) {
             (l10 = l12);
           }
         }
         if ((l10 >= 0)) {
           (l13 = f466(l0, f439(l0, l1[2]), $R.StrConcat($R.StrConcat($R.StrConcat("`", l7), "` returns void, but this returns "), l8)));
-          f91(l13[2], $R.StrConcat($R.StrConcat($R.StrConcat("declare that `", l7), "` returns "), l8), l10, $ov(l10 + 4, 2941), l8, true);
+          f91(l13[2], $R.StrConcat($R.StrConcat($R.StrConcat("declare that `", l7), "` returns "), l8), l10, $ov(l10 + 4, 2944), l8, true);
           $R.ArrPush(l13[2][6], "or remove the value: `return`");
           f433(l0, l13);
         } else {
@@ -24945,24 +24958,24 @@ function f921(l0, l1, l2, l3, l4, l5) {
   }
   if (l22) {
     (l24 = f438(l0));
-    (l25 = $R.MapFind($idx(l0[16], l24, 2943)[2], l1[1], 190));
+    (l25 = $R.MapFind($idx(l0[16], l24, 2946)[2], l1[1], 190));
     if ((l25 !== null)) {
       (l26 = l25[1]);
       if (($R.IsType(l26, 187, 189) && f593(l25[3], l6))) {
-        ($idx(l0[18], l26[1], 2944)[2] = $R.Box(l20, 3));
+        ($idx(l0[18], l26[1], 2947)[2] = $R.Box(l20, 3));
         if (l4) {
-          ($idx(l0[18], l26[1], 2945)[6] = f924(l8, l20));
+          ($idx(l0[18], l26[1], 2948)[6] = f924(l8, l20));
         }
-        f569(l0, l10, $ov(2147483648 + l26[1], 2946), l20);
+        f569(l0, l10, $ov(2147483648 + l26[1], 2949), l20);
         if (f727(l0, l20, l9)) {
-          $R.MapSet(l21[5], $ov(2147483648 + l26[1], 2947), l9);
+          $R.MapSet(l21[5], $ov(2147483648 + l26[1], 2950), l9);
         }
         return [$rec(313, [f580($rec(288, [l26[1], l8]), l20)])];
       }
     }
     return [$rec(313, [l8])];
   }
-  (l27 = $R.MapFind($idx(l21[4], $ov(l21[4].length - 1, 2948), 2949), l1[1], 209));
+  (l27 = $R.MapFind($idx(l21[4], $ov(l21[4].length - 1, 2951), 2952), l1[1], 209));
   if ((l27 !== null)) {
     f472(l0, l6, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l1[1]), "` shadows a variable declared on line "), $R.ToStr(f430(l0, l27[3]), 3)), " in the same block"));
   }
@@ -25014,12 +25027,12 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
       (l20 = 3);
     }
     (l21 = f587($rec(259, [l20]), f585(l17, 3), f585(l18, 3), 5));
-    ((l22 = f437(l0)), (l22[8] = $ov(l22[8] + 1, 2952)));
+    ((l22 = f437(l0)), (l22[8] = $ov(l22[8] + 1, 2955)));
     (l23 = []);
     if (($R.MapHas(l10, l1[1]) || $R.MapHas(f437(l0)[13], l1[1]))) {
       $R.ArrPush(l23, $rec(313, [f586(l19, f585(l17, 3), 3)]));
     } else {
-      (l24 = $idx(f437(l0)[4], $ov(f437(l0)[4].length - 1, 2953), 2954));
+      (l24 = $idx(f437(l0)[4], $ov(f437(l0)[4].length - 1, 2956), 2957));
       $R.MapSet(l24, l1[1], $rec(209, [l17, false, l12, (-1), (-1), 0]));
     }
     (l25 = f909(l0, l4[1]));
@@ -25027,12 +25040,12 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
     L686: for (;;) {
       if (!((l26 < l25.length))) break;
       B686: {
-        (l27 = $idx(l25, l26, 2955));
+        (l27 = $idx(l25, l26, 2958));
         $R.ArrPush(l23, l27);
       }
       (l26 = (l26 + 1));
     }
-    ((l28 = f437(l0)), (l28[8] = $ov(l28[8] - 1, 2956)));
+    ((l28 = f437(l0)), (l28[8] = $ov(l28[8] - 1, 2959)));
     (l29 = [f922(l17)]);
     (l30 = l16[1]);
     if ((l3[3] && (!($R.IsType(l30, 277, 278) && (l30[1] < 9223372036854775807))))) {
@@ -25091,7 +25104,7 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
       (l50 = f587($rec(259, [2]), l49, f580($rec(306, [l48]), 3), 5));
       (l51 = []);
       (l52 = f446(l0, l5));
-      (l53 = f709(l0, l48, l49, $ov(l52 + 1099511627776, 2957), l38));
+      (l53 = f709(l0, l48, l49, $ov(l52 + 1099511627776, 2960), l38));
       if (((l2 !== null) && (l39 >= 0))) {
         (l54 = f449(l0, l2[1], l38, f439(l0, l2[2]), false, l13));
         $R.ArrPush(l51, $rec(313, [f586(l54, l53, l38)]));
@@ -25142,7 +25155,7 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
         $R.ArrPush(l63[2][6], $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("remove the `&`; to replace elements of ", f432(l0, l36)), ", write `for i, "), l1[1]), " in ...` and assign to the array at `i`"));
         f433(l0, l63);
       }
-      ((l64 = f437(l0)), (l64[8] = $ov(l64[8] + 1, 2958)));
+      ((l64 = f437(l0)), (l64[8] = $ov(l64[8] + 1, 2961)));
       (l65 = ($R.IsType(l42, 326, 336) || $R.IsType(l42, 326, 337)));
       if (l65) {
         f565(l0, l35, f440(l0, l34), l5);
@@ -25152,7 +25165,7 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
       L687: for (;;) {
         if (!((l67 < l66.length))) break;
         B687: {
-          (l68 = $idx(l66, l67, 2959));
+          (l68 = $idx(l66, l67, 2962));
           $R.ArrPush(l51, l68);
         }
         (l67 = (l67 + 1));
@@ -25161,7 +25174,7 @@ function f923(l0, l1, l2, l3, l4, l5, l6) {
         f566(l0);
       }
       $R.MapRemove(l0[51], l47);
-      ((l69 = f437(l0)), (l69[8] = $ov(l69[8] - 1, 2960)));
+      ((l69 = f437(l0)), (l69[8] = $ov(l69[8] - 1, 2963)));
       $R.ArrPush(l14, $rec(315, [l50, l51, [f922(l47)]]));
     }
   }
@@ -25182,7 +25195,7 @@ function f924(l0, l1) {
     (l3 = l2[2][1]);
     (l4 = l2[1]);
     if ((($R.IsType(l4, 271, 272) && $R.IsType(l3, 277, 278)) && (l3[1] !== (-9223372036854775808)))) {
-      return f580($rec(278, [$ov(-l3[1], 2962)]), l1);
+      return f580($rec(278, [$ov(-l3[1], 2965)]), l1);
     }
     if (($R.IsType(l4, 271, 273) && $R.IsType(l3, 277, 281))) {
       return f580($rec(281, [(-l3[1])]), l1);
@@ -25197,19 +25210,19 @@ function f926(l0) {
   let l1, l2;
   (l1 = $R.StrToBytes(l0, 514));
   (l2 = 0);
-  if (((l1.length > 0) && ($idx(l1, 0, 2965) === 45))) {
+  if (((l1.length > 0) && ($idx(l1, 0, 2968) === 45))) {
     (l2 = 1);
   }
-  if (((l2 >= l1.length) || ($ov(l1.length - l2, 2966) > 18))) {
+  if (((l2 >= l1.length) || ($ov(l1.length - l2, 2969) > 18))) {
     return false;
   }
   L688: for (;;) {
     if (!((l2 < l1.length))) break;
     B688: {
-      if ((($idx(l1, l2, 2967) < 48) || ($idx(l1, l2, 2968) > 57))) {
+      if ((($idx(l1, l2, 2970) < 48) || ($idx(l1, l2, 2971) > 57))) {
         return false;
       }
-      (l2 = $ov(l2 + 1, 2969));
+      (l2 = $ov(l2 + 1, 2972));
     }
   }
   return true;
@@ -25223,7 +25236,7 @@ function f927(l0) {
 function f928(l0) {
   let l1;
   (l1 = $R.StrToBytes(l0, 514));
-  return (((l1.length > 2) && ($idx(l1, 0, 2972) === 123)) && ($idx(l1, $ov(l1.length - 1, 2973), 2974) === 125));
+  return (((l1.length > 2) && ($idx(l1, 0, 2975) === 123)) && ($idx(l1, $ov(l1.length - 1, 2976), 2977) === 125));
 }
 function f929(l0) {
   if (($R.StrEq(l0, "const") || $R.StrEq(l0, "load"))) {
@@ -25255,9 +25268,9 @@ function f931(l0) {
     B689: {
       (l6 = l5);
       L690: for (;;) {
-        if (!(((l6 < l4) && ($idx(l3, l6, 2978) !== 10)))) break;
+        if (!(((l6 < l4) && ($idx(l3, l6, 2981) !== 10)))) break;
         B690: {
-          (l6 = $ov(l6 + 1, 2979));
+          (l6 = $ov(l6 + 1, 2982));
         }
       }
       (l7 = l6);
@@ -25266,7 +25279,7 @@ function f931(l0) {
       L691: for (;;) {
         if (!((l8 < l9))) break;
         B691: {
-          if (($idx(l3, l8, 2980) === 59)) {
+          if (($idx(l3, l8, 2983) === 59)) {
             (l7 = l8);
             break L691;
           }
@@ -25275,42 +25288,42 @@ function f931(l0) {
       }
       (l11 = l5);
       L692: for (;;) {
-        if (!(((l11 < l7) && f925($idx(l3, l11, 2981))))) break;
+        if (!(((l11 < l7) && f925($idx(l3, l11, 2984))))) break;
         B692: {
-          (l11 = $ov(l11 + 1, 2982));
+          (l11 = $ov(l11 + 1, 2985));
         }
       }
       (l12 = l7);
       L693: for (;;) {
-        if (!(((l12 > l11) && f925($idx(l3, $ov(l12 - 1, 2983), 2984))))) break;
+        if (!(((l12 > l11) && f925($idx(l3, $ov(l12 - 1, 2986), 2987))))) break;
         B693: {
-          (l12 = $ov(l12 - 1, 2985));
+          (l12 = $ov(l12 - 1, 2988));
         }
       }
       if ((l12 > l11)) {
         (l13 = l11);
         L694: for (;;) {
-          if (!(((l13 < l12) && (!f925($idx(l3, l13, 2986)))))) break;
+          if (!(((l13 < l12) && (!f925($idx(l3, l13, 2989)))))) break;
           B694: {
-            (l13 = $ov(l13 + 1, 2987));
+            (l13 = $ov(l13 + 1, 2990));
           }
         }
         (l14 = $R.StrFromBytes($R.ArrSlice(l3, l11, l13)));
         (l15 = l13);
         L695: for (;;) {
-          if (!(((l15 < l12) && f925($idx(l3, l15, 2988))))) break;
+          if (!(((l15 < l12) && f925($idx(l3, l15, 2991))))) break;
           B695: {
-            (l15 = $ov(l15 + 1, 2989));
+            (l15 = $ov(l15 + 1, 2992));
           }
         }
         (l16 = $R.StrFromBytes($R.ArrSlice(l3, l15, l12)));
         if (($R.StrEnds(l14, ":") && $R.StrEq(l16, ""))) {
-          $R.ArrPush(l1, $rec(381, [$R.StrSub(l14, 0, $ov($R.StrLen(l14) - 1, 2990)), "", "", l11, l12]));
+          $R.ArrPush(l1, $rec(381, [$R.StrSub(l14, 0, $ov($R.StrLen(l14) - 1, 2993)), "", "", l11, l12]));
         } else {
           $R.ArrPush(l1, $rec(381, ["", l14, l16, l11, l12]));
         }
       }
-      (l5 = $ov(l6 + 1, 2991));
+      (l5 = $ov(l6 + 1, 2994));
     }
   }
   (l18 = ((l17 = $R.MapNew(519)), l17));
@@ -25319,7 +25332,7 @@ function f931(l0) {
   L696: for (;;) {
     if (!((l20 < l19.length))) break;
     B696: {
-      (l21 = $idx(l19, l20, 2992));
+      (l21 = $idx(l19, l20, 2995));
       if ($R.StrEq(l21[1], "")) {
         break B696;
       }
@@ -25337,7 +25350,7 @@ function f931(l0) {
   L697: for (;;) {
     if (!((l25 < l24.length))) break;
     B697: {
-      (l26 = $idx(l24, l25, 2993));
+      (l26 = $idx(l24, l25, 2996));
       if ((!$R.StrEq(l26[1], ""))) {
         (l27 = $R.MapGetOr(l18, l26[1], (-1)));
         if ((!l23)) {
@@ -25384,11 +25397,11 @@ function f931(l0) {
         break B697;
       }
       (l30 = f929(l28));
-      if ((l22 < $idx(l30, 0, 2994))) {
-        $R.ArrPush(l2, $rec(382, [$R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l28), "` needs "), f927($idx(l30, 0, 2995))), " on the stack, but there are only "), $R.ToStr(l22, 3)), l26[4], l26[5]]));
-        (l22 = $idx(l30, 0, 2996));
+      if ((l22 < $idx(l30, 0, 2997))) {
+        $R.ArrPush(l2, $rec(382, [$R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("`", l28), "` needs "), f927($idx(l30, 0, 2998))), " on the stack, but there are only "), $R.ToStr(l22, 3)), l26[4], l26[5]]));
+        (l22 = $idx(l30, 0, 2999));
       }
-      (l22 = $ov($ov(l22 - $idx(l30, 0, 2997), 2998) + $idx(l30, 1, 2999), 2998));
+      (l22 = $ov($ov(l22 - $idx(l30, 0, 3000), 3001) + $idx(l30, 1, 3002), 3001));
       if ($R.ArrContains(g102, l28, 6)) {
         (l31 = $R.MapGetOr(l18, l26[3], (-1)));
         if (((l31 >= 0) && (l31 !== l22))) {
@@ -25417,7 +25430,7 @@ function f932(l0, l1) {
   if ((l3 !== null)) {
     (l4 = l3[1]);
     if ($R.IsType(l4, 187, 189)) {
-      return $idx(l0[18], l4[1], 3001)[3];
+      return $idx(l0[18], l4[1], 3004)[3];
     }
   }
   return false;
@@ -25433,7 +25446,7 @@ function f933(l0, l1, l2, l3, l4, l5) {
   (l9 = l8[2]);
   (l10 = l8[1]);
   (l11 = f437(l0)[3]);
-  if (((((($R.IsType(l10, 277, 285) && (l10[1] < l11.length)) && ($idx(l11, l10[1], 3003) === l9)) && (((l9 === 3) || (l9 === 18)) || (l9 === 4))) && (!f932(l0, l1))) && (!$R.MapHas(f437(l0)[13], l1)))) {
+  if (((((($R.IsType(l10, 277, 285) && (l10[1] < l11.length)) && ($idx(l11, l10[1], 3006) === l9)) && (((l9 === 3) || (l9 === 18)) || (l9 === 4))) && (!f932(l0, l1))) && (!$R.MapHas(f437(l0)[13], l1)))) {
     $R.MapSet(l3, l1, l10[1]);
     return l10[1];
   }
@@ -25452,7 +25465,7 @@ function f933(l0, l1, l2, l3, l4, l5) {
   }
   (l13 = $R.StrConcat("{asm}", $R.ToStr(l12, 3)));
   (l14 = f437(l0)[4]);
-  (l15 = $idx(l14, $ov(l14.length - 1, 3004), 3005));
+  (l15 = $idx(l14, $ov(l14.length - 1, 3007), 3008));
   $R.MapSet(l15, l13, $rec(209, [l12, false, f439(l0, l2), (-1), (-1), 0]));
   (l16 = $rec(103, [$rec(125, [l13]), l2]));
   (l17 = f734(l0, $rec(103, [$rec(128, [l7, null, l16]), l2]), null));
@@ -25468,8 +25481,8 @@ function f934(l0, l1, l2, l3) {
   L698: for (;;) {
     if (!((l6 < l5.length))) break;
     B698: {
-      (l7 = $idx(l5, l6, 3007));
-      (l8 = $rec(38, [$ov(l2 + l7[2], 3008), $ov(l2 + l7[3], 3009)]));
+      (l7 = $idx(l5, l6, 3010));
+      (l8 = $rec(38, [$ov(l2 + l7[2], 3011), $ov(l2 + l7[3], 3012)]));
       if ((l7[3] === 0)) {
         (l8 = l3);
       }
@@ -25482,9 +25495,9 @@ function f934(l0, l1, l2, l3) {
   L699: for (;;) {
     if (!((l10 < l9.length))) break;
     B699: {
-      (l11 = $idx(l9, l10, 3010));
+      (l11 = $idx(l9, l10, 3013));
       if (($R.ArrContains(g101, l11[2], 6) && f926(l11[3]))) {
-        f468(l0, f439(l0, $rec(38, [$ov(l2 + l11[4], 3011), $ov(l2 + l11[5], 3012)])), $R.StrConcat($R.StrConcat("`", l11[2]), "` cannot use a local slot by number"), $R.StrConcat($R.StrConcat("name a variable instead, such as `", l11[2]), " {x}`"));
+        f468(l0, f439(l0, $rec(38, [$ov(l2 + l11[4], 3014), $ov(l2 + l11[5], 3015)])), $R.StrConcat($R.StrConcat("`", l11[2]), "` cannot use a local slot by number"), $R.StrConcat($R.StrConcat("name a variable instead, such as `", l11[2]), " {x}`"));
       }
     }
     (l10 = (l10 + 1));
@@ -25492,7 +25505,7 @@ function f934(l0, l1, l2, l3) {
 }
 function f935(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26;
-  (l4 = $rec(325, [l3[1], l3[2], $ov(l3[2] + 3, 3014)]));
+  (l4 = $rec(325, [l3[1], l3[2], $ov(l3[2] + 3, 3017)]));
   f471(l0, l4, "inline assembly needs an `unsafe` block");
   (l6 = ((l5 = $R.MapNew(519)), l5));
   (l7 = []);
@@ -25504,7 +25517,7 @@ function f935(l0, l1, l2, l3) {
   L700: for (;;) {
     if (!((l12 < l11.length))) break;
     B700: {
-      (l13 = $idx(l11, l12, 3015));
+      (l13 = $idx(l11, l12, 3018));
       (l14 = l13[1][1]);
       (l15 = f439(l0, l13[1][2]));
       (l16 = l14);
@@ -25521,7 +25534,7 @@ function f935(l0, l1, l2, l3) {
       }
       $R.ArrPush(l10, l16);
       (l17 = $R.StrToBytes(l13[2], 514));
-      (l18 = $ov(l13[3][1] + 1, 3016));
+      (l18 = $ov(l13[3][1] + 1, 3019));
       (l19 = []);
       (l20 = 0);
       (l21 = f133(l13[2]));
@@ -25529,13 +25542,13 @@ function f935(l0, l1, l2, l3) {
       L701: for (;;) {
         if (!((l22 < l21.length))) break;
         B701: {
-          (l23 = $idx(l21, l22, 3017));
-          if (($ov(l23[2] - 1, 3018) > l20)) {
-            $R.ArrPush(l19, $rec(321, [$R.StrFromBytes($R.ArrSlice(l17, l20, $ov(l23[2] - 1, 3019)))]));
+          (l23 = $idx(l21, l22, 3020));
+          if (($ov(l23[2] - 1, 3021) > l20)) {
+            $R.ArrPush(l19, $rec(321, [$R.StrFromBytes($R.ArrSlice(l17, l20, $ov(l23[2] - 1, 3022)))]));
           }
-          (l24 = $rec(38, [$ov(l18 + l23[2], 3020), $ov($ov(l18 + l23[2], 3021) + $R.StrLen(l23[1]), 3021)]));
+          (l24 = $rec(38, [$ov(l18 + l23[2], 3023), $ov($ov(l18 + l23[2], 3024) + $R.StrLen(l23[1]), 3024)]));
           $R.ArrPush(l19, $rec(322, [f933(l0, l23[1], l24, l6, l7, l8)]));
-          (l20 = $ov($ov(l23[2] + $R.StrLen(l23[1]), 3022) + 1, 3022));
+          (l20 = $ov($ov(l23[2] + $R.StrLen(l23[1]), 3025) + 1, 3025));
         }
         (l22 = (l22 + 1));
       }
@@ -25571,15 +25584,15 @@ function f936(l0, l1) {
   L702: for (;;) {
     if (!((l3 < l2.length))) break;
     B702: {
-      (l4 = $idx(l2, l3, 3024));
+      (l4 = $idx(l2, l3, 3027));
       if ((l4[2] || $R.ArrContains(l4[1], l1, 6))) {
         break B702;
       }
       (l5 = "<unknown>");
       if ((l4[3][1] < l0[1][1].length)) {
-        (l6 = $idx(l0[1][1], l4[3][1], 3025));
+        (l6 = $idx(l0[1][1], l4[3][1], 3028));
         (l7 = f95(l6, l4[3][2]));
-        (l5 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat(l6[1], ":"), $R.ToStr($idx(l7, 0, 3026), 3)), ":"), $R.ToStr($idx(l7, 1, 3027), 3)));
+        (l5 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat(l6[1], ":"), $R.ToStr($idx(l7, 0, 3029), 3)), ":"), $R.ToStr($idx(l7, 1, 3030), 3)));
       }
       return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("the `asm` block at ", l5), " has no `"), l1), "` section and no `else` section, so it cannot be built for "), l1);
     }
@@ -25593,7 +25606,7 @@ function f937(l0, l1, l2, l3) {
   (l5 = f448(l0, l4));
   (l6 = $R.StrConcat(" tmp", $R.ToStr(l5, 3)));
   (l7 = f437(l0)[4]);
-  $R.MapSet($idx(l7, $ov(l7.length - 1, 3029), 3030), l6, $rec(209, [l5, true, f439(l0, l3), (-1), (-1), 0]));
+  $R.MapSet($idx(l7, $ov(l7.length - 1, 3032), 3033), l6, $rec(209, [l5, true, f439(l0, l3), (-1), (-1), 0]));
   if ((l2 !== null)) {
     $R.MapSet(f437(l0)[5], l5, l2.v);
   }
@@ -25609,7 +25622,7 @@ function f939(l0, l1, l2, l3) {
   if ((l5 < 0)) {
     return null;
   }
-  return $rec(325, [l4[1], $ov(l4[2] + l5, 3033), $ov($ov(l4[2] + l5, 3034) + $R.StrLen(l3), 3034)]);
+  return $rec(325, [l4[1], $ov(l4[2] + l5, 3036), $ov($ov(l4[2] + l5, 3037) + $R.StrLen(l3), 3037)]);
 }
 function f940(l0, l1, l2, l3, l4, l5) {
   let l6, l7;
@@ -25636,7 +25649,7 @@ function f941(l0, l1, l2, l3, l4) {
           L703: for (;;) {
             if (!((l10 < l9.length))) break;
             B703: {
-              (l11 = $idx(l9, l10, 3037));
+              (l11 = $idx(l9, l10, 3040));
               f734(l0, l11, null);
             }
             (l10 = (l10 + 1));
@@ -25728,7 +25741,7 @@ function f943(l0, l1, l2, l3, l4) {
   (l14 = l6[1]);
   if ((((((($R.IsType(l14, 277, 297) && $R.StrEq(l14[1], "MapFind")) && (l14[2].length === 3)) && (l13 === l9)) && (l9 !== 7)) && (!f613(l0[2], l9))) && f942(l12))) {
     (l15 = f716(l0, l12, l9, f439(l0, l2[2])));
-    return f580($rec(297, ["MapGetOr", [$idx(l14[2], 0, 3040), $idx(l14[2], 1, 3041), l15]]), l9);
+    return f580($rec(297, ["MapGetOr", [$idx(l14[2], 0, 3043), $idx(l14[2], 1, 3044), l15]]), l9);
   }
   (l16 = null);
   if ((l9 !== 7)) {
@@ -25789,7 +25802,7 @@ function f948(l0) {
     (l1 = $R.StrSub(l1, 3, $R.StrLen(l1)));
   }
   if ($R.StrEnds(l1, "*/")) {
-    (l1 = $R.StrSub(l1, 0, $ov($R.StrLen(l1) - 2, 3048)));
+    (l1 = $R.StrSub(l1, 0, $ov($R.StrLen(l1) - 2, 3051)));
   }
   (l2 = []);
   (l3 = f979(l1));
@@ -25797,29 +25810,29 @@ function f948(l0) {
   L704: for (;;) {
     if (!((l4 < l3.length))) break;
     B704: {
-      (l5 = $idx(l3, l4, 3049));
+      (l5 = $idx(l3, l4, 3052));
       $R.ArrPush(l2, f947(l5));
     }
     (l4 = (l4 + 1));
   }
   (l6 = 0);
   L705: for (;;) {
-    if (!(((l6 < l2.length) && f982($idx(l2, l6, 3050))))) break;
+    if (!(((l6 < l2.length) && f982($idx(l2, l6, 3053))))) break;
     B705: {
-      (l6 = $ov(l6 + 1, 3051));
+      (l6 = $ov(l6 + 1, 3054));
     }
   }
   (l7 = l2.length);
   L706: for (;;) {
-    if (!(((l7 > l6) && f982($idx(l2, $ov(l7 - 1, 3052), 3053))))) break;
+    if (!(((l7 > l6) && f982($idx(l2, $ov(l7 - 1, 3055), 3056))))) break;
     B706: {
-      (l7 = $ov(l7 - 1, 3054));
+      (l7 = $ov(l7 - 1, 3057));
     }
   }
   return $R.ArrSlice(l2, l6, l7);
 }
 function f949(l0) {
-  return $ov($R.StrLen(l0) - $R.StrLen(f980(l0)), 3056);
+  return $ov($R.StrLen(l0) - $R.StrLen(f980(l0)), 3059);
 }
 function f950(l0) {
   let l1, l2, l3, l4, l5, l6, l7, l8, l9, l10;
@@ -25829,7 +25842,7 @@ function f950(l0) {
   L707: for (;;) {
     if (!((l3 < l2.length))) break;
     B707: {
-      (l4 = $idx(l2, l3, 3058));
+      (l4 = $idx(l2, l3, 3061));
       if ((!f982(l4))) {
         (l5 = f949(l4));
         if (((l1 < 0) || (l5 < l1))) {
@@ -25848,7 +25861,7 @@ function f950(l0) {
   L708: for (;;) {
     if (!((l8 < l7.length))) break;
     B708: {
-      (l9 = $idx(l7, l8, 3059));
+      (l9 = $idx(l7, l8, 3062));
       if (($R.StrLen(l9) >= l1)) {
         $R.ArrPush(l6, $R.StrSub(l9, l1, $R.StrLen(l9)));
       } else {
@@ -25859,9 +25872,9 @@ function f950(l0) {
   }
   (l10 = l6.length);
   L709: for (;;) {
-    if (!(((l10 > 0) && f982($idx(l6, $ov(l10 - 1, 3060), 3061))))) break;
+    if (!(((l10 > 0) && f982($idx(l6, $ov(l10 - 1, 3063), 3064))))) break;
     B709: {
-      (l10 = $ov(l10 - 1, 3062));
+      (l10 = $ov(l10 - 1, 3065));
     }
   }
   return $R.ArrJoin($R.ArrSlice(l6, 0, l10), "\n", 6);
@@ -25874,13 +25887,13 @@ function f951(l0) {
   L710: for (;;) {
     if (!((l3 < l0.length))) break;
     B710: {
-      (l4 = $idx(l0, l3, 3064));
+      (l4 = $idx(l0, l3, 3067));
       if (f982(l4)) {
         if ((l2.length > 0)) {
           $R.ArrPush(l1, $rec(386, [$R.ArrJoin(l2, " ", 6)]));
           (l2 = []);
         }
-        (l3 = $ov(l3 + 1, 3065));
+        (l3 = $ov(l3 + 1, 3068));
       } else {
         if ($R.StrStarts(f980(l4), "```")) {
           if ((l2.length > 0)) {
@@ -25888,24 +25901,24 @@ function f951(l0) {
             (l2 = []);
           }
           (l5 = []);
-          (l3 = $ov(l3 + 1, 3066));
+          (l3 = $ov(l3 + 1, 3069));
           L711: for (;;) {
-            if (!(((l3 < l0.length) && (!$R.StrStarts(f980($idx(l0, l3, 3067)), "```"))))) break;
+            if (!(((l3 < l0.length) && (!$R.StrStarts(f980($idx(l0, l3, 3070)), "```"))))) break;
             B711: {
-              $R.ArrPush(l5, $idx(l0, l3, 3068));
-              (l3 = $ov(l3 + 1, 3069));
+              $R.ArrPush(l5, $idx(l0, l3, 3071));
+              (l3 = $ov(l3 + 1, 3072));
             }
           }
-          (l3 = $ov(l3 + 1, 3070));
+          (l3 = $ov(l3 + 1, 3073));
           $R.ArrPush(l1, $rec(387, [f950(l5)]));
         } else {
           if (($R.StrStarts(l4, "    ") && (l2.length === 0))) {
             (l6 = []);
             L712: for (;;) {
-              if (!(((l3 < l0.length) && ($R.StrStarts($idx(l0, l3, 3071), "    ") || f982($idx(l0, l3, 3072)))))) break;
+              if (!(((l3 < l0.length) && ($R.StrStarts($idx(l0, l3, 3074), "    ") || f982($idx(l0, l3, 3075)))))) break;
               B712: {
-                $R.ArrPush(l6, $idx(l0, l3, 3073));
-                (l3 = $ov(l3 + 1, 3074));
+                $R.ArrPush(l6, $idx(l0, l3, 3076));
+                (l3 = $ov(l3 + 1, 3077));
               }
             }
             $R.ArrPush(l1, $rec(387, [f950(l6)]));
@@ -25917,23 +25930,23 @@ function f951(l0) {
               }
               (l7 = []);
               L713: for (;;) {
-                if (!(((l3 < l0.length) && (!f982($idx(l0, l3, 3075)))))) break;
+                if (!(((l3 < l0.length) && (!f982($idx(l0, l3, 3078)))))) break;
                 B713: {
-                  (l8 = f980($idx(l0, l3, 3076)));
+                  (l8 = f980($idx(l0, l3, 3079)));
                   if ($R.StrStarts(l8, "- ")) {
                     $R.ArrPush(l7, $R.StrSub(l8, 2, $R.StrLen(l8)));
                   } else {
                     if ((l7.length > 0)) {
-                      $sidx(l7, $ov(l7.length - 1, 3077), $R.StrConcat($R.StrConcat($idx(l7, $ov(l7.length - 1, 3079), 3080), " "), l8), 3078);
+                      $sidx(l7, $ov(l7.length - 1, 3080), $R.StrConcat($R.StrConcat($idx(l7, $ov(l7.length - 1, 3082), 3083), " "), l8), 3081);
                     }
                   }
-                  (l3 = $ov(l3 + 1, 3081));
+                  (l3 = $ov(l3 + 1, 3084));
                 }
               }
               $R.ArrPush(l1, $rec(388, [l7]));
             } else {
               $R.ArrPush(l2, $R.StrTrim(l4));
-              (l3 = $ov(l3 + 1, 3082));
+              (l3 = $ov(l3 + 1, 3085));
             }
           }
         }
@@ -25954,7 +25967,7 @@ function f952(l0) {
   L714: for (;;) {
     if (!((l4 < l3.length))) break;
     B714: {
-      (l5 = $idx(l3, l4, 3084));
+      (l5 = $idx(l3, l4, 3087));
       $R.ArrPush(l2, l5);
     }
     (l4 = (l4 + 1));
@@ -25964,21 +25977,21 @@ function f952(l0) {
   L715: for (;;) {
     if (!((l6 < l7))) break;
     B715: {
-      (l9 = $idx(l2, l6, 3085));
+      (l9 = $idx(l2, l6, 3088));
       if ($R.StrEq(l9, "`")) {
         (l1 = $bit("^", l1, 1, 0));
       } else {
         if ($R.StrEq(l9, "{")) {
-          (l1 = $ov(l1 + 2, 3086));
+          (l1 = $ov(l1 + 2, 3089));
         } else {
           if ($R.StrEq(l9, "}")) {
-            (l1 = $ov(l1 - 2, 3087));
+            (l1 = $ov(l1 - 2, 3090));
             if ((l1 < 0)) {
               (l1 = 0);
             }
           } else {
-            if ((($R.StrEq(l9, ".") && (l1 === 0)) && (($ov(l6 + 1, 3088) >= l2.length) || f982($idx(l2, $ov(l6 + 1, 3089), 3090))))) {
-              return $R.ArrJoin($R.ArrSlice(l2, 0, $ov(l6 + 1, 3091)), "", 6);
+            if ((($R.StrEq(l9, ".") && (l1 === 0)) && (($ov(l6 + 1, 3091) >= l2.length) || f982($idx(l2, $ov(l6 + 1, 3092), 3093))))) {
+              return $R.ArrJoin($R.ArrSlice(l2, 0, $ov(l6 + 1, 3094)), "", 6);
             }
           }
         }
@@ -25995,15 +26008,15 @@ function f953(l0) {
   (l3 = []);
   (l4 = 0);
   L716: for (;;) {
-    if (!(((l4 < l1.length) && (!$R.StrStarts(f980($idx(l1, l4, 3093)), "@"))))) break;
+    if (!(((l4 < l1.length) && (!$R.StrStarts(f980($idx(l1, l4, 3096)), "@"))))) break;
     B716: {
-      $R.ArrPush(l3, $idx(l1, l4, 3094));
-      (l4 = $ov(l4 + 1, 3095));
+      $R.ArrPush(l3, $idx(l1, l4, 3097));
+      (l4 = $ov(l4 + 1, 3098));
     }
   }
   (l2[2] = f951(l3));
   if ((l2[2].length > 0)) {
-    (l5 = $idx(l2[2], 0, 3096));
+    (l5 = $idx(l2[2], 0, 3099));
     if ($R.IsType(l5, 385, 386)) {
       (l2[1] = f952(l5[1]));
     }
@@ -26011,21 +26024,21 @@ function f953(l0) {
   L717: for (;;) {
     if (!((l4 < l1.length))) break;
     B717: {
-      (l6 = f980($idx(l1, l4, 3097)));
+      (l6 = f980($idx(l1, l4, 3100)));
       (l7 = l6);
       (l8 = "");
       (l9 = f983(l6));
       if ((l9 >= 0)) {
         (l7 = $R.StrSub(l6, 0, l9));
-        (l8 = $R.StrTrim($R.StrSub(l6, $ov(l9 + 1, 3098), $R.StrLen(l6))));
+        (l8 = $R.StrTrim($R.StrSub(l6, $ov(l9 + 1, 3101), $R.StrLen(l6))));
       }
-      (l4 = $ov(l4 + 1, 3099));
+      (l4 = $ov(l4 + 1, 3102));
       (l10 = []);
       L718: for (;;) {
-        if (!(((l4 < l1.length) && (!$R.StrStarts(f980($idx(l1, l4, 3100)), "@"))))) break;
+        if (!(((l4 < l1.length) && (!$R.StrStarts(f980($idx(l1, l4, 3103)), "@"))))) break;
         B718: {
-          $R.ArrPush(l10, $idx(l1, l4, 3101));
-          (l4 = $ov(l4 + 1, 3102));
+          $R.ArrPush(l10, $idx(l1, l4, 3104));
+          (l4 = $ov(l4 + 1, 3105));
         }
       }
       (l11 = l8);
@@ -26034,7 +26047,7 @@ function f953(l0) {
       L719: for (;;) {
         if (!((l13 < l12.length))) break;
         B719: {
-          (l14 = $idx(l12, l13, 3103));
+          (l14 = $idx(l12, l13, 3106));
           if ((!f982(l14))) {
             if ((!$R.StrEq(l11, ""))) {
               (l11 = $R.StrConcat(l11, " "));
@@ -26047,7 +26060,7 @@ function f953(l0) {
       if ($R.StrEq(l7, "@param")) {
         (l15 = f983(l11));
         if ((l15 >= 0)) {
-          $R.ArrPush(l2[3], $rec(389, [$R.StrSub(l11, 0, l15), $R.StrTrim($R.StrSub(l11, $ov(l15 + 1, 3104), $R.StrLen(l11)))]));
+          $R.ArrPush(l2[3], $rec(389, [$R.StrSub(l11, 0, l15), $R.StrTrim($R.StrSub(l11, $ov(l15 + 1, 3107), $R.StrLen(l11)))]));
         } else {
           $R.ArrPush(l2[3], $rec(389, [l11, ""]));
         }
@@ -26086,7 +26099,7 @@ function f953(l0) {
                           L720: for (;;) {
                             if (!((l18 < l17.length))) break;
                             B720: {
-                              (l19 = $idx(l17, l18, 3105));
+                              (l19 = $idx(l17, l18, 3108));
                               $R.ArrPush(l16, l19);
                             }
                             (l18 = (l18 + 1));
@@ -26094,9 +26107,9 @@ function f953(l0) {
                           $R.ArrPush(l2[9], f950(l16));
                         } else {
                           if ((l2[2].length > 0)) {
-                            (l20 = $idx(l2[2], $ov(l2[2].length - 1, 3106), 3107));
+                            (l20 = $idx(l2[2], $ov(l2[2].length - 1, 3109), 3110));
                             if ($R.IsType(l20, 385, 386)) {
-                              $sidx(l2[2], $ov(l2[2].length - 1, 3108), $rec(386, [$R.StrConcat($R.StrConcat(l20[1], " "), l6)]), 3109);
+                              $sidx(l2[2], $ov(l2[2].length - 1, 3111), $rec(386, [$R.StrConcat($R.StrConcat(l20[1], " "), l6)]), 3112);
                             }
                           }
                         }
@@ -26118,28 +26131,28 @@ function f954(l0, l1) {
   (l2 = $R.StrToBytes(l0, 514));
   (l3 = $R.IMin(l1, l2.length));
   (l4 = 0);
-  (l5 = $ov(l3 - 1, 3111));
+  (l5 = $ov(l3 - 1, 3114));
   L721: for (;;) {
     if (!((l5 >= 0))) break;
     B721: {
-      if (($idx(l2, l5, 3112) === 10)) {
-        (l4 = $ov(l5 + 1, 3113));
+      if (($idx(l2, l5, 3115) === 10)) {
+        (l4 = $ov(l5 + 1, 3116));
         break L721;
       }
-      (l5 = $ov(l5 - 1, 3114));
+      (l5 = $ov(l5 - 1, 3117));
     }
   }
   (l6 = f979($R.StrFromBytes($R.ArrSlice(l2, 0, l4))));
   L722: for (;;) {
-    if (!(((l6.length > 0) && $R.StrStarts(f980($idx(l6, $ov(l6.length - 1, 3115), 3116)), "@")))) break;
+    if (!(((l6.length > 0) && $R.StrStarts(f980($idx(l6, $ov(l6.length - 1, 3118), 3119)), "@")))) break;
     B722: {
-      (l6 = $R.ArrSlice(l6, 0, $ov(l6.length - 1, 3117)));
+      (l6 = $R.ArrSlice(l6, 0, $ov(l6.length - 1, 3120)));
     }
   }
   if ((l6.length === 0)) {
     return null;
   }
-  if ((!$R.StrEnds($R.StrTrim($idx(l6, $ov(l6.length - 1, 3118), 3119)), "*/"))) {
+  if ((!$R.StrEnds($R.StrTrim($idx(l6, $ov(l6.length - 1, 3121), 3122)), "*/"))) {
     return null;
   }
   (l7 = []);
@@ -26147,18 +26160,18 @@ function f954(l0, l1) {
   L723: for (;;) {
     if (!((l8 > 0))) break;
     B723: {
-      (l9 = $idx(l6, $ov(l8 - 1, 3120), 3121));
-      (l8 = $ov(l8 - 1, 3122));
+      (l9 = $idx(l6, $ov(l8 - 1, 3123), 3124));
+      (l8 = $ov(l8 - 1, 3125));
       $R.ArrPush(l7, l9);
       (l10 = f980(l9));
       if ($R.StrStarts(l10, "/**")) {
         (l11 = []);
-        (l12 = $ov(l7.length - 1, 3123));
+        (l12 = $ov(l7.length - 1, 3126));
         L724: for (;;) {
           if (!((l12 >= 0))) break;
           B724: {
-            $R.ArrPush(l11, $idx(l7, l12, 3124));
-            (l12 = $ov(l12 - 1, 3125));
+            $R.ArrPush(l11, $idx(l7, l12, 3127));
+            (l12 = $ov(l12 - 1, 3128));
           }
         }
         return $R.ArrJoin(l11, "\n", 6);
@@ -26181,7 +26194,7 @@ function f956(l0) {
         break L725;
       }
       (l1 = $R.StrConcat(l1, $R.StrSub(l2, 0, l3)));
-      (l4 = $R.StrSub(l2, $ov(l3 + 2, 3133), $R.StrLen(l2)));
+      (l4 = $R.StrSub(l2, $ov(l3 + 2, 3136), $R.StrLen(l2)));
       (l5 = $R.StrFind(l4, "}"));
       if ((l5 < 0)) {
         (l1 = $R.StrConcat(l1, $R.StrSub(l2, l3, $R.StrLen(l2))));
@@ -26191,10 +26204,10 @@ function f956(l0) {
       (l7 = "");
       (l8 = f983(l6));
       if ((l8 >= 0)) {
-        (l7 = $R.StrSub(l6, $ov(l8 + 1, 3134), $R.StrLen(l6)));
+        (l7 = $R.StrSub(l6, $ov(l8 + 1, 3137), $R.StrLen(l6)));
       }
       (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("`", $R.StrTrim(l7)), "`")));
-      (l2 = $R.StrSub(l4, $ov(l5 + 1, 3135), $R.StrLen(l4)));
+      (l2 = $R.StrSub(l4, $ov(l5 + 1, 3138), $R.StrLen(l4)));
     }
   }
   return $R.StrConcat(l1, l2);
@@ -26207,7 +26220,7 @@ function f957(l0) {
   L726: for (;;) {
     if (!((l3 < l2.length))) break;
     B726: {
-      (l4 = $idx(l2, l3, 3137));
+      (l4 = $idx(l2, l3, 3140));
       if ($R.IsType(l4, 385, 386)) {
         (l1 = $R.StrConcat(l1, $R.StrConcat(f956(l4[1]), "\n\n")));
       } else {
@@ -26220,7 +26233,7 @@ function f957(l0) {
             L727: for (;;) {
               if (!((l6 < l5.length))) break;
               B727: {
-                (l7 = $idx(l5, l6, 3138));
+                (l7 = $idx(l5, l6, 3141));
                 (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("- ", f956(l7)), "\n")));
               }
               (l6 = (l6 + 1));
@@ -26241,7 +26254,7 @@ function f957(l0) {
   L728: for (;;) {
     if (!((l10 < l9.length))) break;
     B728: {
-      (l11 = $idx(l9, l10, 3139));
+      (l11 = $idx(l9, l10, 3142));
       (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("*@param* `", l11[1]), "` — "), f956(l11[2])), "  \n")));
     }
     (l10 = (l10 + 1));
@@ -26255,7 +26268,7 @@ function f957(l0) {
   L729: for (;;) {
     if (!((l14 < l13.length))) break;
     B729: {
-      (l15 = $idx(l13, l14, 3140));
+      (l15 = $idx(l13, l14, 3143));
       (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("*@throws* ", f956(l15)), "  \n")));
     }
     (l14 = (l14 + 1));
@@ -26265,13 +26278,13 @@ function f957(l0) {
   L730: for (;;) {
     if (!((l17 < l16.length))) break;
     B730: {
-      (l18 = $idx(l16, l17, 3141));
+      (l18 = $idx(l16, l17, 3144));
       (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("*@see* `", l18), "`  \n")));
     }
     (l17 = (l17 + 1));
   }
   if ((l0[9].length > 0)) {
-    (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("\n```burn\n", $idx(l0[9], 0, 3142)), "\n```\n")));
+    (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("\n```burn\n", $idx(l0[9], 0, 3145)), "\n```\n")));
   }
   return f981(l1);
 }
@@ -26282,7 +26295,7 @@ function f979(l0) {
   }
   (l1 = $R.StrSplit(l0, "\n"));
   if ($R.StrEnds(l0, "\n")) {
-    (l1 = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 3144)));
+    (l1 = $R.ArrSlice(l1, 0, $ov(l1.length - 1, 3147)));
   }
   (l2 = []);
   (l3 = l1);
@@ -26290,9 +26303,9 @@ function f979(l0) {
   L731: for (;;) {
     if (!((l4 < l3.length))) break;
     B731: {
-      (l5 = $idx(l3, l4, 3145));
+      (l5 = $idx(l3, l4, 3148));
       if ($R.StrEnds(l5, "\r")) {
-        $R.ArrPush(l2, $R.StrSub(l5, 0, $ov($R.StrLen(l5) - 1, 3146)));
+        $R.ArrPush(l2, $R.StrSub(l5, 0, $ov($R.StrLen(l5) - 1, 3149)));
       } else {
         $R.ArrPush(l2, l5);
       }
@@ -26306,9 +26319,9 @@ function f980(l0) {
   (l1 = 0);
   (l2 = $R.StrLen(l0));
   L732: for (;;) {
-    if (!(((l1 < l2) && $R.CharClass($R.StrSub(l0, l1, $ov(l1 + 1, 3148)), 3)))) break;
+    if (!(((l1 < l2) && $R.CharClass($R.StrSub(l0, l1, $ov(l1 + 1, 3151)), 3)))) break;
     B732: {
-      (l1 = $ov(l1 + 1, 3149));
+      (l1 = $ov(l1 + 1, 3152));
     }
   }
   return $R.StrSub(l0, l1, l2);
@@ -26317,9 +26330,9 @@ function f981(l0) {
   let l1;
   (l1 = $R.StrLen(l0));
   L733: for (;;) {
-    if (!(((l1 > 0) && $R.CharClass($R.StrSub(l0, $ov(l1 - 1, 3151), l1), 3)))) break;
+    if (!(((l1 > 0) && $R.CharClass($R.StrSub(l0, $ov(l1 - 1, 3154), l1), 3)))) break;
     B733: {
-      (l1 = $ov(l1 - 1, 3152));
+      (l1 = $ov(l1 - 1, 3155));
     }
   }
   return $R.StrSub(l0, 0, l1);
@@ -26335,11 +26348,11 @@ function f983(l0) {
   L734: for (;;) {
     if (!((l3 < l2.length))) break;
     B734: {
-      (l4 = $idx(l2, l3, 3155));
+      (l4 = $idx(l2, l3, 3158));
       if ($R.CharClass(l4, 3)) {
         return l1;
       }
-      (l1 = $ov(l1 + 1, 3156));
+      (l1 = $ov(l1 + 1, 3159));
     }
     (l3 = (l3 + 1));
   }
@@ -26358,7 +26371,7 @@ function f991(l0, l1, l2, l3) {
   L735: for (;;) {
     if (!((l5 < l4.length))) break;
     B735: {
-      (l6 = $idx(l4, l5, 3168));
+      (l6 = $idx(l4, l5, 3171));
       if ($R.IsType(l6, 312, 313)) {
         f993(l6[1], l1, l2, l3);
       } else {
@@ -26401,7 +26414,7 @@ function f992(l0, l1, l2, l3) {
   L736: for (;;) {
     if (!((l5 < l4.length))) break;
     B736: {
-      (l6 = $idx(l4, l5, 3170));
+      (l6 = $idx(l4, l5, 3173));
       f993(l6, l1, l2, l3);
     }
     (l5 = (l5 + 1));
@@ -26427,12 +26440,12 @@ function f993(l0, l1, l2, l3) {
         } else {
           if ($R.IsType(l4, 277, 296)) {
             if ((l4[1] < l2.length)) {
-              (l5 = $idx(l2, l4[1], 3172)[3]);
+              (l5 = $idx(l2, l4[1], 3175)[3]);
               (l6 = 0);
               L737: for (;;) {
                 if (!((l6 < l5.length))) break;
                 B737: {
-                  (l7 = $idx(l5, l6, 3173));
+                  (l7 = $idx(l5, l6, 3176));
                   $R.ArrPush(l1[2], l7[2]);
                 }
                 (l6 = (l6 + 1));
@@ -26441,7 +26454,7 @@ function f993(l0, l1, l2, l3) {
             f992(l4[2], l1, l2, l3);
           } else {
             if ($R.IsType(l4, 277, 295)) {
-              $R.ArrPush(l1[3], $ov(l4[2].length - 1, 3174));
+              $R.ArrPush(l1[3], $ov(l4[2].length - 1, 3177));
               f993(l4[1], l1, l2, l3);
               f992(l4[2], l1, l2, l3);
             } else {
@@ -26534,7 +26547,7 @@ function f994(l0, l1, l2, l3) {
   L738: for (;;) {
     if (!((l5 < l4.length))) break;
     B738: {
-      (l6 = $idx(l4, l5, 3176));
+      (l6 = $idx(l4, l5, 3179));
       (l7 = $R.MapFind(l1, l6, 3));
       if ((((l7 !== null) && (l7.v >= l2)) && (!$R.MapHas(l3, l6)))) {
         return $R.Box(l6, 3);
@@ -26896,7 +26909,7 @@ function f1002(l0, l1) {
       return l3;
     }
   }
-  return $idx(f1000(l0), l1, 3183);
+  return $idx(f1000(l0), l1, 3186);
 }
 function f1003(l0) {
   if (($R.IsType(l0, 312, 314) || $R.IsType(l0, 312, 315))) {
@@ -26920,7 +26933,7 @@ function f1004(l0, l1) {
     }
     return l0[3];
   }
-  return $idx(f999(l0), l1, 3186);
+  return $idx(f999(l0), l1, 3189);
 }
 function f1006(l0) {
   let l1;
@@ -26956,7 +26969,7 @@ function f1006(l0) {
     return l1[2].length;
   }
   if ($R.IsType(l1, 277, 295)) {
-    return $ov(1 + l1[2].length, 3190);
+    return $ov(1 + l1[2].length, 3193);
   }
   return 0;
 }
@@ -26985,13 +26998,13 @@ function f1007(l0, l1) {
     return l2[3];
   }
   if ($R.IsType(l2, 277, 294)) {
-    return $idx(l2[2], l1, 3192);
+    return $idx(l2[2], l1, 3195);
   }
   if ($R.IsType(l2, 277, 297)) {
-    return $idx(l2[2], l1, 3193);
+    return $idx(l2[2], l1, 3196);
   }
   if ($R.IsType(l2, 277, 300)) {
-    return $idx(l2[2], l1, 3194);
+    return $idx(l2[2], l1, 3197);
   }
   if ($R.IsType(l2, 277, 304)) {
     if ((l1 === 0)) {
@@ -27042,19 +27055,19 @@ function f1007(l0, l1) {
     return l2[2];
   }
   if ($R.IsType(l2, 277, 296)) {
-    return $idx(l2[2], l1, 3195);
+    return $idx(l2[2], l1, 3198);
   }
   if ($R.IsType(l2, 277, 298)) {
-    return $idx(l2[2], l1, 3196);
+    return $idx(l2[2], l1, 3199);
   }
   if ($R.IsType(l2, 277, 303)) {
-    return $idx(l2[2], l1, 3197);
+    return $idx(l2[2], l1, 3200);
   }
   if ($R.IsType(l2, 277, 295)) {
     if ((l1 === 0)) {
       return l2[1];
     }
-    return $idx(l2[2], $ov(l1 - 1, 3198), 3199);
+    return $idx(l2[2], $ov(l1 - 1, 3201), 3202);
   }
   return l0;
 }
@@ -27080,7 +27093,7 @@ function f1025(l0, l1) {
   L758: for (;;) {
     if (!((l5 < l4.length))) break;
     B758: {
-      (l6 = $idx(l4, l5, 3270));
+      (l6 = $idx(l4, l5, 3273));
       (l7 = f1027(l6[5]));
       $R.ArrPush(l2, l7);
       if (l7) {
@@ -27103,8 +27116,8 @@ function f1025(l0, l1) {
   L759: for (;;) {
     if (!((l10 < l11))) break;
     B759: {
-      (l13 = $idx(l1[5], l10, 3300));
-      if (($idx(l2, l10, 3301) || f1035(l8, l13[5]))) {
+      (l13 = $idx(l1[5], l10, 3303));
+      if (($idx(l2, l10, 3304) || f1035(l8, l13[5]))) {
         (l8[7] = l13);
         (l8[8] = (l10 === l1[2]));
         (l8[9] = (-1));
@@ -27123,7 +27136,7 @@ function f1026(l0) {
   L760: for (;;) {
     if (!((l1 < l2))) break;
     B760: {
-      if (($R.StrEq($idx(l0[1][2], l1, 3303)[5], "std:exception") && f495(l0, l1, "Exception"))) {
+      if (($R.StrEq($idx(l0[1][2], l1, 3306)[5], "std:exception") && f495(l0, l1, "Exception"))) {
         return f493(l0, l1, "Exception", $rec(325, [0, 0, 0]));
       }
     }
@@ -27138,7 +27151,7 @@ function f1027(l0) {
   L761: for (;;) {
     if (!((l2 < l1.length))) break;
     B761: {
-      (l3 = $idx(l1, l2, 3305));
+      (l3 = $idx(l1, l2, 3308));
       if (($R.IsType(l3, 312, 314) && (f590(l3[1], "TryMark") || f590(l3[1], "FinMark")))) {
         return true;
       }
@@ -27201,12 +27214,12 @@ function f1029(l0, l1, l2, l3, l4) {
       } else {
         if ($R.IsType(l5, 277, 299)) {
           if ((l5[1] < l3.length)) {
-            $sidx(l3, l5[1], true, 3308);
+            $sidx(l3, l5[1], true, 3311);
           }
         } else {
           if ($R.IsType(l5, 277, 298)) {
             if ((l5[1] < l4.length)) {
-              $sidx(l4, l5[1], true, 3309);
+              $sidx(l4, l5[1], true, 3312);
             }
           } else {
             if ($R.IsType(l5, 277, 297)) {
@@ -27245,7 +27258,7 @@ function f1030(l0, l1, l2, l3, l4) {
   L766: for (;;) {
     if (!((l6 < l5.length))) break;
     B766: {
-      (l7 = $idx(l5, l6, 3311));
+      (l7 = $idx(l5, l6, 3314));
       (l8 = 0);
       (l9 = f1001(l7));
       L767: for (;;) {
@@ -27275,7 +27288,7 @@ function f1031(l0, l1) {
   L769: for (;;) {
     if (!((l3 < l2.length))) break;
     B769: {
-      (l4 = $idx(l2, l3, 3313));
+      (l4 = $idx(l2, l3, 3316));
       if ($R.IsType(f601(l0[1][2], l4[2]), 326, 339)) {
         return true;
       }
@@ -27309,7 +27322,7 @@ function f1032(l0) {
   L771: for (;;) {
     if (!((l11 < l10.length))) break;
     B771: {
-      (l12 = $idx(l10, l11, 3271));
+      (l12 = $idx(l10, l11, 3274));
       (l13 = $rec(397, [false, [], [], false, false]));
       f1030(l0, l12[5], l13, l3, l4);
       $R.ArrPush(l9, l13);
@@ -27345,15 +27358,15 @@ function f1032(l0) {
   L774: for (;;) {
     if (!((l25 < l26))) break;
     B774: {
-      (l28 = $idx(l9, l25, 3272));
+      (l28 = $idx(l9, l25, 3275));
       (l29 = l28[2]);
       (l30 = 0);
       L775: for (;;) {
         if (!((l30 < l29.length))) break;
         B775: {
-          (l31 = $idx(l29, l30, 3273));
+          (l31 = $idx(l29, l30, 3276));
           if (((l31 >= 0) && (l31 < l2))) {
-            $R.ArrPush($idx(l5, l31, 3274), l25);
+            $R.ArrPush($idx(l5, l31, 3277), l25);
           }
         }
         (l30 = (l30 + 1));
@@ -27363,9 +27376,9 @@ function f1032(l0) {
       L776: for (;;) {
         if (!((l33 < l32.length))) break;
         B776: {
-          (l34 = $idx(l32, l33, 3275));
+          (l34 = $idx(l32, l33, 3278));
           if (((l34 >= 0) && (l34 < l15.length))) {
-            $R.ArrPush($idx(l15, l34, 3276), l25);
+            $R.ArrPush($idx(l15, l34, 3279), l25);
           }
         }
         (l33 = (l33 + 1));
@@ -27394,14 +27407,14 @@ function f1032(l0) {
   L778: for (;;) {
     if (!((l39 < l40))) break;
     B778: {
-      (l42 = $idx(l14, l39, 3277)[3]);
+      (l42 = $idx(l14, l39, 3280)[3]);
       (l43 = 0);
       L779: for (;;) {
         if (!((l43 < l42.length))) break;
         B779: {
-          (l44 = $idx(l42, l43, 3278));
+          (l44 = $idx(l42, l43, 3281));
           if (((l44[2] >= 0) && (l44[2] < l2))) {
-            $R.ArrPush($idx(l35, l44[2], 3279), l39);
+            $R.ArrPush($idx(l35, l44[2], 3282), l39);
           }
         }
         (l43 = (l43 + 1));
@@ -27415,8 +27428,8 @@ function f1032(l0) {
   L780: for (;;) {
     if (!((l46 < l47))) break;
     B780: {
-      if ($idx(l9, l46, 3280)[1]) {
-        $sidx(l0[3], l46, true, 3281);
+      if ($idx(l9, l46, 3283)[1]) {
+        $sidx(l0[3], l46, true, 3284);
         $R.ArrPush(l45, l46);
       }
     }
@@ -27426,59 +27439,59 @@ function f1032(l0) {
   L781: for (;;) {
     if (!((l49 < l45.length))) break;
     B781: {
-      (l50 = $idx(l45, l49, 3282));
-      (l49 = $ov(l49 + 1, 3283));
+      (l50 = $idx(l45, l49, 3285));
+      (l49 = $ov(l49 + 1, 3286));
       (l51 = []);
-      (l52 = $idx(l5, l50, 3284));
+      (l52 = $idx(l5, l50, 3287));
       (l53 = 0);
       L782: for (;;) {
         if (!((l53 < l52.length))) break;
         B782: {
-          (l54 = $idx(l52, l53, 3285));
+          (l54 = $idx(l52, l53, 3288));
           $R.ArrPush(l51, l54);
         }
         (l53 = (l53 + 1));
       }
-      if (($idx(l3, l50, 3286) && (!l0[4]))) {
+      if (($idx(l3, l50, 3289) && (!l0[4]))) {
         (l0[4] = true);
         (l55 = l23);
         (l56 = 0);
         L783: for (;;) {
           if (!((l56 < l55.length))) break;
           B783: {
-            (l57 = $idx(l55, l56, 3287));
+            (l57 = $idx(l55, l56, 3290));
             $R.ArrPush(l51, l57);
           }
           (l56 = (l56 + 1));
         }
       }
-      if (($idx(l4, l50, 3288) && (!l0[5]))) {
+      if (($idx(l4, l50, 3291) && (!l0[5]))) {
         (l0[5] = true);
         (l58 = l24);
         (l59 = 0);
         L784: for (;;) {
           if (!((l59 < l58.length))) break;
           B784: {
-            (l60 = $idx(l58, l59, 3289));
+            (l60 = $idx(l58, l59, 3292));
             $R.ArrPush(l51, l60);
           }
           (l59 = (l59 + 1));
         }
       }
-      (l61 = $idx(l35, l50, 3290));
+      (l61 = $idx(l35, l50, 3293));
       (l62 = 0);
       L785: for (;;) {
         if (!((l62 < l61.length))) break;
         B785: {
-          (l63 = $idx(l61, l62, 3291));
-          if ((!$idx(l0[6], l63, 3292))) {
-            $sidx(l0[6], l63, true, 3293);
-            (l64 = $idx(l15, l63, 3294));
+          (l63 = $idx(l61, l62, 3294));
+          if ((!$idx(l0[6], l63, 3295))) {
+            $sidx(l0[6], l63, true, 3296);
+            (l64 = $idx(l15, l63, 3297));
             (l65 = 0);
             L786: for (;;) {
               if (!((l65 < l64.length))) break;
               B786: {
-                (l66 = $idx(l64, l65, 3295));
+                (l66 = $idx(l64, l65, 3298));
                 $R.ArrPush(l51, l66);
               }
               (l65 = (l65 + 1));
@@ -27492,9 +27505,9 @@ function f1032(l0) {
       L787: for (;;) {
         if (!((l68 < l67.length))) break;
         B787: {
-          (l69 = $idx(l67, l68, 3296));
-          if ((!$idx(l0[3], l69, 3297))) {
-            $sidx(l0[3], l69, true, 3298);
+          (l69 = $idx(l67, l68, 3299));
+          if ((!$idx(l0[3], l69, 3300))) {
+            $sidx(l0[3], l69, true, 3301);
             $R.ArrPush(l45, l69);
           }
         }
@@ -27507,10 +27520,10 @@ function f1033(l0, l1) {
   let l2;
   (l2 = l1[1]);
   if ($R.IsType(l2, 277, 294)) {
-    return ((l2[1] < l0[3].length) && $idx(l0[3], l2[1], 3315));
+    return ((l2[1] < l0[3].length) && $idx(l0[3], l2[1], 3318));
   }
   if ($R.IsType(l2, 277, 296)) {
-    return ((l2[1] < l0[6].length) && $idx(l0[6], l2[1], 3316));
+    return ((l2[1] < l0[6].length) && $idx(l0[6], l2[1], 3319));
   }
   if ($R.IsType(l2, 277, 295)) {
     return l0[4];
@@ -27551,7 +27564,7 @@ function f1035(l0, l1) {
   L789: for (;;) {
     if (!((l3 < l2.length))) break;
     B789: {
-      (l4 = $idx(l2, l3, 3319));
+      (l4 = $idx(l2, l3, 3322));
       if (((l0[12] > 0) && $R.IsType(l4, 312, 316))) {
         return true;
       }
@@ -27584,7 +27597,7 @@ function f1035(l0, l1) {
 }
 function f1036(l0, l1) {
   $R.ArrPush(l0[7][3], l1);
-  return $ov(l0[7][3].length - 1, 3321);
+  return $ov(l0[7][3].length - 1, 3324);
 }
 function f1037(l0, l1) {
   let l2, l3, l4, l5, l6, l7;
@@ -27605,7 +27618,7 @@ function f1037(l0, l1) {
     return f580($rec(282, [false]), l1);
   }
   if ($R.IsType(l2, 326, 341)) {
-    (l3 = $idx(l0[1][2][3], l2[1], 3323));
+    (l3 = $idx(l0[1][2][3], l2[1], 3326));
     if (l3[10]) {
       (l4 = []);
       (l5 = l3[2]);
@@ -27613,7 +27626,7 @@ function f1037(l0, l1) {
       L792: for (;;) {
         if (!((l6 < l5.length))) break;
         B792: {
-          (l7 = $idx(l5, l6, 3324));
+          (l7 = $idx(l5, l6, 3327));
           $R.ArrPush(l4, f1037(l0, l7[2]));
         }
         (l6 = (l6 + 1));
@@ -27671,8 +27684,8 @@ function f1040(l0, l1, l2, l3) {
     f1040(l0, 2, $rec(396, [(-1), false, 0, l2[4]]), l3);
     return 0;
   }
-  $sidx(l2[4], l1, true, 3328);
-  (l0[11] = $ov(l0[11] + 1, 3329));
+  $sidx(l2[4], l1, true, 3331);
+  (l0[11] = $ov(l0[11] + 1, 3332));
   $R.ArrPush(l3, $rec(313, [f586(l2[1], f581(l1), 3)]));
   $R.ArrPush(l3, $rec(317, []));
 }
@@ -27690,7 +27703,7 @@ function f1042(l0, l1, l2) {
   L793: for (;;) {
     if (!((l5 < l4.length))) break;
     B793: {
-      (l6 = $idx(l4, l5, 3332));
+      (l6 = $idx(l4, l5, 3335));
       f1043(l0, l6, l2, l3);
     }
     (l5 = (l5 + 1));
@@ -27702,7 +27715,7 @@ function f1043(l0, l1, l2, l3) {
   if ($R.IsType(l1, 312, 314)) {
     (l4 = l1[1][1]);
     if (($R.IsType(l4, 277, 297) && $R.StrEq(l4[1], "TryMark"))) {
-      (l5 = $idx(l4[2], 0, 3334)[1]);
+      (l5 = $idx(l4[2], 0, 3337)[1]);
       if ($R.IsType(l5, 277, 278)) {
         f1044(l0, l5[1], l1[2], l1[3], l2, l3);
       }
@@ -27726,7 +27739,7 @@ function f1043(l0, l1, l2, l3) {
       L794: for (;;) {
         if (!((l11 < l10.length))) break;
         B794: {
-          (l12 = $idx(l10, l11, 3349));
+          (l12 = $idx(l10, l11, 3352));
           $R.ArrPush(l9, f1047(l0, l12, l2, l3));
         }
         (l11 = (l11 + 1));
@@ -27775,7 +27788,7 @@ function f1043(l0, l1, l2, l3) {
     return 0;
   }
   if ($R.IsType(l1, 312, 315)) {
-    (l15 = $rec(396, [l2[1], l2[2], $ov(l2[3] + 1, 3350), l2[4]]));
+    (l15 = $rec(396, [l2[1], l2[2], $ov(l2[3] + 1, 3353), l2[4]]));
     (l16 = l0[11]);
     (l17 = l1[1]);
     (l18 = []);
@@ -27794,7 +27807,7 @@ function f1043(l0, l1, l2, l3) {
     L795: for (;;) {
       if (!((l22 < l21.length))) break;
       B795: {
-        (l23 = $idx(l21, l22, 3351));
+        (l23 = $idx(l21, l22, 3354));
         $R.ArrPush(l18, l23);
       }
       (l22 = (l22 + 1));
@@ -27813,20 +27826,20 @@ function f1044(l0, l1, l2, l3, l4, l5) {
   (l6 = f1036(l0, 3));
   $R.ArrPush(l5, $rec(313, [f586(l6, f581(0), 3)]));
   (l7 = $rec(396, [l6, l4[2], 0, [false, false, false, false, false]]));
-  (l0[12] = $ov(l0[12] + 1, 3335));
+  (l0[12] = $ov(l0[12] + 1, 3338));
   (l8 = f1042(l0, l2, l7));
-  (l0[12] = $ov(l0[12] - 1, 3336));
+  (l0[12] = $ov(l0[12] - 1, 3339));
   $R.ArrPush(l8, $rec(317, []));
   $R.ArrPush(l5, $rec(315, [null, l8, []]));
-  if ($idx(l7[4], 1, 3337)) {
-    (l9 = $idx(l0[7][3], l1, 3338));
+  if ($idx(l7[4], 1, 3340)) {
+    (l9 = $idx(l0[7][3], l1, 3341));
     (l10 = [$rec(313, [f586(l1, f582("ExcTake", [], l9), l9)])]);
     (l11 = f1042(l0, l3, l4));
     (l12 = 0);
     L796: for (;;) {
       if (!((l12 < l11.length))) break;
       B796: {
-        (l13 = $idx(l11, l12, 3339));
+        (l13 = $idx(l11, l12, 3342));
         $R.ArrPush(l10, l13);
       }
       (l12 = (l12 + 1));
@@ -27840,13 +27853,13 @@ function f1045(l0, l1, l2, l3, l4) {
   (l5 = f1036(l0, 3));
   $R.ArrPush(l4, $rec(313, [f586(l5, f581(0), 3)]));
   (l6 = $rec(396, [l5, true, 0, [false, false, false, false, false]]));
-  (l0[12] = $ov(l0[12] + 1, 3344));
+  (l0[12] = $ov(l0[12] + 1, 3347));
   (l7 = f1042(l0, l1, l6));
-  (l0[12] = $ov(l0[12] - 1, 3345));
+  (l0[12] = $ov(l0[12] - 1, 3348));
   $R.ArrPush(l7, $rec(317, []));
   $R.ArrPush(l4, $rec(315, [null, l7, []]));
   (l8 = (-1));
-  if ($idx(l6[4], 1, 3346)) {
+  if ($idx(l6[4], 1, 3349)) {
     (l8 = f1036(l0, l0[10]));
     $R.ArrPush(l4, $rec(314, [f1038(l5, 1), [$rec(313, [f586(l8, f582("ExcTake", [], l0[10]), l0[10])])], []]));
   }
@@ -27855,7 +27868,7 @@ function f1045(l0, l1, l2, l3, l4) {
   L797: for (;;) {
     if (!((l10 < l9.length))) break;
     B797: {
-      (l11 = $idx(l9, l10, 3347));
+      (l11 = $idx(l9, l10, 3350));
       $R.ArrPush(l4, l11);
     }
     (l10 = (l10 + 1));
@@ -27874,8 +27887,8 @@ function f1046(l0, l1, l2, l3, l4) {
   L798: for (;;) {
     if (!((l6 < l5.length))) break;
     B798: {
-      (l7 = $idx(l5, l6, 3340));
-      if ($idx(l2[4], l7, 3341)) {
+      (l7 = $idx(l5, l6, 3343));
+      if ($idx(l2[4], l7, 3344)) {
         (l8 = []);
         f1040(l0, l7, l3, l8);
         $R.ArrPush(l4, $rec(314, [f1038(l1, l7), l8, []]));
@@ -27984,7 +27997,7 @@ function f1051(l0, l1, l2, l3) {
     L802: for (;;) {
       if (!((l6 < l5.length))) break;
       B802: {
-        (l7 = $idx(l5, l6, 3357));
+        (l7 = $idx(l5, l6, 3360));
         f1043(l0, l7, l2, l3);
       }
       (l6 = (l6 + 1));
@@ -28026,52 +28039,52 @@ function f1052(l0, l1) {
     return l0;
   }
   if ($R.IsType(l2, 277, 287)) {
-    return f580($rec(287, [l2[1], $idx(l1, 0, 3359)]), l3);
+    return f580($rec(287, [l2[1], $idx(l1, 0, 3362)]), l3);
   }
   if ($R.IsType(l2, 277, 288)) {
-    return f580($rec(288, [l2[1], $idx(l1, 0, 3360)]), l3);
+    return f580($rec(288, [l2[1], $idx(l1, 0, 3363)]), l3);
   }
   if ($R.IsType(l2, 277, 301)) {
-    return f580($rec(301, [$idx(l1, 0, 3361), l2[2]]), l3);
+    return f580($rec(301, [$idx(l1, 0, 3364), l2[2]]), l3);
   }
   if ($R.IsType(l2, 277, 308)) {
-    return f580($rec(308, [l2[1], $idx(l1, 0, 3362)]), l3);
+    return f580($rec(308, [l2[1], $idx(l1, 0, 3365)]), l3);
   }
   if ($R.IsType(l2, 277, 310)) {
-    return f580($rec(310, [$idx(l1, 0, 3363)]), l3);
+    return f580($rec(310, [$idx(l1, 0, 3366)]), l3);
   }
   if ($R.IsType(l2, 277, 309)) {
-    return f580($rec(309, [$idx(l1, 0, 3364)]), l3);
+    return f580($rec(309, [$idx(l1, 0, 3367)]), l3);
   }
   if ($R.IsType(l2, 277, 289)) {
-    return f580($rec(289, [l2[1], $idx(l1, 0, 3365)]), l3);
+    return f580($rec(289, [l2[1], $idx(l1, 0, 3368)]), l3);
   }
   if ($R.IsType(l2, 277, 293)) {
-    return f580($rec(293, [l2[1], $idx(l1, 0, 3366)]), l3);
+    return f580($rec(293, [l2[1], $idx(l1, 0, 3369)]), l3);
   }
   if ($R.IsType(l2, 277, 306)) {
-    return f580($rec(306, [$idx(l1, 0, 3367)]), l3);
+    return f580($rec(306, [$idx(l1, 0, 3370)]), l3);
   }
   if ($R.IsType(l2, 277, 307)) {
-    return f580($rec(307, [$idx(l1, 0, 3368)]), l3);
+    return f580($rec(307, [$idx(l1, 0, 3371)]), l3);
   }
   if ($R.IsType(l2, 277, 290)) {
-    return f580($rec(290, [l2[1], $idx(l1, 0, 3369), $idx(l1, 1, 3370)]), l3);
+    return f580($rec(290, [l2[1], $idx(l1, 0, 3372), $idx(l1, 1, 3373)]), l3);
   }
   if ($R.IsType(l2, 277, 291)) {
-    return f580($rec(291, [$idx(l1, 0, 3371), $idx(l1, 1, 3372)]), l3);
+    return f580($rec(291, [$idx(l1, 0, 3374), $idx(l1, 1, 3375)]), l3);
   }
   if ($R.IsType(l2, 277, 292)) {
-    return f580($rec(292, [$idx(l1, 0, 3373), $idx(l1, 1, 3374)]), l3);
+    return f580($rec(292, [$idx(l1, 0, 3376), $idx(l1, 1, 3377)]), l3);
   }
   if ($R.IsType(l2, 277, 304)) {
-    return f580($rec(304, [$idx(l1, 0, 3375), $idx(l1, 1, 3376), l2[3]]), l3);
+    return f580($rec(304, [$idx(l1, 0, 3378), $idx(l1, 1, 3379), l2[3]]), l3);
   }
   if ($R.IsType(l2, 277, 302)) {
-    return f580($rec(302, [$idx(l1, 0, 3377), l2[2], $idx(l1, 1, 3378)]), l3);
+    return f580($rec(302, [$idx(l1, 0, 3380), l2[2], $idx(l1, 1, 3381)]), l3);
   }
   if ($R.IsType(l2, 277, 305)) {
-    return f580($rec(305, [$idx(l1, 0, 3379), $idx(l1, 1, 3380), $idx(l1, 2, 3381), l2[4]]), l3);
+    return f580($rec(305, [$idx(l1, 0, 3382), $idx(l1, 1, 3383), $idx(l1, 2, 3384), l2[4]]), l3);
   }
   if ($R.IsType(l2, 277, 294)) {
     return f580($rec(294, [l2[1], l1]), l3);
@@ -28092,7 +28105,7 @@ function f1052(l0, l1) {
     return f580($rec(303, [l2[1], l1]), l3);
   }
   if ($R.IsType(l2, 277, 295)) {
-    return f580($rec(295, [$idx(l1, 0, 3382), $R.ArrSlice(l1, 1, l1.length)]), l3);
+    return f580($rec(295, [$idx(l1, 0, 3385), $R.ArrSlice(l1, 1, l1.length)]), l3);
   }
   return l0;
 }
@@ -28104,7 +28117,7 @@ function f1053(l0) {
   L803: for (;;) {
     if (!((l3 < l2.length))) break;
     B803: {
-      (l4 = $idx(l2, l3, 3384));
+      (l4 = $idx(l2, l3, 3387));
       (l5 = $R.StrCode(l4));
       if ($R.StrEq(l4, "\"")) {
         (l1 = $R.StrConcat(l1, "\\\""));
@@ -28128,8 +28141,8 @@ function f1053(l0) {
                     (l1 = $R.StrConcat(l1, "\\u2029"));
                   } else {
                     if ((l5 < 32)) {
-                      (l6 = $R.IntToStrRadix(l5, 16, 3385));
-                      (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("\\u", $R.StrRepeat("0", $ov(4 - $R.StrLen(l6), 3386))), l6)));
+                      (l6 = $R.IntToStrRadix(l5, 16, 3388));
+                      (l1 = $R.StrConcat(l1, $R.StrConcat($R.StrConcat("\\u", $R.StrRepeat("0", $ov(4 - $R.StrLen(l6), 3389))), l6)));
                     } else {
                       (l1 = $R.StrConcat(l1, l4));
                     }
@@ -28167,13 +28180,13 @@ function f1055(l0) {
   if ((l0 >= 0)) {
     return $R.ToStr(l0, 3);
   }
-  (l1 = $idiv($bit(">>>", l0, 1, 4294967295), 5, 3389));
+  (l1 = $idiv($bit(">>>", l0, 1, 4294967295), 5, 3392));
   (l2 = $wrap("-", l0, $wrap("*", l1, 10, false), false));
   return $R.StrConcat($R.ToStr(l1, 3), $R.ToStr(l2, 3));
 }
 function f1056(l0) {
   let l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15;
-  return (() => { if ($R.IsType(l0, 468, 469)) {   (l15 = "[\"err\"]"); } else {   if ($R.IsType(l0, 468, 470)) {     (l15 = "[\"void\"]");   } else {     if ($R.IsType(l0, 468, 471)) {       (l15 = "[\"null\"]");     } else {       if ($R.IsType(l0, 468, 472)) {         (l15 = "[\"int\"]");       } else {         if ($R.IsType(l0, 468, 473)) {           (l15 = "[\"float\"]");         } else {           if ($R.IsType(l0, 468, 474)) {             (l15 = "[\"bool\"]");           } else {             if ($R.IsType(l0, 468, 475)) {               (l15 = "[\"str\"]");             } else {               if ($R.IsType(l0, 468, 476)) {                 (l15 = "[\"any\"]");               } else {                 if ($R.IsType(l0, 468, 477)) {                   (l1 = l0[1]);                   (l15 = $R.StrConcat($R.StrConcat("[\"num\",", f1053($idx(g118, l1, 3391))), "]"));                 } else {                   if ($R.IsType(l0, 468, 478)) {                     (l2 = l0[1]);                     (l15 = $R.StrConcat($R.StrConcat("[\"arr\",", $R.ToStr(l2, 3)), "]"));                   } else {                     if ($R.IsType(l0, 468, 479)) {                       (l3 = l0[1]);                       (l4 = l0[2]);                       (l15 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("[\"map\",", $R.ToStr(l3, 3)), ","), $R.ToStr(l4, 3)), "]"));                     } else {                       if ($R.IsType(l0, 468, 480)) {                         (l5 = l0[1]);                         (l15 = $R.StrConcat($R.StrConcat("[\"opt\",", $R.ToStr(l5, 3)), "]"));                       } else {                         if ($R.IsType(l0, 468, 481)) {                           (l15 = "[\"fun\"]");                         } else {                           if ($R.IsType(l0, 468, 482)) {                             (l6 = l0[1]);                             (l15 = $R.StrConcat($R.StrConcat("[\"future\",", $R.ToStr(l6, 3)), "]"));                           } else {                             if ($R.IsType(l0, 468, 483)) {                               (l7 = l0[1]);                               (l8 = l0[2]);                               (l9 = l0[3]);                               (l10 = l0[4]);                               (l11 = l0[5]);                               (l15 = f1057(l7, l8, l9, l10));                             } else {                               if ($R.IsType(l0, 468, 484)) {                                 (l12 = l0[1]);                                 (l15 = $R.StrConcat($R.StrConcat("[\"iface\",", f1053(l12)), "]"));                               } else {                                 (l13 = l0[1]);                                 (l14 = l0[2]);                                 (l15 = f1058(l13, l14));                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l15; })();
+  return (() => { if ($R.IsType(l0, 468, 469)) {   (l15 = "[\"err\"]"); } else {   if ($R.IsType(l0, 468, 470)) {     (l15 = "[\"void\"]");   } else {     if ($R.IsType(l0, 468, 471)) {       (l15 = "[\"null\"]");     } else {       if ($R.IsType(l0, 468, 472)) {         (l15 = "[\"int\"]");       } else {         if ($R.IsType(l0, 468, 473)) {           (l15 = "[\"float\"]");         } else {           if ($R.IsType(l0, 468, 474)) {             (l15 = "[\"bool\"]");           } else {             if ($R.IsType(l0, 468, 475)) {               (l15 = "[\"str\"]");             } else {               if ($R.IsType(l0, 468, 476)) {                 (l15 = "[\"any\"]");               } else {                 if ($R.IsType(l0, 468, 477)) {                   (l1 = l0[1]);                   (l15 = $R.StrConcat($R.StrConcat("[\"num\",", f1053($idx(g118, l1, 3394))), "]"));                 } else {                   if ($R.IsType(l0, 468, 478)) {                     (l2 = l0[1]);                     (l15 = $R.StrConcat($R.StrConcat("[\"arr\",", $R.ToStr(l2, 3)), "]"));                   } else {                     if ($R.IsType(l0, 468, 479)) {                       (l3 = l0[1]);                       (l4 = l0[2]);                       (l15 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("[\"map\",", $R.ToStr(l3, 3)), ","), $R.ToStr(l4, 3)), "]"));                     } else {                       if ($R.IsType(l0, 468, 480)) {                         (l5 = l0[1]);                         (l15 = $R.StrConcat($R.StrConcat("[\"opt\",", $R.ToStr(l5, 3)), "]"));                       } else {                         if ($R.IsType(l0, 468, 481)) {                           (l15 = "[\"fun\"]");                         } else {                           if ($R.IsType(l0, 468, 482)) {                             (l6 = l0[1]);                             (l15 = $R.StrConcat($R.StrConcat("[\"future\",", $R.ToStr(l6, 3)), "]"));                           } else {                             if ($R.IsType(l0, 468, 483)) {                               (l7 = l0[1]);                               (l8 = l0[2]);                               (l9 = l0[3]);                               (l10 = l0[4]);                               (l11 = l0[5]);                               (l15 = f1057(l7, l8, l9, l10));                             } else {                               if ($R.IsType(l0, 468, 484)) {                                 (l12 = l0[1]);                                 (l15 = $R.StrConcat($R.StrConcat("[\"iface\",", f1053(l12)), "]"));                               } else {                                 (l13 = l0[1]);                                 (l14 = l0[2]);                                 (l15 = f1058(l13, l14));                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l15; })();
 }
 function f1057(l0, l1, l2, l3) {
   let l4, l5, l6, l7, l8, l9, l10, l11;
@@ -28183,7 +28196,7 @@ function f1057(l0, l1, l2, l3) {
   L804: for (;;) {
     if (!((l6 < l5.length))) break;
     B804: {
-      (l7 = $idx(l5, l6, 3393));
+      (l7 = $idx(l5, l6, 3396));
       $R.ArrPush(l4, $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("[", f1053(l7[1])), ","), $R.ToStr(l7[2], 3)), "]"));
     }
     (l6 = (l6 + 1));
@@ -28194,7 +28207,7 @@ function f1057(l0, l1, l2, l3) {
   L805: for (;;) {
     if (!((l10 < l9.length))) break;
     B805: {
-      (l11 = $idx(l9, l10, 3394));
+      (l11 = $idx(l9, l10, 3397));
       $R.ArrPush(l8, $R.ToStr(l11, 3));
     }
     (l10 = (l10 + 1));
@@ -28209,7 +28222,7 @@ function f1058(l0, l1) {
   L806: for (;;) {
     if (!((l4 < l3.length))) break;
     B806: {
-      (l5 = $idx(l3, l4, 3396));
+      (l5 = $idx(l3, l4, 3399));
       $R.ArrPush(l2, f1053(l5));
     }
     (l4 = (l4 + 1));
@@ -28219,14 +28232,14 @@ function f1058(l0, l1) {
 function f1059(l0, l1) {
   let l2, l3, l4, l5, l6, l7;
   if ((l0[4].length > 0)) {
-    return $R.StrConcat($R.StrConcat("`", $idx(l0[4], 0, 3398)), "` is a bytecode library; the JavaScript backend cannot run bvm code, so use burni, `--target bvm`, `--target bar` or a native build");
+    return $R.StrConcat($R.StrConcat("`", $idx(l0[4], 0, 3401)), "` is a bytecode library; the JavaScript backend cannot run bvm code, so use burni, `--target bvm`, `--target bar` or a native build");
   }
   (l2 = l1[5]);
   (l3 = 0);
   L807: for (;;) {
     if (!((l3 < l2.length))) break;
     B807: {
-      (l4 = $idx(l2, l3, 3399));
+      (l4 = $idx(l2, l3, 3402));
       if ($R.IsType(l4[10], 571, 244)) {
         return $R.StrConcat($R.StrConcat("`", l4[1]), "` is marked @Native, which needs bvm; the JavaScript backend has no host functions");
       }
@@ -28235,7 +28248,7 @@ function f1059(l0, l1) {
       L808: for (;;) {
         if (!((l6 < l5.length))) break;
         B808: {
-          (l7 = $idx(l5, l6, 3400));
+          (l7 = $idx(l5, l6, 3403));
           if ((($R.StrEq(l7[1], "Inject") || $R.StrEq(l7[1], "Overwrite")) || $R.StrEq(l7[1], "Redirect"))) {
             return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("@", l7[1]), " on `"), l4[1]), "` is a mixin, and mixins change bvm bytecode; the JavaScript backend does not support them");
           }
@@ -28273,7 +28286,7 @@ function f1061(l0) {
   L810: for (;;) {
     if (!((l7 < l6.length))) break;
     B810: {
-      (l8 = $idx(l6, l7, 3403));
+      (l8 = $idx(l6, l7, 3406));
       $R.ArrPush(l5, f1053(l8));
     }
     (l7 = (l7 + 1));
@@ -28286,12 +28299,12 @@ function f1061(l0) {
     if (!((l9 < l10))) break;
     B811: {
       (l12 = []);
-      (l13 = $idx(l0[1][19], l9, 3404)[3]);
+      (l13 = $idx(l0[1][19], l9, 3407)[3]);
       (l14 = 0);
       L812: for (;;) {
         if (!((l14 < l13.length))) break;
         B812: {
-          (l15 = $idx(l13, l14, 3405));
+          (l15 = $idx(l13, l14, 3408));
           $R.ArrPush(l12, $R.StrConcat($R.StrConcat($R.ToStr(l15[1], 3), ": f"), $R.ToStr(l15[2], 3)));
         }
         (l14 = (l14 + 1));
@@ -28319,8 +28332,8 @@ function f1061(l0) {
   L814: for (;;) {
     if (!((l21 < l22))) break;
     B814: {
-      (l24 = $idx(l0[2][5], l21, 3406));
-      if ((!$idx(l20, l21, 3407))) {
+      (l24 = $idx(l0[2][5], l21, 3409));
+      if ((!$idx(l20, l21, 3410))) {
         break B814;
       }
       (l25 = []);
@@ -28370,7 +28383,7 @@ function f1062(l0, l1) {
   L817: for (;;) {
     if (!((l3 < l2.length))) break;
     B817: {
-      (l4 = $idx(l2, l3, 3409));
+      (l4 = $idx(l2, l3, 3412));
       f1063(l0, l4);
     }
     (l3 = (l3 + 1));
@@ -28383,38 +28396,38 @@ function f1063(l0, l1) {
   } else {
     if ($R.IsType(l1, 312, 314)) {
       f1060(l0, $R.StrConcat($R.StrConcat("if (", f1071(l0, l1[1])), ") {"));
-      (l0[6] = $ov(l0[6] + 1, 3411));
+      (l0[6] = $ov(l0[6] + 1, 3414));
       f1062(l0, l1[2]);
-      (l0[6] = $ov(l0[6] - 1, 3412));
+      (l0[6] = $ov(l0[6] - 1, 3415));
       if ((l1[3].length === 0)) {
         f1060(l0, "}");
       } else {
         f1060(l0, "} else {");
-        (l0[6] = $ov(l0[6] + 1, 3413));
+        (l0[6] = $ov(l0[6] + 1, 3416));
         f1062(l0, l1[3]);
-        (l0[6] = $ov(l0[6] - 1, 3414));
+        (l0[6] = $ov(l0[6] - 1, 3417));
         f1060(l0, "}");
       }
     } else {
       if ($R.IsType(l1, 312, 315)) {
-        (l0[4] = $ov(l0[4] + 1, 3415));
+        (l0[4] = $ov(l0[4] + 1, 3418));
         (l2 = $R.StrConcat("L", $R.ToStr(l0[4], 3)));
         (l3 = $R.StrConcat("B", $R.ToStr(l0[4], 3)));
         f1060(l0, $R.StrConcat(l2, ": for (;;) {"));
-        (l0[6] = $ov(l0[6] + 1, 3416));
+        (l0[6] = $ov(l0[6] + 1, 3419));
         (l4 = l1[1]);
         if ((l4 !== null)) {
           f1060(l0, $R.StrConcat($R.StrConcat("if (!(", f1071(l0, l4)), ")) break;"));
         }
         f1060(l0, $R.StrConcat(l3, ": {"));
-        (l0[6] = $ov(l0[6] + 1, 3417));
+        (l0[6] = $ov(l0[6] + 1, 3420));
         $R.ArrPush(l0[5], $rec(399, [l2, l3]));
         f1062(l0, l1[2]);
-        $R.ArrPop(l0[5], 3418);
-        (l0[6] = $ov(l0[6] - 1, 3419));
+        $R.ArrPop(l0[5], 3421);
+        (l0[6] = $ov(l0[6] - 1, 3422));
         f1060(l0, "}");
         f1062(l0, l1[3]);
-        (l0[6] = $ov(l0[6] - 1, 3420));
+        (l0[6] = $ov(l0[6] - 1, 3423));
         f1060(l0, "}");
       } else {
         if ($R.IsType(l1, 312, 316)) {
@@ -28431,10 +28444,10 @@ function f1063(l0, l1) {
           }
         } else {
           if ($R.IsType(l1, 312, 317)) {
-            f1060(l0, $R.StrConcat($R.StrConcat("break ", $idx(l0[5], $ov(l0[5].length - 1, 3421), 3422)[1]), ";"));
+            f1060(l0, $R.StrConcat($R.StrConcat("break ", $idx(l0[5], $ov(l0[5].length - 1, 3424), 3425)[1]), ";"));
           } else {
             if ($R.IsType(l1, 312, 318)) {
-              f1060(l0, $R.StrConcat($R.StrConcat("break ", $idx(l0[5], $ov(l0[5].length - 1, 3423), 3424)[2]), ";"));
+              f1060(l0, $R.StrConcat($R.StrConcat("break ", $idx(l0[5], $ov(l0[5].length - 1, 3426), 3427)[2]), ";"));
             } else {
               if ($R.IsType(l1, 312, 319)) {
                 (l7 = f579(l1[1], "js"));
@@ -28446,7 +28459,7 @@ function f1063(l0, l1) {
                   L818: for (;;) {
                     if (!((l10 < l9.length))) break;
                     B818: {
-                      (l11 = $idx(l9, l10, 3425));
+                      (l11 = $idx(l9, l10, 3428));
                       if ($R.IsType(l11, 320, 321)) {
                         (l8 = $R.StrConcat(l8, l11[1]));
                       } else {
@@ -28462,7 +28475,7 @@ function f1063(l0, l1) {
                   L819: for (;;) {
                     if (!((l13 < l12.length))) break;
                     B819: {
-                      (l14 = $idx(l12, l13, 3426));
+                      (l14 = $idx(l12, l13, 3429));
                       (l15 = $R.StrTrim(l14));
                       if ((!$R.StrEq(l15, ""))) {
                         f1060(l0, l15);
@@ -28496,7 +28509,7 @@ function f1065(l0, l1) {
   L820: for (;;) {
     if (!((l4 < l3.length))) break;
     B820: {
-      (l5 = $idx(l3, l4, 3429));
+      (l5 = $idx(l3, l4, 3432));
       $R.ArrPush(l2, f1071(l0, l5));
     }
     (l4 = (l4 + 1));
@@ -28577,7 +28590,7 @@ function f1070(l0, l1, l2) {
   L821: for (;;) {
     if (!((l5 < l4.length))) break;
     B821: {
-      (l6 = $idx(l4, l5, 3435));
+      (l6 = $idx(l4, l5, 3438));
       if ((!$R.IsType(l6, 312, 313))) {
         (l3 = false);
       }
@@ -28591,7 +28604,7 @@ function f1070(l0, l1, l2) {
     L822: for (;;) {
       if (!((l9 < l8.length))) break;
       B822: {
-        (l10 = $idx(l8, l9, 3436));
+        (l10 = $idx(l8, l9, 3439));
         if ($R.IsType(l10, 312, 313)) {
           $R.ArrPush(l7, f1071(l0, l10[1]));
         }
@@ -28605,9 +28618,9 @@ function f1070(l0, l1, l2) {
   (l12 = l0[6]);
   (l0[3] = "");
   (l0[6] = 0);
-  (l0[7] = $ov(l0[7] + 1, 3437));
+  (l0[7] = $ov(l0[7] + 1, 3440));
   f1062(l0, l1);
-  (l0[7] = $ov(l0[7] - 1, 3438));
+  (l0[7] = $ov(l0[7] - 1, 3441));
   (l13 = l0[3]);
   (l0[3] = l11);
   (l0[6] = l12);
@@ -28617,7 +28630,7 @@ function f1070(l0, l1, l2) {
 function f1071(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41, l42, l43, l44, l45, l46, l47, l48, l49, l50, l51, l52, l53, l54, l55, l56, l57, l58, l59;
   (l2 = l1[1]);
-  return (() => { if ($R.IsType(l2, 277, 279)) {   (l3 = l2[1]);   (l59 = $R.ToStr(l3, 3)); } else {   if ($R.IsType(l2, 277, 280)) {     (l4 = l2[1]);     (l59 = $R.ToStr(l4, 3));   } else {     if ($R.IsType(l2, 277, 278)) {       (l5 = l2[1]);       (l59 = f1072(l0, l5, l1[2]));     } else {       if ($R.IsType(l2, 277, 281)) {         (l6 = l2[1]);         (l59 = f1054(l6));       } else {         if ($R.IsType(l2, 277, 282)) {           (l7 = l2[1]);           (l59 = $R.ToStr(l7, 5));         } else {           if ($R.IsType(l2, 277, 283)) {             (l8 = l2[1]);             (l59 = f1053($idx(l0[1][39], l8, 3440)));           } else {             if ($R.IsType(l2, 277, 284)) {               (l59 = "null");             } else {               if ($R.IsType(l2, 277, 285)) {                 (l9 = l2[1]);                 (l59 = $R.StrConcat("l", $R.ToStr(l9, 3)));               } else {                 if ($R.IsType(l2, 277, 286)) {                   (l10 = l2[1]);                   (l59 = $R.StrConcat("g", $R.ToStr(l10, 3)));                 } else {                   if ($R.IsType(l2, 277, 287)) {                     (l11 = l2[1]);                     (l12 = l2[2]);                     (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(l", $R.ToStr(l11, 3)), " = "), f1071(l0, l12)), ")"));                   } else {                     if ($R.IsType(l2, 277, 288)) {                       (l13 = l2[1]);                       (l14 = l2[2]);                       (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(g", $R.ToStr(l13, 3)), " = "), f1071(l0, l14)), ")"));                     } else {                       if ($R.IsType(l2, 277, 289)) {                         (l15 = l2[1]);                         (l16 = l2[2]);                         (l59 = f1067(l0, l15, f1071(l0, l16), l1[2]));                       } else {                         if ($R.IsType(l2, 277, 290)) {                           (l17 = l2[1]);                           (l18 = l2[2]);                           (l19 = l2[3]);                           (l59 = f1073(l0, l17, l18, l19, l1[2]));                         } else {                           if ($R.IsType(l2, 277, 291)) {                             (l20 = l2[1]);                             (l21 = l2[2]);                             (l59 = f1074(l0, l20, l21, "&&"));                           } else {                             if ($R.IsType(l2, 277, 292)) {                               (l22 = l2[1]);                               (l23 = l2[2]);                               (l59 = f1074(l0, l22, l23, "||"));                             } else {                               if ($R.IsType(l2, 277, 293)) {                                 (l24 = l2[1]);                                 (l25 = l2[2]);                                 (l59 = f1075(l0, l24, f1071(l0, l25)));                               } else {                                 if ($R.IsType(l2, 277, 294)) {                                   (l26 = l2[1]);                                   (l27 = l2[2]);                                   (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("f", $R.ToStr(l26, 3)), "("), f1065(l0, l27)), ")"));                                 } else {                                   if ($R.IsType(l2, 277, 295)) {                                     (l28 = l2[1]);                                     (l29 = l2[2]);                                     (l59 = f1076(l0, l28, l29));                                   } else {                                     if ($R.IsType(l2, 277, 296)) {                                       (l30 = l2[1]);                                       (l31 = l2[2]);                                       (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$ci($I", $R.ToStr(l30, 3)), ", "), f1065(l0, l31)), ")"));                                     } else {                                       if ($R.IsType(l2, 277, 297)) {                                         (l32 = l2[1]);                                         (l33 = l2[2]);                                         (l59 = f1064(l0, l32, l33));                                       } else {                                         if ($R.IsType(l2, 277, 298)) {                                           (l34 = l2[1]);                                           (l35 = l2[2]);                                           (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$R.Spawned(f", $R.ToStr(l34, 3)), "("), f1065(l0, l35)), "))"));                                         } else {                                           if ($R.IsType(l2, 277, 299)) {                                             (l36 = l2[1]);                                             (l59 = $R.StrConcat("f", $R.ToStr(l36, 3)));                                           } else {                                             if ($R.IsType(l2, 277, 300)) {                                               (l37 = l2[1]);                                               (l38 = l2[2]);                                               (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$rec(", $R.ToStr(l37, 3)), ", ["), f1065(l0, l38)), "])"));                                             } else {                                               if ($R.IsType(l2, 277, 301)) {                                                 (l39 = l2[1]);                                                 (l40 = l2[2]);                                                 (l59 = $R.StrConcat($R.StrConcat($R.StrConcat(f1071(l0, l39), "["), $R.ToStr($ov(l40 + 1, 3441), 3)), "]"));                                               } else {                                                 if ($R.IsType(l2, 277, 302)) {                                                   (l41 = l2[1]);                                                   (l42 = l2[2]);                                                   (l43 = l2[3]);                                                   (l59 = f1077(l0, l41, l42, l43));                                                 } else {                                                   if ($R.IsType(l2, 277, 303)) {                                                     (l44 = l2[1]);                                                     (l45 = l2[2]);                                                     (l59 = $R.StrConcat($R.StrConcat("[", f1065(l0, l45)), "]"));                                                   } else {                                                     if ($R.IsType(l2, 277, 304)) {                                                       (l46 = l2[1]);                                                       (l47 = l2[2]);                                                       (l48 = l2[3]);                                                       (l59 = f1078(l0, l46, l47, l48));                                                     } else {                                                       if ($R.IsType(l2, 277, 305)) {                                                         (l49 = l2[1]);                                                         (l50 = l2[2]);                                                         (l51 = l2[3]);                                                         (l52 = l2[4]);                                                         (l59 = f1079(l0, l49, l50, l51, l52));                                                       } else {                                                         if ($R.IsType(l2, 277, 306)) {                                                           (l53 = l2[1]);                                                           (l59 = $R.StrConcat(f1071(l0, l53), ".length"));                                                         } else {                                                           if ($R.IsType(l2, 277, 307)) {                                                             (l54 = l2[1]);                                                             (l59 = $R.StrConcat(f1071(l0, l54), ".v"));                                                           } else {                                                             if ($R.IsType(l2, 277, 309)) {                                                               (l55 = l2[1]);                                                               (l59 = f1071(l0, l55));                                                             } else {                                                               if ($R.IsType(l2, 277, 310)) {                                                                 (l56 = l2[1]);                                                                 (l59 = $R.StrConcat($R.StrConcat("(", f1071(l0, l56)), ", 0)"));                                                               } else {                                                                 (l57 = l2[1]);                                                                 (l58 = l2[2]);                                                                 (l59 = f1070(l0, l57, l58));                                                               }                                                             }                                                           }                                                         }                                                       }                                                     }                                                   }                                                 }                                               }                                             }                                           }                                         }                                       }                                     }                                   }                                 }                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l59; })();
+  return (() => { if ($R.IsType(l2, 277, 279)) {   (l3 = l2[1]);   (l59 = $R.ToStr(l3, 3)); } else {   if ($R.IsType(l2, 277, 280)) {     (l4 = l2[1]);     (l59 = $R.ToStr(l4, 3));   } else {     if ($R.IsType(l2, 277, 278)) {       (l5 = l2[1]);       (l59 = f1072(l0, l5, l1[2]));     } else {       if ($R.IsType(l2, 277, 281)) {         (l6 = l2[1]);         (l59 = f1054(l6));       } else {         if ($R.IsType(l2, 277, 282)) {           (l7 = l2[1]);           (l59 = $R.ToStr(l7, 5));         } else {           if ($R.IsType(l2, 277, 283)) {             (l8 = l2[1]);             (l59 = f1053($idx(l0[1][39], l8, 3443)));           } else {             if ($R.IsType(l2, 277, 284)) {               (l59 = "null");             } else {               if ($R.IsType(l2, 277, 285)) {                 (l9 = l2[1]);                 (l59 = $R.StrConcat("l", $R.ToStr(l9, 3)));               } else {                 if ($R.IsType(l2, 277, 286)) {                   (l10 = l2[1]);                   (l59 = $R.StrConcat("g", $R.ToStr(l10, 3)));                 } else {                   if ($R.IsType(l2, 277, 287)) {                     (l11 = l2[1]);                     (l12 = l2[2]);                     (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(l", $R.ToStr(l11, 3)), " = "), f1071(l0, l12)), ")"));                   } else {                     if ($R.IsType(l2, 277, 288)) {                       (l13 = l2[1]);                       (l14 = l2[2]);                       (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(g", $R.ToStr(l13, 3)), " = "), f1071(l0, l14)), ")"));                     } else {                       if ($R.IsType(l2, 277, 289)) {                         (l15 = l2[1]);                         (l16 = l2[2]);                         (l59 = f1067(l0, l15, f1071(l0, l16), l1[2]));                       } else {                         if ($R.IsType(l2, 277, 290)) {                           (l17 = l2[1]);                           (l18 = l2[2]);                           (l19 = l2[3]);                           (l59 = f1073(l0, l17, l18, l19, l1[2]));                         } else {                           if ($R.IsType(l2, 277, 291)) {                             (l20 = l2[1]);                             (l21 = l2[2]);                             (l59 = f1074(l0, l20, l21, "&&"));                           } else {                             if ($R.IsType(l2, 277, 292)) {                               (l22 = l2[1]);                               (l23 = l2[2]);                               (l59 = f1074(l0, l22, l23, "||"));                             } else {                               if ($R.IsType(l2, 277, 293)) {                                 (l24 = l2[1]);                                 (l25 = l2[2]);                                 (l59 = f1075(l0, l24, f1071(l0, l25)));                               } else {                                 if ($R.IsType(l2, 277, 294)) {                                   (l26 = l2[1]);                                   (l27 = l2[2]);                                   (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("f", $R.ToStr(l26, 3)), "("), f1065(l0, l27)), ")"));                                 } else {                                   if ($R.IsType(l2, 277, 295)) {                                     (l28 = l2[1]);                                     (l29 = l2[2]);                                     (l59 = f1076(l0, l28, l29));                                   } else {                                     if ($R.IsType(l2, 277, 296)) {                                       (l30 = l2[1]);                                       (l31 = l2[2]);                                       (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$ci($I", $R.ToStr(l30, 3)), ", "), f1065(l0, l31)), ")"));                                     } else {                                       if ($R.IsType(l2, 277, 297)) {                                         (l32 = l2[1]);                                         (l33 = l2[2]);                                         (l59 = f1064(l0, l32, l33));                                       } else {                                         if ($R.IsType(l2, 277, 298)) {                                           (l34 = l2[1]);                                           (l35 = l2[2]);                                           (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$R.Spawned(f", $R.ToStr(l34, 3)), "("), f1065(l0, l35)), "))"));                                         } else {                                           if ($R.IsType(l2, 277, 299)) {                                             (l36 = l2[1]);                                             (l59 = $R.StrConcat("f", $R.ToStr(l36, 3)));                                           } else {                                             if ($R.IsType(l2, 277, 300)) {                                               (l37 = l2[1]);                                               (l38 = l2[2]);                                               (l59 = $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("$rec(", $R.ToStr(l37, 3)), ", ["), f1065(l0, l38)), "])"));                                             } else {                                               if ($R.IsType(l2, 277, 301)) {                                                 (l39 = l2[1]);                                                 (l40 = l2[2]);                                                 (l59 = $R.StrConcat($R.StrConcat($R.StrConcat(f1071(l0, l39), "["), $R.ToStr($ov(l40 + 1, 3444), 3)), "]"));                                               } else {                                                 if ($R.IsType(l2, 277, 302)) {                                                   (l41 = l2[1]);                                                   (l42 = l2[2]);                                                   (l43 = l2[3]);                                                   (l59 = f1077(l0, l41, l42, l43));                                                 } else {                                                   if ($R.IsType(l2, 277, 303)) {                                                     (l44 = l2[1]);                                                     (l45 = l2[2]);                                                     (l59 = $R.StrConcat($R.StrConcat("[", f1065(l0, l45)), "]"));                                                   } else {                                                     if ($R.IsType(l2, 277, 304)) {                                                       (l46 = l2[1]);                                                       (l47 = l2[2]);                                                       (l48 = l2[3]);                                                       (l59 = f1078(l0, l46, l47, l48));                                                     } else {                                                       if ($R.IsType(l2, 277, 305)) {                                                         (l49 = l2[1]);                                                         (l50 = l2[2]);                                                         (l51 = l2[3]);                                                         (l52 = l2[4]);                                                         (l59 = f1079(l0, l49, l50, l51, l52));                                                       } else {                                                         if ($R.IsType(l2, 277, 306)) {                                                           (l53 = l2[1]);                                                           (l59 = $R.StrConcat(f1071(l0, l53), ".length"));                                                         } else {                                                           if ($R.IsType(l2, 277, 307)) {                                                             (l54 = l2[1]);                                                             (l59 = $R.StrConcat(f1071(l0, l54), ".v"));                                                           } else {                                                             if ($R.IsType(l2, 277, 309)) {                                                               (l55 = l2[1]);                                                               (l59 = f1071(l0, l55));                                                             } else {                                                               if ($R.IsType(l2, 277, 310)) {                                                                 (l56 = l2[1]);                                                                 (l59 = $R.StrConcat($R.StrConcat("(", f1071(l0, l56)), ", 0)"));                                                               } else {                                                                 (l57 = l2[1]);                                                                 (l58 = l2[2]);                                                                 (l59 = f1070(l0, l57, l58));                                                               }                                                             }                                                           }                                                         }                                                       }                                                     }                                                   }                                                 }                                               }                                             }                                           }                                         }                                       }                                     }                                   }                                 }                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l59; })();
 }
 function f1072(l0, l1, l2) {
   if ((l2 === 18)) {
@@ -28670,7 +28683,7 @@ function f1076(l0, l1, l2) {
 function f1077(l0, l1, l2, l3) {
   let l4;
   (l4 = f1071(l0, l1));
-  return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(", l4), "["), $R.ToStr($ov(l2 + 1, 3448), 3)), "] = "), f1071(l0, l3)), ")");
+  return $R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat($R.StrConcat("(", l4), "["), $R.ToStr($ov(l2 + 1, 3451), 3)), "] = "), f1071(l0, l3)), ")");
 }
 function f1078(l0, l1, l2, l3) {
   let l4;
@@ -28721,7 +28734,7 @@ function f1083(l0, l1, l2) {
   L824: for (;;) {
     if (!((l4 < l3.length))) break;
     B824: {
-      (l5 = $idx(l3, l4, 3457));
+      (l5 = $idx(l3, l4, 3460));
       (l6 = 0);
       (l7 = f1001(l5));
       L825: for (;;) {
@@ -28745,8 +28758,8 @@ function f1083(l0, l1, l2) {
   }
 }
 function f1084(l0, l1, l2) {
-  if ((((l0 >= 0) && (l0 < l1.length)) && (!$idx(l1, l0, 3453)))) {
-    $sidx(l1, l0, true, 3454);
+  if ((((l0 >= 0) && (l0 < l1.length)) && (!$idx(l1, l0, 3456)))) {
+    $sidx(l1, l0, true, 3457);
     $R.ArrPush(l2, l0);
   }
 }
@@ -28771,7 +28784,7 @@ function f1086(l0, l1) {
   L828: for (;;) {
     if (!((l11 < l10.length))) break;
     B828: {
-      (l12 = $idx(l10, l11, 3462));
+      (l12 = $idx(l10, l11, 3465));
       f1084(l12[2], l3, l7);
     }
     (l11 = (l11 + 1));
@@ -28781,13 +28794,13 @@ function f1086(l0, l1) {
   L829: for (;;) {
     if (!((l14 < l13.length))) break;
     B829: {
-      (l15 = $idx(l13, l14, 3463));
+      (l15 = $idx(l13, l14, 3466));
       (l16 = l15[3]);
       (l17 = 0);
       L830: for (;;) {
         if (!((l17 < l16.length))) break;
         B830: {
-          (l18 = $idx(l16, l17, 3464));
+          (l18 = $idx(l16, l17, 3467));
           f1084(l18[2], l3, l7);
         }
         (l17 = (l17 + 1));
@@ -28801,7 +28814,7 @@ function f1086(l0, l1) {
     if (!((l20 < l19.length))) break;
     B831: {
       (l21 = l20);
-      (l22 = $idx(l19, l20, 3465));
+      (l22 = $idx(l19, l20, 3468));
       if ((l22[9].length > 0)) {
         f1084(l21, l3, l7);
       }
@@ -28811,8 +28824,8 @@ function f1086(l0, l1) {
   L832: for (;;) {
     if (!((l7.length > 0))) break;
     B832: {
-      (l23 = $R.ArrPop(l7, 3466));
-      f1083($idx(l1[5], l23, 3467)[5], l3, l7);
+      (l23 = $R.ArrPop(l7, 3469));
+      f1083($idx(l1[5], l23, 3470)[5], l3, l7);
     }
   }
   return l3;
@@ -28831,7 +28844,7 @@ function f1094(l0) {
   L833: for (;;) {
     if (!((l3 < l2.length))) break;
     B833: {
-      (l4 = $idx(l2, l3, 3492));
+      (l4 = $idx(l2, l3, 3495));
       if ((($R.StrCmp(l4, "0") >= 0) && ($R.StrCmp(l4, "9") <= 0))) {
         (l1 = $R.StrConcat(l1, l4));
       }
@@ -28844,16 +28857,16 @@ function f1095(l0) {
   let l1, l2;
   (l1 = 0);
   L834: for (;;) {
-    if (!(((l1 < $ov($R.StrLen(l0) - 1, 3494)) && $R.StrEq($R.StrSub(l0, l1, $ov(l1 + 1, 3495)), "0")))) break;
+    if (!(((l1 < $ov($R.StrLen(l0) - 1, 3497)) && $R.StrEq($R.StrSub(l0, l1, $ov(l1 + 1, 3498)), "0")))) break;
     B834: {
-      (l1 = $ov(l1 + 1, 3496));
+      (l1 = $ov(l1 + 1, 3499));
     }
   }
   (l2 = $R.StrLen(l0));
   L835: for (;;) {
-    if (!(((l2 > $ov(l1 + 1, 3497)) && $R.StrEq($R.StrSub(l0, $ov(l2 - 1, 3498), l2), "0")))) break;
+    if (!(((l2 > $ov(l1 + 1, 3500)) && $R.StrEq($R.StrSub(l0, $ov(l2 - 1, 3501), l2), "0")))) break;
     B835: {
-      (l2 = $ov(l2 - 1, 3499));
+      (l2 = $ov(l2 - 1, 3502));
     }
   }
   return $R.StrSub(l0, l1, l2);
@@ -28896,12 +28909,12 @@ function f1096(l0) {
   (l7 = f1094(l4));
   (l8 = 0);
   L836: for (;;) {
-    if (!(((l8 < $R.StrLen(l7)) && $R.StrEq($R.StrSub(l7, l8, $ov(l8 + 1, 3501)), "0")))) break;
+    if (!(((l8 < $R.StrLen(l7)) && $R.StrEq($R.StrSub(l7, l8, $ov(l8 + 1, 3504)), "0")))) break;
     B836: {
-      (l8 = $ov(l8 + 1, 3502));
+      (l8 = $ov(l8 + 1, 3505));
     }
   }
-  (l9 = $ov($ov($R.StrLen(l6) - 1, 3503) - l8, 3503));
+  (l9 = $ov($ov($R.StrLen(l6) - 1, 3506) - l8, 3506));
   (l10 = f1095($R.StrSub(l7, l8, 9223372036854775807)));
   (l11 = $R.StrSub(l10, 0, 1));
   if (($R.StrLen(l10) > 1)) {
@@ -28912,11 +28925,11 @@ function f1096(l0) {
 function f1119(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14;
   (l2 = f601(l0, l1));
-  return (() => { if ($R.IsType(l2, 326, 327)) {   (l14 = $rec(469, [])); } else {   if ($R.IsType(l2, 326, 328)) {     (l14 = $rec(470, []));   } else {     if ($R.IsType(l2, 326, 329)) {       (l14 = $rec(471, []));     } else {       if ($R.IsType(l2, 326, 330)) {         (l14 = $rec(472, []));       } else {         if ($R.IsType(l2, 326, 331)) {           (l14 = $rec(473, []));         } else {           if ($R.IsType(l2, 326, 332)) {             (l14 = $rec(474, []));           } else {             if ($R.IsType(l2, 326, 333)) {               (l14 = $rec(475, []));             } else {               if ($R.IsType(l2, 326, 334)) {                 (l14 = $rec(476, []));               } else {                 if ($R.IsType(l2, 326, 335)) {                   (l3 = l2[1]);                   (l14 = $rec(477, [l3]));                 } else {                   if ($R.IsType(l2, 326, 336)) {                     (l4 = l2[1]);                     (l14 = $rec(478, [l4]));                   } else {                     if ($R.IsType(l2, 326, 337)) {                       (l5 = l2[1]);                       (l6 = l2[2]);                       (l14 = $rec(479, [l5, l6]));                     } else {                       if ($R.IsType(l2, 326, 338)) {                         (l7 = l2[1]);                         (l14 = $rec(480, [l7]));                       } else {                         if ($R.IsType(l2, 326, 339)) {                           (l8 = l2[1]);                           (l9 = l2[2]);                           (l14 = $rec(481, []));                         } else {                           if ($R.IsType(l2, 326, 340)) {                             (l10 = l2[1]);                             (l14 = $rec(482, [l10]));                           } else {                             if ($R.IsType(l2, 326, 341)) {                               (l11 = l2[1]);                               (l14 = f1120(l0, l11));                             } else {                               if ($R.IsType(l2, 326, 342)) {                                 (l12 = l2[1]);                                 (l14 = $rec(484, [$idx(l0[4], l12, 3550)[1]]));                               } else {                                 (l13 = l2[1]);                                 (l14 = f1121(l0, l13));                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l14; })();
+  return (() => { if ($R.IsType(l2, 326, 327)) {   (l14 = $rec(469, [])); } else {   if ($R.IsType(l2, 326, 328)) {     (l14 = $rec(470, []));   } else {     if ($R.IsType(l2, 326, 329)) {       (l14 = $rec(471, []));     } else {       if ($R.IsType(l2, 326, 330)) {         (l14 = $rec(472, []));       } else {         if ($R.IsType(l2, 326, 331)) {           (l14 = $rec(473, []));         } else {           if ($R.IsType(l2, 326, 332)) {             (l14 = $rec(474, []));           } else {             if ($R.IsType(l2, 326, 333)) {               (l14 = $rec(475, []));             } else {               if ($R.IsType(l2, 326, 334)) {                 (l14 = $rec(476, []));               } else {                 if ($R.IsType(l2, 326, 335)) {                   (l3 = l2[1]);                   (l14 = $rec(477, [l3]));                 } else {                   if ($R.IsType(l2, 326, 336)) {                     (l4 = l2[1]);                     (l14 = $rec(478, [l4]));                   } else {                     if ($R.IsType(l2, 326, 337)) {                       (l5 = l2[1]);                       (l6 = l2[2]);                       (l14 = $rec(479, [l5, l6]));                     } else {                       if ($R.IsType(l2, 326, 338)) {                         (l7 = l2[1]);                         (l14 = $rec(480, [l7]));                       } else {                         if ($R.IsType(l2, 326, 339)) {                           (l8 = l2[1]);                           (l9 = l2[2]);                           (l14 = $rec(481, []));                         } else {                           if ($R.IsType(l2, 326, 340)) {                             (l10 = l2[1]);                             (l14 = $rec(482, [l10]));                           } else {                             if ($R.IsType(l2, 326, 341)) {                               (l11 = l2[1]);                               (l14 = f1120(l0, l11));                             } else {                               if ($R.IsType(l2, 326, 342)) {                                 (l12 = l2[1]);                                 (l14 = $rec(484, [$idx(l0[4], l12, 3553)[1]]));                               } else {                                 (l13 = l2[1]);                                 (l14 = f1121(l0, l13));                               }                             }                           }                         }                       }                     }                   }                 }               }             }           }         }       }     }   } }  return l14; })();
 }
 function f1120(l0, l1) {
   let l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14;
-  (l2 = $idx(l0[3], l1, 3552));
+  (l2 = $idx(l0[3], l1, 3555));
   (l3 = l2[1]);
   if (l2[9]) {
     (l3 = "");
@@ -28927,7 +28940,7 @@ function f1120(l0, l1) {
   L837: for (;;) {
     if (!((l6 < l5.length))) break;
     B837: {
-      (l7 = $idx(l5, l6, 3553));
+      (l7 = $idx(l5, l6, 3556));
       $R.ArrPush(l4, $rec(486, [l7[1], l7[2]]));
     }
     (l6 = (l6 + 1));
@@ -28938,8 +28951,8 @@ function f1120(l0, l1) {
   L838: for (;;) {
     if (!((l10 < l9.length))) break;
     B838: {
-      (l11 = $idx(l9, l10, 3554));
-      $R.ArrPush(l8, $idx(l0[4], l11, 3555)[5]);
+      (l11 = $idx(l9, l10, 3557));
+      $R.ArrPush(l8, $idx(l0[4], l11, 3558)[5]);
     }
     (l10 = (l10 + 1));
   }
@@ -28948,8 +28961,8 @@ function f1120(l0, l1) {
   L839: for (;;) {
     if (!((l13 < l12.length))) break;
     B839: {
-      (l14 = $idx(l12, l13, 3556));
-      $R.ArrPush(l8, $idx(l0[3], l14, 3557)[17]);
+      (l14 = $idx(l12, l13, 3559));
+      $R.ArrPush(l8, $idx(l0[3], l14, 3560)[17]);
     }
     (l13 = (l13 + 1));
   }
@@ -28957,14 +28970,14 @@ function f1120(l0, l1) {
 }
 function f1121(l0, l1) {
   let l2, l3, l4, l5, l6;
-  (l2 = $idx(l0[5], l1, 3559));
+  (l2 = $idx(l0[5], l1, 3562));
   (l3 = []);
   (l4 = l2[2]);
   (l5 = 0);
   L840: for (;;) {
     if (!((l5 < l4.length))) break;
     B840: {
-      (l6 = $idx(l4, l5, 3560));
+      (l6 = $idx(l4, l5, 3563));
       $R.ArrPush(l3, l6[1]);
     }
     (l5 = (l5 + 1));
