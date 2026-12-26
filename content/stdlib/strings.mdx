@@ -39,6 +39,7 @@ number, or whitespace.
 | `isDigits(text)` | whether the text is non-empty and only `0`-`9` | `isDigits("-1")` is `false` |
 | `isAlpha(text)` | whether the text is non-empty and only ASCII letters | `isAlpha("Burn2")` is `false` |
 | `trimStart(text)`, `trimEnd(text)` | the text without whitespace at the start / at the end | `trimEnd("hi  ")` is `"hi"` |
+| `trimChars(text, chars)` | the text without any of the characters in `chars` at either end | `trimChars("(hello!)", "()!")` is `"hello"` |
 | `removePrefix(text, prefix)`, `removeSuffix(text, suffix)` | the text without that start / end, unchanged if it isn't there | `removePrefix("v1.2", "v")` is `"1.2"` |
 | `lastIndexOf(text, part)` | the position of the last occurrence, or `-1` | `lastIndexOf("a/b/c", "/")` is `3` |
 | `splitOnce(text, separator)` | `[before, after]` around the first separator, or `null` | `splitOnce("key=a=b", "=")` is `["key", "a=b"]` |
