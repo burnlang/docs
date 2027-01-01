@@ -1483,6 +1483,7 @@ pub fun isDigits(text: string): bool
 pub fun isAlpha(text: string): bool
 pub fun trimStart(text: string): string
 pub fun trimEnd(text: string): string
+pub fun trimChars(text: string, chars: string): string
 pub fun removePrefix(text: string, prefix: string): string
 pub fun removeSuffix(text: string, suffix: string): string
 pub fun lastIndexOf(text: string, part: string): int
@@ -1494,6 +1495,7 @@ pub fun toCamelCase(text: string): string
 pub fun toSnakeCase(text: string): string
 pub fun toKebabCase(text: string): string
 pub fun toTitleCase(text: string): string
+pub fun titleCase(text: string): string
 pub fun editDistance(a: string, b: string): int
 pub fun formatFloat(value: float, decimals: int): string
 pub fun groupDigits(n: int, separator: string): string
@@ -1534,6 +1536,10 @@ pub fun formatBytes(bytes: int): string
   leading spaces, tabs and line breaks.
 - `trimEnd`: Removes whitespace from the end of text. *Parameters:* `text`: the text. *Result:* the text without
   trailing spaces, tabs and line breaks.
+- `trimChars`: Removes the given characters from both ends of text. Every character of `chars` is removed, in any
+  order, until a character that is not in `chars` is found. An empty `chars` returns the text unchanged.
+  *Parameters:* `text`: the text; `chars`: the characters to remove. *Result:* the text without leading and trailing
+  characters from `chars`.
 - `removePrefix`: Removes a prefix if text starts with it. *Parameters:* `text`: the text; `prefix`: the part to
   remove. *Result:* the text without the prefix, or the text unchanged.
 - `removeSuffix`: Removes a suffix if text ends with it. *Parameters:* `text`: the text; `suffix`: the part to
@@ -1562,6 +1568,9 @@ pub fun formatBytes(bytes: int): string
   lowercase, joined with `-`.
 - `toTitleCase`: Capitalizes every word of text. *Parameters:* `text`: the text. *Result:* the text with the first
   letter of every word in uppercase.
+- `titleCase`: Writes text in title case: the first letter of every word in uppercase and the rest in lowercase. Words
+  are separated by whitespace, which is kept as it is. *Parameters:* `text`: the text. *Result:* the text in title
+  case, or `""` for empty text.
 - `editDistance`: Counts the single-character edits (insertions, deletions, substitutions) that turn one text into
   another. Useful to suggest the closest of several names. *Parameters:* `a`: the first text; `b`: the second text.
   *Result:* the Levenshtein distance.
