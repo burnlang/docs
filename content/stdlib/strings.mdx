@@ -47,6 +47,7 @@ number, or whitespace.
 | `truncate(text, width, marker)` | the text cut to `width` characters, ending in `marker` when cut | `truncate("hello world", 8, "...")` is `"hello..."` |
 | `wrap(text, width)` | the words packed into lines of at most `width` characters | `wrap("the quick brown fox", 10)` is `["the quick", "brown fox"]` |
 | `toCamelCase`, `toSnakeCase`, `toKebabCase`, `toTitleCase` | the words of the text rejoined in that style | `toSnakeCase("userName ID")` is `"user_name_id"` |
+| `titleCase(text)` | every word with its first letter in uppercase and the rest in lowercase; `toTitleCase` leaves the rest as it is | `titleCase("hello wORLD")` is `"Hello World"` |
 | `editDistance(a, b)` | the Levenshtein distance: how many single-character edits turn `a` into `b` | `editDistance("kitten", "sitting")` is `3` |
 | `formatFloat(value, decimals)` | the number with exactly `decimals` digits after the point | `formatFloat(3.14159, 2)` is `"3.14"` |
 | `groupDigits(n, separator)` | the integer with its digits in groups of three | `groupDigits(1234567, ",")` is `"1,234,567"` |

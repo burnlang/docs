@@ -9,6 +9,11 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
+## Unreleased
+
+- `std/strings` has `titleCase(text)`, which starts every word with an uppercase letter and makes the rest lowercase:
+  `titleCase("hello wORLD")` is `"Hello World"`. `toTitleCase` still leaves the other letters as they are.
+
 ## 27.1.0-experimental-1
 
 The first pre-release of 27.1. There is no 26.1.2: what was meant for it is in here.
