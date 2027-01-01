@@ -53,16 +53,19 @@ fun main() {
 | --- | --- |
 | `get`, `post`, `put`, `patch`, `delete(path, handler)` | add a route; `get` also answers `HEAD` |
 | `route(method, path, handler)` | a route for any method, or `"*"` for all |
+| `notFound(handler)` | answers paths no route has, instead of the built-in `404` |
 | `listen(port)` | listen and answer requests until `stop`; throws `ServerError` when it cannot listen |
 | `open(port)`, then `serve()` | the same in two steps, so the program can use `port()` in between; port `0` lets the system pick one |
 | `port()` | the port it listens on |
 | `stop()` | end `serve` after the current response; call it from a handler |
 | `host` | the address to listen on, `"0.0.0.0"` (every address) unless set, for example to `"127.0.0.1"` |
 | `timeoutMs`, `maxBodyBytes` | close a connection that sends nothing for 10 s; answer `413` for bodies over 16 MiB |
+| `logRequests` | `true` prints a line per request to standard error, such as `GET /notes/2 200 0.4 ms`; off unless set |
 
 A path has fixed parts, `:name` parts that match one part of the request's path, and a trailing `*` that matches the
 rest. Routes are tried in the order they were added. A path no route has gets `404`; a path that only another method's
 route has gets `405`. A handler that throws gets `500`, and the error is printed to standard error.
+A path with a `..` part gets `400`.
 
 | `Request` | Description |
 | --- | --- |
@@ -71,10 +74,12 @@ route has gets `405`. A handler that throws gets `500`, and the error is printed
 | `param(name)` | what `:name` (or `*`) matched |
 | `queryParam(name)` | a decoded query value, or `null` |
 | `json()` | the body parsed as JSON; throws `JsonError` |
+| `form()` | the fields of an HTML form body (`application/x-www-form-urlencoded`), decoded |
 
 | `Response` | Description |
 | --- | --- |
 | `Response.text(body)`, `.json(value)`, `.html(body)` | a `200` with the content type |
+| `Response.file(path)` | a text file with the content type of its extension, or a `404`; not for binary files such as images |
 | `Response.status(code, body)` | a plain text response with a status code; `""` sends no body |
 | `Response.redirect(location)` | a `302` |
 | `res.withHeader(name, value)` | adds a header and returns the response |
