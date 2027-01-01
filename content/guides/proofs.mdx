@@ -1,0 +1,262 @@
+---
+title: Proving that code is right
+description: Use std/proof and burn prove to prove a function for every input, from a first theorem to loops, binary search, recursion and trees.
+order: 2.5
+group: Projects and tools
+---
+
+# Proving that code is right
+
+Tests check the inputs you thought of. `burn prove` checks all of them: it either proves that a statement about your
+code is true, or shows an input that breaks it. The ideas are those of proof languages like Lean and Dafny, in
+ordinary Burn code. [`std/proof`](../stdlib/proof.mdx) has the reference; it is new in Burn 27.1.
+
+## A first theorem
+
+The number in the middle of two others, as most people write it:
+
+```burn
+import "std/proof"
+
+fun middle(a: int, b: int): int {
+    return (a + b) / 2
+}
+
+@Theorem
+fun middleIsBetween(a: int, b: int) {
+    requires(0 <= a && a <= b)
+    var m = middle(a, b)
+    prove(a <= m && m <= b)
+}
+```
+
+A theorem is a function marked with `@Theorem`. `requires` says which inputs it is about, and `prove` says what is
+true for all of them. Save it as `middle.bn`:
+
+```text
+$ burn prove middle.bn
+FAIL middleIsBetween
+error: `middleIsBetween` is false: this overflows
+ --> middle.bn:4:12
+  |
+4 |     return (a + b) / 2
+  |            ^^^^^^^
+  = note: it is false for a = 2, b = 9223372036854775807
+
+1 error found
+0 proved, 1 not proved
+```
+
+The binary search of Java had this mistake for about nine years; few tests would find it. Subtracting first fixes it:
+
+```burn
+fun middle(a: int, b: int): int {
+    requires(0 <= a && a <= b)
+    return a + (b - a) / 2
+}
+```
+
+```text
+ok   middleIsBetween
+1 proved, 0 not proved
+```
+
+The `requires` inside `middle` is new: now every proof that calls `middle` must show that its arguments meet it.
+
+## Loops need an invariant
+
+A loop over an array of unknown length runs an unknown number of times, so the prover cannot follow each pass. It
+needs to know what is true **before every pass**: the invariant. For simple loops it often finds one itself. Here it
+needs help:
+
+```burn
+import "std/proof"
+
+fun largest(xs: [int]): int {
+    requires(len(xs) > 0)
+    var best = xs[0]
+    for i in 1..len(xs) {
+        invariant(forall(0, i, fun(k: int): bool { return xs[k] <= best }))
+        invariant(exists(0, i, fun(k: int): bool { return xs[k] == best }))
+        if xs[i] > best {
+            best = xs[i]
+        }
+    }
+    return best
+}
+
+@Theorem
+fun largestIsLargest(xs: [int]) {
+    requires(len(xs) > 0)
+    var best = largest(xs)
+    prove(forall(0, len(xs), fun(i: int): bool { return xs[i] <= best }))
+    prove(exists(0, len(xs), fun(i: int): bool { return xs[i] == best }))
+}
+```
+
+Read the invariants as "so far": of the numbers before `i`, none is larger than `best`, and one is equal to it. The
+prover checks that they are true before the first pass and that each pass keeps them. When the loop ends, `i` is
+`len(xs)`, and "so far" has become "all".
+
+The second `prove` matters. Without it, a function that always returns the largest possible `int` would pass too. Ask
+of every theorem: which wrong function would still meet it?
+
+## Binary search
+
+The same way of thinking works for code that is easy to get wrong:
+
+```burn
+import "std/proof"
+
+/** Where `wanted` is in the sorted array `xs`, or -1. */
+fun find(xs: [int], wanted: int): int {
+    var low = 0
+    var high = len(xs)
+    while low < high {
+        invariant(0 <= low && high <= len(xs))
+        invariant(forall(0, low, fun(i: int): bool { return xs[i] < wanted }))
+        invariant(forall(high, len(xs), fun(i: int): bool { return xs[i] > wanted }))
+        var middle = (low + high) / 2
+        if xs[middle] == wanted {
+            return middle
+        }
+        if xs[middle] < wanted {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    return -1
+}
+
+fun sorted(xs: [int]): bool {
+    return forall(0, len(xs), fun(i: int): bool {
+        return forall(i, len(xs), fun(k: int): bool { return xs[i] <= xs[k] })
+    })
+}
+
+@Theorem
+fun findIsRight(xs: [int], wanted: int) {
+    requires(sorted(xs))
+    var at = find(xs, wanted)
+    if at >= 0 {
+        prove(xs[at] == wanted)
+    } else {
+        prove(!exists(0, len(xs), fun(i: int): bool { return xs[i] == wanted }))
+    }
+}
+
+print(find([2, 3, 5, 7, 11], 7))
+```
+
+Everything left of `low` is too small, and everything from `high` on is too large. The proof also shows that the loop
+ends, that `middle` is always inside the array and that `low + high` cannot overflow, because no array is that long.
+The program still prints `3`: proofs are left out when it runs.
+
+If the prover cannot see why a loop ends, say what gets smaller: `decreases(high - low)`.
+
+## Recursion and induction
+
+```burn
+import "std/proof"
+
+fun sumTo(n: int): int {
+    if n <= 0 {
+        return 0
+    }
+    return n + sumTo(n - 1)
+}
+
+@Theorem
+fun sumFormula(n: int) {
+    requires(n >= 0 && n <= 1000000)
+    prove(sumTo(n) * 2 == n * (n + 1))
+}
+```
+
+```text
+error: cannot prove `sumFormula`: cannot tell whether `sumTo` finishes here
+ --> sum.bn:7:22
+  |
+7 |     return n + sumTo(n - 1)
+  |                      ^^^^^
+  = help: `sumTo` calls itself, so this needs induction: call the theorem for a smaller input before this line
+```
+
+Induction means: if the formula is right for `n - 1`, show that it is right for `n`. In Burn, that is a theorem that
+calls itself:
+
+```burn
+@Theorem
+fun sumFormula(n: int) {
+    requires(n >= 0 && n <= 1000000)
+    if n > 0 {
+        sumFormula(n - 1)
+    }
+    prove(sumTo(n) * 2 == n * (n + 1))
+}
+```
+
+```text
+ok   sumFormula
+1 proved, 0 not proved
+```
+
+Calling a theorem gives you what it proves for those arguments. The prover checks that the calls are for smaller
+inputs, so a theorem can never prove itself by going in circles. Calling **other** theorems works the same way, which
+is how a large proof is built from small ones.
+
+Trees work like numbers: the parts of a value are smaller than the value.
+
+```burn
+import "std/proof"
+
+def enum Tree {
+    Leaf,
+    Node(left: Tree, value: int, right: Tree)
+}
+
+fun mirror(t: Tree): Tree {
+    return match t {
+        Tree.Leaf => Tree.Leaf,
+        Tree.Node => Tree.Node(mirror(t.right), t.value, mirror(t.left))
+    }
+}
+
+@Theorem
+fun mirrorTwice(t: Tree) {
+    if t is Tree.Node {
+        mirrorTwice(t.left)
+        mirrorTwice(t.right)
+    }
+    prove(mirror(mirror(t)) == t)
+}
+```
+
+## When a proof does not go through
+
+| Message | What to do |
+| --- | --- |
+| `is false` | look at the input in the note: fix the code, or exclude the input with `requires` |
+| `this may not hold` after a loop | say in an `invariant` what the loop has done so far |
+| `this invariant may not hold after a pass through the loop` | the invariant is wrong, or too weak to follow from itself: add what else is true |
+| `this may overflow` | limit the input with `requires`, as with `n <= 1000000` above |
+| `this needs induction` | call the theorem for a smaller input first |
+| `the prover does not understand …` | move that part out of the function you prove, and [test](./testing.mdx) it |
+
+Steps in between help as well: a `prove` in the middle of a theorem is known from then on.
+
+## Proofs or tests?
+
+Both. Proofs are for small functions where a mistake is expensive and the right answer can be written down: index
+arithmetic, parsers of sizes and offsets, data structures, money. Tests are for everything that talks to the world, or
+uses `float`, maps or text, which the prover [does not understand](../stdlib/proof.mdx#what-it-understands).
+
+In CI, run both:
+
+```yaml
+- run: burn test
+- run: burn prove
+```
+
+`burn prove` without a file proves the theorems of the whole project, including those in `tests/`.

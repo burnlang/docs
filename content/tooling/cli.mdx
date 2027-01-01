@@ -32,6 +32,7 @@ This page lists every subcommand of `burn`. The shorter toolchain commands map o
 | `burn build <file.bn> --link <file or option>` | also link an object file, a static library or a linker option such as `-lsqlite3`; can be given several times ([calling C](../language/calling-c.mdx#linking-object-files-and-libraries)) |
 | `burn build <file.bn> --no-std` | build [without the standard library](./no-std.mdx), like `std = false` in burn.toml |
 | `burn test [filter...]` | run the tests in the project's `tests/` folder |
+| `burn prove [files...]` | prove the [theorems](../stdlib/proof.mdx) in files or the whole project; `-p <member>` picks a workspace member |
 | `burn check <files...>` | report errors and warnings without running |
 | `burn fix [--dry-run] [paths...]` | apply the compiler's certain fixes to files, folders or the whole project, then report what is left ([details](./fixing-errors.mdx)) |
 | `burn doc [files...] [-o dir]` | generate an HTML reference from Burndoc comments ([details](./burndoc.mdx)) |

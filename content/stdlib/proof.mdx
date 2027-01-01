@@ -1,0 +1,109 @@
+---
+title: std/proof
+description: Theorem, requires, prove, invariant, decreases, forall and exists, which burn prove uses to prove that code is right for every input.
+order: 33.9
+---
+
+# `std/proof`
+
+A test checks a few inputs. A theorem is checked for **all** of them:
+
+```burn
+import "std/proof"
+
+fun clamp(value: int, low: int, high: int): int {
+    if value < low {
+        return low
+    }
+    if value > high {
+        return high
+    }
+    return value
+}
+
+@Theorem
+fun clampStaysInRange(value: int, low: int, high: int) {
+    requires(low <= high)
+    var result = clamp(value, low, high)
+    prove(low <= result && result <= high)
+}
+```
+
+```text
+$ burn prove clamp.bn
+ok   clampStaysInRange
+1 proved, 0 not proved
+```
+
+`burn prove` runs the theorem on unknown values instead of real ones and shows that nothing can go wrong. Without the
+`requires` line, it finds an input that breaks the theorem:
+
+```text
+error: `clampStaysInRange` is false: this does not hold
+  --> clamp.bn:16:5
+   |
+16 |     prove(low <= result && result <= high)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: it is false for value = 1, low = 2, high = 0
+```
+
+[Proving that code is right](../guides/proofs.mdx) explains step by step how to write theorems for loops, arrays and
+recursive functions. `std/proof` is new in Burn 27.1.
+
+## Functions
+
+| Name | Says |
+| --- | --- |
+| `@Theorem` | this function is a theorem, which `burn prove` proves for all arguments |
+| `requires(condition: bool)` | what must be true of the arguments; a call inside a proof must meet it |
+| `prove(condition: bool)` | this is true here; from then on it is known |
+| `invariant(condition: bool)` | at the start of a loop's body: this is true before every pass and when the loop ends |
+| `decreases(size: int)` | at the start of a loop's body or a theorem: this number gets smaller each time and is never below 0, so it ends |
+| `forall(from: int, to: int, condition: fun(int): bool): bool` | `condition` is true for every number from `from` up to, not including, `to` |
+| `exists(from: int, to: int, condition: fun(int): bool): bool` | `condition` is true for at least one of them |
+
+A theorem is a function outside of any type, without type parameters and without a result. `requires`, `prove`,
+`invariant` and `decreases` can also be used in ordinary functions, where they describe what the function needs and
+does for the theorems that call it.
+
+**Programs run without their proofs.** The compiler leaves out theorems and these four statements, and does not even
+evaluate their conditions. Use `assert` from [`std/testing`](./testing.mdx) for a check while the program runs.
+`forall` and `exists` are ordinary functions that programs can call too.
+
+## What a proof covers
+
+A theorem that is `ok` holds for every input that meets its `requires`, and the code it runs
+
+- ends: no endless loop and no endless recursion,
+- does not stop with an error: no overflow, division by zero, index outside of an array, `null` where a value is
+  needed, or uncaught exception.
+
+A proof assumes that the computer has enough memory and stack for the input, and it is as reliable as the compiler and
+the prover, which are programs themselves.
+
+## Answers
+
+| Answer | Means |
+| --- | --- |
+| `ok   name` | proved for every input |
+| `` `name` is false `` | not true; the note shows an input for which the code really fails |
+| `` cannot prove `name` `` | neither proved nor refuted; the message names the step that is missing |
+| `` `name` proves nothing `` | there is no `prove` in it, or no input meets what it requires |
+
+`burn prove` ends with exit code `1` if a theorem is not proved, so it works in CI like `burn test`.
+
+## What it understands
+
+| Code | Support |
+| --- | --- |
+| whole numbers of every size, with their overflow checks | yes; products of two unknown numbers only in simpler cases |
+| `bool`, enums with and without data, optionals, `Result` and `?` | yes |
+| arrays: reading, writing, `len`, `push`, `pop`, `copy` | yes |
+| `def type`, `def struct` and `def value` objects, methods, generic functions, lambdas, `throw` | yes |
+| `if`, `match`, `while`, `for`, `break`, `return` | yes; loops over unknown input often need an `invariant` |
+| recursive functions | yes, by induction |
+| strings | only whether two are equal, not what is inside |
+| `contains`, `slice` and sorting of unknown arrays, bit operators on unknown numbers | mostly no |
+| `float`, maps, global variables, `async`, files and everything else outside of the program | no |
+
+Code it does not understand is never taken for right: the theorem fails with a message that names the code.

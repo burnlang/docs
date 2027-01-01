@@ -105,7 +105,7 @@ group: Clauses
 5. At the end of the program ([12.4](./execution.mdx#124-program-termination)), after `main` (or the last top-level
    statement) completes, the implementation shall wait until every started task has completed before the process
    exits. A task that was never awaited still runs to its end.
-6. `sleep(ms)` ([13.4.23](./library.mdx#13423-stdtime)) suspends only the calling task, on implementations that run
+6. `sleep(ms)` ([13.4.24](./library.mdx#13424-stdtime)) suspends only the calling task, on implementations that run
    tasks concurrently.
 
 > **Example.** The following program prints `main` and `a` in an unspecified order on a concurrent implementation
