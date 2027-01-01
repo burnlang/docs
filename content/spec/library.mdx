@@ -1409,7 +1409,37 @@ pub def static struct Process {
     new directory. *Parameters:* `path`: the new working directory. *Result:* `true` when the directory exists and
     was entered.
 
-### 13.4.19 std/random
+### 13.4.19 std/proof
+
+Statements about a program that hold for every input. A tool such as `burn prove` proves them; running a program does
+not.
+
+```burn
+pub def annotation Theorem
+
+pub fun requires(condition: bool)
+pub fun prove(condition: bool)
+pub fun invariant(condition: bool)
+pub fun decreases(size: int)
+pub fun forall(from: int, to: int, condition: fun(int): bool): bool
+pub fun exists(from: int, to: int, condition: fun(int): bool): bool
+```
+
+- `Theorem`: Marks a function as a theorem. The function shall be declared outside of any type, have a body and no type
+  parameters, not be `async` and have no result.
+- `requires`: States what must be true of the arguments of the function.
+- `prove`: States that a condition is true at this point.
+- `invariant`: States what is true before every pass of the loop it begins, and when the loop ends.
+- `decreases`: States a number that gets smaller with every pass of a loop or every nested use of a theorem and is never
+  below 0.
+- `forall`: Checks that a condition is true for every whole number from `from` up to, not including, `to`. *Result:*
+  `true` if it is, or if there are none.
+- `exists`: Checks that a condition is true for at least one of them. *Result:* `true` if it is.
+
+An implementation shall not evaluate the arguments of statements that call `requires`, `prove`, `invariant` or
+`decreases` directly, nor the bodies of theorems, when it runs a program. Statements that call a theorem have no effect.
+
+### 13.4.20 std/random
 
 Random choices built on the built-in random number generator. Importing `std/random` makes the built-in functions
 `random`, `randomInt` and `seed` ([13.2.9](#1329-random-numbers-and-time)) available.
@@ -1434,7 +1464,7 @@ pub fun randomString(length: int, alphabet: string): string
 - `randomString`: Makes a random string. *Parameters:* `length`: how many characters; `alphabet`: the characters to
   choose from. *Result:* a string of `length` characters taken from `alphabet`.
 
-### 13.4.20 std/result
+### 13.4.21 std/result
 
 The `Result` type used with the `?` operator ([9.2](./exceptions.mdx#92-result-and-the--operator)).
 
@@ -1465,7 +1495,7 @@ pub fun okOr<T, E>(value: T?, error: E): Result<T, E>
 - `okOr`: Turns a value that may be `null` into a result. *Parameters:* `value`: the value; `error`: the error to
   give when `value` is `null`. *Result:* `Result.Ok(value)`, or `Result.Err(error)` for `null`.
 
-### 13.4.21 std/strings
+### 13.4.22 std/strings
 
 Functions on strings beyond the built-in ones. Importing `std/strings` makes the built-in functions `isLetter`,
 `isDigit`, `isAlphanumeric` and `isWhitespace` ([13.2.5](#1325-strings)) available.
@@ -1583,7 +1613,7 @@ pub fun formatBytes(bytes: int): string
   (powers of 1024). *Parameters:* `bytes`: the number of bytes. *Result:* the size with one decimal, such as `"1.5 MB"`;
   plain bytes have none.
 
-### 13.4.22 std/testing
+### 13.4.23 std/testing
 
 A minimal test harness. Importing `std/testing` makes the built-in function `assert` ([13.2.11](#13211-program))
 available.
@@ -1610,7 +1640,7 @@ pub fun finish()
   produced; `expected`: the number it should be; `tolerance`: how far apart they may be.
 - `finish`: Prints how many tests passed and ends the program with exit code 1 if any failed.
 
-### 13.4.23 std/time
+### 13.4.24 std/time
 
 Times of day and durations. Importing `std/time` makes the built-in functions `now`, `nowMs`, `millis`, `clock` and
 `sleep` ([13.2.9](#1329-random-numbers-and-time)) available.
@@ -1701,7 +1731,7 @@ pub fun msToSeconds(ms: float): float
 - `msToSeconds`: Converts milliseconds to seconds. *Parameters:* `ms`: the number of milliseconds. *Result:* the
   number of seconds.
 
-### 13.4.24 std/url
+### 13.4.25 std/url
 
 Splitting and building URLs and query strings.
 

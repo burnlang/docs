@@ -11,6 +11,10 @@ releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releas
 
 ## Unreleased
 
+- [`std/proof`](./stdlib/proof.mdx) and `burn prove` prove that a function is right for every input, as an alternative to
+  tests. A theorem says what a function does; `burn prove` proves it or shows an input for which it is false. Proofs
+  are left out of programs, so they cost nothing. See [proving that code is right](./guides/proofs.mdx).
+- An annotation of the standard library, used without its import, gets a hint that names the module to import.
 - `std/strings` has `titleCase(text)`, which starts every word with an uppercase letter and makes the rest lowercase:
   `titleCase("hello wORLD")` is `"Hello World"`. `toTitleCase` still leaves the other letters as they are.
 

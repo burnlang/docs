@@ -253,7 +253,7 @@ result type is the common type of the non-optional type of `a` and the type of `
 
 ### 6.8.3 The `?` operator
 
-1. `e?` applies to a value of type `Result<T, E>` ([13.4.20](./library.mdx#13420-stdresult)) or `T?`:
+1. `e?` applies to a value of type `Result<T, E>` ([13.4.21](./library.mdx#13421-stdresult)) or `T?`:
    - for `Result.Ok(v)` it produces `v`; for `Result.Err(err)` it returns `Result.Err(err)` from the enclosing
      function immediately;
    - for a non-null value of `T?` it produces the value with type `T`; for `null` it returns `null` from the enclosing
