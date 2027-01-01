@@ -9,13 +9,20 @@ order: 3
 Every release of Burn, newest first. Versions are explained in [Burn standards](./standards.mdx#yearly-versions);
 releases can be downloaded from [GitHub](https://github.com/burnlang/burn/releases) or installed with burnup.
 
-## 26.1.2
+## 27.1.0-experimental-1
 
-A fix release of 26.1.0 that also adds an HTTP server to the standard library.
+The first pre-release of 27.1. There is no 26.1.2: what was meant for it is in here.
 
 - `std/http` has an HTTP server: `Server` with routes per method, `:name` and `*` path parts, `Request` (headers,
   query values, JSON bodies) and `Response` (text, JSON, HTML, status codes, redirects). It runs in native executables
   and on bvm, on Linux, macOS and Windows. See [writing a web server](./guides/web-server.mdx).
+- The server can also parse HTML forms (`req.form()`), serve text files (`Response.file(path)`), answer unknown paths
+  with your own page (`Server.notFound`) and print a line per request (`Server.logRequests`). It answers `400` to a
+  path with a `..` part, so a path taken from a route cannot leave the folder you serve.
+- `std/strings` has `trimChars(text, chars)`, and `std/time` has `formatDuration(ms)`.
+- Every public type of the standard library, used without its import, gets a hint that names the module to import;
+  before, only some did.
+- A new example program, `examples/apps/markdown.bn`, converts Markdown to HTML.
 - `burn app.bn` and `burn run` build a program that declares C functions (`@Extern`, or `std/dynlib`) natively and
   run that, instead of stopping with "only exists in native executables". `burni` still runs everything on bvm.
 - `burn run --native` passes on `--link` and the project's `link` libraries, which it dropped.

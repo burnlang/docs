@@ -38,6 +38,7 @@ number, or whitespace.
 | `words(text)` | the words between whitespace (spaces, tabs, line breaks), without empty ones | `words(" the\tquick\nfox ")` is `["the", "quick", "fox"]` |
 | `isDigits(text)` | whether the text is non-empty and only `0`-`9` | `isDigits("-1")` is `false` |
 | `isAlpha(text)` | whether the text is non-empty and only ASCII letters | `isAlpha("Burn2")` is `false` |
+| `trimChars(text, chars)` | the text without any of the characters in `chars` at both ends | `trimChars("(hello!)", "()!")` is `"hello"` |
 | `trimStart(text)`, `trimEnd(text)` | the text without whitespace at the start / at the end | `trimEnd("hi  ")` is `"hi"` |
 | `removePrefix(text, prefix)`, `removeSuffix(text, suffix)` | the text without that start / end, unchanged if it isn't there | `removePrefix("v1.2", "v")` is `"1.2"` |
 | `lastIndexOf(text, part)` | the position of the last occurrence, or `-1` | `lastIndexOf("a/b/c", "/")` is `3` |
