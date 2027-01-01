@@ -4,7 +4,7 @@ The homepage of the [Burn programming language](https://github.com/burnlang/burn
 the standard library, the toolchain, how Burn works in the background and the Burn Virtual Machine, the guides, the
 language specification and the playground.
 
-It is live at **https://burn.opengl.tech/**.
+It is live at **https://burn.s42yt.dev/**.
 
 ## Layout
 
@@ -92,7 +92,7 @@ npm run preview    # serve build/
 ```
 
 Set `BASE_PATH` when the site is served from a subpath, such as `BASE_PATH=/burn-docs npm run build`. The site at
-https://burn.opengl.tech/ is built from `master` of this repository by
+https://burn.s42yt.dev/ is built from `master` of this repository by
 [S42yt/burn-docs](https://github.com/S42yt/burn-docs) when that repository changes and when its deploy workflow is run.
 
 ## License
